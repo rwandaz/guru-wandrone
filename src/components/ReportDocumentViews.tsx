@@ -13,6 +13,7 @@ import { formatDateId, formatDateShortId } from "../utils/dateFormat";
 import { formatPromotionLabel } from "../utils/eraporSdBridge";
 import {
   formatClassPhaseLabel,
+  formatReportSchoolAddress,
   formatSubjectShortLabel,
   resolveSchoolReportPlace,
   toTitleCase,
@@ -385,7 +386,9 @@ export function ReportCardDocumentBody({
           <tr>
             <td style={headerCellStyle} className="align-top">Alamat</td>
             <td style={headerCellStyle} className="text-center align-top">:</td>
-            <td style={headerCellStyle} className="pl-1.5 pr-3 align-top">{card.school.address || "-"}</td>
+            <td style={headerCellStyle} className="pl-1.5 pr-3 align-top">
+              {formatReportSchoolAddress(card.school)}
+            </td>
             <td style={headerCellStyle} className="align-top">Tahun Ajaran</td>
             <td style={headerCellStyle} className="text-center align-top">:</td>
             <td style={headerCellStyle} className="pl-1.5 align-top">{card.academic_year.year_label}</td>

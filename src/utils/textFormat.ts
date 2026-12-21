@@ -190,6 +190,13 @@ export function normalizeReportPlaceMode(mode?: string | null): ReportPlaceMode 
   return "city";
 }
 
+function cleanTextValue(v?: string | null): string {
+  const s = (v ?? "").trim().replace(/\s+/g, " ");
+  return s && s !== "-" ? s : "";
+}
+
+const VILLAGE_PREFIX_RE = /^(desa|ds\.?|kelurahan|kel\.?)(\s+|$)/i;
+
 /**
  * Mengambil nama tempat untuk penanggalan tanda tangan seluruh dokumen sesuai pengaturan
  * pada Profil Guru & Kelas ('village' = Desa/Kelurahan, 'district' = Kecamatan, 'city' = Kabupaten/Kota),
@@ -202,19 +209,34 @@ export function resolveSchoolReportPlace(
   > | null,
   fallback = "Kota"
 ): string {
-  const clean = (v?: string | null) => {
-    const s = (v ?? "").trim();
-    return s && s !== "-" ? s : "";
-  };
-  const override = clean(school?.report_place_override);
+  const override = cleanTextValue(school?.report_place_override);
   if (override) return override;
 
   const mode = normalizeReportPlaceMode(school?.report_place_mode);
-  const village = clean(school?.village);
-  const district = clean(school?.district);
-  const city = clean(school?.city);
+  const village = cleanTextValue(school?.village);
+  const district = cleanTextValue(school?.district);
+  const city = cleanTextValue(school?.city);
 
   if (mode === "village") return village || district || city || fallback;
   if (mode === "district") return district || city || village || fallback;
   return city || district || village || fallback;
+}
+
+/**
+ * Memformat baris "Alamat" pada header Rapor Semester agar menampilkan nama desa/kelurahan
+ * (mis. "Desa Aurstanding" dari isian `village` = "Aurstanding"), tanpa menggandakan awalan
+ * jika sudah diawali "Desa" atau "Kelurahan". Fallback ke `address` jika `village` kosong.
+ */
+export function formatReportSchoolAddress(
+  school?: Pick<School, "village" | "address"> | null,
+  fallback = "-"
+): string {
+  const village = cleanTextValue(school?.village);
+  if (village) {
+    const formattedVillage = toTitleCase(village, village);
+    return VILLAGE_PREFIX_RE.test(formattedVillage)
+      ? formattedVillage
+      : `Desa ${formattedVillage}`;
+  }
+  return cleanTextValue(school?.address) || fallback;
 }
