@@ -64,13 +64,11 @@ export function PortalHomePage({
   onNavigate,
 }: PortalHomePageProps) {
   const [summary, setSummary] = useState<PortalHomeSummary | null>(null);
-  const [loading, setLoading] = useState(false);
   const [schemaNoticeDismissed, setSchemaNoticeDismissed] = useState(false);
   const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     getPortalHomeSummary({
       academicYearId: activeYear?.id ?? "",
       activeClass,
@@ -81,9 +79,6 @@ export function PortalHomePage({
       })
       .catch(() => {
         if (!cancelled) setSummary(null);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
       });
 
     return () => {
@@ -99,18 +94,12 @@ export function PortalHomePage({
   const calEventsCount = summary?.calendarEventsCount ?? 0;
 
   const att = summary?.todayAttendanceCounts;
-  const todayPercentText =
-    att?.percent !== null && att?.percent !== undefined
-      ? `${Math.round(att.percent)}%`
-      : att && att.totalStudents > 0
-      ? "0%"
-      : "-";
   const todayAttStat =
     att && att.recordedCount > 0
       ? `${att.H}/${att.totalStudents} Hadir (${Math.round(att.percent ?? 0)}%)`
       : studentCount > 0
-      ? `Belum diinput (${studentCount} siswa)`
-      : "Siap input harian";
+      ? "Belum diinput hari ini"
+      : "Siap diisi";
   const todayAttNote =
     att && att.recordedCount > 0
       ? `S:${att.S} · I:${att.I} · A:${att.A}${att.T > 0 ? ` · T:${att.T}` : ""}`
@@ -124,7 +113,7 @@ export function PortalHomePage({
   }> = [
     {
       title: "DATA",
-      subtitle: "Sumber data tunggal untuk Portal & E-Rapor",
+      subtitle: "Fondasi kelas & sekolah",
       accentClass: "bg-[#0A0E16]",
       items: [
         {
@@ -132,10 +121,8 @@ export function PortalHomePage({
           label: "Profil Guru & Kelas",
           icon: SchoolIcon,
           iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          stat: activeClass
-            ? `${activeClass.name}${activeClass.phase_code ? ` · Fase ${activeClass.phase_code}` : ""}`
-            : "Kelas belum diatur",
-          note: "Kop sekolah & wali kelas",
+          stat: activeClass ? `Pola ${schoolDaysPerWeek} Hari` : "Belum diatur",
+          note: "Kop sekolah, wali kelas & hari belajar",
           onClick: () => onNavigate("school", "portal"),
         },
         {
@@ -143,10 +130,8 @@ export function PortalHomePage({
           label: "Tahun Ajaran",
           icon: Calendar,
           iconBg: "bg-[#161F2E] text-[#2DD4BF]",
-          stat: activeYear
-            ? `${activeYear.year_label} · Smt ${activeYear.semester}`
-            : "Belum dipilih",
-          note: activeYear?.is_final_locked ? "Status terkunci" : "Periode & kunci semester",
+          stat: activeYear?.is_final_locked ? "Terkunci" : "Periode Aktif",
+          note: "Atur semester & status kunci",
           onClick: () => onNavigate("academic_years", "portal"),
         },
         {
@@ -157,8 +142,8 @@ export function PortalHomePage({
           stat:
             effectiveWeeks > 0
               ? `${effectiveWeeks} Mgg Efektif · ${calEventsCount} Agenda`
-              : `${calEventsCount} Agenda Kalender`,
-          note: "Hari efektif, libur & impor Excel",
+              : `${calEventsCount} Agenda`,
+          note: "Hari libur, ujian & impor Excel",
           onClick: () => onNavigate("calendar", "portal"),
         },
         {
@@ -166,8 +151,8 @@ export function PortalHomePage({
           label: "Data Siswa",
           icon: Users,
           iconBg: "bg-[#0F766E] text-white",
-          stat: `${studentCount} Peserta Didik`,
-          note: "Satu tabel dgn E-Rapor",
+          stat: `${studentCount} Terdaftar`,
+          note: "Terhubung ke seluruh modul",
           onClick: () => onNavigate("students", "portal"),
         },
         {
@@ -175,7 +160,7 @@ export function PortalHomePage({
           label: "Mata Pelajaran",
           icon: BookOpen,
           iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: `${subjectCount} Mapel SD`,
+          stat: `${subjectCount} Mapel`,
           note: "Kode Dapodik terpadu",
           onClick: () => onNavigate("subjects", "portal"),
         },
@@ -184,15 +169,15 @@ export function PortalHomePage({
           label: "Jadwal Pelajaran",
           icon: Clock,
           iconBg: "bg-slate-100 text-[#0A0E16]",
-          stat: "Rencana Mingguan",
-          note: `${formatSchoolDaysRangeLabel(schoolDaysPerWeek)} + cetak A4/F4`,
+          stat: formatSchoolDaysRangeLabel(schoolDaysPerWeek),
+          note: "Matriks mingguan & cetak A4/F4",
           onClick: () => onNavigate("schedule", "portal"),
         },
       ],
     },
     {
       title: "PERENCANAAN KURIKULUM",
-      subtitle: "CP resmi & mandiri mengalir ke TP, ATP, dan Prota/Promes",
+      subtitle: "Dari CP hingga distribusi semester",
       accentClass: "bg-[#0F766E]",
       items: [
         {
@@ -209,8 +194,8 @@ export function PortalHomePage({
           label: "ATP (Alur Tujuan)",
           icon: ListChecks,
           iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: `${tpCount} TP Siap Diurutkan`,
-          note: "Urutan TP, JP, KKTP & cetak",
+          stat: "Urutan, JP & KKTP",
+          note: "Generator otomatis & rubrik",
           onClick: () => onNavigate("atp", "portal"),
         },
         {
@@ -218,7 +203,7 @@ export function PortalHomePage({
           label: "Prota & Promes",
           icon: CalendarDays,
           iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          stat: "Otomatis dari ATP",
+          stat: "Sinkron otomatis",
           note: "Matriks bulanan & cetak A4/F4",
           onClick: () => onNavigate("prota_promes", "portal"),
         },
@@ -226,7 +211,7 @@ export function PortalHomePage({
     },
     {
       title: "PROSES PEMBELAJARAN",
-      subtitle: "Aktivitas harian guru — nyaman di Desktop maupun HP",
+      subtitle: "Aktivitas kelas harian",
       accentClass: "bg-[#2DD4BF]",
       items: [
         {
@@ -243,8 +228,8 @@ export function PortalHomePage({
           label: "Jurnal Mengajar",
           icon: NotebookPen,
           iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          stat: "Agenda Harian Kelas",
-          note: "Tarik absensi & progres ATP",
+          stat: "Agenda Kelas",
+          note: "Rekap harian & progres materi",
           onClick: () => onNavigate("teaching_journal", "portal"),
         },
         {
@@ -252,15 +237,15 @@ export function PortalHomePage({
           label: "Catatan Siswa",
           icon: MessageSquare,
           iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: "Catatan Anekdot",
-          note: "Referensi catatan wali kelas",
+          stat: "Anekdot & Perilaku",
+          note: "Referensi wali kelas",
           onClick: () => onNavigate("student_notes", "portal"),
         },
       ],
     },
     {
       title: "PENILAIAN",
-      subtitle: "Asesmen formatif, sumatif, kokurikuler & ekstrakurikuler",
+      subtitle: "Rekap asesmen peserta didik",
       accentClass: "bg-amber-500",
       items: [
         {
@@ -294,19 +279,17 @@ export function PortalHomePage({
     },
     {
       title: "PRODUK AKHIR · E-RAPOR",
-      subtitle: "Buka Ruang E-Rapor (sidebar utuh) — tarik rekap terbaru dengan tombol Tarik",
+      subtitle: "Pengolahan akhir & ekspor resmi",
       accentClass: "bg-emerald-600",
       items: [
         {
           key: "erapor_dashboard",
-          label: "Buka E-Rapor",
+          label: "E-Rapor",
           icon: FileText,
           iconBg: "bg-[#2DD4BF] text-[#0A0E16]",
-          badge: "UTAMA",
-          badgeClass: "bg-[#2DD4BF] text-[#0A0E16]",
           featured: true,
-          stat: "Leger, Rapor, Buku Induk & Rekap",
-          note: "Buka ruang pengolahan rapor akhir dan tarik rekap absensi atau catatan terbaru.",
+          stat: "Leger, Rapor PDF & Buku Induk",
+          note: "Tarik rekap absensi dan anekdot terbaru sebelum mencetak.",
           onClick: () => onNavigate("dashboard", "erapor"),
         },
         {
@@ -316,8 +299,8 @@ export function PortalHomePage({
           iconBg: "bg-emerald-600 text-white",
           badge: "TARIK",
           badgeClass: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: `${summary?.gradingProgress.kehadiranPercent ?? 0}% Catatan Terisi`,
-          note: "Tarik dari Absensi Harian",
+          stat: `${summary?.gradingProgress.kehadiranPercent ?? 0}% Terisi`,
+          note: "Sumber dari Absensi Harian",
           onClick: () => onNavigate("kehadiran", "erapor"),
         },
         {
@@ -326,7 +309,7 @@ export function PortalHomePage({
           icon: Download,
           iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
           stat: "PDF A4/F4 & Excel",
-          note: "Semua dokumen satu pintu",
+          note: "Semua arsip satu pintu",
           onClick: () => onNavigate("pusat_download", "erapor"),
         },
         {
@@ -334,10 +317,8 @@ export function PortalHomePage({
           label: canLiveSync ? "Sinkronisasi Dapodik" : "Export E-Raport",
           icon: canLiveSync ? RefreshCw : Upload,
           iconBg: "bg-[#132229] text-[#2DD4BF]",
-          badge: canLiveSync ? "2-TAB" : "EXPORT",
-          badgeClass: "bg-[#0F766E] text-white",
-          stat: canLiveSync ? "Live Sync & Export" : "Export Format Dapodik",
-          note: canLiveSync ? "Ekstensi Chrome Bridge" : "Unduh file impor Dapodik",
+          stat: canLiveSync ? "Chrome Bridge" : "Format Excel",
+          note: canLiveSync ? "Kirim nilai langsung" : "Siap unggah manual",
           onClick: () =>
             onNavigate(canLiveSync ? "erapor_live_sync" : "erapor_export", "erapor"),
         },
@@ -347,57 +328,14 @@ export function PortalHomePage({
 
   return (
     <div className="w-full space-y-5 pb-6">
-      {/* Compact Dark Hero Banner */}
-      <section className="rounded-lg bg-[#0A0E16] border border-[#232B38] px-4 py-3.5 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-sm">
-        <div className="min-w-0">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#2DD4BF] truncate">
-            Selamat Datang, {session.full_name}
-          </div>
-          <h2 className="font-display font-bold text-xl sm:text-2xl text-white mt-0.5 leading-tight">
-            Manajemen Guru Kelas{" "}
-            <span className="text-sm sm:text-base font-semibold text-[#2DD4BF]">
-              by WanDrone APP
-            </span>
-          </h2>
-          <p className="text-xs text-[#9FB0C4] mt-1 leading-relaxed">
-            {school?.name || session.school_name}
-            {activeClass
-              ? ` · ${activeClass.name}${activeClass.phase_code ? ` (Fase ${activeClass.phase_code})` : ""}`
-              : ""}
-            {activeYear
-              ? ` · TA ${activeYear.year_label} Semester ${activeYear.semester}`
-              : ""}
-            . Pilih modul melalui tile di bawah atau klik{" "}
-            <strong className="text-white">Buka E-Rapor</strong>.
-          </p>
+      {/* Compact Welcome Strip — no duplicate title, school/class/TA, or KPIs */}
+      <section className="rounded-lg bg-[#0A0E16] border border-[#232B38] px-4 py-3 text-white shadow-sm">
+        <div className="font-display font-bold text-base sm:text-lg text-white leading-tight truncate">
+          Halo, <span className="text-[#2DD4BF]">{session.full_name}</span>
         </div>
-
-        <div className="grid grid-cols-3 gap-2 shrink-0">
-          <div className="rounded-lg bg-[#161F2E] border border-[#232B38] px-3 py-2 text-center min-w-[78px]">
-            <div className="font-display font-bold text-lg text-[#2DD4BF] tabular-nums leading-tight">
-              {loading && !summary ? "…" : todayPercentText}
-            </div>
-            <div className="text-[10px] text-[#9FB0C4] uppercase font-semibold tracking-wide">
-              Hadir Hari Ini
-            </div>
-          </div>
-          <div className="rounded-lg bg-[#161F2E] border border-[#232B38] px-3 py-2 text-center min-w-[78px]">
-            <div className="font-display font-bold text-lg text-white tabular-nums leading-tight">
-              {loading && !summary ? "…" : tpCount}
-            </div>
-            <div className="text-[10px] text-[#9FB0C4] uppercase font-semibold tracking-wide">
-              TP Aktif
-            </div>
-          </div>
-          <div className="rounded-lg bg-[#161F2E] border border-[#232B38] px-3 py-2 text-center min-w-[78px]">
-            <div className="font-display font-bold text-lg text-[#2DD4BF] tabular-nums leading-tight">
-              {loading && !summary ? "…" : studentCount}
-            </div>
-            <div className="text-[10px] text-[#9FB0C4] uppercase font-semibold tracking-wide">
-              Siswa
-            </div>
-          </div>
-        </div>
+        <p className="text-xs text-[#9FB0C4] mt-0.5 leading-relaxed">
+          Pilih menu sesuai alur kerja kelas — mulai dari perencanaan hingga rapor akhir.
+        </p>
       </section>
 
       {summary && !summary.schemaStatus.ready && !schemaNoticeDismissed && (
@@ -470,7 +408,7 @@ export function PortalHomePage({
                     </div>
 
                     <div className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold shrink-0 self-start sm:self-center">
-                      <span>Buka Ruang E-Rapor</span>
+                      <span>Masuk</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </div>
                   </button>
