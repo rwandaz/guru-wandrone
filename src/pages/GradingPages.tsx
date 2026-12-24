@@ -1,5 +1,6 @@
 import { FormEvent, TextareaHTMLAttributes, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Calculator, ClipboardCheck, Download, FileSpreadsheet, Info, Layers, Loader2, Pencil, Plus, RefreshCw, Save, Trash2, Upload } from "lucide-react";
+import { listStudentAnecdotes } from "../api/fase3Api";
 import { computeAttendanceSyncDiff } from "../api/learningPortalApi";
 import { api } from "../api/webApi";
 import { ActionDropdown } from "../components/ActionDropdown";
@@ -36,6 +37,7 @@ import type {
   PageId,
   PortalSchemaStatus,
   Student,
+  StudentAnecdoteNote,
   StudentExtracurricularRow,
   Subject,
   SubjectGradeRow,
@@ -3521,6 +3523,85 @@ export function KehadiranNotesPage({
   });
   const [selectedPullIds, setSelectedPullIds] = useState<Set<string>>(new Set());
 
+  // Tarik Referensi Catatan dari Catatan Siswa / Anekdot (Portal Fase 3)
+  const [notePullModalOpen, setNotePullModalOpen] = useState(false);
+  const [loadingNotePull, setLoadingNotePull] = useState(false);
+  const [notePullItems, setNotePullItems] = useState<StudentAnecdoteNote[]>([]);
+  const [notePullSchemaStatus, setNotePullSchemaStatus] = useState<PortalSchemaStatus>({
+    ready: true,
+    missingTables: [],
+    warningMessage: null,
+  });
+  const [selectedNotePullIds, setSelectedNotePullIds] = useState<Set<string>>(new Set());
+  const [notePullOverwrite, setNotePullOverwrite] = useState(false);
+
+  const compiledAnecdotesByStudent = useMemo(() => {
+    const grouped = new Map<string, StudentAnecdoteNote[]>();
+    for (const item of notePullItems) {
+      const list = grouped.get(item.student_enrollment_id) ?? [];
+      list.push(item);
+      grouped.set(item.student_enrollment_id, list);
+    }
+    const result = new Map<string, string>();
+    grouped.forEach((list, enrollmentId) => {
+      const summary = list
+        .slice(0, 3)
+        .map((n) => n.content.trim())
+        .filter(Boolean)
+        .join(" ");
+      if (summary) result.set(enrollmentId, summary.slice(0, 500));
+    });
+    return result;
+  }, [notePullItems]);
+
+  async function handleOpenPullNotes() {
+    if (isLocked || !academicYearId || !classId) return;
+    setNotePullModalOpen(true);
+    setLoadingNotePull(true);
+    setNotePullOverwrite(false);
+    setErr(null);
+    try {
+      const res = await listStudentAnecdotes(academicYearId, classId);
+      setNotePullItems(res.items);
+      setNotePullSchemaStatus(res.schemaStatus);
+      const emptyIds = new Set<string>();
+      for (const r of rows) {
+        const hasNote = res.items.some((n) => n.student_enrollment_id === r.student_enrollment_id);
+        if (hasNote && !r.teacher_note?.trim()) {
+          emptyIds.add(r.student_enrollment_id);
+        }
+      }
+      setSelectedNotePullIds(emptyIds);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal memuat referensi catatan anekdot.");
+    } finally {
+      setLoadingNotePull(false);
+    }
+  }
+
+  function handleApplyPullNotes() {
+    if (isLocked || selectedNotePullIds.size === 0) return;
+    let applied = 0;
+    setRows((prev) =>
+      prev.map((row) => {
+        if (!selectedNotePullIds.has(row.student_enrollment_id)) return row;
+        const compiled = compiledAnecdotesByStudent.get(row.student_enrollment_id);
+        if (!compiled) return row;
+        const existing = row.teacher_note?.trim() ?? "";
+        const nextNote = notePullOverwrite || !existing ? compiled : `${existing} ${compiled}`.slice(0, 600);
+        applied += 1;
+        return { ...row, teacher_note: nextNote };
+      })
+    );
+    if (applied > 0) {
+      setIsDirty(true);
+      setMsg(
+        `Referensi catatan anekdot diterapkan ke ${applied} siswa di editor. Klik "Simpan" untuk menyimpan ke server.`
+      );
+    }
+    setNotePullModalOpen(false);
+  }
+
   function parseNonNegativeInt(raw: string): number {
     const digits = raw.replace(/[^0-9]/g, "");
     if (!digits) return 0;
@@ -3729,6 +3810,18 @@ export function KehadiranNotesPage({
               className="h-10 sm:h-9 flex-1 sm:flex-none"
             >
               Tarik dari Absensi Harian
+            </ActionButton>
+            <ActionButton
+              variant="soft"
+              size="sm"
+              disabled={isLocked || loadingAtt || rows.length === 0}
+              loading={loadingNotePull}
+              loadingText="Memuat..."
+              icon={<RefreshCw className="w-3.5 h-3.5" />}
+              onClick={handleOpenPullNotes}
+              className="h-10 sm:h-9 flex-1 sm:flex-none"
+            >
+              Tarik Catatan
             </ActionButton>
             <ActionButton
               variant="primary"
@@ -4251,6 +4344,126 @@ export function KehadiranNotesPage({
               className="h-10 sm:h-9"
             >
               Terapkan Perubahan ({selectedPullIds.size})
+            </ActionButton>
+          </div>
+        </div>
+      </ModalDialog>
+
+      <ModalDialog
+        open={notePullModalOpen}
+        onClose={() => !loadingNotePull && setNotePullModalOpen(false)}
+        busy={loadingNotePull}
+        maxWidthClass="max-w-3xl"
+        title="Tarik Referensi Catatan dari Anekdot Siswa"
+        subtitle={`Kelas ${activeClass.name} · Pilih siswa sebelum menyisipkan ke kolom Catatan Wali Kelas`}
+      >
+        <div className="space-y-3.5 text-xs">
+          <ActionLoadingBar
+            active={loadingNotePull}
+            label="Mengambil Catatan Siswa (Anekdot)..."
+            compact
+          />
+
+          {!notePullSchemaStatus.ready ? (
+            <AlertBanner
+              tone="error"
+              message={
+                notePullSchemaStatus.warningMessage ||
+                "Tabel Catatan Siswa (migrasi 027) belum tersedia di database. Penarikan catatan belum dapat dilakukan."
+              }
+              onClose={() => {}}
+            />
+          ) : !loadingNotePull && compiledAnecdotesByStudent.size === 0 ? (
+            <AlertBanner
+              tone="error"
+              message="Belum ada Catatan Siswa (Anekdot) untuk kelas dan semester aktif."
+              onClose={() => {}}
+            />
+          ) : (
+            <div className="space-y-2">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={notePullOverwrite}
+                  onChange={(e) => setNotePullOverwrite(e.target.checked)}
+                />
+                <span>Timpa catatan lama (jika tidak dicentang, teks akan digabung di akhir)</span>
+              </label>
+
+              <div className="rounded-lg border border-wan-line overflow-x-auto max-h-[340px]">
+                <table className="w-full text-xs border-collapse min-w-[520px]">
+                  <thead className="bg-[#0A0E16] text-white sticky top-0">
+                    <tr>
+                      <th className="px-2.5 py-2 text-center w-10">Pilih</th>
+                      <th className="px-2.5 py-2 text-left w-40">Siswa</th>
+                      <th className="px-2.5 py-2 text-left">Ringkasan Anekdot</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {rows
+                      .filter((r) => compiledAnecdotesByStudent.has(r.student_enrollment_id))
+                      .map((r) => {
+                        const checked = selectedNotePullIds.has(r.student_enrollment_id);
+                        return (
+                          <tr key={r.student_enrollment_id} className="hover:bg-slate-50">
+                            <td className="px-2.5 py-2 text-center">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => {
+                                  setSelectedNotePullIds((prev) => {
+                                    const next = new Set(prev);
+                                    if (next.has(r.student_enrollment_id)) {
+                                      next.delete(r.student_enrollment_id);
+                                    } else {
+                                      next.add(r.student_enrollment_id);
+                                    }
+                                    return next;
+                                  });
+                                }}
+                              />
+                            </td>
+                            <td className="px-2.5 py-2 font-semibold text-wan-ink">
+                              {r.student_name}
+                              {r.teacher_note?.trim() && (
+                                <div className="text-[10px] text-amber-700 font-normal">
+                                  Sudah ada catatan manual
+                                </div>
+                              )}
+                            </td>
+                            <td className="px-2.5 py-2 text-slate-700 leading-relaxed">
+                              {compiledAnecdotesByStudent.get(r.student_enrollment_id)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-slate-200 flex flex-col-reverse sm:flex-row justify-end gap-2">
+            <button
+              type="button"
+              disabled={loadingNotePull}
+              onClick={() => setNotePullModalOpen(false)}
+              className="h-10 sm:h-9 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 px-4 font-semibold text-slate-700"
+            >
+              Batal
+            </button>
+            <ActionButton
+              variant="primary"
+              disabled={
+                isLocked ||
+                loadingNotePull ||
+                !notePullSchemaStatus.ready ||
+                selectedNotePullIds.size === 0
+              }
+              onClick={handleApplyPullNotes}
+              className="h-10 sm:h-9"
+            >
+              Sisipkan ke Editor ({selectedNotePullIds.size})
             </ActionButton>
           </div>
         </div>

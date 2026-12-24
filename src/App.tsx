@@ -97,6 +97,15 @@ const AtpPage = lazy(() =>
 const ProtaPromesPage = lazy(() =>
   import("./pages/ProtaPromesPage").then((m) => ({ default: m.ProtaPromesPage }))
 );
+const SchedulePage = lazy(() =>
+  import("./pages/SchedulePage").then((m) => ({ default: m.SchedulePage }))
+);
+const TeachingJournalPage = lazy(() =>
+  import("./pages/TeachingJournalPage").then((m) => ({ default: m.TeachingJournalPage }))
+);
+const StudentNotesPage = lazy(() =>
+  import("./pages/StudentNotesPage").then((m) => ({ default: m.StudentNotesPage }))
+);
 
 function RouteSuspenseFallback() {
   return (
@@ -115,6 +124,9 @@ const PORTAL_ONLY_PAGES = new Set<PageId>([
   "daily_attendance",
   "atp",
   "prota_promes",
+  "schedule",
+  "teaching_journal",
+  "student_notes",
 ]);
 const ERAPOR_ONLY_PAGES = new Set<PageId>([
   "dashboard",
@@ -688,6 +700,33 @@ export function App() {
             )}
             {activePage === "prota_promes" && (
               <ProtaPromesPage
+                session={session}
+                school={school}
+                activeYear={activeAcademicYear}
+                activeClass={syncedActiveClass}
+                onNavigate={requestNavigate}
+              />
+            )}
+            {activePage === "schedule" && (
+              <SchedulePage
+                session={session}
+                school={school}
+                activeYear={activeAcademicYear}
+                activeClass={syncedActiveClass}
+                onNavigate={requestNavigate}
+              />
+            )}
+            {activePage === "teaching_journal" && (
+              <TeachingJournalPage
+                session={session}
+                school={school}
+                activeYear={activeAcademicYear}
+                activeClass={syncedActiveClass}
+                onNavigate={requestNavigate}
+              />
+            )}
+            {activePage === "student_notes" && (
+              <StudentNotesPage
                 session={session}
                 school={school}
                 activeYear={activeAcademicYear}

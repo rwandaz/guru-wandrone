@@ -5,8 +5,11 @@ import type {
   AcademicYear,
   AtpTpItem,
   ClassGroup,
+  LessonScheduleItem,
   MonthlyAttendanceStudentRecap,
   School,
+  StudentAnecdoteNote,
+  TeachingJournalItem,
   UserSession,
 } from "../types";
 import { getTodayIsoLocal, parseIsoDateParts } from "../utils/academicCalendar";
@@ -15,6 +18,11 @@ import { generateA4SheetsPdfBlob, type PaperSize } from "../utils/pdfExport";
 import { A4PreviewCanvas } from "./A4DocumentShell";
 import { AtpDocumentBody, ProtaPromesDocumentBody } from "./AtpDocumentSheets";
 import { DocumentPreviewModal, type DocumentPreviewState } from "./DocumentPreviewModal";
+import {
+  JournalDocumentBody,
+  ScheduleDocumentBody,
+  StudentNotesDocumentBody,
+} from "./Fase3DocumentSheets";
 import {
   CalendarDocumentBody,
   MonthlyAttendanceDocumentBody,
@@ -68,6 +76,36 @@ export type PortalPdfDocumentSpec =
       session?: Pick<UserSession, "full_name" | "nip"> | null;
       subjectName: string;
       items: AtpTpItem[];
+    }
+  | {
+      kind: "schedule";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      items: LessonScheduleItem[];
+    }
+  | {
+      kind: "teaching_journal";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      items: TeachingJournalItem[];
+    }
+  | {
+      kind: "student_notes";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      items: StudentAnecdoteNote[];
     };
 
 function resolveInitialPrintDate(year?: AcademicYear | null): string {
@@ -114,6 +152,9 @@ export function PortalPdfPreviewModal({
   const orientation: "portrait" | "landscape" =
     spec?.kind === "monthly_attendance" ||
     spec?.kind === "atp" ||
+    spec?.kind === "schedule" ||
+    spec?.kind === "teaching_journal" ||
+    spec?.kind === "student_notes" ||
     (spec?.kind === "prota_promes" && spec.mode === "promes")
       ? "landscape"
       : "portrait";
@@ -154,6 +195,42 @@ export function PortalPdfPreviewModal({
           activeClass={currentSpec.activeClass}
           session={currentSpec.session}
           subjectName={currentSpec.subjectName}
+          items={currentSpec.items}
+          printDate={currentPrintDate}
+        />
+      );
+    }
+    if (currentSpec.kind === "schedule") {
+      return (
+        <ScheduleDocumentBody
+          school={currentSpec.school}
+          activeYear={currentSpec.activeYear}
+          activeClass={currentSpec.activeClass}
+          session={currentSpec.session}
+          items={currentSpec.items}
+          printDate={currentPrintDate}
+        />
+      );
+    }
+    if (currentSpec.kind === "teaching_journal") {
+      return (
+        <JournalDocumentBody
+          school={currentSpec.school}
+          activeYear={currentSpec.activeYear}
+          activeClass={currentSpec.activeClass}
+          session={currentSpec.session}
+          items={currentSpec.items}
+          printDate={currentPrintDate}
+        />
+      );
+    }
+    if (currentSpec.kind === "student_notes") {
+      return (
+        <StudentNotesDocumentBody
+          school={currentSpec.school}
+          activeYear={currentSpec.activeYear}
+          activeClass={currentSpec.activeClass}
+          session={currentSpec.session}
           items={currentSpec.items}
           printDate={currentPrintDate}
         />
