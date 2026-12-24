@@ -335,3 +335,63 @@ export function buildProtaPromesExcelFileName(params: {
     ".xlsx"
   );
 }
+
+export function buildJadwalPelajaranPdfFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["Jadwal_Pelajaran", cls || null, smt, yr]), ".pdf");
+}
+
+export function buildJadwalPelajaranExcelFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["Jadwal_Pelajaran", cls || null, smt, yr]), ".xlsx");
+}
+
+export function buildJurnalMengajarPdfFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["Jurnal_Mengajar", cls || null, smt, yr]), ".pdf");
+}
+
+export function buildJurnalMengajarExcelFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["Jurnal_Mengajar", cls || null, smt, yr]), ".xlsx");
+}
+
+export function buildCatatanSiswaPdfFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["Catatan_Siswa", cls || null, smt, yr]), ".pdf");
+}
+
+export function buildCatatanSiswaExcelFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["Catatan_Siswa", cls || null, smt, yr]), ".xlsx");
+}

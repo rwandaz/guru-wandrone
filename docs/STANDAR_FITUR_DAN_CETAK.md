@@ -59,10 +59,10 @@ Legenda: ✅ Sudah ada · 🟡 Wajib dilengkapi (target Portal Terpadu) · ➖ T
 | **ATP (Alur Tujuan)** | Selesai (Fase 2) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Prota & Promes** | Selesai (Fase 2) | ✅ | ✅ | ✅ | ✅ | ➖ (otomatis dari ATP) | ✅ | ➖ (scroll matriks) | ✅ | ✅ |
 | **Kalender Pendidikan** | Selesai (Fase 1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Jadwal Pelajaran** | Rencana Fase 3 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| **Jadwal Pelajaran** | Selesai (Fase 3) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ |
 | **Absensi Harian & Rekap Bulanan** | Selesai (Fase 1) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ (wajib) | ✅ | ✅ |
-| **Jurnal Mengajar** | Rencana Fase 3 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 (wajib) | 🟡 | 🟡 |
-| **Catatan Siswa (Anekdot)** | Rencana Fase 3 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 (wajib) | 🟡 | 🟡 |
+| **Jurnal Mengajar** | Selesai (Fase 3) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ (wajib) | ✅ | ✅ |
+| **Catatan Siswa (Anekdot)** | Selesai (Fase 3) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ (wajib) | ✅ | ✅ |
 | **Modul Ajar / RPP Ringkas** | Rencana Fase 4 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 |
 | Input & Olah Nilai | Existing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ |
 | Kokurikuler SD | Existing | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ✅ |

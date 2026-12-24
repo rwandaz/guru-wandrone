@@ -56,10 +56,10 @@ Semua tabel baru wajib `school_id`, RLS `private.user_has_school_access(school_i
 - [x] Cetak/PDF A4/F4 resmi Kemendikdasmen (`AtpDocumentSheets.tsx`), Excel Export, Template Import + Preview Modal (`AtpImportPreviewModal.tsx`), builder nama file (`downloadFilename.ts`), dan integrasi penuh `PusatDownloadPage` + `StandalonePreviewPage`.
 
 ### Fase 3 — Jadwal, Jurnal Mengajar & Catatan Siswa
-- [ ] Migrasi `027` (`lesson_schedules`, `teaching_journals`, `student_anecdote_notes`).
-- [ ] Implementasi `SchedulePage`, `TeachingJournalPage` (tarik snapshot H/S/I/A & perbarui status TP/ATP), dan `StudentNotesPage`.
-- [ ] Panel referensi catatan anekdot di `KehadiranNotesPage` (`GradingPages.tsx`).
-- [ ] Cetak/PDF A4/F4 & Excel rekap Jadwal, Jurnal, dan Catatan Siswa + daftarkan di `PusatDownloadPage`.
+- [x] Migrasi lokal `027` (`lesson_schedules`, `teaching_journals`, `student_anecdote_notes` — belum diterapkan ke Supabase live).
+- [x] Implementasi `SchedulePage`, `TeachingJournalPage` (tarik snapshot H/S/I/A & perbarui status TP/ATP), dan `StudentNotesPage` (tanpa sidebar, tombol `Home` di header, desktop + mobile).
+- [x] Cetak/PDF A4/F4 resmi Kemendikdasmen & Excel rekap Jadwal, Jurnal, dan Catatan Siswa + daftarkan di `PusatDownloadPage` & `StandalonePreviewPage`.
+- [ ] Panel tombol `Tarik Referensi Catatan` di `KehadiranNotesPage` (`GradingPages.tsx`) — dapat ditambahkan pada penyelarasan akhir.
 
 ### Fase 4 — Pengayaan & Offline Parity *(Opsional)*
 - [ ] Migrasi `028` & `TeachingModulesPage` (Modul Ajar / RPP Ringkas + Cetak/PDF).

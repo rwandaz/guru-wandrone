@@ -1,0 +1,557 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Clock,
+  FileSpreadsheet,
+  Plus,
+  Printer,
+  Trash2,
+} from "lucide-react";
+import {
+  DAY_LABELS,
+  deleteLessonSchedule,
+  listLessonSchedules,
+  upsertLessonSchedule,
+} from "../api/fase3Api";
+import { webApi } from "../api/webApi";
+import { ActionDropdown } from "../components/ActionDropdown";
+import { AlertBanner } from "../components/AlertBanner";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { EmptyStateBanner } from "../components/EmptyStateBanner";
+import { LoadingButton } from "../components/LoadingButton";
+import { LockBanner } from "../components/LockBanner";
+import { ModalDialog } from "../components/ModalDialog";
+import { PageHeaderCard } from "../components/PageHeaderCard";
+import {
+  PortalPdfPreviewModal,
+  type PortalPdfDocumentSpec,
+} from "../components/PortalPdfPreviewModal";
+import type {
+  AcademicYear,
+  ClassGroup,
+  LessonScheduleItem,
+  PageId,
+  PortalSchemaStatus,
+  School,
+  Subject,
+  UserSession,
+} from "../types";
+import {
+  buildJadwalPelajaranExcelFileName,
+  buildJadwalPelajaranPdfFileName,
+} from "../utils/downloadFilename";
+import { triggerBlobDownload } from "../utils/eraporZipExport";
+import { buildJadwalExcelBuffer } from "../utils/fase3Export";
+
+const XLSX_MIME =
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const DAYS = [1, 2, 3, 4, 5, 6];
+
+export function SchedulePage({
+  session,
+  school,
+  activeYear,
+  activeClass,
+  onNavigate,
+}: {
+  session: UserSession;
+  school: School | null;
+  activeYear: AcademicYear | null;
+  activeClass: ClassGroup | null;
+  onNavigate: (page: PageId) => void;
+}) {
+  const academicYearId = activeYear?.id ?? "";
+  const classGroupId = activeClass?.id ?? "";
+  const isLocked = Boolean(activeYear?.is_final_locked);
+
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [items, setItems] = useState<LessonScheduleItem[]>([]);
+  const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
+    ready: true,
+    missingTables: [],
+    warningMessage: null,
+  });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editId, setEditId] = useState<string | undefined>(undefined);
+  const [dayOfWeek, setDayOfWeek] = useState(1);
+  const [lessonSlot, setLessonSlot] = useState(1);
+  const [subjectId, setSubjectId] = useState("");
+  const [startTime, setStartTime] = useState("07.30");
+  const [endTime, setEndTime] = useState("08.05");
+  const [jpCount, setJpCount] = useState("1");
+  const [notes, setNotes] = useState("");
+
+  const [confirmDelete, setConfirmDelete] = useState<LessonScheduleItem | null>(null);
+  const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
+
+  const readOnly = isLocked || !schemaStatus.ready;
+
+  useEffect(() => {
+    webApi
+      .listSubjects()
+      .then((list) => {
+        const active = list.filter((s) => s.is_active);
+        setSubjects(active);
+        if (active.length > 0 && !subjectId) setSubjectId(active[0].id);
+      })
+      .catch((e) => setErr(e instanceof Error ? e.message : "Gagal memuat mapel."));
+  }, []);
+
+  const load = useCallback(async () => {
+    if (!academicYearId || !classGroupId) {
+      setItems([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setErr(null);
+    try {
+      const res = await listLessonSchedules(academicYearId, classGroupId);
+      setItems(res.items);
+      setSchemaStatus(res.schemaStatus);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal memuat jadwal pelajaran.");
+    } finally {
+      setLoading(false);
+    }
+  }, [academicYearId, classGroupId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const totalJp = useMemo(
+    () => items.reduce((s, x) => s + (x.jp_count || 1), 0),
+    [items]
+  );
+
+  const slotRows = useMemo(() => {
+    const uniq = Array.from(new Set(items.map((x) => x.lesson_slot))).sort((a, b) => a - b);
+    return uniq.length > 0 ? uniq : [1, 2, 3, 4, 5, 6];
+  }, [items]);
+
+  const cellMap = useMemo(() => {
+    const m = new Map<string, LessonScheduleItem>();
+    items.forEach((it) => m.set(`${it.day_of_week}-${it.lesson_slot}`, it));
+    return m;
+  }, [items]);
+
+  function openNew(day = 1, slot = 1) {
+    setEditId(undefined);
+    setDayOfWeek(day);
+    setLessonSlot(slot);
+    setSubjectId(subjects[0]?.id ?? "");
+    setStartTime("07.30");
+    setEndTime("08.05");
+    setJpCount("1");
+    setNotes("");
+    setModalOpen(true);
+  }
+
+  function openEdit(item: LessonScheduleItem) {
+    setEditId(item.id);
+    setDayOfWeek(item.day_of_week);
+    setLessonSlot(item.lesson_slot);
+    setSubjectId(item.subject_id);
+    setStartTime(item.start_time ?? "");
+    setEndTime(item.end_time ?? "");
+    setJpCount(String(item.jp_count || 1));
+    setNotes(item.notes ?? "");
+    setModalOpen(true);
+  }
+
+  async function handleSave() {
+    if (!academicYearId || !classGroupId || !subjectId || readOnly) return;
+    setSaving(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      await upsertLessonSchedule({
+        id: editId,
+        academic_year_id: academicYearId,
+        class_group_id: classGroupId,
+        subject_id: subjectId,
+        day_of_week: dayOfWeek,
+        lesson_slot: lessonSlot,
+        start_time: startTime,
+        end_time: endTime,
+        jp_count: Number(jpCount) || 1,
+        notes,
+      });
+      setModalOpen(false);
+      setMsg(`Jadwal ${DAY_LABELS[dayOfWeek]} jam ke-${lessonSlot} berhasil disimpan.`);
+      await load();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal menyimpan jadwal.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!confirmDelete || readOnly) return;
+    setSaving(true);
+    try {
+      await deleteLessonSchedule(academicYearId, confirmDelete.id);
+      setConfirmDelete(null);
+      setMsg("Sesi jadwal berhasil dihapus.");
+      await load();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal menghapus jadwal.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleExportExcel() {
+    try {
+      const buf = await buildJadwalExcelBuffer({ school, activeYear, activeClass, items });
+      const fileName = buildJadwalPelajaranExcelFileName({
+        className: activeClass?.name ?? null,
+        academicYear: activeYear,
+      });
+      triggerBlobDownload(new Blob([buf], { type: XLSX_MIME }), fileName);
+      setMsg(`Berhasil mengekspor Jadwal: ${fileName}`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal mengekspor Excel.");
+    }
+  }
+
+  function openPdf() {
+    setPdfSpec({
+      kind: "schedule",
+      title: `Jadwal Pelajaran — Kelas ${activeClass?.name ?? "-"}`,
+      fileName: buildJadwalPelajaranPdfFileName({
+        className: activeClass?.name ?? null,
+        academicYear: activeYear,
+      }),
+      school,
+      activeYear,
+      activeClass,
+      session,
+      items,
+    });
+  }
+
+  if (!academicYearId || !classGroupId) {
+    return (
+      <EmptyStateBanner
+        title="Kelas Aktif Belum Diatur"
+        description="Atur Tahun Ajaran dan Profil Kelas terlebih dahulu untuk menyusun Jadwal Pelajaran."
+        actionLabel="Buka Profil Kelas"
+        targetPage="school"
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  return (
+    <div className="max-w-[1380px] mx-auto space-y-3.5">
+      <PageHeaderCard
+        title="Jadwal Pelajaran Mingguan"
+        subtitle="Kelola jadwal tatap muka per hari dan jam ke-. Siap cetak resmi A4/F4 maupun ekspor Excel."
+        icon={<Clock className="w-5 h-5" />}
+        badges={
+          <span className="px-2 py-0.5 rounded bg-[#CCFBF1] border border-[#2DD4BF] text-[#0F766E] text-[10px] font-bold font-mono">
+            {totalJp} JP / Minggu
+          </span>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              disabled={readOnly}
+              onClick={() => openNew(1, 1)}
+              className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tambah Sesi</span>
+            </button>
+            <ActionDropdown
+              label="Cetak / Excel"
+              items={[
+                {
+                  key: "pdf_jadwal",
+                  label: "Pratinjau & Cetak PDF (A4/F4)",
+                  icon: <Printer className="w-4 h-4" />,
+                  onClick: openPdf,
+                },
+                {
+                  key: "xlsx_jadwal",
+                  label: "Ekspor Excel Jadwal (.xlsx)",
+                  icon: <FileSpreadsheet className="w-4 h-4" />,
+                  onClick: handleExportExcel,
+                },
+              ]}
+            />
+          </>
+        }
+      />
+
+      {isLocked && <LockBanner />}
+      {!schemaStatus.ready && schemaStatus.warningMessage && (
+        <EmptyStateBanner
+          tone="info"
+          title="Menunggu Migrasi Database 027"
+          description={schemaStatus.warningMessage}
+        />
+      )}
+      {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
+      {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
+
+      {loading ? (
+        <div className="bg-white rounded-lg border border-wan-line p-8 text-center text-xs text-wan-slate">
+          Memuat jadwal pelajaran...
+        </div>
+      ) : (
+        <>
+          {/* Desktop Weekly Grid */}
+          <div className="hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto">
+            <table className="w-full text-xs border-collapse min-w-[760px]">
+              <thead className="bg-[#0A0E16] text-white">
+                <tr>
+                  <th className="px-2 py-2.5 text-center w-16">Jam</th>
+                  {DAYS.map((d) => (
+                    <th key={d} className="px-2.5 py-2.5 text-center">
+                      {DAY_LABELS[d]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {slotRows.map((slot) => (
+                  <tr key={slot}>
+                    <td className="px-2 py-3 text-center font-mono font-bold bg-slate-50 border-r border-slate-200">
+                      {slot}
+                    </td>
+                    {DAYS.map((d) => {
+                      const hit = cellMap.get(`${d}-${slot}`);
+                      return (
+                        <td
+                          key={d}
+                          className="px-2 py-2 text-center border-r border-slate-100 align-top"
+                        >
+                          {hit ? (
+                            <button
+                              type="button"
+                              onClick={() => !readOnly && openEdit(hit)}
+                              className="w-full rounded-lg bg-[#CCFBF1] border border-[#2DD4BF] hover:border-[#0F766E] px-2 py-1.5 text-left transition-colors"
+                            >
+                              <div className="font-bold text-[#0A0E16] truncate">
+                                {hit.subject_name || "-"}
+                              </div>
+                              <div className="text-[10px] font-mono text-[#0F766E]">
+                                {hit.start_time || ""}
+                                {hit.end_time ? `–${hit.end_time}` : ""} · {hit.jp_count} JP
+                              </div>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={readOnly}
+                              onClick={() => openNew(d, slot)}
+                              className="w-full h-11 rounded-lg border border-dashed border-slate-200 hover:border-[#0F766E] text-slate-300 hover:text-[#0F766E] text-xs font-semibold transition-colors disabled:hover:border-slate-200"
+                            >
+                              +
+                            </button>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Card View per Hari */}
+          <div className="md:hidden space-y-2.5">
+            {DAYS.map((d) => {
+              const dayItems = items
+                .filter((x) => x.day_of_week === d)
+                .sort((a, b) => a.lesson_slot - b.lesson_slot);
+              return (
+                <div key={d} className="bg-white rounded-lg border border-wan-line overflow-hidden">
+                  <div className="px-3 py-2 bg-[#0A0E16] text-white flex items-center justify-between">
+                    <span className="font-display font-bold text-sm">{DAY_LABELS[d]}</span>
+                    <button
+                      type="button"
+                      disabled={readOnly}
+                      onClick={() => openNew(d, (dayItems[dayItems.length - 1]?.lesson_slot ?? 0) + 1)}
+                      className="text-[11px] font-bold text-[#2DD4BF] disabled:opacity-40"
+                    >
+                      + Tambah
+                    </button>
+                  </div>
+                  <div className="p-2.5 space-y-1.5">
+                    {dayItems.length === 0 ? (
+                      <div className="text-[11px] text-slate-400 text-center py-2">
+                        Belum ada jadwal
+                      </div>
+                    ) : (
+                      dayItems.map((it) => (
+                        <button
+                          key={it.id}
+                          type="button"
+                          onClick={() => !readOnly && openEdit(it)}
+                          className="w-full flex items-center justify-between gap-2 rounded-lg bg-[#F3F5F8] border border-wan-line px-3 py-2 text-left"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-wan-ink truncate">
+                              Jam {it.lesson_slot} · {it.subject_name || "-"}
+                            </div>
+                            <div className="text-[11px] font-mono text-[#0F766E]">
+                              {it.start_time || "-"}–{it.end_time || "-"} ({it.jp_count} JP)
+                            </div>
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      <ModalDialog
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editId ? "Ubah Sesi Jadwal" : "Tambah Sesi Jadwal"}
+      >
+        <div className="space-y-3 text-xs">
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block font-semibold text-wan-ink mb-1">Hari</label>
+              <select
+                value={dayOfWeek}
+                onChange={(e) => setDayOfWeek(Number(e.target.value))}
+                className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white"
+              >
+                {DAYS.map((d) => (
+                  <option key={d} value={d}>
+                    {DAY_LABELS[d]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold text-wan-ink mb-1">Jam Ke-</label>
+              <input
+                type="number"
+                min={1}
+                max={12}
+                value={lessonSlot}
+                onChange={(e) => setLessonSlot(Number(e.target.value) || 1)}
+                className="h-9 w-full rounded-lg border border-wan-line px-2.5 font-mono"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block font-semibold text-wan-ink mb-1">Mata Pelajaran</label>
+            <select
+              value={subjectId}
+              onChange={(e) => setSubjectId(e.target.value)}
+              className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white font-semibold"
+            >
+              {subjects.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <label className="block font-semibold text-wan-ink mb-1">Mulai</label>
+              <input
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+                placeholder="07.30"
+                className="h-9 w-full rounded-lg border border-wan-line px-2 font-mono"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-wan-ink mb-1">Selesai</label>
+              <input
+                value={endTime}
+                onChange={(e) => setEndTime(e.target.value)}
+                placeholder="08.05"
+                className="h-9 w-full rounded-lg border border-wan-line px-2 font-mono"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-wan-ink mb-1">Jml JP</label>
+              <input
+                type="number"
+                min={1}
+                max={8}
+                value={jpCount}
+                onChange={(e) => setJpCount(e.target.value)}
+                className="h-9 w-full rounded-lg border border-wan-line px-2 font-mono"
+              />
+            </div>
+          </div>
+          <div className="pt-3 border-t border-wan-line flex items-center justify-between gap-2">
+            {editId ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const hit = items.find((x) => x.id === editId) ?? null;
+                  setModalOpen(false);
+                  if (hit) setConfirmDelete(hit);
+                }}
+                className="h-9 px-3 rounded-lg border border-rose-300 bg-rose-50 text-rose-800 text-xs font-bold inline-flex items-center gap-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            ) : (
+              <div />
+            )}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="h-9 px-3.5 rounded-lg border border-wan-line bg-white text-xs font-semibold"
+              >
+                Batal
+              </button>
+              <LoadingButton
+                loading={saving}
+                onClick={handleSave}
+                className="h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold"
+              >
+                Simpan Jadwal
+              </LoadingButton>
+            </div>
+          </div>
+        </div>
+      </ModalDialog>
+
+      <ConfirmDialog
+        open={Boolean(confirmDelete)}
+        title="Hapus Sesi Jadwal"
+        message={`Hapus jadwal ${confirmDelete?.subject_name ?? ""} pada ${
+          confirmDelete ? DAY_LABELS[confirmDelete.day_of_week] : ""
+        } jam ke-${confirmDelete?.lesson_slot ?? ""}?`}
+        confirmLabel="Ya, Hapus"
+        tone="danger"
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(null)}
+      />
+
+      <PortalPdfPreviewModal
+        open={Boolean(pdfSpec)}
+        spec={pdfSpec}
+        initialPaperSize="A4"
+        onClose={() => setPdfSpec(null)}
+      />
+    </div>
+  );
+}

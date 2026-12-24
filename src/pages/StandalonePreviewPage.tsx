@@ -2,12 +2,22 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
 import { listAtpItems } from "../api/atpApi";
 import {
+  listLessonSchedules,
+  listStudentAnecdotes,
+  listTeachingJournals,
+} from "../api/fase3Api";
+import {
   getMonthlyAttendanceRecap,
   listAcademicCalendarEvents,
 } from "../api/learningPortalApi";
 import { api, triggerExcelDownload } from "../api/webApi";
 import { A4PreviewCanvas } from "../components/A4DocumentShell";
 import { AtpDocumentBody, ProtaPromesDocumentBody } from "../components/AtpDocumentSheets";
+import {
+  JournalDocumentBody,
+  ScheduleDocumentBody,
+  StudentNotesDocumentBody,
+} from "../components/Fase3DocumentSheets";
 import {
   DocumentPreviewModal,
   type DocumentPreviewState,
@@ -32,11 +42,14 @@ import type {
   ClassRecapRow,
   GradeLevel,
   GradebookData,
+  LessonScheduleItem,
   MonthlyAttendanceStudentRecap,
   School,
   Student,
+  StudentAnecdoteNote,
   StudentReportCard,
   Subject,
+  TeachingJournalItem,
   UserSession,
 } from "../types";
 import {
@@ -50,7 +63,13 @@ import {
   buildAtpExcelFileName,
   buildAtpPdfFileName,
   buildBukuIndukPdfFileName,
+  buildCatatanSiswaExcelFileName,
+  buildCatatanSiswaPdfFileName,
   buildDaftarNilaiPdfFileName,
+  buildJadwalPelajaranExcelFileName,
+  buildJadwalPelajaranPdfFileName,
+  buildJurnalMengajarExcelFileName,
+  buildJurnalMengajarPdfFileName,
   buildKalenderPendidikanExcelFileName,
   buildKalenderPendidikanPdfFileName,
   buildLegerPdfFileName,
@@ -68,6 +87,11 @@ import {
   buildAtpTemplateExcelBuffer,
   buildProtaPromesExcelBuffer,
 } from "../utils/atpExport";
+import {
+  buildCatatanSiswaExcelBuffer,
+  buildJadwalExcelBuffer,
+  buildJurnalExcelBuffer,
+} from "../utils/fase3Export";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
 import { downloadStaticPublicFile, generateA4SheetsPdfBlob, type PaperSize } from "../utils/pdfExport";
 import {
@@ -193,6 +217,42 @@ export type PdfRenderJob =
       session: UserSession;
       subjectName: string;
       items: AtpTpItem[];
+      printDate: string;
+    }
+  | {
+      kind: "schedule";
+      title: string;
+      fileName: string;
+      orientation: "landscape";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      items: LessonScheduleItem[];
+      printDate: string;
+    }
+  | {
+      kind: "teaching_journal";
+      title: string;
+      fileName: string;
+      orientation: "landscape";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      items: TeachingJournalItem[];
+      printDate: string;
+    }
+  | {
+      kind: "student_notes";
+      title: string;
+      fileName: string;
+      orientation: "landscape";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      items: StudentAnecdoteNote[];
       printDate: string;
     };
 
@@ -411,6 +471,63 @@ export function renderPdfJobCanvas(
           />
         </A4PreviewCanvas>
       );
+    case "schedule":
+      return (
+        <A4PreviewCanvas
+          orientation="landscape"
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`Jadwal Pelajaran · ${job.activeClass?.name ?? ""}`}
+        >
+          <ScheduleDocumentBody
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            items={job.items}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
+    case "teaching_journal":
+      return (
+        <A4PreviewCanvas
+          orientation="landscape"
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`Jurnal Mengajar · ${job.activeClass?.name ?? ""}`}
+        >
+          <JournalDocumentBody
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            items={job.items}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
+    case "student_notes":
+      return (
+        <A4PreviewCanvas
+          orientation="landscape"
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`Catatan Siswa · ${job.activeClass?.name ?? ""}`}
+        >
+          <StudentNotesDocumentBody
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            items={job.items}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
   }
 }
 
@@ -431,6 +548,12 @@ const SUBJECT_SCOPED_DOCS = new Set([
   "pdf_promes",
   "pdf_prota",
   "xlsx_prota_promes",
+  "pdf_jadwal_pelajaran",
+  "xlsx_jadwal_pelajaran",
+  "pdf_jurnal_mengajar",
+  "xlsx_jurnal_mengajar",
+  "pdf_catatan_siswa",
+  "xlsx_catatan_siswa",
 ]);
 
 const YEAR_SCOPED_DOCS = new Set([
@@ -457,6 +580,12 @@ const YEAR_SCOPED_DOCS = new Set([
   "pdf_promes",
   "pdf_prota",
   "xlsx_prota_promes",
+  "pdf_jadwal_pelajaran",
+  "xlsx_jadwal_pelajaran",
+  "pdf_jurnal_mengajar",
+  "xlsx_jurnal_mengajar",
+  "pdf_catatan_siswa",
+  "xlsx_catatan_siswa",
 ]);
 
 const MONTH_SCOPED_DOCS = new Set([
@@ -467,6 +596,12 @@ const MONTH_SCOPED_DOCS = new Set([
   "pdf_promes",
   "pdf_prota",
   "xlsx_prota_promes",
+  "pdf_jadwal_pelajaran",
+  "xlsx_jadwal_pelajaran",
+  "pdf_jurnal_mengajar",
+  "xlsx_jurnal_mengajar",
+  "pdf_catatan_siswa",
+  "xlsx_catatan_siswa",
 ]);
 
 const PORTAL_PRINT_DATE_DOCS = new Set([
@@ -475,6 +610,9 @@ const PORTAL_PRINT_DATE_DOCS = new Set([
   "pdf_atp",
   "pdf_promes",
   "pdf_prota",
+  "pdf_jadwal_pelajaran",
+  "pdf_jurnal_mengajar",
+  "pdf_catatan_siswa",
 ]);
 
 export function StandalonePreviewPage({
@@ -1253,6 +1391,123 @@ export function StandalonePreviewPage({
             `Prota & Promes — ${selectedSubject.name}`,
             buildProtaPromesExcelFileName({
               subjectName: selectedSubject.name,
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            buffer
+          );
+          break;
+        }
+        case "pdf_jadwal_pelajaran": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum diatur.");
+          const res = await listLessonSchedules(yearId, activeClass.id);
+          nextPreview = await makePdfPreview({
+            kind: "schedule",
+            title: `Jadwal Pelajaran — Kelas ${activeClass.name}`,
+            fileName: buildJadwalPelajaranPdfFileName({
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: "landscape",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            items: res.items,
+            printDate,
+          });
+          break;
+        }
+        case "xlsx_jadwal_pelajaran": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum diatur.");
+          const res = await listLessonSchedules(yearId, activeClass.id);
+          const buffer = await buildJadwalExcelBuffer({
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            items: res.items,
+          });
+          nextPreview = makeExcelPreview(
+            `Jadwal Pelajaran — Kelas ${activeClass.name}`,
+            buildJadwalPelajaranExcelFileName({
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            buffer
+          );
+          break;
+        }
+        case "pdf_jurnal_mengajar": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum diatur.");
+          const res = await listTeachingJournals(yearId, activeClass.id);
+          nextPreview = await makePdfPreview({
+            kind: "teaching_journal",
+            title: `Jurnal Mengajar Harian — Kelas ${activeClass.name}`,
+            fileName: buildJurnalMengajarPdfFileName({
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: "landscape",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            items: res.items,
+            printDate,
+          });
+          break;
+        }
+        case "xlsx_jurnal_mengajar": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum diatur.");
+          const res = await listTeachingJournals(yearId, activeClass.id);
+          const buffer = await buildJurnalExcelBuffer({
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            items: res.items,
+          });
+          nextPreview = makeExcelPreview(
+            `Jurnal Mengajar Harian — Kelas ${activeClass.name}`,
+            buildJurnalMengajarExcelFileName({
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            buffer
+          );
+          break;
+        }
+        case "pdf_catatan_siswa": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum diatur.");
+          const res = await listStudentAnecdotes(yearId, activeClass.id);
+          nextPreview = await makePdfPreview({
+            kind: "student_notes",
+            title: `Catatan Perkembangan & Anekdot Siswa — Kelas ${activeClass.name}`,
+            fileName: buildCatatanSiswaPdfFileName({
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: "landscape",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            items: res.items,
+            printDate,
+          });
+          break;
+        }
+        case "xlsx_catatan_siswa": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum diatur.");
+          const res = await listStudentAnecdotes(yearId, activeClass.id);
+          const buffer = await buildCatatanSiswaExcelBuffer({
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            items: res.items,
+          });
+          nextPreview = makeExcelPreview(
+            `Catatan Perkembangan & Anekdot Siswa — Kelas ${activeClass.name}`,
+            buildCatatanSiswaExcelFileName({
               className: activeClass.name,
               academicYear: activeYear,
             }),

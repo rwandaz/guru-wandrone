@@ -4,6 +4,9 @@
   | "daily_attendance"
   | "atp"
   | "prota_promes"
+  | "schedule"
+  | "teaching_journal"
+  | "student_notes"
   | "dashboard"
   | "school"
   | "academic_years"
@@ -919,5 +922,119 @@ export interface ProtaPromesSummary {
   inProgressJp: number;
   plannedJp: number;
   monthlyJp: Record<number, number>;
+}
+
+// ============================================================================
+// Portal Pembelajaran Terpadu SD — Fase 3 (Jadwal, Jurnal & Catatan Siswa)
+// ============================================================================
+
+export interface LessonScheduleItem {
+  id: string;
+  school_id: string;
+  academic_year_id: string;
+  class_group_id: string;
+  subject_id: string;
+  subject_name?: string | null;
+  day_of_week: number; // 1=Senin .. 6=Sabtu
+  lesson_slot: number;
+  start_time?: string | null;
+  end_time?: string | null;
+  jp_count: number;
+  notes?: string | null;
+}
+
+export interface LessonScheduleInput {
+  id?: string;
+  academic_year_id: string;
+  class_group_id: string;
+  subject_id: string;
+  day_of_week: number;
+  lesson_slot: number;
+  start_time?: string | null;
+  end_time?: string | null;
+  jp_count: number;
+  notes?: string | null;
+}
+
+export interface JournalAttendanceSnapshot {
+  H: number;
+  S: number;
+  I: number;
+  A: number;
+  T: number;
+}
+
+export interface TeachingJournalItem {
+  id: string;
+  school_id: string;
+  academic_year_id: string;
+  class_group_id: string;
+  subject_id: string;
+  subject_name?: string | null;
+  tp_id?: string | null;
+  tp_code?: string | null;
+  journal_date: string;
+  lesson_hours?: string | null;
+  topic: string;
+  activities_summary?: string | null;
+  learning_media?: string | null;
+  reflection?: string | null;
+  follow_up?: string | null;
+  attendance_snapshot?: JournalAttendanceSnapshot | null;
+  created_at?: string;
+}
+
+export interface TeachingJournalInput {
+  id?: string;
+  academic_year_id: string;
+  class_group_id: string;
+  subject_id: string;
+  tp_id?: string | null;
+  journal_date: string;
+  lesson_hours?: string | null;
+  topic: string;
+  activities_summary?: string | null;
+  learning_media?: string | null;
+  reflection?: string | null;
+  follow_up?: string | null;
+  attendance_snapshot?: JournalAttendanceSnapshot | null;
+}
+
+export type AnecdoteCategory =
+  | "AKADEMIK"
+  | "SIKAP"
+  | "PRESTASI"
+  | "PEMBINAAN"
+  | "KESEHATAN"
+  | "KOMUNIKASI_ORTU";
+
+export type AnecdoteSentiment = "POSITIF" | "NETRAL" | "PERLU_PENDAMPINGAN";
+
+export interface StudentAnecdoteNote {
+  id: string;
+  school_id: string;
+  academic_year_id: string;
+  class_group_id: string;
+  student_enrollment_id: string;
+  student_name?: string | null;
+  attendance_number?: number | null;
+  note_date: string;
+  category: AnecdoteCategory;
+  sentiment: AnecdoteSentiment;
+  content: string;
+  follow_up?: string | null;
+  created_at?: string;
+}
+
+export interface StudentAnecdoteInput {
+  id?: string;
+  academic_year_id: string;
+  class_group_id: string;
+  student_enrollment_id: string;
+  note_date: string;
+  category: AnecdoteCategory;
+  sentiment: AnecdoteSentiment;
+  content: string;
+  follow_up?: string | null;
 }
 

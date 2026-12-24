@@ -255,6 +255,33 @@ export const PAGE_HELP_GUIDES: Record<
       "Gunakan menu 'Cetak / Excel' untuk Pratinjau & Cetak PDF resmi Kemendikdasmen (A4/F4) atau Ekspor Excel.",
     ],
   },
+  schedule: {
+    title: "Panduan Jadwal Pelajaran Mingguan",
+    summary: "Susun jadwal belajar mingguan kelas aktif per hari dan jam pelajaran, lengkap dengan cetak resmi A4/F4 dan ekspor Excel.",
+    steps: [
+      "Klik '+ Tambah Sesi' atau klik langsung kotak hari/jam kosong pada tabel untuk mengisi mata pelajaran dan waktu belajar.",
+      "Di layar ponsel, jadwal ditampilkan per kartu hari agar mudah dibaca dan diedit.",
+      "Gunakan menu 'Cetak / Excel' untuk Pratinjau & Cetak PDF (A4/F4) atau Ekspor Excel.",
+    ],
+  },
+  teaching_journal: {
+    title: "Panduan Jurnal Mengajar Harian",
+    summary: "Dokumentasikan materi, kegiatan, refleksi, dan tindak lanjut setiap pertemuan. Ringkasan presensi harian ditarik otomatis.",
+    steps: [
+      "Pilih tanggal, jam pelajaran, mata pelajaran, serta tautkan TP dari ATP bila relevan.",
+      "Jika Absensi Harian pada tanggal tersebut sudah diisi, snapshot H/S/I/A otomatis tersimpan bersama jurnal.",
+      "Gunakan menu 'Cetak / Excel' untuk Pratinjau & Cetak PDF (A4/F4) maupun Ekspor Excel.",
+    ],
+  },
+  student_notes: {
+    title: "Panduan Catatan Perkembangan & Anekdot Siswa",
+    summary: "Catat sikap, prestasi, pembinaan, atau komunikasi orang tua siswa sepanjang semester sebagai referensi catatan wali kelas di E-Rapor.",
+    steps: [
+      "Pilih peserta didik, kategori, sifat catatan, lalu isi observasi objektif dan tindak lanjutnya.",
+      "Gunakan filter Siswa atau Kategori untuk meninjau riwayat perkembangan dengan cepat.",
+      "Gunakan menu 'Cetak / Excel' untuk Pratinjau & Cetak PDF (A4/F4) atau Ekspor Excel.",
+    ],
+  },
 };
 
 export function HelpGuideModal({

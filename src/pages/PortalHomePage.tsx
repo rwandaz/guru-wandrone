@@ -64,7 +64,6 @@ export function PortalHomePage({
   const [summary, setSummary] = useState<PortalHomeSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [schemaNoticeDismissed, setSchemaNoticeDismissed] = useState(false);
-  const [upcomingNotice, setUpcomingNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,12 +112,6 @@ export function PortalHomePage({
     att && att.recordedCount > 0
       ? `S:${att.S} · I:${att.I} · A:${att.A}${att.T > 0 ? ` · T:${att.T}` : ""}`
       : "Catat hadir, sakit, izin, alpa & telat";
-
-  const showUpcoming = (featureName: string, phase: "Fase 2" | "Fase 3") => {
-    setUpcomingNotice(
-      `Modul "${featureName}" sedang disiapkan untuk ${phase} Portal Pembelajaran Terpadu SD.`
-    );
-  };
 
   const groups: Array<{
     title: string;
@@ -186,15 +179,15 @@ export function PortalHomePage({
           onClick: () => onNavigate("subjects", "portal"),
         },
         {
-          key: "schedule_future",
+          key: "schedule",
           label: "Jadwal Pelajaran",
           icon: Clock,
-          iconBg: "bg-slate-100 text-slate-600",
-          badge: "Segera · Fase 3",
-          badgeClass: "bg-slate-100 text-slate-700 border border-slate-200",
+          iconBg: "bg-slate-100 text-[#0A0E16]",
+          badge: "BARU",
+          badgeClass: "bg-amber-100 text-amber-900",
           stat: "Rencana Mingguan",
-          note: "Tautan ke jurnal mengajar",
-          onClick: () => showUpcoming("Jadwal Pelajaran", "Fase 3"),
+          note: "Senin–Sabtu + cetak A4/F4",
+          onClick: () => onNavigate("schedule", "portal"),
         },
       ],
     },
@@ -253,26 +246,26 @@ export function PortalHomePage({
           onClick: () => onNavigate("daily_attendance", "portal"),
         },
         {
-          key: "journal_future",
+          key: "teaching_journal",
           label: "Jurnal Mengajar",
           icon: NotebookPen,
-          iconBg: "bg-slate-100 text-slate-600",
-          badge: "Segera · Fase 3",
-          badgeClass: "bg-slate-100 text-slate-700 border border-slate-200",
+          iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
+          badge: "BARU",
+          badgeClass: "bg-amber-100 text-amber-900",
           stat: "Agenda Harian Kelas",
-          note: "Rekam pertemuan & progres ATP",
-          onClick: () => showUpcoming("Jurnal Mengajar", "Fase 3"),
+          note: "Tarik absensi & progres ATP",
+          onClick: () => onNavigate("teaching_journal", "portal"),
         },
         {
-          key: "notes_future",
+          key: "student_notes",
           label: "Catatan Siswa",
           icon: MessageSquare,
-          iconBg: "bg-slate-100 text-slate-600",
-          badge: "Segera · Fase 3",
-          badgeClass: "bg-slate-100 text-slate-700 border border-slate-200",
+          iconBg: "bg-[#CCFBF1] text-[#0F766E]",
+          badge: "BARU",
+          badgeClass: "bg-amber-100 text-amber-900",
           stat: "Catatan Anekdot",
           note: "Referensi catatan wali kelas",
-          onClick: () => showUpcoming("Catatan Siswa (Anekdot)", "Fase 3"),
+          onClick: () => onNavigate("student_notes", "portal"),
         },
       ],
     },
@@ -423,14 +416,6 @@ export function PortalHomePage({
             "Skema Portal Fase 1 (migrasi 026) belum diterapkan di database. Halaman berjalan dalam mode baca terbatas."
           }
           onClose={() => setSchemaNoticeDismissed(true)}
-        />
-      )}
-
-      {upcomingNotice && (
-        <AlertBanner
-          tone="success"
-          message={upcomingNotice}
-          onClose={() => setUpcomingNotice(null)}
         />
       )}
 
