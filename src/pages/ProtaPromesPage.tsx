@@ -252,28 +252,30 @@ export function ProtaPromesPage({
 
       {/* Filter & Tab Strip */}
       <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <div className="grid grid-cols-2 sm:flex items-center gap-1.5 whitespace-nowrap w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setTab("promes")}
-            className={`h-9 px-3.5 rounded-lg text-xs font-bold border transition-colors ${
+            className={`h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-bold border transition-colors ${
               tab === "promes"
                 ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
                 : "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]"
             }`}
           >
-            1. Program Semester (Promes)
+            <span className="sm:hidden">Promes</span>
+            <span className="hidden sm:inline">1. Program Semester (Promes)</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("prota")}
-            className={`h-9 px-3.5 rounded-lg text-xs font-bold border transition-colors ${
+            className={`h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-bold border transition-colors ${
               tab === "prota"
                 ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
                 : "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]"
             }`}
           >
-            2. Program Tahunan (Prota)
+            <span className="sm:hidden">Prota</span>
+            <span className="hidden sm:inline">2. Program Tahunan (Prota)</span>
           </button>
         </div>
 

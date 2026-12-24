@@ -162,27 +162,27 @@ const TEACHER_MENU_GROUPS: {
 
 const PAGE_TITLES: Record<PageId, string> = {
   portal_home: "Beranda Manajemen Guru Kelas by WanDrone APP",
-  calendar: "Kalender Pendidikan & Hari Efektif",
-  daily_attendance: "Absensi Harian & Rekap Bulanan",
-  atp: "Alur Tujuan Pembelajaran (ATP)",
-  prota_promes: "Program Tahunan (Prota) & Semester (Promes)",
-  schedule: "Jadwal Pelajaran Mingguan",
-  teaching_journal: "Jurnal Mengajar Harian",
-  student_notes: "Catatan Perkembangan & Anekdot Siswa",
+  calendar: "Kalender Pendidikan",
+  daily_attendance: "Absensi Harian",
+  atp: "ATP (Alur Tujuan)",
+  prota_promes: "Prota & Promes",
+  schedule: "Jadwal Pelajaran",
+  teaching_journal: "Jurnal Mengajar",
+  student_notes: "Catatan Siswa",
   dashboard: "Dashboard Rapor Guru SD",
-  school: "Profil Guru, Sekolah & Kelas Aktif",
+  school: "Profil Guru & Kelas",
   academic_years: "Tahun Ajaran & Kunci Rapor",
   students: "Daftar Peserta Didik Kelas",
-  subjects: "Mata Pelajaran Kurikulum Merdeka SD",
+  subjects: "Mata Pelajaran SD",
   cp_tp: "CP & TP",
   input_nilai: "Input Nilai Intrakurikuler",
-  kokurikuler: "Kokurikuler SD (8 Dimensi Profil Lulusan)",
+  kokurikuler: "Kokurikuler SD",
   ekstrakurikuler: "Nilai Ekstrakurikuler",
   kehadiran: "Kehadiran & Catatan Wali Kelas",
   rapor_semester: "Rapor Akhir Semester",
   rekap_nilai: "Rekapitulasi & Peringkat Nilai Kelas",
   buku_induk: "Buku Induk Peserta Didik",
-  pusat_download: "Pusat Download Dokumen (Excel & PDF)",
+  pusat_download: "Pusat Download",
   erapor_live_sync: "Sinkronisasi Live E-Raport Dapodik (2-Tab)",
   erapor_export: "E-Raport Dapodik (Export Manual)",
   account_settings: "Pengaturan Akun",
@@ -533,8 +533,8 @@ export function Layout({
                 )}
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2 min-w-0">
-                    <h2 className="font-display font-bold text-sm sm:text-base text-wan-ink leading-tight truncate">
+                  <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                    <h2 className="font-display font-bold text-sm sm:text-base text-wan-ink leading-tight">
                       {activePage === "portal_home"
                         ? "Manajemen Guru Kelas"
                         : PAGE_TITLES[activePage]}

@@ -2624,14 +2624,14 @@ export function SubjectsPage({
           </>
         }
         actions={
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             {availableTemplates.length > 0 && (
               <ActionButton
                 variant="soft"
                 disabled={isLocked}
                 icon={<Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />}
                 onClick={() => setTemplateModalOpen(true)}
-                className="flex-1 sm:flex-none"
+                className="flex-1 sm:flex-none whitespace-nowrap"
               >
                 Template ({availableTemplates.length})
               </ActionButton>
@@ -2641,7 +2641,7 @@ export function SubjectsPage({
               disabled={isLocked}
               icon={<Plus className="w-3.5 h-3.5" />}
               onClick={openCreateSubjectModal}
-              className="flex-1 sm:flex-none"
+              className="flex-1 sm:flex-none whitespace-nowrap"
             >
               Tambah Mapel
             </ActionButton>
@@ -2649,7 +2649,7 @@ export function SubjectsPage({
               <ActionButton
                 variant="dark"
                 onClick={() => onNavigate("cp_tp")}
-                className="flex-1 sm:flex-none"
+                className="w-full sm:w-auto whitespace-nowrap"
               >
                 Susun CP &amp; TP →
               </ActionButton>

@@ -474,7 +474,7 @@ export function PortalHomePage({
                             {tile.stat}
                           </div>
                         )}
-                        <div className="text-[11px] leading-snug line-clamp-1 text-slate-500">
+                        <div className="text-[11px] leading-snug line-clamp-2 text-slate-500">
                           {tile.note}
                         </div>
                       </div>

@@ -631,12 +631,12 @@ export function DailyAttendancePage({
       )}
 
       {/* 3 Tab Navigation */}
-      <div className="flex gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5">
+      <div className="grid grid-cols-3 sm:flex gap-1.5 whitespace-nowrap pb-0.5">
         {(
           [
-            { id: "input", label: "1. Input Harian" },
-            { id: "recap", label: "2. Rekap Bulanan" },
-            { id: "sync", label: "3. Sinkron ke E-Rapor" },
+            { id: "input", label: "1. Input Harian", shortLabel: "Input" },
+            { id: "recap", label: "2. Rekap Bulanan", shortLabel: "Rekap" },
+            { id: "sync", label: "3. Sinkron ke E-Rapor", shortLabel: "Sync Rapor" },
           ] as const
         ).map((tab) => {
           const active = activeTab === tab.id;
@@ -645,13 +645,14 @@ export function DailyAttendancePage({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`h-10 sm:h-9 px-3.5 rounded-lg text-xs font-bold border transition-colors shrink-0 ${
+              className={`h-10 sm:h-9 px-2 sm:px-3.5 rounded-lg text-[11.5px] sm:text-xs font-bold border transition-colors shrink-0 text-center ${
                 active
                   ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF] shadow-sm"
                   : "bg-white border-wan-line text-wan-slate hover:text-wan-ink hover:bg-slate-50"
               }`}
             >
-              {tab.label}
+              <span className="sm:hidden">{tab.shortLabel}</span>
+              <span className="hidden sm:inline">{tab.label}</span>
             </button>
           );
         })}
