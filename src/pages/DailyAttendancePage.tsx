@@ -56,6 +56,7 @@ import {
 import { triggerBlobDownload } from "../utils/eraporZipExport";
 import type { PaperSize } from "../utils/pdfExport";
 import { buildRekapAbsensiBulananExcelBuffer } from "../utils/portalExport";
+import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 
 interface DailyAttendancePageProps {
   session: UserSession;
@@ -116,6 +117,7 @@ export function DailyAttendancePage({
   onDirtyChange,
 }: DailyAttendancePageProps) {
   const isLocked = Boolean(activeYear?.is_final_locked);
+  const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
   const yearId = activeYear?.id ?? "";
   const classId = activeClass?.id ?? "";
 
@@ -326,8 +328,8 @@ export function DailyAttendancePage({
   }, [activeTab, loadSyncDiff]);
 
   const dateStatus = useMemo(
-    () => resolveCalendarDateStatus(selectedDate, calendarEvents, 5),
-    [selectedDate, calendarEvents]
+    () => resolveCalendarDateStatus(selectedDate, calendarEvents, schoolDaysPerWeek),
+    [selectedDate, calendarEvents, schoolDaysPerWeek]
   );
 
   const dailySummary = useMemo(() => {
@@ -444,6 +446,7 @@ export function DailyAttendancePage({
         month: recapMonth,
         rows: recapRows,
         calendarEvents,
+        schoolDaysPerWeek,
       });
       const fileName = buildRekapAbsensiBulananExcelFileName({
         className: activeClass.name,
@@ -477,8 +480,9 @@ export function DailyAttendancePage({
       month: recapMonth,
       rows: recapRows,
       calendarEvents,
+      schoolDaysPerWeek,
     };
-  }, [activeClass, activeYear, school, session, recapYear, recapMonth, monthLabel, recapRows, calendarEvents]);
+  }, [activeClass, activeYear, school, session, recapYear, recapMonth, monthLabel, recapRows, calendarEvents, schoolDaysPerWeek]);
 
   const canApplySync =
     !isLocked &&
@@ -977,7 +981,7 @@ export function DailyAttendancePage({
                           2,
                           "0"
                         )}-${String(day).padStart(2, "0")}`;
-                        const st = resolveCalendarDateStatus(iso, calendarEvents, 5);
+                        const st = resolveCalendarDateStatus(iso, calendarEvents, schoolDaysPerWeek);
                         return (
                           <th
                             key={day}
@@ -1017,7 +1021,7 @@ export function DailyAttendancePage({
                             2,
                             "0"
                           )}-${String(day).padStart(2, "0")}`;
-                          const st = resolveCalendarDateStatus(iso, calendarEvents, 5);
+                          const st = resolveCalendarDateStatus(iso, calendarEvents, schoolDaysPerWeek);
 
                           const cellBg =
                             val === "S"

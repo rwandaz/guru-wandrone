@@ -518,7 +518,7 @@ export function PusatDownloadPage({
         group: "kelas",
         title: "Jadwal Pelajaran Mingguan",
         description:
-          "Dokumen resmi A4/F4 Landscape berisi matriks jadwal Senin–Sabtu lengkap dengan pengesahan Kepala Sekolah & Wali Kelas.",
+          "Dokumen resmi A4/F4 Landscape berisi matriks jadwal sesuai pola 5 atau 6 hari sekolah lengkap dengan pengesahan Kepala Sekolah & Wali Kelas.",
         format: "PDF",
         fileName: buildJadwalPelajaranPdfFileName({ className, academicYear: activeYear }),
         disabled: !hasClass,
@@ -529,7 +529,7 @@ export function PusatDownloadPage({
         id: "xlsx_jadwal_pelajaran",
         group: "kelas",
         title: "Jadwal Pelajaran Mingguan",
-        description: "Workbook Excel jadwal pelajaran Senin–Sabtu siap edit & cetak.",
+        description: "Workbook Excel jadwal pelajaran sesuai pola 5 atau 6 hari sekolah siap edit & cetak.",
         format: "XLSX",
         fileName: buildJadwalPelajaranExcelFileName({ className, academicYear: activeYear }),
         disabled: !hasClass,

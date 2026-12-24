@@ -28,6 +28,7 @@ import { ActionLoadingBar } from "../components/LoadingScreen";
 import { LockBanner } from "../components/LockBanner";
 import { ModalDialog } from "../components/ModalDialog";
 import { PageHeaderCard } from "../components/PageHeaderCard";
+import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 import {
   PortalPdfPreviewModal,
   type PortalPdfDocumentSpec,
@@ -100,7 +101,7 @@ export function CalendarSettingsPage({
   });
   const [loading, setLoading] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
-  const [schoolDaysPerWeek, setSchoolDaysPerWeek] = useState<5 | 6>(5);
+  const [schoolDaysPerWeek, setSchoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"ALL" | CalendarEventType>("ALL");
 

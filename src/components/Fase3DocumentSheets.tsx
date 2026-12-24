@@ -13,6 +13,7 @@ import {
   DAY_LABELS,
 } from "../api/fase3Api";
 import { formatDateId } from "../utils/dateFormat";
+import { getActiveDaysArray } from "../utils/schoolWeekPreference";
 import { resolveSchoolReportPlace, toTitleCase } from "../utils/textFormat";
 import { DocumentSchoolKop } from "./A4DocumentShell";
 
@@ -87,6 +88,7 @@ export function ScheduleDocumentBody({
   activeClass,
   session,
   items,
+  schoolDaysPerWeek = 5,
   printDate,
 }: {
   school: School | null;
@@ -94,9 +96,10 @@ export function ScheduleDocumentBody({
   activeClass?: ClassGroup | null;
   session?: Pick<UserSession, "full_name" | "nip"> | null;
   items: LessonScheduleItem[];
+  schoolDaysPerWeek?: 5 | 6;
   printDate?: string | Date | null;
 }) {
-  const days = [1, 2, 3, 4, 5, 6];
+  const days = getActiveDaysArray(schoolDaysPerWeek);
   const slots = Array.from(new Set(items.map((x) => x.lesson_slot))).sort((a, b) => a - b);
   const slotList = slots.length > 0 ? slots : [1, 2, 3, 4, 5, 6];
   const map = new Map<string, LessonScheduleItem>();

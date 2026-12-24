@@ -33,6 +33,7 @@ import type {
   UserSession,
 } from "../types";
 import { hasFeatureAccess } from "../utils/featureFlags";
+import { formatSchoolDaysRangeLabel, useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 
 interface PortalHomePageProps {
   session: UserSession;
@@ -65,6 +66,7 @@ export function PortalHomePage({
   const [summary, setSummary] = useState<PortalHomeSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [schemaNoticeDismissed, setSchemaNoticeDismissed] = useState(false);
+  const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
 
   useEffect(() => {
     let cancelled = false;
@@ -183,7 +185,7 @@ export function PortalHomePage({
           icon: Clock,
           iconBg: "bg-slate-100 text-[#0A0E16]",
           stat: "Rencana Mingguan",
-          note: "Senin–Sabtu + cetak A4/F4",
+          note: `${formatSchoolDaysRangeLabel(schoolDaysPerWeek)} + cetak A4/F4`,
           onClick: () => onNavigate("schedule", "portal"),
         },
       ],

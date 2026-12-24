@@ -41,10 +41,14 @@ import {
 } from "../utils/downloadFilename";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
 import { buildJadwalExcelBuffer } from "../utils/fase3Export";
+import {
+  formatSchoolDaysRangeLabel,
+  getActiveDaysArray,
+  useSchoolDaysPerWeek,
+} from "../utils/schoolWeekPreference";
 
 const XLSX_MIME =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const DAYS = [1, 2, 3, 4, 5, 6];
 
 export function SchedulePage({
   session,
@@ -62,6 +66,8 @@ export function SchedulePage({
   const academicYearId = activeYear?.id ?? "";
   const classGroupId = activeClass?.id ?? "";
   const isLocked = Boolean(activeYear?.is_final_locked);
+  const [schoolDaysPerWeek, setSchoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
+  const activeDays = useMemo(() => getActiveDaysArray(schoolDaysPerWeek), [schoolDaysPerWeek]);
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [items, setItems] = useState<LessonScheduleItem[]>([]);
@@ -209,7 +215,13 @@ export function SchedulePage({
 
   async function handleExportExcel() {
     try {
-      const buf = await buildJadwalExcelBuffer({ school, activeYear, activeClass, items });
+      const buf = await buildJadwalExcelBuffer({
+        school,
+        activeYear,
+        activeClass,
+        items,
+        schoolDaysPerWeek,
+      });
       const fileName = buildJadwalPelajaranExcelFileName({
         className: activeClass?.name ?? null,
         academicYear: activeYear,
@@ -234,6 +246,7 @@ export function SchedulePage({
       activeClass,
       session,
       items,
+      schoolDaysPerWeek,
     });
   }
 
@@ -303,6 +316,35 @@ export function SchedulePage({
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
       {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
 
+      <div className="bg-white rounded-lg border border-wan-line px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="text-xs text-wan-slate">
+          Pola hari sekolah aktif:{" "}
+          <strong className="text-wan-ink">
+            {schoolDaysPerWeek} Hari ({formatSchoolDaysRangeLabel(schoolDaysPerWeek)})
+          </strong>{" "}
+          — tersinkron otomatis dengan Kalender Pendidikan, Absensi Harian, &amp; ATP.
+        </div>
+        <div className="inline-flex rounded-lg border border-wan-line bg-wan-mist p-1 gap-1 self-start sm:self-auto shrink-0">
+          {([5, 6] as const).map((days) => {
+            const active = schoolDaysPerWeek === days;
+            return (
+              <button
+                key={days}
+                type="button"
+                onClick={() => setSchoolDaysPerWeek(days)}
+                className={`h-8 px-3 rounded-md text-xs font-bold transition-colors whitespace-nowrap ${
+                  active
+                    ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                    : "text-wan-slate hover:text-wan-ink"
+                }`}
+              >
+                {days === 5 ? "5 Hari (Sen–Jum)" : "6 Hari (Sen–Sab)"}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {loading ? (
         <div className="bg-white rounded-lg border border-wan-line p-8 text-center text-xs text-wan-slate">
           Memuat jadwal pelajaran...
@@ -315,7 +357,7 @@ export function SchedulePage({
               <thead className="bg-[#0A0E16] text-white">
                 <tr>
                   <th className="px-2 py-2.5 text-center w-16">Jam</th>
-                  {DAYS.map((d) => (
+                  {activeDays.map((d) => (
                     <th key={d} className="px-2.5 py-2.5 text-center">
                       {DAY_LABELS[d]}
                     </th>
@@ -328,7 +370,7 @@ export function SchedulePage({
                     <td className="px-2 py-3 text-center font-mono font-bold bg-slate-50 border-r border-slate-200">
                       {slot}
                     </td>
-                    {DAYS.map((d) => {
+                    {activeDays.map((d) => {
                       const hit = cellMap.get(`${d}-${slot}`);
                       return (
                         <td
@@ -370,7 +412,7 @@ export function SchedulePage({
 
           {/* Mobile Card View per Hari */}
           <div className="md:hidden space-y-2.5">
-            {DAYS.map((d) => {
+            {activeDays.map((d) => {
               const dayItems = items
                 .filter((x) => x.day_of_week === d)
                 .sort((a, b) => a.lesson_slot - b.lesson_slot);
@@ -433,7 +475,7 @@ export function SchedulePage({
                 onChange={(e) => setDayOfWeek(Number(e.target.value))}
                 className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white"
               >
-                {DAYS.map((d) => (
+                {activeDays.map((d) => (
                   <option key={d} value={d}>
                     {DAY_LABELS[d]}
                   </option>

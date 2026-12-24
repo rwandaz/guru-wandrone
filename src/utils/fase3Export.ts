@@ -12,6 +12,7 @@ import {
   ANECDOTE_SENTIMENT_LABELS,
   DAY_LABELS,
 } from "../api/fase3Api";
+import { getActiveDaysArray } from "./schoolWeekPreference";
 
 const DARK_INK = "FF0A0E16";
 const LIGHT_MIST = "FFF3F5F8";
@@ -51,15 +52,16 @@ export async function buildJadwalExcelBuffer(params: {
   activeYear?: AcademicYear | null;
   activeClass?: ClassGroup | null;
   items: LessonScheduleItem[];
+  schoolDaysPerWeek?: 5 | 6;
 }): Promise<ArrayBuffer> {
-  const { school, activeYear, activeClass, items } = params;
+  const { school, activeYear, activeClass, items, schoolDaysPerWeek = 5 } = params;
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Guru WanDrone";
+  wb.creator = "Manajemen Guru Kelas by WanDrone APP";
   const ws = wb.addWorksheet("Jadwal_Pelajaran", {
     pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1 },
   });
 
-  const days = [1, 2, 3, 4, 5, 6];
+  const days = getActiveDaysArray(schoolDaysPerWeek);
   const slots = Array.from(new Set(items.map((x) => x.lesson_slot))).sort((a, b) => a - b);
   const slotList = slots.length > 0 ? slots : [1, 2, 3, 4, 5, 6];
 

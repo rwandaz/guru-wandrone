@@ -92,6 +92,7 @@ export type PortalPdfDocumentSpec =
       activeClass?: ClassGroup | null;
       session?: Pick<UserSession, "full_name" | "nip"> | null;
       items: LessonScheduleItem[];
+      schoolDaysPerWeek?: 5 | 6;
     }
   | {
       kind: "teaching_journal";
@@ -323,6 +324,7 @@ export function PortalPdfPreviewModal({
           activeClass={currentSpec.activeClass}
           session={currentSpec.session}
           items={currentSpec.items}
+          schoolDaysPerWeek={currentSpec.schoolDaysPerWeek}
           printDate={currentPrintDate}
         />
       );

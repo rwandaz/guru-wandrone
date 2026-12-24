@@ -11,6 +11,7 @@ import type {
 } from "../types";
 import { generateAtpPlan, type AtpGenerateMode } from "../utils/atpGenerator";
 import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
+import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 import { LoadingButton } from "./LoadingButton";
 import { ModalDialog } from "./ModalDialog";
 
@@ -47,6 +48,7 @@ export function AtpAutoGenerateModal({
 
   const [mode, setMode] = useState<AtpGenerateMode>("fill_empty");
   const [weeklyJpText, setWeeklyJpText] = useState("");
+  const [schoolDaysPerWeek] = useSchoolDaysPerWeek(activeClass?.school_id);
 
   const customWeeklyJp = weeklyJpText.trim() ? Number(weeklyJpText) : recommended.jpPerWeek;
 
@@ -58,10 +60,11 @@ export function AtpAutoGenerateModal({
         activeYear,
         activeClass,
         calendarEvents,
+        schoolDaysPerWeek,
         mode,
         customWeeklyJp: Number.isFinite(customWeeklyJp) && customWeeklyJp > 0 ? customWeeklyJp : recommended.jpPerWeek,
       }),
-    [items, subject, activeYear, activeClass, calendarEvents, mode, customWeeklyJp, recommended.jpPerWeek]
+    [items, subject, activeYear, activeClass, calendarEvents, schoolDaysPerWeek, mode, customWeeklyJp, recommended.jpPerWeek]
   );
 
   if (!open) return null;
