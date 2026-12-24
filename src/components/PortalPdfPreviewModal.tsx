@@ -16,7 +16,13 @@ import { getTodayIsoLocal, parseIsoDateParts } from "../utils/academicCalendar";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
 import { generateA4SheetsPdfBlob, type PaperSize } from "../utils/pdfExport";
 import { A4PreviewCanvas } from "./A4DocumentShell";
-import { AtpDocumentBody, ProtaPromesDocumentBody } from "./AtpDocumentSheets";
+import {
+  AtpDocumentBody,
+  AtpRubricAppendixBody,
+  ProtaPromesDocumentBody,
+  splitAtpItemsIntoPages,
+} from "./AtpDocumentSheets";
+import { extractUniqueCpSummaries } from "../utils/atpRubric";
 import { DocumentPreviewModal, type DocumentPreviewState } from "./DocumentPreviewModal";
 import {
   JournalDocumentBody,
@@ -159,6 +165,89 @@ export function PortalPdfPreviewModal({
       ? "landscape"
       : "portrait";
 
+  function renderSheets(
+    currentSpec: PortalPdfDocumentSpec,
+    currentPrintDate: string,
+    forceScaleOne: boolean
+  ) {
+    if (currentSpec.kind === "atp") {
+      const hasCpBox = extractUniqueCpSummaries(currentSpec.items).length > 0;
+      const { mainPages, rubricPages } = splitAtpItemsIntoPages(currentSpec.items, { hasCpBox });
+      const totalPages = mainPages.length + rubricPages.length;
+
+      return (
+        <div className="space-y-4">
+          {mainPages.map((chunk, idx) => {
+            const pageNum = idx + 1;
+            return (
+              <A4PreviewCanvas
+                key={`atp-main-${idx}`}
+                orientation={orientation}
+                portraitMargin="1cm"
+                forceScaleOne={forceScaleOne}
+                paperSize={paperSize}
+                onPaperSizeChange={forceScaleOne ? undefined : setPaperSize}
+                label={`${currentSpec.title} (Hal. ${pageNum}/${totalPages})`}
+              >
+                <AtpDocumentBody
+                  school={currentSpec.school}
+                  activeYear={currentSpec.activeYear}
+                  activeClass={currentSpec.activeClass}
+                  session={currentSpec.session}
+                  subjectName={currentSpec.subjectName}
+                  items={chunk.items}
+                  allItems={currentSpec.items}
+                  startOrderIndex={chunk.startIndex}
+                  isFirstPage={chunk.isFirstPage}
+                  isLastPage={chunk.isLastPage}
+                  pageLabel={`Hal. ${pageNum}/${totalPages}`}
+                  printDate={currentPrintDate}
+                />
+              </A4PreviewCanvas>
+            );
+          })}
+          {rubricPages.map((chunk, idx) => {
+            const pageNum = mainPages.length + idx + 1;
+            return (
+              <A4PreviewCanvas
+                key={`atp-rubric-${idx}`}
+                orientation={orientation}
+                portraitMargin="1cm"
+                forceScaleOne={forceScaleOne}
+                paperSize={paperSize}
+                onPaperSizeChange={forceScaleOne ? undefined : setPaperSize}
+                label={`Lampiran Rubrik KKTP · ${currentSpec.subjectName} (Hal. ${pageNum}/${totalPages})`}
+              >
+                <AtpRubricAppendixBody
+                  school={currentSpec.school}
+                  activeYear={currentSpec.activeYear}
+                  activeClass={currentSpec.activeClass}
+                  subjectName={currentSpec.subjectName}
+                  items={chunk.items}
+                  showIntervals={chunk.isFirstPage}
+                  pageLabel={`Hal. ${pageNum}/${totalPages}`}
+                />
+              </A4PreviewCanvas>
+            );
+          })}
+        </div>
+      );
+    }
+
+    return (
+      <A4PreviewCanvas
+        orientation={orientation}
+        portraitMargin="1cm"
+        forceScaleOne={forceScaleOne}
+        paperSize={paperSize}
+        onPaperSizeChange={forceScaleOne ? undefined : setPaperSize}
+        label={currentSpec.title}
+      >
+        {renderBody(currentSpec, currentPrintDate)}
+      </A4PreviewCanvas>
+    );
+  }
+
   function renderBody(currentSpec: PortalPdfDocumentSpec, currentPrintDate: string) {
     if (currentSpec.kind === "calendar") {
       return (
@@ -288,18 +377,7 @@ export function PortalPdfPreviewModal({
       })
         .then(({ fileName, blob, pageCount }) => {
           if (cancelled || seq !== genSeqRef.current) return;
-          const fallbackA4Content = (
-            <A4PreviewCanvas
-              orientation={orientation}
-              portraitMargin="1cm"
-              forceScaleOne={false}
-              paperSize={paperSize}
-              onPaperSizeChange={setPaperSize}
-              label={spec.title}
-            >
-              {renderBody(spec, printDate)}
-            </A4PreviewCanvas>
-          );
+          const fallbackA4Content = renderSheets(spec, printDate, false);
 
           setPreviewState({
             kind: "generated_pdf",
@@ -397,14 +475,7 @@ export function PortalPdfPreviewModal({
         aria-hidden="true"
         className="no-print fixed -left-[16000px] top-0 w-[1350px] pointer-events-none select-none bg-white z-[-1]"
       >
-        <A4PreviewCanvas
-          orientation={orientation}
-          portraitMargin="1cm"
-          forceScaleOne={true}
-          paperSize={paperSize}
-        >
-          {renderBody(spec, printDate)}
-        </A4PreviewCanvas>
+        {renderSheets(spec, printDate, true)}
       </div>
     </>
   );

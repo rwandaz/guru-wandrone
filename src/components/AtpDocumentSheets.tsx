@@ -27,7 +27,76 @@ export interface AtpDocumentBodyProps {
   session?: Pick<UserSession, "full_name" | "nip"> | null;
   subjectName: string;
   items: AtpTpItem[];
+  allItems?: AtpTpItem[];
+  startOrderIndex?: number;
+  isFirstPage?: boolean;
+  isLastPage?: boolean;
+  pageLabel?: string;
   printDate?: string | Date | null;
+}
+
+export interface AtpRubricAppendixBodyProps {
+  school: School | null;
+  activeYear?: AcademicYear | null;
+  activeClass?: ClassGroup | null;
+  subjectName: string;
+  items: AtpTpItem[];
+  showIntervals?: boolean;
+  pageLabel?: string;
+}
+
+export interface AtpPdfPageChunk {
+  items: AtpTpItem[];
+  startIndex: number;
+  isFirstPage: boolean;
+  isLastPage: boolean;
+}
+
+export function splitAtpItemsIntoPages(
+  items: AtpTpItem[],
+  opts?: {
+    hasCpBox?: boolean;
+    firstMainLimit?: number;
+    nextMainLimit?: number;
+    firstRubricLimit?: number;
+    nextRubricLimit?: number;
+  }
+): {
+  mainPages: AtpPdfPageChunk[];
+  rubricPages: AtpPdfPageChunk[];
+} {
+  const firstMainLimit = opts?.firstMainLimit ?? (opts?.hasCpBox ? 6 : 8);
+  const nextMainLimit = opts?.nextMainLimit ?? 10;
+  const firstRubricLimit = opts?.firstRubricLimit ?? 6;
+  const nextRubricLimit = opts?.nextRubricLimit ?? 8;
+
+  const chunkList = (
+    list: AtpTpItem[],
+    firstLimit: number,
+    nextLimit: number
+  ): AtpPdfPageChunk[] => {
+    if (list.length === 0) {
+      return [{ items: [], startIndex: 0, isFirstPage: true, isLastPage: true }];
+    }
+    const raw: { items: AtpTpItem[]; startIndex: number }[] = [];
+    let cursor = 0;
+    while (cursor < list.length) {
+      const limit = raw.length === 0 ? firstLimit : nextLimit;
+      raw.push({ items: list.slice(cursor, cursor + limit), startIndex: cursor });
+      cursor += limit;
+    }
+    return raw.map((c, idx) => ({
+      items: c.items,
+      startIndex: c.startIndex,
+      isFirstPage: idx === 0,
+      isLastPage: idx === raw.length - 1,
+    }));
+  };
+
+  return {
+    mainPages: chunkList(items, firstMainLimit, nextMainLimit),
+    rubricPages: items.length > 0 ? chunkList(items, firstRubricLimit, nextRubricLimit) : [],
+  };
 }
 
 export interface ProtaPromesDocumentBodyProps {
@@ -114,41 +183,66 @@ export function AtpDocumentBody({
   session,
   subjectName,
   items,
+  allItems,
+  startOrderIndex = 0,
+  isFirstPage = true,
+  isLastPage = true,
+  pageLabel,
   printDate,
 }: AtpDocumentBodyProps) {
-  const summary = computeProtaPromesSummary(items);
-  const cpSummaries = extractUniqueCpSummaries(items);
+  const fullItems = allItems ?? items;
+  const summary = computeProtaPromesSummary(fullItems);
+  const cpSummaries = isFirstPage ? extractUniqueCpSummaries(fullItems) : [];
 
   return (
-    <div className="text-slate-900 font-sans space-y-3 text-[9px] leading-snug">
-      <DocumentSchoolKop
-        school={school}
-        documentTitle="ALUR TUJUAN PEMBELAJARAN (ATP)"
-        documentSubtitle={`Mata Pelajaran: ${subjectName} · ${formatSemesterLabel(activeYear)}`}
-      />
+    <div className="text-slate-900 font-sans space-y-2.5 text-[9px] leading-snug">
+      {isFirstPage ? (
+        <DocumentSchoolKop
+          school={school}
+          documentTitle="ALUR TUJUAN PEMBELAJARAN (ATP)"
+          documentSubtitle={`Mata Pelajaran: ${subjectName} · ${formatSemesterLabel(activeYear)}`}
+        />
+      ) : (
+        <div className="border-b-2 border-slate-800 pb-1 flex items-baseline justify-between gap-2">
+          <div>
+            <div className="font-bold text-[10px] uppercase tracking-wide text-slate-900">
+              Lanjutan Alur Tujuan Pembelajaran (ATP) — {subjectName}
+            </div>
+            <div className="text-[7.8px] text-slate-600">
+              {school?.name || "-"} · {activeClass ? `Kelas ${activeClass.name}` : "-"} ·{" "}
+              {formatSemesterLabel(activeYear)}
+            </div>
+          </div>
+          {pageLabel && (
+            <span className="text-[7.5px] font-mono text-slate-500 shrink-0">{pageLabel}</span>
+          )}
+        </div>
+      )}
 
       {/* Metadata administrasi */}
-      <div className="grid grid-cols-2 gap-x-6 gap-y-0.5 border border-slate-400 bg-slate-50 px-2.5 py-1.5 text-[8.5px]">
-        <div>
-          <span className="font-semibold">Satuan Pendidikan:</span> {school?.name || "-"}
+      {isFirstPage && (
+        <div className="grid grid-cols-2 gap-x-6 gap-y-0.5 border border-slate-400 bg-slate-50 px-2.5 py-1.5 text-[8.5px]">
+          <div>
+            <span className="font-semibold">Satuan Pendidikan:</span> {school?.name || "-"}
+          </div>
+          <div>
+            <span className="font-semibold">Kelas / Fase:</span>{" "}
+            {activeClass
+              ? `${activeClass.name}${activeClass.phase_code ? ` · Fase ${activeClass.phase_code}` : ""}`
+              : "-"}
+          </div>
+          <div>
+            <span className="font-semibold">Mata Pelajaran:</span> {subjectName}
+          </div>
+          <div>
+            <span className="font-semibold">Total Alokasi Waktu:</span> {summary.totalJp} JP (
+            {summary.totalTp} TP)
+          </div>
         </div>
-        <div>
-          <span className="font-semibold">Kelas / Fase:</span>{" "}
-          {activeClass
-            ? `${activeClass.name}${activeClass.phase_code ? ` · Fase ${activeClass.phase_code}` : ""}`
-            : "-"}
-        </div>
-        <div>
-          <span className="font-semibold">Mata Pelajaran:</span> {subjectName}
-        </div>
-        <div>
-          <span className="font-semibold">Total Alokasi Waktu:</span> {summary.totalJp} JP (
-          {summary.totalTp} TP)
-        </div>
-      </div>
+      )}
 
       {/* Acuan Teks Capaian Pembelajaran (CP) */}
-      {cpSummaries.length > 0 && (
+      {isFirstPage && cpSummaries.length > 0 && (
         <div className="print-avoid-break border border-slate-500 bg-slate-50/70 px-2.5 py-1.5 space-y-1 text-[7.9px]">
           <div className="font-bold uppercase tracking-wide text-slate-800 border-b border-slate-300 pb-0.5">
             Acuan Capaian Pembelajaran (CP)
@@ -192,7 +286,7 @@ export function AtpDocumentBody({
             items.map((item, idx) => (
               <tr key={item.id} className="print-avoid-break">
                 <td className="border border-slate-700 px-1 py-1 text-center font-mono">
-                  {item.atp_order || idx + 1}
+                  {item.atp_order || startOrderIndex + idx + 1}
                 </td>
                 <td className="border border-slate-700 px-1 py-1 text-center font-mono font-semibold">
                   {item.tp_code}
@@ -230,119 +324,147 @@ export function AtpDocumentBody({
               </tr>
             ))
           )}
-          <tr className="bg-slate-100 font-bold">
-            <td colSpan={4} className="border border-slate-700 px-1.5 py-1 text-right">
-              TOTAL ALOKASI JP
-            </td>
-            <td className="border border-slate-700 px-1 py-1 text-center font-mono">
-              {summary.totalJp}
-            </td>
-            <td colSpan={3} className="border border-slate-700 px-1.5 py-1 text-[8px]">
-              Selesai: {summary.completedJp} JP · Berjalan: {summary.inProgressJp} JP · Terjadwal:{" "}
-              {summary.plannedJp} JP
-            </td>
-          </tr>
+          {isLastPage && (
+            <tr className="bg-slate-100 font-bold">
+              <td colSpan={4} className="border border-slate-700 px-1.5 py-1 text-right">
+                TOTAL ALOKASI JP
+              </td>
+              <td className="border border-slate-700 px-1 py-1 text-center font-mono">
+                {summary.totalJp}
+              </td>
+              <td colSpan={3} className="border border-slate-700 px-1.5 py-1 text-[8px]">
+                Selesai: {summary.completedJp} JP · Berjalan: {summary.inProgressJp} JP · Terjadwal:{" "}
+                {summary.plannedJp} JP
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
 
-      <OfficialSignatures
-        school={school}
-        activeClass={activeClass}
-        session={session}
-        printDate={printDate}
-        activeYear={activeYear}
-      />
-
-      {/* Lampiran Resmi: Rubrik KKTP 4 Tingkat, Interval Nilai & Dimensi Profil Lulusan */}
-      {items.length > 0 && (
-        <div
-          className="pt-4 space-y-2.5 border-t border-dashed border-slate-400"
-          style={{ pageBreakBefore: "always", breakBefore: "page" }}
-        >
-          <div className="border-b-2 border-slate-800 pb-1">
-            <div className="font-bold text-[10px] uppercase tracking-wide text-slate-900">
-              Lampiran — Rubrik KKTP, Interval Nilai &amp; Dimensi Profil Lulusan
-            </div>
-            <div className="text-[7.8px] text-slate-600">
-              Mata Pelajaran: {subjectName} · {formatSemesterLabel(activeYear)} · Acuan Panduan
-              Pembelajaran &amp; Asesmen (PPA) Kemendikdasmen
-            </div>
-          </div>
-
-          <table className="w-full border-collapse border border-slate-700 text-[7.6px]">
-            <thead>
-              <tr className="bg-slate-200 text-slate-900">
-                <th className="border border-slate-700 px-1.5 py-1 text-center w-20">Interval</th>
-                <th className="border border-slate-700 px-1.5 py-1 text-left w-28">Kategori</th>
-                <th className="border border-slate-700 px-1.5 py-1 text-left w-40">
-                  Status Ketuntasan
-                </th>
-                <th className="border border-slate-700 px-1.5 py-1 text-left">
-                  Tindak Lanjut Guru
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {KKTP_VALUE_INTERVALS.map((iv) => (
-                <tr key={iv.range} className="print-avoid-break">
-                  <td className="border border-slate-700 px-1.5 py-0.5 text-center font-mono font-bold">
-                    {iv.range}
-                  </td>
-                  <td className="border border-slate-700 px-1.5 py-0.5 font-semibold">
-                    {iv.level}
-                  </td>
-                  <td className="border border-slate-700 px-1.5 py-0.5">{iv.status}</td>
-                  <td className="border border-slate-700 px-1.5 py-0.5">{iv.followUp}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <table className="w-full border-collapse border border-slate-700 text-[7.4px] leading-snug">
-            <thead>
-              <tr className="bg-slate-200 text-slate-900">
-                <th className="border border-slate-700 px-1 py-1 text-center w-12">Kode</th>
-                <th className="border border-slate-700 px-1 py-1 text-left w-24">
-                  Dimensi Profil Lulusan
-                </th>
-                <th className="border border-slate-700 px-1 py-1 text-left">
-                  Baru Berkembang (0–40%)
-                </th>
-                <th className="border border-slate-700 px-1 py-1 text-left">Layak (41–65%)</th>
-                <th className="border border-slate-700 px-1 py-1 text-left">Cakap (66–85%)</th>
-                <th className="border border-slate-700 px-1 py-1 text-left">Mahir (86–100%)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => {
-                const rubric = buildTpRubric(item, subjectName);
-                return (
-                  <tr key={`rubric-${item.id}`} className="print-avoid-break">
-                    <td className="border border-slate-700 px-1 py-1 text-center font-mono font-semibold align-top">
-                      {item.tp_code}
-                    </td>
-                    <td className="border border-slate-700 px-1 py-1 align-top">
-                      {rubric.dimensions.join(", ")}
-                    </td>
-                    <td className="border border-slate-700 px-1 py-1 align-top">
-                      {rubric.levels.baruBerkembang}
-                    </td>
-                    <td className="border border-slate-700 px-1 py-1 align-top">
-                      {rubric.levels.layak}
-                    </td>
-                    <td className="border border-slate-700 px-1 py-1 align-top">
-                      {rubric.levels.cakap}
-                    </td>
-                    <td className="border border-slate-700 px-1 py-1 align-top">
-                      {rubric.levels.mahir}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      {/* Aturan Baku: Blok tanda tangan SELALU menutup halaman ATP — tidak boleh disambung konten lain di halaman yang sama */}
+      {isLastPage ? (
+        <OfficialSignatures
+          school={school}
+          activeClass={activeClass}
+          session={session}
+          printDate={printDate}
+          activeYear={activeYear}
+        />
+      ) : (
+        <div className="text-[7.5px] italic text-slate-500 text-right pt-1">
+          Bersambung ke halaman berikutnya… {pageLabel ? `(${pageLabel})` : ""}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Halaman lampiran terpisah: Rubrik KKTP 4 Tingkat, Interval Nilai & Dimensi Profil Lulusan.
+ * Selalu dirender di <A4PreviewCanvas> tersendiri agar tidak pernah menyatu di bawah tanda tangan.
+ */
+export function AtpRubricAppendixBody({
+  school,
+  activeYear,
+  activeClass,
+  subjectName,
+  items,
+  showIntervals = true,
+  pageLabel,
+}: AtpRubricAppendixBodyProps) {
+  return (
+    <div className="text-slate-900 font-sans space-y-2.5 text-[8.5px] leading-snug">
+      <div className="border-b-2 border-slate-800 pb-1 flex items-baseline justify-between gap-2">
+        <div>
+          <div className="font-bold text-[10.5px] uppercase tracking-wide text-slate-900">
+            {showIntervals
+              ? "Lampiran — Rubrik KKTP, Interval Nilai & Dimensi Profil Lulusan"
+              : "Lanjutan Lampiran — Rubrik KKTP & Dimensi Profil Lulusan"}
+          </div>
+          <div className="text-[7.8px] text-slate-600">
+            {school?.name || "-"} · {activeClass ? `Kelas ${activeClass.name}` : "-"} · Mapel:{" "}
+            {subjectName} · {formatSemesterLabel(activeYear)} · Acuan PPA Kemendikdasmen
+          </div>
+        </div>
+        {pageLabel && (
+          <span className="text-[7.5px] font-mono text-slate-500 shrink-0">{pageLabel}</span>
+        )}
+      </div>
+
+      {showIntervals && (
+        <table className="w-full border-collapse border border-slate-700 text-[7.6px]">
+          <thead>
+            <tr className="bg-slate-200 text-slate-900">
+              <th className="border border-slate-700 px-1.5 py-1 text-center w-20">Interval</th>
+              <th className="border border-slate-700 px-1.5 py-1 text-left w-28">Kategori</th>
+              <th className="border border-slate-700 px-1.5 py-1 text-left w-44">
+                Status Ketuntasan
+              </th>
+              <th className="border border-slate-700 px-1.5 py-1 text-left">
+                Tindak Lanjut Guru
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {KKTP_VALUE_INTERVALS.map((iv) => (
+              <tr key={iv.range} className="print-avoid-break">
+                <td className="border border-slate-700 px-1.5 py-0.5 text-center font-mono font-bold">
+                  {iv.range}
+                </td>
+                <td className="border border-slate-700 px-1.5 py-0.5 font-semibold">
+                  {iv.level}
+                </td>
+                <td className="border border-slate-700 px-1.5 py-0.5">{iv.status}</td>
+                <td className="border border-slate-700 px-1.5 py-0.5">{iv.followUp}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <table className="w-full border-collapse border border-slate-700 text-[7.4px] leading-snug">
+        <thead>
+          <tr className="bg-slate-200 text-slate-900">
+            <th className="border border-slate-700 px-1 py-1 text-center w-12">Kode</th>
+            <th className="border border-slate-700 px-1 py-1 text-left w-24">
+              Dimensi Profil Lulusan
+            </th>
+            <th className="border border-slate-700 px-1 py-1 text-left">
+              Baru Berkembang (0–40%)
+            </th>
+            <th className="border border-slate-700 px-1 py-1 text-left">Layak (41–65%)</th>
+            <th className="border border-slate-700 px-1 py-1 text-left">Cakap (66–85%)</th>
+            <th className="border border-slate-700 px-1 py-1 text-left">Mahir (86–100%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => {
+            const rubric = buildTpRubric(item, subjectName);
+            return (
+              <tr key={`rubric-${item.id}`} className="print-avoid-break">
+                <td className="border border-slate-700 px-1 py-1 text-center font-mono font-semibold align-top">
+                  {item.tp_code}
+                </td>
+                <td className="border border-slate-700 px-1 py-1 align-top">
+                  {rubric.dimensions.join(", ")}
+                </td>
+                <td className="border border-slate-700 px-1 py-1 align-top">
+                  {rubric.levels.baruBerkembang}
+                </td>
+                <td className="border border-slate-700 px-1 py-1 align-top">
+                  {rubric.levels.layak}
+                </td>
+                <td className="border border-slate-700 px-1 py-1 align-top">
+                  {rubric.levels.cakap}
+                </td>
+                <td className="border border-slate-700 px-1 py-1 align-top">
+                  {rubric.levels.mahir}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -534,97 +656,6 @@ export function ProtaPromesDocumentBody({
         printDate={printDate}
         activeYear={activeYear}
       />
-
-      {/* Lampiran Resmi: Rubrik KKTP 4 Tingkat, Interval Nilai & Dimensi Profil Lulusan */}
-      {items.length > 0 && (
-        <div
-          className="pt-4 space-y-2.5 border-t border-dashed border-slate-400"
-          style={{ pageBreakBefore: "always", breakBefore: "page" }}
-        >
-          <div className="border-b-2 border-slate-800 pb-1">
-            <div className="font-bold text-[10px] uppercase tracking-wide text-slate-900">
-              Lampiran — Rubrik KKTP, Interval Nilai &amp; Dimensi Profil Lulusan
-            </div>
-            <div className="text-[7.8px] text-slate-600">
-              Mata Pelajaran: {subjectName} · {formatSemesterLabel(activeYear)} · Acuan Panduan
-              Pembelajaran &amp; Asesmen (PPA) Kemendikdasmen
-            </div>
-          </div>
-
-          <table className="w-full border-collapse border border-slate-700 text-[7.6px]">
-            <thead>
-              <tr className="bg-slate-200 text-slate-900">
-                <th className="border border-slate-700 px-1.5 py-1 text-center w-20">Interval</th>
-                <th className="border border-slate-700 px-1.5 py-1 text-left w-28">Kategori</th>
-                <th className="border border-slate-700 px-1.5 py-1 text-left w-40">
-                  Status Ketuntasan
-                </th>
-                <th className="border border-slate-700 px-1.5 py-1 text-left">
-                  Tindak Lanjut Guru
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {KKTP_VALUE_INTERVALS.map((iv) => (
-                <tr key={iv.range} className="print-avoid-break">
-                  <td className="border border-slate-700 px-1.5 py-0.5 text-center font-mono font-bold">
-                    {iv.range}
-                  </td>
-                  <td className="border border-slate-700 px-1.5 py-0.5 font-semibold">
-                    {iv.level}
-                  </td>
-                  <td className="border border-slate-700 px-1.5 py-0.5">{iv.status}</td>
-                  <td className="border border-slate-700 px-1.5 py-0.5">{iv.followUp}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <table className="w-full border-collapse border border-slate-700 text-[7.4px] leading-snug">
-            <thead>
-              <tr className="bg-slate-200 text-slate-900">
-                <th className="border border-slate-700 px-1 py-1 text-center w-12">Kode</th>
-                <th className="border border-slate-700 px-1 py-1 text-left w-24">
-                  Dimensi Profil Lulusan
-                </th>
-                <th className="border border-slate-700 px-1 py-1 text-left">
-                  Baru Berkembang (0–40%)
-                </th>
-                <th className="border border-slate-700 px-1 py-1 text-left">Layak (41–65%)</th>
-                <th className="border border-slate-700 px-1 py-1 text-left">Cakap (66–85%)</th>
-                <th className="border border-slate-700 px-1 py-1 text-left">Mahir (86–100%)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => {
-                const rubric = buildTpRubric(item, subjectName);
-                return (
-                  <tr key={`rubric-${item.id}`} className="print-avoid-break">
-                    <td className="border border-slate-700 px-1 py-1 text-center font-mono font-semibold align-top">
-                      {item.tp_code}
-                    </td>
-                    <td className="border border-slate-700 px-1 py-1 align-top">
-                      {rubric.dimensions.join(", ")}
-                    </td>
-                    <td className="border border-slate-700 px-1 py-1 align-top">
-                      {rubric.levels.baruBerkembang}
-                    </td>
-                    <td className="border border-slate-700 px-1 py-1 align-top">
-                      {rubric.levels.layak}
-                    </td>
-                    <td className="border border-slate-700 px-1 py-1 align-top">
-                      {rubric.levels.cakap}
-                    </td>
-                    <td className="border border-slate-700 px-1 py-1 align-top">
-                      {rubric.levels.mahir}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
     </div>
   );
 }

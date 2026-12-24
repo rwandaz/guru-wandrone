@@ -12,7 +12,13 @@ import {
 } from "../api/learningPortalApi";
 import { api, triggerExcelDownload } from "../api/webApi";
 import { A4PreviewCanvas } from "../components/A4DocumentShell";
-import { AtpDocumentBody, ProtaPromesDocumentBody } from "../components/AtpDocumentSheets";
+import {
+  AtpDocumentBody,
+  AtpRubricAppendixBody,
+  ProtaPromesDocumentBody,
+  splitAtpItemsIntoPages,
+} from "../components/AtpDocumentSheets";
+import { extractUniqueCpSummaries } from "../utils/atpRubric";
 import {
   JournalDocumentBody,
   ScheduleDocumentBody,
@@ -430,26 +436,66 @@ export function renderPdfJobCanvas(
           />
         </A4PreviewCanvas>
       );
-    case "atp":
+    case "atp": {
+      const hasCpBox = extractUniqueCpSummaries(job.items).length > 0;
+      const { mainPages, rubricPages } = splitAtpItemsIntoPages(job.items, { hasCpBox });
+      const totalPages = mainPages.length + rubricPages.length;
       return (
-        <A4PreviewCanvas
-          orientation="landscape"
-          forceScaleOne={forceScaleOne}
-          paperSize={paperSize}
-          onPaperSizeChange={onPaperSizeChange}
-          label={`ATP · ${job.subjectName}`}
-        >
-          <AtpDocumentBody
-            school={job.school}
-            activeYear={job.activeYear}
-            activeClass={job.activeClass}
-            session={job.session}
-            subjectName={job.subjectName}
-            items={job.items}
-            printDate={job.printDate}
-          />
-        </A4PreviewCanvas>
+        <div className="space-y-4">
+          {mainPages.map((chunk, idx) => {
+            const pageNum = idx + 1;
+            return (
+              <A4PreviewCanvas
+                key={`atp-main-${idx}`}
+                orientation="landscape"
+                forceScaleOne={forceScaleOne}
+                paperSize={paperSize}
+                onPaperSizeChange={idx === 0 ? onPaperSizeChange : undefined}
+                label={`ATP · ${job.subjectName} (Hal. ${pageNum}/${totalPages})`}
+              >
+                <AtpDocumentBody
+                  school={job.school}
+                  activeYear={job.activeYear}
+                  activeClass={job.activeClass}
+                  session={job.session}
+                  subjectName={job.subjectName}
+                  items={chunk.items}
+                  allItems={job.items}
+                  startOrderIndex={chunk.startIndex}
+                  isFirstPage={chunk.isFirstPage}
+                  isLastPage={chunk.isLastPage}
+                  pageLabel={`Hal. ${pageNum}/${totalPages}`}
+                  printDate={job.printDate}
+                />
+              </A4PreviewCanvas>
+            );
+          })}
+          {rubricPages.map((chunk, idx) => {
+            const pageNum = mainPages.length + idx + 1;
+            return (
+              <A4PreviewCanvas
+                key={`atp-rubric-${idx}`}
+                orientation="landscape"
+                forceScaleOne={forceScaleOne}
+                paperSize={paperSize}
+                onPaperSizeChange={undefined}
+                label={`Lampiran Rubrik KKTP · ${job.subjectName} (Hal. ${pageNum}/${totalPages})`}
+              >
+                <AtpRubricAppendixBody
+                  school={job.school}
+                  activeYear={job.activeYear}
+                  activeClass={job.activeClass}
+                  subjectName={job.subjectName}
+                  items={chunk.items}
+                  showIntervals={chunk.isFirstPage}
+                  pageLabel={`Hal. ${pageNum}/${totalPages}`}
+                />
+              </A4PreviewCanvas>
+            );
+          })}
+        </div>
       );
+    }
     case "prota_promes":
       return (
         <A4PreviewCanvas
