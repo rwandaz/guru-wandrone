@@ -66,7 +66,7 @@ export function SchedulePage({
   const academicYearId = activeYear?.id ?? "";
   const classGroupId = activeClass?.id ?? "";
   const isLocked = Boolean(activeYear?.is_final_locked);
-  const [schoolDaysPerWeek, setSchoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
+  const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
   const activeDays = useMemo(() => getActiveDaysArray(schoolDaysPerWeek), [schoolDaysPerWeek]);
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -322,27 +322,15 @@ export function SchedulePage({
           <strong className="text-wan-ink">
             {schoolDaysPerWeek} Hari ({formatSchoolDaysRangeLabel(schoolDaysPerWeek)})
           </strong>{" "}
-          — tersinkron otomatis dengan Kalender Pendidikan, Absensi Harian, &amp; ATP.
+          — mengikuti pengaturan tunggal di Profil Guru &amp; Kelas.
         </div>
-        <div className="inline-flex rounded-lg border border-wan-line bg-wan-mist p-1 gap-1 self-start sm:self-auto shrink-0">
-          {([5, 6] as const).map((days) => {
-            const active = schoolDaysPerWeek === days;
-            return (
-              <button
-                key={days}
-                type="button"
-                onClick={() => setSchoolDaysPerWeek(days)}
-                className={`h-8 px-3 rounded-md text-xs font-bold transition-colors whitespace-nowrap ${
-                  active
-                    ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
-                    : "text-wan-slate hover:text-wan-ink"
-                }`}
-              >
-                {days === 5 ? "5 Hari (Sen–Jum)" : "6 Hari (Sen–Sab)"}
-              </button>
-            );
-          })}
-        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate("school")}
+          className="h-8 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold shrink-0 self-start sm:self-auto"
+        >
+          Ubah di Profil
+        </button>
       </div>
 
       {loading ? (

@@ -34,6 +34,10 @@ import { PageHeaderCard } from "../components/PageHeaderCard";
 import { StudentImportPreviewModal } from "../components/StudentImportPreviewModal";
 import { TpGeneratorPanel } from "../components/TpGeneratorPanel";
 import { TpImportPreviewModal } from "../components/TpImportPreviewModal";
+import {
+  formatSchoolDaysRangeLabel,
+  useSchoolDaysPerWeek,
+} from "../utils/schoolWeekPreference";
 import type {
   AcademicYear,
   CapaianPembelajaran,
@@ -72,6 +76,9 @@ export function SchoolAndClassPage({
 }) {
   const isLocked = Boolean(activeYear?.is_final_locked);
   const [school, setSchool] = useState<School | null>(null);
+  const [schoolDaysPerWeek, setSchoolDaysPerWeek] = useSchoolDaysPerWeek(
+    school?.id ?? session.school_id
+  );
   const [grades, setGrades] = useState<GradeLevel[]>([]);
   const [teacherName, setTeacherName] = useState(session.full_name);
   const [teacherNip, setTeacherNip] = useState(session.nip ?? "");
@@ -572,6 +579,63 @@ export function SchoolAndClassPage({
               </div>
             );
           })()}
+
+          {/* Pengaturan Tunggal Pola Hari Sekolah (Berlaku untuk Seluruh Modul & Format Cetak) */}
+          <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-wan-line bg-wan-mist/60 p-3 space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div className="text-xs font-bold text-wan-ink">
+                  Pola Hari Sekolah (Berlaku untuk Seluruh Modul &amp; Format)
+                </div>
+                <p className="text-[11px] text-wan-slate">
+                  Cukup atur satu kali di sini — otomatis diterapkan ke Kalender Pendidikan, Jadwal Pelajaran (UI/PDF/Excel), Absensi Harian, Generator ATP Otomatis, dan Beranda Portal.
+                </p>
+              </div>
+              <span className="inline-flex items-center rounded-md border border-[#0F766E]/40 bg-[#CCFBF1] px-2.5 py-1 text-[11px] font-bold text-[#0A0E16] shrink-0">
+                Aktif: {schoolDaysPerWeek} Hari ({formatSchoolDaysRangeLabel(schoolDaysPerWeek)})
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {([
+                {
+                  value: 5 as const,
+                  title: "5 Hari Sekolah (Senin–Jumat)",
+                  desc: "Sabtu dan Minggu dihitung hari libur akhir pekan.",
+                },
+                {
+                  value: 6 as const,
+                  title: "6 Hari Sekolah (Senin–Sabtu)",
+                  desc: "Hanya hari Minggu yang dihitung libur akhir pekan.",
+                },
+              ]).map((opt) => {
+                const checked = schoolDaysPerWeek === opt.value;
+                return (
+                  <label
+                    key={opt.value}
+                    className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
+                      checked
+                        ? "border-[#0F766E] bg-white shadow-sm ring-1 ring-[#0F766E]/30"
+                        : "border-wan-line bg-white/70 hover:bg-white"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="school_days_per_week"
+                      value={opt.value}
+                      checked={checked}
+                      onChange={() => setSchoolDaysPerWeek(opt.value)}
+                      className="mt-0.5 accent-[#0F766E]"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-wan-ink">{opt.title}</div>
+                      <div className="text-[11px] text-wan-slate">{opt.desc}</div>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-dashed border-wan-line bg-wan-mist/70 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-14 h-14 rounded-lg border border-wan-line bg-white flex items-center justify-center overflow-hidden shrink-0">

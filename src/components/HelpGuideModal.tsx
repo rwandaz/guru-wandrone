@@ -28,7 +28,7 @@ export const PAGE_HELP_GUIDES: Record<
       "Atur agenda semester, hari libur nasional, libur semester, ujian/asesmen, dan hitung otomatis Hari Efektif serta Minggu Efektif sesuai standar Kemendikdasmen.",
     steps: [
       "Jika kalender semester masih kosong, klik tombol Isi Kalender Standar SD untuk mengisi otomatis hari libur nasional dan agenda umum semester SD.",
-      "Pilih pola 5 Hari Sekolah (Senin–Jumat) atau 6 Hari Sekolah (Senin–Sabtu) untuk menyesuaikan perhitungan Hari Efektif dan Minggu Efektif.",
+      "Pola 5 Hari Sekolah (Senin–Jumat) atau 6 Hari Sekolah (Senin–Sabtu) mengikuti pengaturan tunggal di Profil Guru & Kelas untuk seluruh modul dan format cetak.",
       "Klik Tambah Agenda untuk menambah/mengubah acara atau gunakan menu Excel & Cetak untuk mengunduh Template Impor, mengimpor file .xlsx (dengan pratinjau), mengekspor Excel, atau mencetak PDF resmi A4/F4.",
     ],
     tip: "Tanggal libur yang Anda tandai sebagai Non-Efektif otomatis ditandai sebagai hari libur pada Absensi Harian dan Rekap Bulanan.",

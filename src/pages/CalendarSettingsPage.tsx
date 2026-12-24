@@ -101,7 +101,7 @@ export function CalendarSettingsPage({
   });
   const [loading, setLoading] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
-  const [schoolDaysPerWeek, setSchoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
+  const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"ALL" | CalendarEventType>("ALL");
 
@@ -590,28 +590,12 @@ export function CalendarSettingsPage({
               Rincian Hari Efektif per Bulan
             </h4>
             <p className="text-[11px] text-wan-slate">
-              Pilih pola hari sekolah untuk simulasi hari efektif & minggu efektif semester.
+              Mengikuti pengaturan pola hari sekolah tunggal di menu Profil Guru &amp; Kelas.
             </p>
           </div>
-          <div className="inline-flex rounded-lg border border-wan-line bg-wan-mist p-1 gap-1 self-start sm:self-auto">
-            {([5, 6] as const).map((days) => {
-              const active = schoolDaysPerWeek === days;
-              return (
-                <button
-                  key={days}
-                  type="button"
-                  onClick={() => setSchoolDaysPerWeek(days)}
-                  className={`h-8 px-3 rounded-md text-xs font-bold transition-colors whitespace-nowrap ${
-                    active
-                      ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
-                      : "text-wan-slate hover:text-wan-ink"
-                  }`}
-                >
-                  {days === 5 ? "5 Hari (Sen–Jum)" : "6 Hari (Sen–Sab)"}
-                </button>
-              );
-            })}
-          </div>
+          <span className="inline-flex items-center rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1] px-3 py-1.5 text-xs font-bold text-[#0A0E16] self-start sm:self-auto shrink-0">
+            {schoolDaysPerWeek === 5 ? "5 Hari (Sen–Jum)" : "6 Hari (Sen–Sab)"}
+          </span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
