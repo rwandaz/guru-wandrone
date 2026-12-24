@@ -1,0 +1,69 @@
+# Roadmap Portal Pembelajaran Terpadu — Guru WanDrone
+
+- **Baseline Repo:** `rwandaz/guru-wandrone` (`v0.2.5`, domain `https://guru.wandrone.web.id/`)
+- **Titik Rollback Web:** tag git `backup-pre-portal-v0.2.5-2026-12-24` (`cd70036`) & arsip lokal di `ERAPORT-BACKUP-DATA/rollback_2026-12-24_v0.2.5/`
+- **Snapshot DB sebelum migrasi:** ⚠️ Perlu **Backup Manual terbaru** melalui `http://127.0.0.1:4820` (snapshot terakhir bertanggal `2026-12-13`) sebelum menjalankan migrasi `026+`.
+
+## Arsitektur Alur Data
+
+```mermaid
+flowchart LR
+    A["Setup & Kalender\n(Sekolah, TA, Kalender,\nSiswa, Mapel, Jadwal)"]
+    B["Perencanaan Kurikulum\n(CP → TP → ATP →\nProta/Promes → KKTP)"]
+    C["Proses Harian\n(Absensi Harian, Jurnal,\nCatatan Siswa)"]
+    D["Penilaian\n(Formatif, SLM per TP,\nSTS, SAS, Kokurikuler, Ekskul)"]
+    E["Produk Akhir E-Rapor\n(Rapor, Rekap, Buku Induk,\nPusat Download, Sync Dapodik)"]
+
+    A --> B --> C --> D --> E
+    C -.->|"Sinkron dgn pratinjau selisih"| E
+    B -.->|"Mirror TP → SLM (Mig. 017)"| D
+```
+
+## Skema Database Additive (`026+`)
+Semua tabel baru wajib `school_id`, RLS `private.user_has_school_access(school_id)`, `GRANT` mengikuti `013_grade_processing_assessments.sql`, dan indeks komposit.
+
+- **Perluasan `public.tujuan_pembelajaran`:** `atp_order`, `material_scope`, `jp_allocation`, `planned_month`, `planned_week`, `taxonomy_level`, `kktp_criteria`, `status`.
+- **Migrasi `026`:** `academic_calendar_events`, `daily_attendance_entries` (`UNIQUE (student_enrollment_id, attendance_date)` + helper sinkron ke `student_attendance`).
+- **Migrasi `027`:** `lesson_schedules`, `teaching_journals`, `student_anecdote_notes`.
+- **Migrasi `028` *(opsional)*:** `teaching_modules` (Modul Ajar / RPP Ringkas).
+
+## Rencana File Modular Baru
+- Halaman: `src/pages/CalendarSettingsPage.tsx`, `src/pages/AtpPage.tsx`, `src/pages/ProtaPromesPage.tsx`, `src/pages/SchedulePage.tsx`, `src/pages/DailyAttendancePage.tsx`, `src/pages/TeachingJournalPage.tsx`, `src/pages/StudentNotesPage.tsx`, `src/pages/TeachingModulesPage.tsx` *(opsional)*.
+- API & Helper: `src/api/learningPortalApi.ts`, `src/utils/academicCalendar.ts`, `src/utils/atpExport.ts`.
+- Sentuhan minimal file existing: `src/types.ts`, `src/App.tsx`, `src/components/Layout.tsx`, `src/components/HelpGuideModal.tsx`, `src/utils/downloadFilename.ts`, `src/pages/PusatDownloadPage.tsx`, `src/pages/DashboardPage.tsx`, `src/pages/GradingPages.tsx` *(integrasi tarik absensi & referensi anekdot di `KehadiranNotesPage`)*.
+
+## Status Tahapan
+
+### Fase 0 — Pengamanan & Fondasi Proyek
+- [x] Backup web lokal (`git tag`, `git bundle`, `tar.gz`, `SHA256SUMS.txt`).
+- [x] Rename repo ke `rwandaz/guru-wandrone` & aktifkan domain `https://guru.wandrone.web.id/` (SSL aktif).
+- [x] Dokumentasi standar proyek (`README.md`, `AGENTS.md`, `DESIGN_SYSTEM.md`, `STANDAR_FITUR_DAN_CETAK.md`, `ROADMAP_PORTAL_TERPADU.md`).
+- [ ] Backup Manual database *live* terbaru dari `http://127.0.0.1:4820`.
+- [ ] Tambah `https://guru.wandrone.web.id` di Supabase Auth URL Configuration (bila belum).
+
+### Fase 1 — Kalender Pendidikan, Absensi Harian & Navigasi Terpadu
+- [ ] Buat branch kerja `feat/portal-fase-1`.
+- [ ] Migrasi `026` (kolom ATP di `tujuan_pembelajaran` + `academic_calendar_events` + `daily_attendance_entries`).
+- [ ] Implementasi `CalendarSettingsPage` & `DailyAttendancePage` (3 tab: Input Harian mobile-first, Rekap Bulanan 1–31, Sinkron ke E-Rapor dgn pratinjau selisih).
+- [ ] Cetak/PDF A4/F4 & Excel untuk Kalender & Rekap Absensi Bulanan + daftarkan di `PusatDownloadPage` & `downloadFilename.ts`.
+- [ ] Perbarui urutan sidebar `Layout.tsx`, `HelpGuideModal.tsx`, & `DashboardPage.tsx`.
+
+### Fase 2 — Kurikulum Terpadu: CP → TP → ATP → Prota/Promes
+- [ ] Perluas input/preview `CpTpPage` & `TpGeneratorPanel` (lingkup materi, JP, KKTP).
+- [ ] Implementasi `AtpPage` (urutkan TP, alokasi JP, bulan/minggu, status).
+- [ ] Implementasi `ProtaPromesPage` (matriks otomatis dari ATP × Kalender Pendidikan).
+- [ ] Cetak/PDF A4/F4, Excel Export, Template Import + Preview Modal (ATP & CP/TP), dan integrasi `PusatDownloadPage`.
+
+### Fase 3 — Jadwal, Jurnal Mengajar & Catatan Siswa
+- [ ] Migrasi `027` (`lesson_schedules`, `teaching_journals`, `student_anecdote_notes`).
+- [ ] Implementasi `SchedulePage`, `TeachingJournalPage` (tarik snapshot H/S/I/A & perbarui status TP/ATP), dan `StudentNotesPage`.
+- [ ] Panel referensi catatan anekdot di `KehadiranNotesPage` (`GradingPages.tsx`).
+- [ ] Cetak/PDF A4/F4 & Excel rekap Jadwal, Jurnal, dan Catatan Siswa + daftarkan di `PusatDownloadPage`.
+
+### Fase 4 — Pengayaan & Offline Parity *(Opsional)*
+- [ ] Migrasi `028` & `TeachingModulesPage` (Modul Ajar / RPP Ringkas + Cetak/PDF).
+- [ ] Penyesuaian `offlineSupabaseShim.ts` agar backup offline mencakup tabel pembelajaran harian.
+
+### Fase 5 — Paritas Cetak Penuh & Hardening Kualitas
+- [ ] Lengkapi paritas Preview / Cetak / PDF A4 & F4 untuk modul existing yang bertanda `🟡` di [STANDAR_FITUR_DAN_CETAK.md](./STANDAR_FITUR_DAN_CETAK.md) (mis. CP/TP, Kokurikuler, Ekskul, Kehadiran).
+- [ ] Audit RLS lintas sekolah, uji kunci semester (`is_final_locked`), uji regresi Rapor/Buku Induk/Dapodik Sync, dan uji Desktop + HP penuh.
