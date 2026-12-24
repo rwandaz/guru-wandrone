@@ -30,6 +30,7 @@ import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
 import { AtpAutoGenerateModal } from "../components/AtpAutoGenerateModal";
 import { AtpImportPreviewModal } from "../components/AtpImportPreviewModal";
+import { AtpRubricModal } from "../components/AtpRubricModal";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { LoadingButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
@@ -103,6 +104,7 @@ export function AtpPage({
 
   // Edit modal state
   const [editing, setEditing] = useState<AtpTpItem | null>(null);
+  const [rubricItem, setRubricItem] = useState<AtpTpItem | null>(null);
   const [editScope, setEditScope] = useState("");
   const [editTax, setEditTax] = useState("");
   const [editJp, setEditJp] = useState("");
@@ -656,7 +658,7 @@ export function AtpPage({
                   <th className="px-2.5 py-2.5 text-center w-16">JP</th>
                   <th className="px-2.5 py-2.5 text-center w-28">Jadwal</th>
                   <th className="px-2.5 py-2.5 text-center w-28">Status</th>
-                  <th className="px-2.5 py-2.5 text-center w-20">Aksi</th>
+                  <th className="px-2.5 py-2.5 text-center w-36">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -724,15 +726,25 @@ export function AtpPage({
                       </button>
                     </td>
                     <td className="px-2.5 py-2 text-center">
-                      <button
-                        type="button"
-                        disabled={readOnly}
-                        onClick={() => openEdit(item)}
-                        className="h-8 px-2.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>Atur</span>
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setRubricItem(item)}
+                          className="h-8 px-2.5 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1"
+                        >
+                          <ListChecks className="w-3.5 h-3.5 text-[#0F766E]" />
+                          <span>Rubrik</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={readOnly}
+                          onClick={() => openEdit(item)}
+                          className="h-8 px-2.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Atur</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -809,15 +821,25 @@ export function AtpPage({
                       <ArrowDown className="w-4 h-4" />
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    disabled={readOnly}
-                    onClick={() => openEdit(item)}
-                    className="h-10 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>Atur ATP</span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setRubricItem(item)}
+                      className="h-10 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <ListChecks className="w-3.5 h-3.5 text-[#0F766E]" />
+                      <span>Rubrik</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={readOnly}
+                      onClick={() => openEdit(item)}
+                      className="h-10 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Atur ATP</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -914,9 +936,20 @@ export function AtpPage({
             </div>
           </div>
           <div>
-            <label className="block font-semibold text-wan-ink mb-1">
-              KKTP / Kriteria Ketercapaian
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block font-semibold text-wan-ink">
+                KKTP / Kriteria Ketercapaian
+              </label>
+              {editing && (
+                <button
+                  type="button"
+                  onClick={() => setRubricItem(editing)}
+                  className="text-[11px] font-bold text-[#0F766E] hover:underline"
+                >
+                  Lihat Rubrik
+                </button>
+              )}
+            </div>
             <textarea
               rows={2}
               value={editKktp}
@@ -1012,6 +1045,13 @@ export function AtpPage({
           </div>
         </div>
       </ModalDialog>
+
+      <AtpRubricModal
+        open={Boolean(rubricItem)}
+        onClose={() => setRubricItem(null)}
+        item={rubricItem}
+        subjectName={selectedSubject?.name}
+      />
 
       <AtpAutoGenerateModal
         open={showGenerateModal}

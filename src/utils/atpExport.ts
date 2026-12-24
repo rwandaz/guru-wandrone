@@ -15,6 +15,7 @@ import {
   getSemesterMonthsList,
   normalizeAtpStatus,
 } from "../api/atpApi";
+import { buildTpRubric, KKTP_VALUE_INTERVALS } from "./atpRubric";
 
 const TEAL_DEEP = "FF0F766E";
 const DARK_INK = "FF0A0E16";
@@ -48,7 +49,7 @@ export async function buildAtpExcelBuffer(params: {
 }): Promise<ArrayBuffer> {
   const { school, activeYear, activeClass, subjectName, items } = params;
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Guru WanDrone";
+  wb.creator = "Manajemen Guru Kelas by WanDrone APP";
   wb.created = new Date();
 
   const ws = wb.addWorksheet("ATP", {
@@ -154,6 +155,87 @@ export async function buildAtpExcelBuffer(params: {
     ws.getColumn(i + 1).width = w;
   });
 
+  // Worksheet 2: Lampiran Rubrik KKTP 4 Tingkat, Interval Nilai & Dimensi Profil Lulusan
+  const wsRubric = wb.addWorksheet("Rubrik KKTP", {
+    pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1 },
+  });
+
+  wsRubric.mergeCells(1, 1, 1, 8);
+  wsRubric.getCell(1, 1).value = `RUBRIK KKTP & INTERVAL NILAI — ${subjectName.toUpperCase()}`;
+  wsRubric.getCell(1, 1).font = { name: "Arial", size: 13, bold: true, color: { argb: DARK_INK } };
+  wsRubric.getCell(1, 1).alignment = { horizontal: "center", vertical: "middle" };
+  wsRubric.getRow(1).height = 24;
+
+  wsRubric.mergeCells(2, 1, 2, 8);
+  wsRubric.getCell(2, 1).value =
+    "Acuan Panduan Pembelajaran & Asesmen (PPA) Kemendikdasmen · 8 Dimensi Profil Lulusan";
+  wsRubric.getCell(2, 1).font = { name: "Arial", size: 9.5, color: { argb: "FF3A4657" } };
+  wsRubric.getCell(2, 1).alignment = { horizontal: "center", vertical: "middle" };
+
+  // Tabel Interval Nilai
+  const ivHeader = wsRubric.getRow(4);
+  ivHeader.values = ["Interval Nilai", "Kategori", "Status Ketuntasan", "Tindak Lanjut Guru"];
+  ivHeader.eachCell((cell) => {
+    cell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FFFFFFFF" } };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: TEAL_DEEP } };
+    cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    applyThinBorders(cell);
+  });
+  KKTP_VALUE_INTERVALS.forEach((iv) => {
+    const r = wsRubric.addRow([iv.range, iv.level, iv.status, iv.followUp]);
+    r.eachCell((cell, col) => {
+      cell.font = { name: "Arial", size: 9, color: { argb: DARK_INK } };
+      cell.alignment = { horizontal: col === 1 ? "center" : "left", vertical: "middle", wrapText: true };
+      applyThinBorders(cell);
+    });
+  });
+
+  wsRubric.addRow([]);
+  const rubricHeader = wsRubric.addRow([
+    "Kode TP",
+    "Elemen CP",
+    "Rumusan TP",
+    "Dimensi Profil Lulusan",
+    "Baru Berkembang (0–40%)",
+    "Layak (41–65%)",
+    "Cakap (66–85%)",
+    "Mahir (86–100%)",
+  ]);
+  rubricHeader.height = 28;
+  rubricHeader.eachCell((cell) => {
+    cell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FFFFFFFF" } };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: DARK_INK } };
+    cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    applyThinBorders(cell);
+  });
+
+  items.forEach((item, idx) => {
+    const rubric = buildTpRubric(item, subjectName);
+    const r = wsRubric.addRow([
+      item.tp_code,
+      item.cp_element ?? "-",
+      item.description,
+      rubric.dimensions.join(", "),
+      rubric.levels.baruBerkembang,
+      rubric.levels.layak,
+      rubric.levels.cakap,
+      rubric.levels.mahir,
+    ]);
+    r.eachCell((cell, col) => {
+      cell.font = { name: "Arial", size: 8.8, color: { argb: DARK_INK } };
+      cell.alignment = { horizontal: col === 1 ? "center" : "left", vertical: "top", wrapText: true };
+      if (idx % 2 === 1) {
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: LIGHT_MIST } };
+      }
+      applyThinBorders(cell);
+    });
+  });
+
+  const rubricWidths = [12, 18, 34, 24, 30, 30, 30, 30];
+  rubricWidths.forEach((w, i) => {
+    wsRubric.getColumn(i + 1).width = w;
+  });
+
   return (await wb.xlsx.writeBuffer()) as ArrayBuffer;
 }
 
@@ -162,7 +244,7 @@ export async function buildAtpTemplateExcelBuffer(params: {
   items?: AtpTpItem[];
 }): Promise<ArrayBuffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Guru WanDrone";
+  wb.creator = "Manajemen Guru Kelas by WanDrone APP";
 
   const ws = wb.addWorksheet("Template_ATP");
   const headers = [
@@ -378,7 +460,7 @@ export async function buildProtaPromesExcelBuffer(params: {
   const months = getSemesterMonthsList(semester);
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Guru WanDrone";
+  wb.creator = "Manajemen Guru Kelas by WanDrone APP";
 
   // Sheet 1: Program Semester (Promes)
   const wsPromes = wb.addWorksheet("Promes", {
