@@ -249,7 +249,7 @@ export function TeachingJournalPage({
   }
 
   return (
-    <div className="max-w-[1380px] mx-auto space-y-3.5">
+    <div className="w-full space-y-3.5 pb-6">
       <PageHeaderCard
         title="Jurnal Mengajar Harian"
         subtitle="Catat pelaksanaan pembelajaran harian. Otomatis menarik ringkasan absensi hari tersebut & menautkan progres TP di ATP."

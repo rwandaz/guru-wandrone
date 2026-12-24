@@ -510,9 +510,9 @@ export function Layout({
           </div>
         )}
         <div className="no-print h-1 w-full bg-[#2DD4BF] shrink-0" />
-        <header className="no-print min-h-[60px] bg-white border-b border-[#D6DCE5] px-3 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0">
+        <header className="no-print min-h-[60px] bg-white border-b border-[#D6DCE5] shrink-0">
           {isPortalShell ? (
-            <>
+            <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2.5 min-w-0 flex-1">
                 {activePage === "portal_home" ? (
                   <img
@@ -619,9 +619,9 @@ export function Layout({
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
-            </>
+            </div>
           ) : (
-            <>
+            <div className="w-full px-4 sm:px-6 lg:px-7 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                 {/* Desktop Toggle */}
                 <button
@@ -713,12 +713,24 @@ export function Layout({
                   </select>
                 </div>
               )}
-            </>
+            </div>
           )}
         </header>
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden main-scroll bg-[#F3F5F8] p-2.5 sm:p-4 print-root-unlock">
-          <div className="w-full">{children}</div>
+        <main
+          className={`flex-1 overflow-y-auto overflow-x-hidden main-scroll bg-[#F3F5F8] print-root-unlock ${
+            isPortalShell
+              ? "px-4 py-4 sm:px-6 sm:py-5 lg:px-8"
+              : "px-3.5 py-3.5 sm:px-5 sm:py-5 lg:px-7"
+          }`}
+        >
+          <div
+            className={`w-full mx-auto ${
+              isPortalShell ? "max-w-[1440px]" : "max-w-[1520px]"
+            }`}
+          >
+            {children}
+          </div>
         </main>
       </div>
 

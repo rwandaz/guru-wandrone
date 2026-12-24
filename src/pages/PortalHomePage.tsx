@@ -357,7 +357,7 @@ export function PortalHomePage({
   ];
 
   return (
-    <div className="max-w-[1380px] mx-auto space-y-5 pb-6">
+    <div className="w-full space-y-5 pb-6">
       {/* Compact Dark Hero Banner */}
       <section className="rounded-lg bg-[#0A0E16] border border-[#232B38] px-4 py-3.5 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-sm">
         <div className="min-w-0">

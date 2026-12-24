@@ -189,7 +189,7 @@ export function ProtaPromesPage({
   }
 
   return (
-    <div className="max-w-[1380px] mx-auto space-y-3.5">
+    <div className="w-full space-y-3.5 pb-6">
       <PageHeaderCard
         title="Prota & Promes Otomatis"
         subtitle="Program Semester dan Program Tahunan tersusun otomatis dari urutan ATP, alokasi JP, dan bulan target yang Anda atur."

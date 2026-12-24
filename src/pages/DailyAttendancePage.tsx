@@ -531,7 +531,7 @@ export function DailyAttendancePage({
   const savedTodayCount = dailyRows.filter((r) => r.has_saved_record).length;
 
   return (
-    <div className="max-w-[1380px] mx-auto space-y-3.5 pb-20 sm:pb-6">
+    <div className="w-full space-y-3.5 pb-20 sm:pb-6">
       <PageHeaderCard
         title="Absensi Harian & Rekap Bulanan"
         subtitle={`${activeClass.name}${
@@ -882,7 +882,7 @@ export function DailyAttendancePage({
               </div>
 
               {/* Sticky Mobile Action Bar */}
-              <div className="sticky bottom-0 md:hidden z-20 -mx-2.5 px-3 py-2.5 bg-[#0A0E16]/95 backdrop-blur border-t border-[#232B38] flex items-center gap-2 shadow-lg">
+              <div className="sticky bottom-0 md:hidden z-20 -mx-4 px-4 py-2.5 bg-[#0A0E16]/95 backdrop-blur border-t border-[#232B38] flex items-center gap-2 shadow-lg">
                 <button
                   type="button"
                   disabled={!canMutateDaily || loadingDaily}

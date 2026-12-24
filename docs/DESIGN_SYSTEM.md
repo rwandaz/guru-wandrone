@@ -24,7 +24,7 @@ Panduan visual dan tata letak agar seluruh halaman lama maupun modul **Portal Pe
 - **Kode / NIP / NIS / Tanggal / Angka Kolom:** `font-mono` (`JetBrains Mono`) + `tabular-nums`.
 - **Radius & Kepadatan:**
   - Kartu & kontrol standar memakai **`rounded-lg`** (bukan `rounded-2xl` yang terlalu longgar).
-  - Padding area kerja: **`p-2.5 sm:p-4`**, jarak antar blok: **`space-y-3.5`**.
+  - Padding area kerja: dikelola terpusat di `src/components/Layout.tsx` agar sejajar dengan header dan tidak dempet kiri/kanan — Mode Portal: **`max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8`** (`py-4 sm:py-5`); Mode E-Rapor: **`max-w-[1520px] mx-auto px-3.5 sm:px-5 lg:px-7`** (`py-3.5 sm:py-5`); jarak antar blok: **`space-y-3.5`**.
   - Tinggi kontrol standar: **`h-9`** di desktop, **`h-10`** untuk kontrol sentuh utama di mobile.
   - Bayangan tipis & rapi: `shadow-sm` untuk kartu utama/header, border tajam `#D6DCE5`.
 

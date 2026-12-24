@@ -459,7 +459,7 @@ export function CalendarSettingsPage({
   }
 
   return (
-    <div className="max-w-[1380px] mx-auto space-y-3.5 pb-6">
+    <div className="w-full space-y-3.5 pb-6">
       <input
         ref={fileInputRef}
         type="file"

@@ -250,7 +250,7 @@ export function SchedulePage({
   }
 
   return (
-    <div className="max-w-[1380px] mx-auto space-y-3.5">
+    <div className="w-full space-y-3.5 pb-6">
       <PageHeaderCard
         title="Jadwal Pelajaran Mingguan"
         subtitle="Kelola jadwal tatap muka per hari dan jam ke-. Siap cetak resmi A4/F4 maupun ekspor Excel."

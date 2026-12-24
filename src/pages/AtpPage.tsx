@@ -60,6 +60,7 @@ import {
   buildTemplateAtpExcelFileName,
 } from "../utils/downloadFilename";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
+import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
 
 const XLSX_MIME =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -108,7 +109,7 @@ export function AtpPage({
 
   // Auto distribute modal state
   const [showAutoModal, setShowAutoModal] = useState(false);
-  const [jpPerWeek, setJpPerWeek] = useState("4");
+  const [jpPerWeek, setJpPerWeek] = useState("3");
 
   // Import & PDF Preview state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -120,6 +121,21 @@ export function AtpPage({
     () => subjects.find((s) => s.id === selectedSubjectId) ?? null,
     [subjects, selectedSubjectId]
   );
+
+  const recommendedJp = useMemo(
+    () =>
+      getRecommendedWeeklyJp({
+        subject: selectedSubject,
+        gradeLabel: activeClass?.grade_label,
+        gradeLevelId: activeClass?.grade_level_id,
+      }),
+    [selectedSubject, activeClass?.grade_label, activeClass?.grade_level_id]
+  );
+
+  // Sinkronkan nilai default JP per minggu sesuai struktur kurikulum Kemendikbud/Kemendikdasmen setiap kali mapel/kelas berubah
+  useEffect(() => {
+    setJpPerWeek(String(recommendedJp.jpPerWeek));
+  }, [recommendedJp.jpPerWeek, selectedSubjectId, activeClass?.id]);
 
   const summary = useMemo(() => computeProtaPromesSummary(items), [items]);
   const readOnly = isLocked || !schemaStatus.ready;
@@ -268,7 +284,7 @@ export function AtpPage({
       const plan = buildAutoDistributedAtpPlan({
         items,
         semester,
-        jpPerWeek: Number(jpPerWeek) || 4,
+        jpPerWeek: Number(jpPerWeek) || recommendedJp.jpPerWeek,
       });
       await bulkUpdateAtpItems(academicYearId, plan);
       setShowAutoModal(false);
@@ -411,7 +427,7 @@ export function AtpPage({
   }
 
   return (
-    <div className="max-w-[1380px] mx-auto space-y-3.5">
+    <div className="w-full space-y-3.5 pb-6">
       <input
         ref={fileInputRef}
         type="file"
@@ -512,11 +528,14 @@ export function AtpPage({
           <button
             type="button"
             disabled={readOnly || items.length === 0}
-            onClick={() => setShowAutoModal(true)}
+            onClick={() => {
+              setJpPerWeek(String(recommendedJp.jpPerWeek));
+              setShowAutoModal(true);
+            }}
             className="h-10 sm:h-9 px-3 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <Wand2 className="w-3.5 h-3.5" />
-            <span>Distribusi JP Otomatis</span>
+            <span>Distribusi JP ({recommendedJp.jpPerWeek} JP/mgg)</span>
           </button>
           <button
             type="button"
@@ -891,18 +910,43 @@ export function AtpPage({
             Fitur ini mengisi urutan, alokasi JP default (bagi TP yang belum memiliki JP), serta
             bulan &amp; minggu target secara merata pada Semester {semester}.
           </p>
+          <div className="rounded-lg border border-[#2DD4BF] bg-[#CCFBF1]/60 px-3 py-2.5 text-[#0A0E16] space-y-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold">
+                Rekomendasi Resmi: {recommendedJp.jpPerWeek} JP / minggu
+              </span>
+              <span className="font-mono text-[11px] font-semibold text-[#0F766E]">
+                ≈ {recommendedJp.jpPerSemester} JP/smt · {recommendedJp.jpPerYear} JP/thn
+              </span>
+            </div>
+            <div className="text-[11px] text-[#3A4657] leading-snug">{recommendedJp.note}</div>
+            <div className="text-[10px] text-[#0F766E] font-medium">
+              Acuan: {recommendedJp.regulationLabel}
+            </div>
+          </div>
           <div>
             <label className="block font-semibold text-wan-ink mb-1">
               Jumlah JP per Minggu untuk {selectedSubject?.name ?? "Mapel ini"}:
             </label>
-            <input
-              type="number"
-              min={1}
-              max={20}
-              value={jpPerWeek}
-              onChange={(e) => setJpPerWeek(e.target.value)}
-              className="h-9 w-32 rounded-lg border border-wan-line px-2.5 font-mono font-bold text-wan-ink"
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={jpPerWeek}
+                onChange={(e) => setJpPerWeek(e.target.value)}
+                className="h-9 w-28 rounded-lg border border-wan-line px-2.5 font-mono font-bold text-wan-ink"
+              />
+              {Number(jpPerWeek) !== recommendedJp.jpPerWeek && (
+                <button
+                  type="button"
+                  onClick={() => setJpPerWeek(String(recommendedJp.jpPerWeek))}
+                  className="h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold"
+                >
+                  Pakai Rekomendasi ({recommendedJp.jpPerWeek} JP)
+                </button>
+              )}
+            </div>
           </div>
           <div className="pt-3 border-t border-wan-line flex items-center justify-end gap-2">
             <button

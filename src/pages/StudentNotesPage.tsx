@@ -224,7 +224,7 @@ export function StudentNotesPage({
   }
 
   return (
-    <div className="max-w-[1380px] mx-auto space-y-3.5">
+    <div className="w-full space-y-3.5 pb-6">
       <PageHeaderCard
         title="Catatan Perkembangan & Anekdot Siswa"
         subtitle="Dokumentasikan sikap, prestasi, pembinaan, dan komunikasi orang tua sebagai referensi Catatan Wali Kelas di E-Rapor."
