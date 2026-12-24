@@ -26,6 +26,7 @@
   "content_scripts": [
     {
       "matches": [
+        "https://guru.wandrone.web.id/*",
         "https://eraport.wandrone.web.id/*",
         "https://rwandaz.github.io/*",
         "http://localhost/*",

@@ -72,7 +72,10 @@ function isAllowedWandroneUrl(urlStr) {
   try {
     const u = new URL(urlStr);
     const h = u.hostname.toLowerCase();
-    if (u.protocol === "https:" && (h === "eraport.wandrone.web.id" || h === "rwandaz.github.io")) {
+    if (
+      u.protocol === "https:" &&
+      (h === "guru.wandrone.web.id" || h === "eraport.wandrone.web.id" || h === "rwandaz.github.io")
+    ) {
       return true;
     }
     if (
@@ -112,7 +115,7 @@ function shouldProbeCandidateTab(tab) {
     try {
       const u = new URL(tab.url);
       const h = u.hostname.toLowerCase();
-      if (h === "eraport.wandrone.web.id" || h === "rwandaz.github.io") return false;
+      if (h === "guru.wandrone.web.id" || h === "eraport.wandrone.web.id" || h === "rwandaz.github.io") return false;
     } catch {
       return false;
     }
@@ -6011,7 +6014,7 @@ async function assertValidTargetTab(tabId, optionalUrlToCheck) {
   }
   try {
     const h = new URL(tab.url).hostname.toLowerCase();
-    if (h === "eraport.wandrone.web.id" || h === "rwandaz.github.io") {
+    if (h === "guru.wandrone.web.id" || h === "eraport.wandrone.web.id" || h === "rwandaz.github.io") {
       throw new Error("Diblokir demi keamanan: Tab target tidak boleh berupa tab E-Raport WanDrone sendiri.");
     }
   } catch (e) {

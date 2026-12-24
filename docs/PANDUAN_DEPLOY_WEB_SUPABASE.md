@@ -1,4 +1,4 @@
-# Panduan Deploy Versi Web (`eraport.wandrone.web.id`) & Supabase
+# Panduan Deploy Versi Web (`guru.wandrone.web.id`) & Supabase
 
 ## 1. Setup Project Supabase (Akun Baru / Upgrade Existing)
 1. Buat project baru di akun Supabase terpisah (atau buka project existing untuk upgrade).
@@ -28,17 +28,17 @@
 6. Jika menggunakan fitur **Sinkronisasi Langsung ke E-Raport Dapodik**, muat ulang (reload) ekstensi Chrome **WanDrone Bridge (E-Raport ↔ E-Raport Dapodik)** terbaru dari `public/extensions/wandrone-erapor-bridge.zip` atau folder `extension/`.
 
 ## 2. Pengaturan GitHub Repository & GitHub Pages
-1. Pastikan tidak ada file `.env` atau `.db` yang ter-commit, lalu ubah visibilitas repo `rwandaz/e-raport-wandrone` menjadi **Public**.
+1. Pastikan tidak ada file `.env` atau `.db` yang ter-commit, lalu ubah visibilitas repo `rwandaz/guru-wandrone` menjadi **Public**.
 2. Di **Settings → Secrets and variables → Actions → Variables**, tambahkan:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
 3. Di **Settings → Pages**:
    - **Source**: pilih **GitHub Actions**.
-   - **Custom domain**: isi `eraport.wandrone.web.id` lalu centang **Enforce HTTPS** setelah DNS aktif.
+   - **Custom domain**: isi `guru.wandrone.web.id` lalu centang **Enforce HTTPS** setelah DNS aktif.
 
 ## 3. Pengaturan DNS Domain `wandrone.web.id`
 Tambahkan 1 record DNS pada panel pengelola domain `wandrone.web.id`:
 - **Type**: `CNAME`
-- **Name / Host**: `eraport`
+- **Name / Host**: `guru`
 - **Target / Value**: `rwandaz.github.io`
 - *(Jika memakai Cloudflare, atur Proxy ke **DNS only** terlebih dahulu sampai SSL GitHub Pages terbit).*
