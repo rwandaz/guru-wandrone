@@ -14,7 +14,7 @@ import type {
 } from "../types";
 import { getTodayIsoLocal, parseIsoDateParts } from "../utils/academicCalendar";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
-import { generateA4SheetsPdfBlob, type PaperSize } from "../utils/pdfExport";
+import { generateA4SheetsPdfBlob, getPaperDimensionsMm, type PaperSize } from "../utils/pdfExport";
 import { A4PreviewCanvas } from "./A4DocumentShell";
 import {
   AtpDocumentBody,
@@ -137,6 +137,7 @@ export function PortalPdfPreviewModal({
   const [printDate, setPrintDate] = useState<string>(() =>
     resolveInitialPrintDate(spec?.activeYear)
   );
+  const [includeRubric, setIncludeRubric] = useState(false);
   const [previewState, setPreviewState] = useState<DocumentPreviewState | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [loadingLabel, setLoadingLabel] = useState("Menyiapkan pratinjau dokumen...");
@@ -153,6 +154,7 @@ export function PortalPdfPreviewModal({
   useEffect(() => {
     if (!open || !spec) return;
     setPrintDate(resolveInitialPrintDate(spec.activeYear));
+    setIncludeRubric(false);
   }, [open, spec?.kind, spec?.activeYear?.id, spec?.activeYear?.final_report_date]);
 
   const orientation: "portrait" | "landscape" =
@@ -173,64 +175,88 @@ export function PortalPdfPreviewModal({
     if (currentSpec.kind === "atp") {
       const hasCpBox = extractUniqueCpSummaries(currentSpec.items).length > 0;
       const { mainPages, rubricPages } = splitAtpItemsIntoPages(currentSpec.items, { hasCpBox });
-      const totalPages = mainPages.length + rubricPages.length;
+      const activeRubricPages = includeRubric ? rubricPages : [];
+      const totalPages = mainPages.length + activeRubricPages.length;
+      const { heightMm: paperMmH } = getPaperDimensionsMm(paperSize, orientation);
 
       return (
-        <div className="space-y-4">
+        <A4PreviewCanvas
+          orientation={orientation}
+          portraitMargin="1cm"
+          multiPage={true}
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={forceScaleOne ? undefined : setPaperSize}
+          label={`${currentSpec.title}${totalPages > 1 ? ` · ${totalPages} Halaman` : ""}`}
+        >
           {mainPages.map((chunk, idx) => {
             const pageNum = idx + 1;
             return (
-              <A4PreviewCanvas
-                key={`atp-main-${idx}`}
-                orientation={orientation}
-                portraitMargin="1cm"
-                forceScaleOne={forceScaleOne}
-                paperSize={paperSize}
-                onPaperSizeChange={forceScaleOne ? undefined : setPaperSize}
-                label={`${currentSpec.title} (Hal. ${pageNum}/${totalPages})`}
-              >
-                <AtpDocumentBody
-                  school={currentSpec.school}
-                  activeYear={currentSpec.activeYear}
-                  activeClass={currentSpec.activeClass}
-                  session={currentSpec.session}
-                  subjectName={currentSpec.subjectName}
-                  items={chunk.items}
-                  allItems={currentSpec.items}
-                  startOrderIndex={chunk.startIndex}
-                  isFirstPage={chunk.isFirstPage}
-                  isLastPage={chunk.isLastPage}
-                  pageLabel={`Hal. ${pageNum}/${totalPages}`}
-                  printDate={currentPrintDate}
-                />
-              </A4PreviewCanvas>
+              <div key={`atp-main-${idx}`} className="space-y-1.5 print:space-y-0">
+                {totalPages > 1 && (
+                  <div className="no-print flex items-center justify-between px-1 text-[11px] font-bold text-slate-700">
+                    <span>
+                      Halaman {pageNum} dari {totalPages}
+                    </span>
+                    <span className="text-[10px] font-medium text-slate-500">
+                      {paperSize} Landscape · Margin 1 cm
+                    </span>
+                  </div>
+                )}
+                <div
+                  data-a4-sheet="true"
+                  className="print-a4-paper a4-doc-font bg-white shadow-md ring-1 ring-slate-300 a4-paper-landscape"
+                  style={{ minHeight: `${paperMmH}mm` }}
+                >
+                  <AtpDocumentBody
+                    school={currentSpec.school}
+                    activeYear={currentSpec.activeYear}
+                    activeClass={currentSpec.activeClass}
+                    session={currentSpec.session}
+                    subjectName={currentSpec.subjectName}
+                    items={chunk.items}
+                    allItems={currentSpec.items}
+                    startOrderIndex={chunk.startIndex}
+                    isFirstPage={chunk.isFirstPage}
+                    isLastPage={chunk.isLastPage}
+                    pageLabel={`Hal. ${pageNum}/${totalPages}`}
+                    printDate={currentPrintDate}
+                  />
+                </div>
+              </div>
             );
           })}
-          {rubricPages.map((chunk, idx) => {
+          {activeRubricPages.map((chunk, idx) => {
             const pageNum = mainPages.length + idx + 1;
             return (
-              <A4PreviewCanvas
-                key={`atp-rubric-${idx}`}
-                orientation={orientation}
-                portraitMargin="1cm"
-                forceScaleOne={forceScaleOne}
-                paperSize={paperSize}
-                onPaperSizeChange={forceScaleOne ? undefined : setPaperSize}
-                label={`Lampiran Rubrik KKTP · ${currentSpec.subjectName} (Hal. ${pageNum}/${totalPages})`}
-              >
-                <AtpRubricAppendixBody
-                  school={currentSpec.school}
-                  activeYear={currentSpec.activeYear}
-                  activeClass={currentSpec.activeClass}
-                  subjectName={currentSpec.subjectName}
-                  items={chunk.items}
-                  showIntervals={chunk.isFirstPage}
-                  pageLabel={`Hal. ${pageNum}/${totalPages}`}
-                />
-              </A4PreviewCanvas>
+              <div key={`atp-rubric-${idx}`} className="space-y-1.5 print:space-y-0">
+                <div className="no-print flex items-center justify-between px-1 text-[11px] font-bold text-slate-700">
+                  <span>
+                    Halaman {pageNum} dari {totalPages} — Lampiran Rubrik KKTP
+                  </span>
+                  <span className="text-[10px] font-medium text-slate-500">
+                    {paperSize} Landscape · Margin 1 cm
+                  </span>
+                </div>
+                <div
+                  data-a4-sheet="true"
+                  className="print-a4-paper a4-doc-font bg-white shadow-md ring-1 ring-slate-300 a4-paper-landscape"
+                  style={{ minHeight: `${paperMmH}mm` }}
+                >
+                  <AtpRubricAppendixBody
+                    school={currentSpec.school}
+                    activeYear={currentSpec.activeYear}
+                    activeClass={currentSpec.activeClass}
+                    subjectName={currentSpec.subjectName}
+                    items={chunk.items}
+                    showIntervals={chunk.isFirstPage}
+                    pageLabel={`Hal. ${pageNum}/${totalPages}`}
+                  />
+                </div>
+              </div>
             );
           })}
-        </div>
+        </A4PreviewCanvas>
       );
     }
 
@@ -412,27 +438,40 @@ export function PortalPdfPreviewModal({
       cancelled = true;
       window.cancelAnimationFrame(rafId);
     };
-  }, [open, spec, orientation, paperSize, printDate]);
+  }, [open, spec, orientation, paperSize, printDate, includeRubric]);
 
   if (!open || !spec) return null;
 
   const contextControl = (
-    <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 h-8 text-xs text-[#E8EEF4]">
-      <CalendarDays className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0" />
-      <span className="hidden sm:inline text-[11px] font-semibold text-[#CBD5E1]">
-        Tanggal Cetak:
-      </span>
-      <input
-        type="date"
-        value={printDate}
-        onChange={(e) => {
-          const val = e.target.value;
-          if (val) setPrintDate(val);
-        }}
-        aria-label="Tanggal Cetak Dokumen"
-        className="bg-transparent text-xs font-semibold text-[#E8EEF4] focus:outline-none [color-scheme:dark]"
-      />
-    </label>
+    <div className="flex flex-wrap items-center gap-2">
+      {spec.kind === "atp" && spec.items.length > 0 && (
+        <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 h-8 text-[11px] font-semibold text-[#E8EEF4] cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={includeRubric}
+            onChange={(e) => setIncludeRubric(e.target.checked)}
+            className="h-3.5 w-3.5 rounded accent-[#2DD4BF]"
+          />
+          <span>Sertakan Lampiran Rubrik</span>
+        </label>
+      )}
+      <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 h-8 text-xs text-[#E8EEF4]">
+        <CalendarDays className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0" />
+        <span className="hidden sm:inline text-[11px] font-semibold text-[#CBD5E1]">
+          Tanggal Cetak:
+        </span>
+        <input
+          type="date"
+          value={printDate}
+          onChange={(e) => {
+            const val = e.target.value;
+            if (val) setPrintDate(val);
+          }}
+          aria-label="Tanggal Cetak Dokumen"
+          className="bg-transparent text-xs font-semibold text-[#E8EEF4] focus:outline-none [color-scheme:dark]"
+        />
+      </label>
+    </div>
   );
 
   return (

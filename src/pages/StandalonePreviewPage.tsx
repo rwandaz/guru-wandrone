@@ -14,7 +14,6 @@ import { api, triggerExcelDownload } from "../api/webApi";
 import { A4PreviewCanvas } from "../components/A4DocumentShell";
 import {
   AtpDocumentBody,
-  AtpRubricAppendixBody,
   ProtaPromesDocumentBody,
   splitAtpItemsIntoPages,
 } from "../components/AtpDocumentSheets";
@@ -99,7 +98,7 @@ import {
   buildJurnalExcelBuffer,
 } from "../utils/fase3Export";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
-import { downloadStaticPublicFile, generateA4SheetsPdfBlob, type PaperSize } from "../utils/pdfExport";
+import { downloadStaticPublicFile, generateA4SheetsPdfBlob, getPaperDimensionsMm, type PaperSize } from "../utils/pdfExport";
 import {
   buildKalenderPendidikanExcelBuffer,
   buildKalenderTemplateExcelBuffer,
@@ -438,62 +437,56 @@ export function renderPdfJobCanvas(
       );
     case "atp": {
       const hasCpBox = extractUniqueCpSummaries(job.items).length > 0;
-      const { mainPages, rubricPages } = splitAtpItemsIntoPages(job.items, { hasCpBox });
-      const totalPages = mainPages.length + rubricPages.length;
+      const { mainPages } = splitAtpItemsIntoPages(job.items, { hasCpBox });
+      const totalPages = mainPages.length;
+      const { heightMm: paperMmH } = getPaperDimensionsMm(paperSize, "landscape");
       return (
-        <div className="space-y-4">
+        <A4PreviewCanvas
+          orientation="landscape"
+          multiPage={true}
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`ATP · ${job.subjectName}${totalPages > 1 ? ` · ${totalPages} Halaman` : ""}`}
+        >
           {mainPages.map((chunk, idx) => {
             const pageNum = idx + 1;
             return (
-              <A4PreviewCanvas
-                key={`atp-main-${idx}`}
-                orientation="landscape"
-                forceScaleOne={forceScaleOne}
-                paperSize={paperSize}
-                onPaperSizeChange={idx === 0 ? onPaperSizeChange : undefined}
-                label={`ATP · ${job.subjectName} (Hal. ${pageNum}/${totalPages})`}
-              >
-                <AtpDocumentBody
-                  school={job.school}
-                  activeYear={job.activeYear}
-                  activeClass={job.activeClass}
-                  session={job.session}
-                  subjectName={job.subjectName}
-                  items={chunk.items}
-                  allItems={job.items}
-                  startOrderIndex={chunk.startIndex}
-                  isFirstPage={chunk.isFirstPage}
-                  isLastPage={chunk.isLastPage}
-                  pageLabel={`Hal. ${pageNum}/${totalPages}`}
-                  printDate={job.printDate}
-                />
-              </A4PreviewCanvas>
+              <div key={`atp-main-${idx}`} className="space-y-1.5 print:space-y-0">
+                {totalPages > 1 && (
+                  <div className="no-print flex items-center justify-between px-1 text-[11px] font-bold text-slate-700">
+                    <span>
+                      Halaman {pageNum} dari {totalPages}
+                    </span>
+                    <span className="text-[10px] font-medium text-slate-500">
+                      {paperSize} Landscape · Margin 1 cm
+                    </span>
+                  </div>
+                )}
+                <div
+                  data-a4-sheet="true"
+                  className="print-a4-paper a4-doc-font bg-white shadow-md ring-1 ring-slate-300 a4-paper-landscape"
+                  style={{ minHeight: `${paperMmH}mm` }}
+                >
+                  <AtpDocumentBody
+                    school={job.school}
+                    activeYear={job.activeYear}
+                    activeClass={job.activeClass}
+                    session={job.session}
+                    subjectName={job.subjectName}
+                    items={chunk.items}
+                    allItems={job.items}
+                    startOrderIndex={chunk.startIndex}
+                    isFirstPage={chunk.isFirstPage}
+                    isLastPage={chunk.isLastPage}
+                    pageLabel={`Hal. ${pageNum}/${totalPages}`}
+                    printDate={job.printDate}
+                  />
+                </div>
+              </div>
             );
           })}
-          {rubricPages.map((chunk, idx) => {
-            const pageNum = mainPages.length + idx + 1;
-            return (
-              <A4PreviewCanvas
-                key={`atp-rubric-${idx}`}
-                orientation="landscape"
-                forceScaleOne={forceScaleOne}
-                paperSize={paperSize}
-                onPaperSizeChange={undefined}
-                label={`Lampiran Rubrik KKTP · ${job.subjectName} (Hal. ${pageNum}/${totalPages})`}
-              >
-                <AtpRubricAppendixBody
-                  school={job.school}
-                  activeYear={job.activeYear}
-                  activeClass={job.activeClass}
-                  subjectName={job.subjectName}
-                  items={chunk.items}
-                  showIntervals={chunk.isFirstPage}
-                  pageLabel={`Hal. ${pageNum}/${totalPages}`}
-                />
-              </A4PreviewCanvas>
-            );
-          })}
-        </div>
+        </A4PreviewCanvas>
       );
     }
     case "prota_promes":
