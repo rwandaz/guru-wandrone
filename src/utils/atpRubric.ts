@@ -1,4 +1,5 @@
 import type { AtpTpItem } from "../types";
+import { getLocalCustomRubric } from "../api/completeAdminApi";
 import { extractCompetencyAndScope } from "./tpGenerator";
 
 export const GRADUATE_PROFILE_DIMENSIONS = [
@@ -167,7 +168,7 @@ export function buildTpRubric(item: AtpTpItem, subjectName?: string | null): TpR
   const taxonomyLevel = item.taxonomy_level?.trim() || parsed.taxonomyLevel || "C2 Memahami";
   const cognitiveRank = parseRank(taxonomyLevel);
 
-  const levels: TpRubricLevels =
+  const autoLevels: TpRubricLevels =
     cognitiveRank >= 5
       ? {
           baruBerkembang: `Belum mampu ${verb} ${scope}; masih memerlukan bimbingan penuh untuk mengenali konsep dasar.`,
@@ -189,17 +190,30 @@ export function buildTpRubric(item: AtpTpItem, subjectName?: string | null): TpR
           mahir: `Mampu ${verb} ${scope} dengan sangat tepat, memberi contoh relevan, serta menjelaskannya kembali kepada teman.`,
         };
 
+  const custom = item.custom_rubric_json ?? getLocalCustomRubric(item.id);
+  const autoDimensions = inferGraduateProfileDimensions({
+    subjectName: subjectName ?? item.subject_name,
+    description: item.description,
+    cpElement: item.cp_element,
+  });
+
   return {
     competency: verb,
     scope,
     taxonomyLevel,
     cognitiveRank,
-    dimensions: inferGraduateProfileDimensions({
-      subjectName: subjectName ?? item.subject_name,
-      description: item.description,
-      cpElement: item.cp_element,
-    }),
-    levels,
+    dimensions:
+      custom?.dimensions && custom.dimensions.length > 0
+        ? (custom.dimensions as GraduateProfileDimension[])
+        : autoDimensions,
+    levels: custom
+      ? {
+          baruBerkembang: custom.baruBerkembang?.trim() || autoLevels.baruBerkembang,
+          layak: custom.layak?.trim() || autoLevels.layak,
+          cakap: custom.cakap?.trim() || autoLevels.cakap,
+          mahir: custom.mahir?.trim() || autoLevels.mahir,
+        }
+      : autoLevels,
   };
 }
 

@@ -7,6 +7,7 @@
   | "schedule"
   | "teaching_journal"
   | "student_notes"
+  | "class_admin"
   | "dashboard"
   | "school"
   | "academic_years"
@@ -87,6 +88,7 @@ export interface School {
   principal_name?: string | null;
   principal_nip?: string | null;
   report_place_mode?: ReportPlaceMode | null;
+  school_days_per_week?: 5 | 6 | null;
   /** Override tempat khusus untuk arsip/snapshot rapor yang sudah dibekukan (in-memory). */
   report_place_override?: string | null;
   is_active: boolean;
@@ -875,6 +877,13 @@ export interface AtpTpItem extends TujuanPembelajaran {
   planned_week?: number | null;
   taxonomy_level?: string | null;
   kktp_criteria?: string | null;
+  custom_rubric_json?: {
+    baruBerkembang: string;
+    layak: string;
+    cakap: string;
+    mahir: string;
+    dimensions?: string[];
+  } | null;
   status: AtpStatus;
 }
 
@@ -940,6 +949,7 @@ export interface LessonScheduleItem {
   start_time?: string | null;
   end_time?: string | null;
   jp_count: number;
+  slot_kind?: "PELAJARAN" | "UPACARA" | "ISTIRAHAT" | "PEMBIASAAN" | "KOKURIKULER";
   notes?: string | null;
 }
 
@@ -953,6 +963,7 @@ export interface LessonScheduleInput {
   start_time?: string | null;
   end_time?: string | null;
   jp_count: number;
+  slot_kind?: "PELAJARAN" | "UPACARA" | "ISTIRAHAT" | "PEMBIASAAN" | "KOKURIKULER";
   notes?: string | null;
 }
 

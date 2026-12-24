@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { getPortalHomeSummary } from "../api/learningPortalApi";
 import { AlertBanner } from "../components/AlertBanner";
+import { ReportReadinessModal } from "../components/ReportReadinessModal";
 import type {
   AcademicYear,
   AppShellMode,
@@ -65,6 +66,7 @@ export function PortalHomePage({
 }: PortalHomePageProps) {
   const [summary, setSummary] = useState<PortalHomeSummary | null>(null);
   const [schemaNoticeDismissed, setSchemaNoticeDismissed] = useState(false);
+  const [readinessOpen, setReadinessOpen] = useState(false);
   const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
 
   useEffect(() => {
@@ -278,6 +280,40 @@ export function PortalHomePage({
       ],
     },
     {
+      title: "ADMINISTRASI KELAS",
+      subtitle: "Perangkat wali kelas & kesiapan supervisi",
+      accentClass: "bg-slate-600",
+      items: [
+        {
+          key: "class_admin",
+          label: "Perangkat Kelas",
+          icon: ClipboardCheck,
+          iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
+          stat: "Struktur, Piket & Denah",
+          note: "Termasuk inventaris ruang",
+          onClick: () => onNavigate("class_admin", "portal"),
+        },
+        {
+          key: "readiness_check",
+          label: "Cek Kesiapan",
+          icon: CheckSquare,
+          iconBg: "bg-[#0F766E] text-white",
+          stat: "Audit Pra-Rapor",
+          note: "Periksa kelengkapan sebelum cetak",
+          onClick: () => setReadinessOpen(true),
+        },
+        {
+          key: "supervision_pack",
+          label: "Arsip Supervisi",
+          icon: Download,
+          iconBg: "bg-[#CCFBF1] text-[#0F766E]",
+          stat: "Bundel ZIP Semester",
+          note: "Unduh di Pusat Download",
+          onClick: () => onNavigate("pusat_download", "erapor"),
+        },
+      ],
+    },
+    {
       title: "PRODUK AKHIR · E-RAPOR",
       subtitle: "Pengolahan akhir & ekspor resmi",
       accentClass: "bg-emerald-600",
@@ -486,6 +522,13 @@ export function PortalHomePage({
           );
         })}
       </div>
+      <ReportReadinessModal
+        open={readinessOpen}
+        onClose={() => setReadinessOpen(false)}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        onNavigate={(p) => onNavigate(p, p === "pusat_download" ? "erapor" : "portal")}
+      />
     </div>
   );
 }

@@ -31,6 +31,8 @@ import { AlertBanner } from "../components/AlertBanner";
 import { AtpAutoGenerateModal } from "../components/AtpAutoGenerateModal";
 import { AtpImportPreviewModal } from "../components/AtpImportPreviewModal";
 import { AtpRubricModal } from "../components/AtpRubricModal";
+import { ExamAdminModal } from "../components/ExamAdminModal";
+import { ModulAjarModal } from "../components/ModulAjarModal";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { LoadingButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
@@ -51,6 +53,7 @@ import type {
   PageId,
   PortalSchemaStatus,
   School,
+  Student,
   Subject,
   UserSession,
 } from "../types";
@@ -105,6 +108,9 @@ export function AtpPage({
   // Edit modal state
   const [editing, setEditing] = useState<AtpTpItem | null>(null);
   const [rubricItem, setRubricItem] = useState<AtpTpItem | null>(null);
+  const [modulItem, setModulItem] = useState<AtpTpItem | null>(null);
+  const [examOpen, setExamOpen] = useState(false);
+  const [classStudents, setClassStudents] = useState<Student[]>([]);
   const [editScope, setEditScope] = useState("");
   const [editTax, setEditTax] = useState("");
   const [editJp, setEditJp] = useState("");
@@ -208,6 +214,14 @@ export function AtpPage({
       .then((res) => setCalendarEvents(res.events))
       .catch(() => setCalendarEvents([]));
   }, [academicYearId]);
+
+  useEffect(() => {
+    if (!academicYearId || !activeClass?.id) return;
+    webApi
+      .listStudents(academicYearId, activeClass.id)
+      .then(setClassStudents)
+      .catch(() => setClassStudents([]));
+  }, [academicYearId, activeClass?.id]);
 
   async function handleConfirmGenerate(updates: AtpUpdateInput[]) {
     if (readOnly || updates.length === 0) return;
@@ -586,6 +600,15 @@ export function AtpPage({
           </button>
           <button
             type="button"
+            disabled={items.length === 0}
+            onClick={() => setExamOpen(true)}
+            className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />
+            <span>Ujian</span>
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate("cp_tp")}
             className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5"
           >
@@ -734,6 +757,13 @@ export function AtpPage({
                         >
                           <ListChecks className="w-3.5 h-3.5 text-[#0F766E]" />
                           <span>Rubrik</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setModulItem(item)}
+                          className="h-8 px-2.5 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1"
+                        >
+                          <span>Modul</span>
                         </button>
                         <button
                           type="button"
@@ -1051,6 +1081,28 @@ export function AtpPage({
         onClose={() => setRubricItem(null)}
         item={rubricItem}
         subjectName={selectedSubject?.name}
+      />
+
+      <ModulAjarModal
+        open={Boolean(modulItem)}
+        onClose={() => setModulItem(null)}
+        item={modulItem}
+        school={school}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        session={session}
+        subjectName={selectedSubject?.name ?? ""}
+      />
+
+      <ExamAdminModal
+        open={examOpen}
+        onClose={() => setExamOpen(false)}
+        school={school}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        subjectName={selectedSubject?.name ?? "Mapel"}
+        items={items}
+        students={classStudents}
       />
 
       <AtpAutoGenerateModal

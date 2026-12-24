@@ -41,6 +41,10 @@ import {
 } from "../utils/downloadFilename";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
 import { buildJadwalExcelBuffer } from "../utils/fase3Export";
+import { listAcademicCalendarEvents } from "../api/learningPortalApi";
+import { detectHolidayImpactOnSchedule } from "../utils/calendarImpact";
+import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
+import type { AcademicCalendarEvent } from "../types";
 import {
   formatSchoolDaysRangeLabel,
   getActiveDaysArray,
@@ -71,6 +75,7 @@ export function SchedulePage({
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [items, setItems] = useState<LessonScheduleItem[]>([]);
+  const [calendarEvents, setCalendarEvents] = useState<AcademicCalendarEvent[]>([]);
   const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
     ready: true,
     missingTables: [],
@@ -119,6 +124,9 @@ export function SchedulePage({
       const res = await listLessonSchedules(academicYearId, classGroupId);
       setItems(res.items);
       setSchemaStatus(res.schemaStatus);
+      void listAcademicCalendarEvents(academicYearId)
+        .then((c) => setCalendarEvents(c.events))
+        .catch(() => setCalendarEvents([]));
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Gagal memuat jadwal pelajaran.");
     } finally {
@@ -339,6 +347,68 @@ export function SchedulePage({
         </div>
       ) : (
         <>
+          {/* #4 Validasi JP Terjadwal vs Struktur Kurikulum Resmi + #11 Dampak Libur */}
+          {(() => {
+            const bySubject = new Map<string, number>();
+            for (const it of items) {
+              if ((it.slot_kind ?? "PELAJARAN") !== "PELAJARAN") continue;
+              bySubject.set(it.subject_id, (bySubject.get(it.subject_id) ?? 0) + (it.jp_count || 1));
+            }
+            const comparison = subjects
+              .filter((s) => bySubject.has(s.id))
+              .map((s) => {
+                const rec = getRecommendedWeeklyJp({
+                  subject: s,
+                  gradeLabel: activeClass?.grade_label,
+                  gradeLevelId: activeClass?.grade_level_id,
+                });
+                const scheduled = bySubject.get(s.id) ?? 0;
+                return { id: s.id, name: s.name, scheduled, recommended: rec.jpPerWeek };
+              });
+            const impacts = detectHolidayImpactOnSchedule({
+              events: calendarEvents,
+              scheduleItems: items,
+              schoolDaysPerWeek,
+            });
+            if (comparison.length === 0 && impacts.length === 0) return null;
+            return (
+              <div className="space-y-2">
+                {comparison.length > 0 && (
+                  <div className="bg-white rounded-lg border border-wan-line p-3 space-y-2">
+                    <div className="text-xs font-bold text-wan-ink">
+                      Validasi Alokasi JP Mingguan (Kemendikdasmen)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {comparison.map((c) => {
+                        const cls =
+                          c.scheduled === c.recommended
+                            ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                            : c.scheduled < c.recommended
+                            ? "bg-amber-50 border-amber-200 text-amber-900"
+                            : "bg-rose-50 border-rose-200 text-rose-800";
+                        return (
+                          <span
+                            key={c.id}
+                            className={`px-2 py-0.5 rounded border text-[11px] font-semibold tabular-nums ${cls}`}
+                          >
+                            {c.name}: {c.scheduled}/{c.recommended} JP
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                {impacts.length > 0 && (
+                  <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+                    <strong>Dampak Libur Kalender:</strong> {impacts.length} tanggal libur semester
+                    bertepatan dengan jadwal tatap muka (contoh: {impacts[0].eventTitle} pada{" "}
+                    {impacts[0].eventDate}, {impacts[0].affectedJp} JP). Sesuaikan target minggu di
+                    ATP/Promes bila diperlukan.
+                  </div>
+                )}
+              </div>
+            );
+          })()}
           {/* Desktop Weekly Grid */}
           <div className="hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto">
             <table className="w-full text-xs border-collapse min-w-[760px]">

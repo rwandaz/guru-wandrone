@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import {
+  fetchSchoolDaysPerWeekRemote,
+  saveSchoolDaysPerWeekRemote,
+} from "../api/completeAdminApi";
 
 export type SchoolDaysPerWeek = 5 | 6;
 
@@ -22,17 +26,21 @@ export function getSchoolDaysPerWeek(schoolId?: string | null): SchoolDaysPerWee
 
 export function setSchoolDaysPerWeekPref(
   schoolId: string | null | undefined,
-  days: SchoolDaysPerWeek
+  days: SchoolDaysPerWeek,
+  opts?: { persistRemote?: boolean }
 ): void {
   try {
-    if (typeof window === "undefined" || !window.localStorage) return;
-    const key = getStorageKey(schoolId);
-    window.localStorage.setItem(key, String(days));
-    window.dispatchEvent(
-      new CustomEvent(CHANGE_EVENT, { detail: { schoolId: schoolId ?? "", days } })
-    );
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(getStorageKey(schoolId), String(days));
+      window.dispatchEvent(
+        new CustomEvent(CHANGE_EVENT, { detail: { schoolId: schoolId ?? "", days } })
+      );
+    }
   } catch {
     // Abaikan jika penyimpanan browser dibatasi
+  }
+  if (opts?.persistRemote !== false && schoolId) {
+    void saveSchoolDaysPerWeekRemote(schoolId, days);
   }
 }
 
@@ -51,6 +59,17 @@ export function useSchoolDaysPerWeek(
 
   useEffect(() => {
     setDaysState(getSchoolDaysPerWeek(schoolId));
+    if (!schoolId) return;
+    let cancelled = false;
+    void fetchSchoolDaysPerWeekRemote(schoolId).then((remote) => {
+      if (!cancelled && (remote === 5 || remote === 6)) {
+        setDaysState(remote);
+        setSchoolDaysPerWeekPref(schoolId, remote, { persistRemote: false });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [schoolId]);
 
   useEffect(() => {
@@ -79,7 +98,7 @@ export function useSchoolDaysPerWeek(
   const setDays = useCallback(
     (next: SchoolDaysPerWeek) => {
       setDaysState(next);
-      setSchoolDaysPerWeekPref(schoolId, next);
+      setSchoolDaysPerWeekPref(schoolId, next, { persistRemote: true });
     },
     [schoolId]
   );

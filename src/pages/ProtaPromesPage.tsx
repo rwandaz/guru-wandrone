@@ -11,7 +11,9 @@ import {
   getMonthFullLabel,
   getSemesterMonthsList,
   listAtpItems,
+  listYearAtpItemsForProta,
 } from "../api/atpApi";
+import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
 import { webApi } from "../api/webApi";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
@@ -64,6 +66,8 @@ export function ProtaPromesPage({
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState("");
   const [items, setItems] = useState<AtpTpItem[]>([]);
+  const [yearItems, setYearItems] = useState<AtpTpItem[]>([]);
+  const [yearSemesters, setYearSemesters] = useState<number[]>([]);
   const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
     ready: true,
     missingTables: [],
@@ -106,25 +110,52 @@ export function ProtaPromesPage({
   const loadData = useCallback(async () => {
     if (!academicYearId || !selectedSubjectId) {
       setItems([]);
+      setYearItems([]);
+      setYearSemesters([]);
       setLoading(false);
       return;
     }
     setLoading(true);
     setErr(null);
     try {
-      const res = await listAtpItems({
-        academicYearId,
-        subjectId: selectedSubjectId,
-        gradeLevelId: activeClass?.grade_level_id ?? null,
-      });
-      setItems(res.items);
-      setSchemaStatus(res.schemaStatus);
+      const [semRes, yrRes] = await Promise.all([
+        listAtpItems({
+          academicYearId,
+          subjectId: selectedSubjectId,
+          gradeLevelId: activeClass?.grade_level_id ?? null,
+        }),
+        listYearAtpItemsForProta({
+          yearLabel: activeYear?.year_label ?? "",
+          subjectId: selectedSubjectId,
+          gradeLevelId: activeClass?.grade_level_id ?? null,
+          fallbackAcademicYearId: academicYearId,
+        }),
+      ]);
+      setItems(semRes.items);
+      setYearItems(yrRes.items.length > 0 ? yrRes.items : semRes.items);
+      setYearSemesters(yrRes.semestersFound);
+      setSchemaStatus(semRes.schemaStatus);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Gagal memuat data Prota & Promes.");
     } finally {
       setLoading(false);
     }
-  }, [academicYearId, selectedSubjectId, activeClass?.grade_level_id]);
+  }, [academicYearId, selectedSubjectId, activeClass?.grade_level_id, activeYear?.year_label]);
+
+  const activeItems = tab === "prota" ? yearItems : items;
+  const recommendedJp = useMemo(
+    () =>
+      getRecommendedWeeklyJp({
+        subject: selectedSubject,
+        gradeLabel: activeClass?.grade_label,
+        gradeLevelId: activeClass?.grade_level_id,
+      }),
+    [selectedSubject, activeClass?.grade_label, activeClass?.grade_level_id]
+  );
+  const yearTotalJp = useMemo(
+    () => yearItems.reduce((s, it) => s + (it.jp_allocation ?? 0), 0),
+    [yearItems]
+  );
 
   useEffect(() => {
     void loadData();
@@ -172,7 +203,7 @@ export function ProtaPromesPage({
       activeClass,
       session,
       subjectName: selectedSubject.name,
-      items,
+      items: mode === "prota" ? yearItems : items,
     });
   }
 
@@ -296,6 +327,32 @@ export function ProtaPromesPage({
         </select>
       </div>
 
+      {tab === "prota" && activeItems.length > 0 && (
+        <div className="rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1]/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="text-slate-800">
+            <strong>Prota 1 Tahun ({activeYear?.year_label || "-"})</strong> — menggabungkan{" "}
+            {yearSemesters.length >= 2
+              ? "Semester 1 (Ganjil) & Semester 2 (Genap)"
+              : `Semester ${yearSemesters[0] ?? semester}`}
+            . Total terencana:{" "}
+            <strong className="font-mono text-[#0F766E]">{yearTotalJp} JP</strong> vs target resmi{" "}
+            <strong className="font-mono">{recommendedJp.jpPerYear} JP</strong> (
+            {recommendedJp.jpPerWeek} JP/mgg × {recommendedJp.effectiveWeeksPerYear} mgg).
+          </div>
+          <span
+            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+              yearTotalJp >= recommendedJp.jpPerYear
+                ? "bg-emerald-100 text-emerald-800"
+                : "bg-amber-100 text-amber-900"
+            }`}
+          >
+            {yearTotalJp >= recommendedJp.jpPerYear
+              ? "Target Tahunan Tercukupi"
+              : `Kurang ${recommendedJp.jpPerYear - yearTotalJp} JP`}
+          </span>
+        </div>
+      )}
+
       {loading ? (
         <div className="bg-white rounded-lg border border-wan-line p-8 text-center text-xs text-wan-slate">
           Memuat matriks Prota &amp; Promes...
@@ -400,7 +457,7 @@ export function ProtaPromesPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
-              {items.map((item, idx) => (
+              {yearItems.map((item, idx) => (
                 <tr key={item.id} className="hover:bg-slate-50">
                   <td className="px-2.5 py-2 text-center font-mono">{idx + 1}</td>
                   <td className="px-2.5 py-2 text-center">{item.target_semester}</td>

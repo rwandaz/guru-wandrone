@@ -28,6 +28,7 @@ import { ActionLoadingBar } from "../components/LoadingScreen";
 import { LockBanner } from "../components/LockBanner";
 import { ModalDialog } from "../components/ModalDialog";
 import { PageHeaderCard } from "../components/PageHeaderCard";
+import { computeRmeBreakdown } from "../utils/calendarImpact";
 import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 import {
   PortalPdfPreviewModal,
@@ -450,6 +451,11 @@ export function CalendarSettingsPage({
     },
   ];
 
+  const rmeSummary = useMemo(() => {
+    if (!activeYear) return null;
+    return computeRmeBreakdown({ activeYear, events, schoolDaysPerWeek });
+  }, [activeYear, events, schoolDaysPerWeek]);
+
   if (!activeYear) {
     return (
       <EmptyStateBanner
@@ -622,6 +628,73 @@ export function CalendarSettingsPage({
       </div>
 
       {/* Filter & Pencarian Agenda */}
+      {/* Rincian Minggu Efektif (RME) Resmi */}
+      {rmeSummary && (
+        <div className="bg-white rounded-lg border border-wan-line p-3.5 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 className="font-display font-bold text-sm text-wan-ink">
+                Rincian Minggu Efektif (RME)
+              </h4>
+              <p className="text-[11px] text-wan-slate">
+                Rekap minggu kalender, tidak efektif, dan minggu efektif sebagai dasar ATP, Prota &amp; Promes.
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-md bg-[#0A0E16] text-[#2DD4BF] text-[11px] font-bold font-mono">
+              {rmeSummary.effectiveWeeks} Mgg Efektif ({rmeSummary.totalEffectiveDays} Hari)
+            </span>
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-wan-line">
+            <table className="w-full text-[11.5px] min-w-[540px]">
+              <thead className="bg-[#0A0E16] text-white">
+                <tr>
+                  <th className="px-2.5 py-2 text-left">Bulan</th>
+                  <th className="px-2 py-2 text-center">Jml Minggu</th>
+                  <th className="px-2 py-2 text-center">Tdk Efektif</th>
+                  <th className="px-2 py-2 text-center">Efektif</th>
+                  <th className="px-2 py-2 text-center">Hari Efektif</th>
+                  <th className="px-2.5 py-2 text-left">Keterangan Libur/Agenda</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {rmeSummary.months.map((m) => (
+                  <tr key={`rme-${m.year}-${m.month}`} className="hover:bg-slate-50">
+                    <td className="px-2.5 py-1.5 font-semibold text-wan-ink">{m.label}</td>
+                    <td className="px-2 py-1.5 text-center font-mono tabular-nums">{m.totalWeeks}</td>
+                    <td className="px-2 py-1.5 text-center font-mono tabular-nums text-rose-700">
+                      {m.nonEffectiveWeeks}
+                    </td>
+                    <td className="px-2 py-1.5 text-center font-mono tabular-nums font-bold text-[#0F766E]">
+                      {m.effectiveWeeks}
+                    </td>
+                    <td className="px-2 py-1.5 text-center font-mono tabular-nums">{m.effectiveDays}</td>
+                    <td className="px-2.5 py-1.5 text-slate-500 text-[11px]">
+                      {m.notes.length > 0 ? m.notes.join(", ") : "-"}
+                    </td>
+                  </tr>
+                ))}
+                <tr className="bg-[#CCFBF1]/60 font-bold text-[#0A0E16]">
+                  <td className="px-2.5 py-2">TOTAL SEMESTER</td>
+                  <td className="px-2 py-2 text-center font-mono tabular-nums">{rmeSummary.totalWeeks}</td>
+                  <td className="px-2 py-2 text-center font-mono tabular-nums text-rose-800">
+                    {rmeSummary.nonEffectiveWeeks}
+                  </td>
+                  <td className="px-2 py-2 text-center font-mono tabular-nums text-[#0F766E]">
+                    {rmeSummary.effectiveWeeks}
+                  </td>
+                  <td className="px-2 py-2 text-center font-mono tabular-nums">
+                    {rmeSummary.totalEffectiveDays}
+                  </td>
+                  <td className="px-2.5 py-2 text-[11px] font-medium">
+                    Pola {schoolDaysPerWeek} hari sekolah
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="relative flex-1">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

@@ -8,6 +8,7 @@ import {
 import { listAtpItems } from "../api/atpApi";
 import {
   deleteTeachingJournal,
+  listLessonSchedules,
   listTeachingJournals,
   saveTeachingJournal,
 } from "../api/fase3Api";
@@ -161,6 +162,53 @@ export function TeachingJournalPage({
     void load();
   }, [load]);
 
+  async function handleFillFromSchedule() {
+    if (!academicYearId || !classGroupId) return;
+    setErr(null);
+    setMsg(null);
+    try {
+      const { items: schedItems } = await listLessonSchedules(academicYearId, classGroupId);
+      const dt = new Date(`${journalDate}T00:00:00`);
+      const jsDow = dt.getDay(); // 1=Mon..6=Sat
+      const todaySessions = schedItems
+        .filter((s) => s.day_of_week === jsDow)
+        .sort((a, b) => a.lesson_slot - b.lesson_slot);
+      if (todaySessions.length === 0) {
+        setErr("Belum ada jadwal pelajaran pada hari tanggal yang dipilih.");
+        return;
+      }
+      const first = todaySessions[0];
+      const last = todaySessions[todaySessions.length - 1];
+      setSubjectId(first.subject_id);
+      setLessonHours(
+        todaySessions.length > 1
+          ? `${first.lesson_slot}–${last.lesson_slot}`
+          : String(first.lesson_slot)
+      );
+      const atpRes = await listAtpItems({
+        academicYearId,
+        subjectId: first.subject_id,
+        gradeLevelId: activeClass?.grade_level_id ?? null,
+      });
+      const nextTp =
+        atpRes.items.find((t) => t.status === "IN_PROGRESS") ||
+        atpRes.items.find((t) => t.status === "PLANNED") ||
+        atpRes.items[0];
+      if (nextTp) {
+        setTpId(nextTp.id);
+        setTopic(nextTp.material_scope || nextTp.tp_code);
+        setActivities(`Pembelajaran sesuai ${nextTp.tp_code}: ${nextTp.description}`);
+      }
+      setMsg(
+        `Terisi otomatis dari jadwal hari ini (${first.subject_name || "Mapel"}${
+          nextTp ? ` · ${nextTp.tp_code}` : ""
+        }).`
+      );
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal memuat jadwal hari ini.");
+    }
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!academicYearId || !classGroupId || !subjectId || readOnly) return;
@@ -260,7 +308,17 @@ export function TeachingJournalPage({
           </span>
         }
         actions={
-          <ActionDropdown
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={readOnly}
+              onClick={handleFillFromSchedule}
+              className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            >
+              <NotebookPen className="w-4 h-4" />
+              <span>Isi dari Jadwal</span>
+            </button>
+            <ActionDropdown
             label="Cetak / Excel"
             items={[
               {
@@ -277,6 +335,7 @@ export function TeachingJournalPage({
               },
             ]}
           />
+          </div>
         }
       />
 

@@ -169,6 +169,7 @@ const PAGE_TITLES: Record<PageId, string> = {
   schedule: "Jadwal Pelajaran",
   teaching_journal: "Jurnal Mengajar",
   student_notes: "Catatan Siswa",
+  class_admin: "Administrasi Kelas",
   dashboard: "Dashboard Rapor Guru SD",
   school: "Profil Guru & Kelas",
   academic_years: "Tahun Ajaran & Kunci Rapor",

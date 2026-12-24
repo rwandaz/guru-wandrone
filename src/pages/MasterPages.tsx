@@ -34,6 +34,7 @@ import { PageHeaderCard } from "../components/PageHeaderCard";
 import { StudentImportPreviewModal } from "../components/StudentImportPreviewModal";
 import { TpGeneratorPanel } from "../components/TpGeneratorPanel";
 import { TpImportPreviewModal } from "../components/TpImportPreviewModal";
+import { CopyYearSetupModal } from "../components/CopyYearSetupModal";
 import {
   formatSchoolDaysRangeLabel,
   useSchoolDaysPerWeek,
@@ -738,6 +739,7 @@ export function AcademicYearsPage({
     return now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
   })();
   const [years, setYears] = useState<AcademicYear[]>([]);
+  const [copyModalOpen, setCopyModalOpen] = useState(false);
   const [yearLabel, setYearLabel] = useState(`${defaultBaseYear}/${defaultBaseYear + 1}`);
   const [sem1Date, setSem1Date] = useState(`${defaultBaseYear}-12-18`);
   const [sem2Date, setSem2Date] = useState(`${defaultBaseYear + 1}-06-19`);
@@ -933,18 +935,38 @@ export function AcademicYearsPage({
           ) : undefined;
         })()}
         actions={
-          <ActionButton
-            variant="primary"
-            icon={<Plus className="w-3.5 h-3.5" />}
-            onClick={() => {
-              setCreatePkgErr(null);
-              setCreatePkgOpen(true);
-            }}
-            className="w-full sm:w-auto"
-          >
-            Buat Paket
-          </ActionButton>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            {years.length > 1 && (
+              <ActionButton
+                variant="soft"
+                onClick={() => setCopyModalOpen(true)}
+                className="flex-1 sm:flex-none whitespace-nowrap"
+              >
+                Salin TA Lalu
+              </ActionButton>
+            )}
+            <ActionButton
+              variant="primary"
+              icon={<Plus className="w-3.5 h-3.5" />}
+              onClick={() => {
+                setCreatePkgErr(null);
+                setCreatePkgOpen(true);
+              }}
+              className="flex-1 sm:flex-none whitespace-nowrap"
+            >
+              Buat Paket
+            </ActionButton>
+          </div>
         }
+      />
+
+      <CopyYearSetupModal
+        open={copyModalOpen}
+        onClose={() => setCopyModalOpen(false)}
+        schoolId={years[0]?.school_id ?? ""}
+        years={years}
+        targetYear={years.find((y) => y.is_active) ?? years[0] ?? null}
+        activeClass={null}
       />
 
       <div className="space-y-3">

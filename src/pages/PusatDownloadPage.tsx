@@ -16,6 +16,8 @@ import { AlertBanner } from "../components/AlertBanner";
 import { ActionButton } from "../components/LoadingButton";
 import { ActionLoadingBar } from "../components/LoadingScreen";
 import { PageHeaderCard } from "../components/PageHeaderCard";
+import { ReportReadinessModal } from "../components/ReportReadinessModal";
+import { downloadSupervisionZipBundle } from "../utils/supervisionBundleExport";
 import type {
   AcademicYear,
   ClassGroup,
@@ -145,6 +147,8 @@ export function PusatDownloadPage({
   const [paperSize, setPaperSize] = useState<PaperSize>("A4");
 
   const [loadingInit, setLoadingInit] = useState(true);
+  const [readinessOpen, setReadinessOpen] = useState(false);
+  const [zipBundleBusy, setZipBundleBusy] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -824,14 +828,44 @@ export function PusatDownloadPage({
           </>
         }
         actions={
-          <ActionButton
-            variant="soft"
-            size="sm"
-            icon={<Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />}
-            onClick={() => onNavigate("erapor_export")}
-          >
-            Export Manual E-Raport Dapodik
-          </ActionButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <ActionButton
+              variant="soft"
+              size="sm"
+              onClick={() => setReadinessOpen(true)}
+            >
+              Cek Kesiapan
+            </ActionButton>
+            <ActionButton
+              variant="dark"
+              size="sm"
+              loading={zipBundleBusy}
+              disabled={!activeYear || !activeClass}
+              onClick={async () => {
+                if (!activeYear || !activeClass) return;
+                setZipBundleBusy(true);
+                try {
+                  await downloadSupervisionZipBundle({
+                    school: schoolProfile,
+                    activeYear,
+                    activeClass,
+                  });
+                } finally {
+                  setZipBundleBusy(false);
+                }
+              }}
+            >
+              Paket Supervisi
+            </ActionButton>
+            <ActionButton
+              variant="soft"
+              size="sm"
+              icon={<Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />}
+              onClick={() => onNavigate("erapor_export")}
+            >
+              Export Dapodik
+            </ActionButton>
+          </div>
         }
       />
 
@@ -1089,6 +1123,13 @@ export function PusatDownloadPage({
           })}
         </div>
       )}
+      <ReportReadinessModal
+        open={readinessOpen}
+        onClose={() => setReadinessOpen(false)}
+        activeYear={activeYear ?? null}
+        activeClass={activeClass}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 }

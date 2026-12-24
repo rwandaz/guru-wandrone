@@ -94,6 +94,9 @@ const StandalonePreviewPage = lazy(() =>
 const AtpPage = lazy(() =>
   import("./pages/AtpPage").then((m) => ({ default: m.AtpPage }))
 );
+const ClassAdminPage = lazy(() =>
+  import("./pages/ClassAdminPage").then((m) => ({ default: m.ClassAdminPage }))
+);
 const ProtaPromesPage = lazy(() =>
   import("./pages/ProtaPromesPage").then((m) => ({ default: m.ProtaPromesPage }))
 );
@@ -127,6 +130,7 @@ const PORTAL_ONLY_PAGES = new Set<PageId>([
   "schedule",
   "teaching_journal",
   "student_notes",
+  "class_admin",
 ]);
 const ERAPOR_ONLY_PAGES = new Set<PageId>([
   "dashboard",
@@ -727,6 +731,15 @@ export function App() {
             )}
             {activePage === "student_notes" && (
               <StudentNotesPage
+                session={session}
+                school={school}
+                activeYear={activeAcademicYear}
+                activeClass={syncedActiveClass}
+                onNavigate={requestNavigate}
+              />
+            )}
+            {activePage === "class_admin" && (
+              <ClassAdminPage
                 session={session}
                 school={school}
                 activeYear={activeAcademicYear}

@@ -37,12 +37,21 @@ import type {
   UserSession,
 } from "../types";
 import { getTodayIsoLocal } from "../utils/academicCalendar";
+import { getSupabase } from "../api/supabaseClient";
 import {
   buildCatatanSiswaExcelFileName,
   buildCatatanSiswaPdfFileName,
 } from "../utils/downloadFilename";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
 import { buildCatatanSiswaExcelBuffer } from "../utils/fase3Export";
+import { buildStudentNoteWaMessage } from "../utils/whatsappTemplates";
+
+const NOTE_TEMPLATES = [
+  "Aktif bertanya dan membantu teman selama diskusi kelas.",
+  "Menunjukkan peningkatan ketelitian dan kemandirian dalam menyelesaikan tugas.",
+  "Perlu pendampingan tambahan pada pemahaman konsep dasar dan latihan terstruktur.",
+  "Hadir tepat waktu, sopan, dan menjaga kerapian perlengkapan belajar.",
+];
 
 const XLSX_MIME =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -88,6 +97,7 @@ export function StudentNotesPage({
 
   const [confirmDelete, setConfirmDelete] = useState<StudentAnecdoteNote | null>(null);
   const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
+  const [attendanceAlerts, setAttendanceAlerts] = useState<Array<{ name: string; count: number }>>([]);
 
   const readOnly = isLocked || !schemaStatus.ready;
 
@@ -127,6 +137,42 @@ export function StudentNotesPage({
   useEffect(() => {
     void load();
   }, [load]);
+
+  // #10 Deteksi dini siswa dengan >= 3 hari Sakit/Alpa pada semester aktif
+  useEffect(() => {
+    if (!academicYearId || !classGroupId || students.length === 0) {
+      setAttendanceAlerts([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const sb = getSupabase();
+        if (!sb) return;
+        const { data } = await sb
+          .from("daily_attendance_entries")
+          .select("student_enrollment_id, status")
+          .eq("academic_year_id", academicYearId)
+          .eq("class_group_id", classGroupId)
+          .in("status", ["S", "A"]);
+        const counts = new Map<string, number>();
+        for (const r of (data ?? []) as Array<{ student_enrollment_id: string }>) {
+          counts.set(r.student_enrollment_id, (counts.get(r.student_enrollment_id) ?? 0) + 1);
+        }
+        const alerts: Array<{ name: string; count: number }> = [];
+        for (const stu of students) {
+          const c = stu.enrollment_id ? counts.get(stu.enrollment_id) ?? 0 : 0;
+          if (c >= 3) alerts.push({ name: stu.full_name, count: c });
+        }
+        if (!cancelled) setAttendanceAlerts(alerts);
+      } catch {
+        // ignore if table absent
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [academicYearId, classGroupId, students]);
 
   const filtered = useMemo(() => {
     return items.filter((it) => {
@@ -265,6 +311,13 @@ export function StudentNotesPage({
       )}
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
       {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
+      {attendanceAlerts.length > 0 && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+          <strong>Deteksi Dini Kehadiran:</strong>{" "}
+          {attendanceAlerts.map((a) => `${a.name} (${a.count} hari S/A)`).join(", ")} —
+          pertimbangkan catatan pembinaan atau komunikasi orang tua.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-3.5">
         <form
@@ -329,7 +382,47 @@ export function StudentNotesPage({
             </select>
           </div>
           <div className="text-xs">
-            <label className="block font-semibold text-wan-ink mb-1">Isi Catatan</label>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label className="block font-semibold text-wan-ink">Uraian Catatan</label>
+              <button
+                type="button"
+                disabled={!content.trim()}
+                onClick={async () => {
+                  const stu = students.find((s) => s.enrollment_id === enrollmentId);
+                  const text = buildStudentNoteWaMessage({
+                    schoolName: school?.name,
+                    className: activeClass?.name,
+                    date: noteDate,
+                    studentName: stu?.full_name ?? "Siswa",
+                    categoryLabel: ANECDOTE_CATEGORY_META[category]?.label ?? category,
+                    content,
+                    followUp,
+                    teacherName: activeClass?.homeroom_teacher_name || session.full_name,
+                  });
+                  try {
+                    await navigator.clipboard.writeText(text);
+                    setMsg("Pesan WhatsApp orang tua berhasil disalin ke clipboard.");
+                  } catch {
+                    setErr("Gagal menyalin pesan otomatis.");
+                  }
+                }}
+                className="text-[11px] font-bold text-[#0F766E] hover:underline disabled:opacity-40"
+              >
+                Salin Pesan WA
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1 mb-1.5">
+              {NOTE_TEMPLATES.map((tpl, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setContent(tpl)}
+                  className="px-2 py-0.5 rounded bg-slate-100 hover:bg-[#CCFBF1] text-[10px] font-medium text-slate-700"
+                >
+                  Template {idx + 1}
+                </button>
+              ))}
+            </div>
             <textarea
               required
               rows={3}

@@ -5,6 +5,7 @@ import { computeAttendanceSyncDiff } from "../api/learningPortalApi";
 import { api } from "../api/webApi";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
+import { AssessmentAnalysisModal } from "../components/AssessmentAnalysisModal";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { GradeGlossaryFooter } from "../components/GradeGlossaryFooter";
@@ -101,6 +102,7 @@ export function InputNilaiPage({
   const [showAllSemTps, setShowAllSemTps] = useState(false);
   const [gradeImportPreview, setGradeImportPreview] = useState<GradeImportPreviewData | null>(null);
   const [gradeImportSaving, setGradeImportSaving] = useState(false);
+  const [analysisOpen, setAnalysisOpen] = useState(false);
   const [rows, setRows] = useState<SubjectGradeRow[]>([]);
   const [weightConfig, setWeightConfig] = useState<GradeWeightConfig | null>(null);
   const [savingRMode, setSavingRMode] = useState(false);
@@ -625,7 +627,15 @@ export function InputNilaiPage({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            disabled={rows.length === 0}
+            onClick={() => setAnalysisOpen(true)}
+            className="h-9 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+          >
+            <span>Analisis</span>
+          </button>
           <ActionDropdown
             label={importingExcel ? "Memproses..." : "Excel"}
             size="sm"
@@ -1209,6 +1219,19 @@ export function InputNilaiPage({
           if (nextTab) setActiveTab(nextTab);
         }}
         onCancel={() => setPendingTab(null)}
+      />
+
+      <AssessmentAnalysisModal
+        open={analysisOpen}
+        onClose={() => setAnalysisOpen(false)}
+        subjectName={subjects.find((s) => s.id === subjectId)?.name ?? "Mata Pelajaran"}
+        className={activeClass?.name}
+        students={rows.map((r) => ({
+          enrollmentId: r.student_enrollment_id,
+          studentName: r.student_name,
+          nisn: r.nisn,
+          score: r.final_score ?? null,
+        }))}
       />
     </div>
   );

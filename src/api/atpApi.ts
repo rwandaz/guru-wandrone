@@ -450,3 +450,73 @@ export function getAcademicYearDateLabel(year?: AcademicYear | null): string {
   const range = getDefaultSemesterDateRange(year);
   return `${range.startDate} s.d. ${range.endDate}`;
 }
+
+/**
+ * #2 Muat seluruh TP/ATP untuk 1 tahun ajaran penuh (Ganjil + Genap dengan year_label sama)
+ * untuk keperluan Program Tahunan (Prota) resmi Kemendikdasmen.
+ */
+export async function listYearAtpItemsForProta(params: {
+  yearLabel: string;
+  subjectId: string;
+  gradeLevelId?: number | null;
+  fallbackAcademicYearId?: string;
+}): Promise<{ items: AtpTpItem[]; semestersFound: number[]; schemaStatus: PortalSchemaStatus }> {
+  const cleanLabel = (params.yearLabel || "").trim();
+  if (!cleanLabel || !params.subjectId) {
+    return {
+      items: [],
+      semestersFound: [],
+      schemaStatus: { ready: true, missingTables: [], warningMessage: null },
+    };
+  }
+  const sb = getSupabase();
+  try {
+    const years = await webApi.listAcademicYears();
+    const matchingYears = years.filter(
+      (y) => (y.year_label || "").trim().toLowerCase() === cleanLabel.toLowerCase()
+    );
+    if (matchingYears.length === 0 && params.fallbackAcademicYearId) {
+      const single = await listAtpItems({
+        academicYearId: params.fallbackAcademicYearId,
+        subjectId: params.subjectId,
+        gradeLevelId: params.gradeLevelId,
+      });
+      return { items: single.items, semestersFound: [1], schemaStatus: single.schemaStatus };
+    }
+
+    const merged: AtpTpItem[] = [];
+    const semSet = new Set<number>();
+    let schemaStatus: PortalSchemaStatus = { ready: true, missingTables: [], warningMessage: null };
+    for (const yr of matchingYears.sort((a, b) => a.semester - b.semester)) {
+      const res = await listAtpItems({
+        academicYearId: yr.id,
+        subjectId: params.subjectId,
+        gradeLevelId: params.gradeLevelId,
+      });
+      if (!res.schemaStatus.ready) schemaStatus = res.schemaStatus;
+      if (res.items.length > 0) semSet.add(yr.semester);
+      for (const it of res.items) {
+        merged.push({ ...it, target_semester: yr.semester || it.target_semester });
+      }
+    }
+    return {
+      items: sortAtpItems(merged),
+      semestersFound: Array.from(semSet).sort((a, b) => a - b),
+      schemaStatus,
+    };
+  } catch {
+    if (sb && params.fallbackAcademicYearId) {
+      const single = await listAtpItems({
+        academicYearId: params.fallbackAcademicYearId,
+        subjectId: params.subjectId,
+        gradeLevelId: params.gradeLevelId,
+      });
+      return { items: single.items, semestersFound: [1], schemaStatus: single.schemaStatus };
+    }
+    return {
+      items: [],
+      semestersFound: [],
+      schemaStatus: { ready: true, missingTables: [], warningMessage: null },
+    };
+  }
+}

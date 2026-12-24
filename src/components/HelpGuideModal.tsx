@@ -256,6 +256,15 @@ export const PAGE_HELP_GUIDES: Record<
       "Gunakan menu 'Cetak / Excel' untuk Pratinjau & Cetak PDF resmi Kemendikdasmen (A4/F4) atau Ekspor Excel.",
     ],
   },
+  class_admin: {
+    title: "Panduan Administrasi Wali Kelas SD",
+    summary: "Kelola struktur organisasi kelas, jadwal piket otomatis sesuai pola 5/6 hari sekolah, denah tempat duduk seimbang L/P, dan inventaris kelas.",
+    steps: [
+      "Pilih tab Struktur, Piket, Denah, atau Inventaris.",
+      "Gunakan tombol 'Bagi Otomatis' pada tab Piket dan 'Acak Seimbang' pada tab Denah untuk menyusun cepat dari daftar siswa aktif.",
+      "Klik 'Simpan' untuk menyimpan data ke database sekolah (atau lokal bila migrasi 028 belum diterapkan).",
+    ],
+  },
   schedule: {
     title: "Panduan Jadwal Pelajaran Mingguan",
     summary: "Susun jadwal belajar mingguan kelas aktif per hari dan jam pelajaran, lengkap dengan cetak resmi A4/F4 dan ekspor Excel.",
