@@ -94,6 +94,7 @@ export function SchedulePage({
   const [startTime, setStartTime] = useState("07.30");
   const [endTime, setEndTime] = useState("08.05");
   const [jpCount, setJpCount] = useState("1");
+  const [slotKind, setSlotKind] = useState<NonNullable<LessonScheduleItem["slot_kind"]>>("PELAJARAN");
   const [notes, setNotes] = useState("");
 
   const [confirmDelete, setConfirmDelete] = useState<LessonScheduleItem | null>(null);
@@ -162,6 +163,7 @@ export function SchedulePage({
     setStartTime("07.30");
     setEndTime("08.05");
     setJpCount("1");
+    setSlotKind("PELAJARAN");
     setNotes("");
     setModalOpen(true);
   }
@@ -174,6 +176,7 @@ export function SchedulePage({
     setStartTime(item.start_time ?? "");
     setEndTime(item.end_time ?? "");
     setJpCount(String(item.jp_count || 1));
+    setSlotKind(item.slot_kind ?? "PELAJARAN");
     setNotes(item.notes ?? "");
     setModalOpen(true);
   }
@@ -194,6 +197,7 @@ export function SchedulePage({
         start_time: startTime,
         end_time: endTime,
         jp_count: Number(jpCount) || 1,
+        slot_kind: slotKind,
         notes,
       });
       setModalOpen(false);
@@ -551,6 +555,20 @@ export function SchedulePage({
                 className="h-9 w-full rounded-lg border border-wan-line px-2.5 font-mono"
               />
             </div>
+          </div>
+          <div>
+            <label className="block font-semibold text-wan-ink mb-1">Jenis Sesi</label>
+            <select
+              value={slotKind}
+              onChange={(e) => setSlotKind(e.target.value as NonNullable<LessonScheduleItem["slot_kind"]>)}
+              className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white font-semibold"
+            >
+              <option value="PELAJARAN">Pelajaran Intrakurikuler</option>
+              <option value="UPACARA">Upacara Bendera</option>
+              <option value="PEMBIASAAN">Pembiasaan / Literasi</option>
+              <option value="KOKURIKULER">Kokurikuler</option>
+              <option value="ISTIRAHAT">Istirahat</option>
+            </select>
           </div>
           <div>
             <label className="block font-semibold text-wan-ink mb-1">Mata Pelajaran</label>

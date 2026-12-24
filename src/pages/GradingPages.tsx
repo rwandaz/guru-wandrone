@@ -1224,6 +1224,10 @@ export function InputNilaiPage({
       <AssessmentAnalysisModal
         open={analysisOpen}
         onClose={() => setAnalysisOpen(false)}
+        schoolId={activeClass?.school_id ?? ""}
+        academicYearId={academicYearId}
+        classGroupId={classId}
+        subjectId={subjectId}
         subjectName={subjects.find((s) => s.id === subjectId)?.name ?? "Mata Pelajaran"}
         className={activeClass?.name}
         students={rows.map((r) => ({

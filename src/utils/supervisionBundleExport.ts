@@ -1,9 +1,10 @@
 import JSZip from "jszip";
 import { listAtpItems } from "../api/atpApi";
 import { listLessonSchedules, listStudentAnecdotes, listTeachingJournals } from "../api/fase3Api";
-import { listAcademicCalendarEvents } from "../api/learningPortalApi";
+import { getMonthlyAttendanceRecap, listAcademicCalendarEvents } from "../api/learningPortalApi";
 import { webApi } from "../api/webApi";
 import type { AcademicYear, ClassGroup, School } from "../types";
+import { formatMonthYearLabel } from "./academicCalendar";
 import { buildAtpExcelBuffer, buildProtaPromesExcelBuffer } from "./atpExport";
 import { triggerBlobDownload } from "./eraporZipExport";
 import {
@@ -11,7 +12,10 @@ import {
   buildJadwalExcelBuffer,
   buildJurnalExcelBuffer,
 } from "./fase3Export";
-import { buildKalenderPendidikanExcelBuffer } from "./portalExport";
+import {
+  buildKalenderPendidikanExcelBuffer,
+  buildRekapAbsensiBulananExcelBuffer,
+} from "./portalExport";
 import { getSchoolDaysPerWeek } from "./schoolWeekPreference";
 
 /**
@@ -27,9 +31,12 @@ export async function downloadSupervisionZipBundle(params: {
   const schoolDaysPerWeek = getSchoolDaysPerWeek(school?.id);
   let fileCount = 0;
 
+  let calendarEvents = [] as Awaited<ReturnType<typeof listAcademicCalendarEvents>>["events"];
+
   // 01 Kalender Pendidikan
   try {
     const cal = await listAcademicCalendarEvents(activeYear.id);
+    calendarEvents = cal.events;
     const buf = await buildKalenderPendidikanExcelBuffer({
       school,
       activeYear,
@@ -88,7 +95,33 @@ export async function downloadSupervisionZipBundle(params: {
     }
   } catch {}
 
-  // 05 Jurnal Mengajar
+  // 05 Rekap Absensi Bulanan (bulan berjalan)
+  try {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const recap = await getMonthlyAttendanceRecap({
+      academicYearId: activeYear.id,
+      classGroupId: activeClass.id,
+      year,
+      month,
+    });
+    const buf = await buildRekapAbsensiBulananExcelBuffer({
+      school,
+      activeClass,
+      activeYear,
+      year,
+      month,
+      rows: recap.rows,
+      calendarEvents,
+      schoolDaysPerWeek,
+    });
+    const monthSlug = formatMonthYearLabel(year, month).replace(/[^a-zA-Z0-9]+/g, "_");
+    zip.file(`05_Rekap_Absensi_${monthSlug}.xlsx`, buf);
+    fileCount += 1;
+  } catch {}
+
+  // 06 Jurnal Mengajar
   try {
     const jrn = await listTeachingJournals(activeYear.id, activeClass.id);
     const buf = await buildJurnalExcelBuffer({
@@ -97,11 +130,11 @@ export async function downloadSupervisionZipBundle(params: {
       activeClass,
       items: jrn.items,
     });
-    zip.file("05_Jurnal_Mengajar.xlsx", buf);
+    zip.file("06_Jurnal_Mengajar.xlsx", buf);
     fileCount += 1;
   } catch {}
 
-  // 06 Catatan Siswa
+  // 07 Catatan Siswa
   try {
     const notes = await listStudentAnecdotes(activeYear.id, activeClass.id);
     const buf = await buildCatatanSiswaExcelBuffer({
@@ -110,7 +143,7 @@ export async function downloadSupervisionZipBundle(params: {
       activeClass,
       items: notes.items,
     });
-    zip.file("06_Catatan_Siswa.xlsx", buf);
+    zip.file("07_Catatan_Siswa.xlsx", buf);
     fileCount += 1;
   } catch {}
 

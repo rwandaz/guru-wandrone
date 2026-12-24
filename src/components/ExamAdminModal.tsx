@@ -30,6 +30,8 @@ export function ExamAdminModal({
   students,
 }: ExamAdminModalProps) {
   const [examTitle, setExamTitle] = useState("Sumatif Akhir Semester (SAS)");
+  const [pgCount, setPgCount] = useState("20");
+  const [essayCount, setEssayCount] = useState("5");
   const [busy, setBusy] = useState(false);
 
   async function handleDownloadExcel() {
@@ -38,24 +40,52 @@ export function ExamAdminModal({
       const wb = new ExcelJS.Workbook();
       wb.creator = "Manajemen Guru Kelas by WanDrone APP";
 
-      // Sheet 1: Kisi-kisi Soal
+      const safePg = Math.max(0, Math.round(Number(pgCount) || 0));
+      const safeEssay = Math.max(0, Math.round(Number(essayCount) || 0));
+      const tpCount = Math.max(1, items.length);
+      const pgPerTp = safePg / tpCount;
+      const essayPerTp = safeEssay / tpCount;
+
+      // Sheet 1: Kisi-kisi Soal dengan distribusi nomor soal nyata
       const wsKisi = wb.addWorksheet("Kisi_Kisi_Soal");
       wsKisi.addRow([`KISI-KISI SOAL — ${examTitle.toUpperCase()}`]);
-      wsKisi.addRow([`${school?.name || "-"} | Kelas ${activeClass?.name || "-"} | ${subjectName}`]);
+      wsKisi.addRow([`${school?.name || "-"} | Kelas ${activeClass?.name || "-"} | ${subjectName} | PG: ${safePg}, Uraian: ${safeEssay}`]);
       wsKisi.addRow([]);
-      wsKisi.addRow(["No", "Elemen CP", "Kode TP", "Indikator / Tujuan Pembelajaran", "Level Kognitif", "Bentuk Soal", "No. Soal"]);
+      wsKisi.addRow(["No", "Elemen CP", "Kode TP", "Indikator / Tujuan Pembelajaran", "Level Kognitif", "Nomor PG", "Nomor Uraian"]);
+
+      let pgCursor = 1;
+      let essayCursor = safePg + 1;
       items.forEach((tp, idx) => {
+        const nextPgEnd = idx === items.length - 1 ? safePg : Math.round((idx + 1) * pgPerTp);
+        const pgRange =
+          pgCursor <= nextPgEnd
+            ? pgCursor === nextPgEnd
+              ? String(pgCursor)
+              : `${pgCursor}–${nextPgEnd}`
+            : "-";
+        pgCursor = Math.max(pgCursor, nextPgEnd + 1);
+
+        const nextEssayEnd =
+          idx === items.length - 1 ? safePg + safeEssay : safePg + Math.round((idx + 1) * essayPerTp);
+        const essayRange =
+          essayCursor <= nextEssayEnd
+            ? essayCursor === nextEssayEnd
+              ? String(essayCursor)
+              : `${essayCursor}–${nextEssayEnd}`
+            : "-";
+        essayCursor = Math.max(essayCursor, nextEssayEnd + 1);
+
         wsKisi.addRow([
           idx + 1,
           tp.cp_element || "-",
           tp.tp_code,
           tp.description,
           tp.taxonomy_level || "C2 Memahami",
-          idx % 2 === 0 ? "Pilihan Ganda" : "Isian / Uraian",
-          idx * 2 + 1,
+          pgRange,
+          essayRange,
         ]);
       });
-      [6, 18, 12, 46, 18, 18, 12].forEach((w, i) => {
+      [6, 18, 12, 46, 18, 14, 14].forEach((w, i) => {
         wsKisi.getColumn(i + 1).width = w;
       });
 
@@ -78,6 +108,7 @@ export function ExamAdminModal({
       wsBa.addRow([`Satuan Pendidikan: ${school?.name || "-"}`]);
       wsBa.addRow([`Kelas / Fase: ${activeClass?.name || "-"} / ${activeClass?.phase_code || "-"}`]);
       wsBa.addRow([`Mata Pelajaran: ${subjectName}`]);
+      wsBa.addRow([`Jumlah Soal: ${safePg} PG, ${safeEssay} Uraian`]);
       wsBa.addRow([`Jumlah Peserta Terdaftar: ${students.length} siswa`]);
       wsBa.addRow([`Jumlah Hadir: ...... siswa | Tidak Hadir: ...... siswa`]);
       wsBa.addRow([`Catatan Pelaksanaan: ................................................................`]);
@@ -98,7 +129,7 @@ export function ExamAdminModal({
       open={open}
       onClose={onClose}
       title="Kisi-Kisi & Administrasi Ujian"
-      subtitle="Otomatis dari daftar TP/ATP & peserta didik aktif"
+      subtitle="Distribusi nomor soal proporsional dari TP/ATP & peserta didik aktif"
       maxWidthClass="max-w-lg"
     >
       <div className="space-y-3 text-xs">
@@ -116,10 +147,35 @@ export function ExamAdminModal({
           </select>
         </div>
 
+        <div className="grid grid-cols-2 gap-2.5">
+          <div>
+            <label className="block font-semibold text-wan-ink mb-1">Jumlah Pilihan Ganda</label>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={pgCount}
+              onChange={(e) => setPgCount(e.target.value)}
+              className="h-9 w-full rounded-lg border border-wan-line px-2.5 font-mono"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-wan-ink mb-1">Jumlah Uraian / Isian</label>
+            <input
+              type="number"
+              min={0}
+              max={50}
+              value={essayCount}
+              onChange={(e) => setEssayCount(e.target.value)}
+              className="h-9 w-full rounded-lg border border-wan-line px-2.5 font-mono"
+            />
+          </div>
+        </div>
+
         <div className="rounded-lg bg-wan-mist border border-wan-line p-3 space-y-1 text-[11.5px] text-slate-700">
           <div><strong>Isi file Excel (3 sheet):</strong></div>
           <ul className="list-disc pl-4 space-y-0.5">
-            <li><strong>Kisi_Kisi_Soal:</strong> {items.length} baris dari TP {subjectName}</li>
+            <li><strong>Kisi_Kisi_Soal:</strong> {items.length} TP · distribusi {pgCount || 0} PG &amp; {essayCount || 0} Uraian</li>
             <li><strong>Daftar_Hadir_Ujian:</strong> {students.length} siswa aktif kelas {activeClass?.name || "-"}</li>
             <li><strong>Berita_Acara:</strong> Format siap cetak &amp; tanda tangan pengawas</li>
           </ul>

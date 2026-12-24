@@ -115,8 +115,9 @@ function buildEffectiveWeekSlots(params: {
   calendarEvents: AcademicCalendarEvent[];
   schoolDaysPerWeek: 5 | 6;
   weeklyJp: number;
+  maxEffectiveWeeks: number;
 }): { slots: WeekSlot[]; effectiveWeeks: number; weeksSource: "calendar" | "standard" } {
-  const { activeYear, calendarEvents, schoolDaysPerWeek, weeklyJp } = params;
+  const { activeYear, calendarEvents, schoolDaysPerWeek, weeklyJp, maxEffectiveWeeks } = params;
   const fallbackYear = new Date().getFullYear();
   const range = getDefaultSemesterDateRange(
     activeYear ?? {
@@ -174,23 +175,26 @@ function buildEffectiveWeekSlots(params: {
       const approxWeeks = Math.max(1, Math.round(totalEffectiveDays / schoolDaysPerWeek));
       return {
         slots: rawSlots,
-        effectiveWeeks: Math.min(24, approxWeeks),
+        effectiveWeeks: Math.min(maxEffectiveWeeks, approxWeeks),
         weeksSource: "calendar",
       };
     }
   }
 
-  // Fallback standar Kemendikbud (18 minggu/smt Kelas I–V; 16 minggu/smt Kelas VI)
+  // Fallback standar Kemendikbud (tepat 18 minggu/smt Kelas I–V; 16 minggu/smt Kelas VI)
   const fallbackMonths = months.length > 0
     ? months.map((m) => m.month)
     : activeYear?.semester === 2
     ? [1, 2, 3, 4, 5, 6]
     : [7, 8, 9, 10, 11, 12];
 
-  const isSmallEnd = fallbackMonths.length >= 6;
   const fallbackSlots: WeekSlot[] = [];
+  let added = 0;
   fallbackMonths.forEach((monthNum, idx) => {
-    const weeksInMonth = isSmallEnd && idx === fallbackMonths.length - 1 ? 2 : 3;
+    const remaining = maxEffectiveWeeks - added;
+    if (remaining <= 0) return;
+    const weeksLeft = fallbackMonths.length - idx;
+    const weeksInMonth = Math.max(1, Math.min(remaining, Math.round(remaining / weeksLeft)));
     for (let w = 1; w <= weeksInMonth; w += 1) {
       fallbackSlots.push({
         month: monthNum,
@@ -198,12 +202,13 @@ function buildEffectiveWeekSlots(params: {
         effectiveDays: schoolDaysPerWeek,
         capacityJp: Math.max(1, weeklyJp),
       });
+      added += 1;
     }
   });
 
   return {
     slots: fallbackSlots,
-    effectiveWeeks: fallbackSlots.length,
+    effectiveWeeks: maxEffectiveWeeks,
     weeksSource: "standard",
   };
 }
@@ -253,6 +258,7 @@ export function generateAtpPlan(params: {
     calendarEvents,
     schoolDaysPerWeek,
     weeklyJp,
+    maxEffectiveWeeks: rec.effectiveWeeksPerSemester,
   });
 
   // 1. Analisis KKO, Level Kognitif, Lingkup Materi & Bobot

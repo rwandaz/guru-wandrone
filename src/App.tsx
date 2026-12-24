@@ -766,6 +766,7 @@ export function App() {
             )}
             {activePage === "academic_years" && (
               <AcademicYearsPage
+                activeClass={syncedActiveClass}
                 onRefresh={refresh}
                 onDirtyChange={setHasUnsavedChanges}
                 onActivatedYear={(id) => {

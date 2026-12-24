@@ -726,10 +726,12 @@ export function SchoolAndClassPage({
 }
 
 export function AcademicYearsPage({
+  activeClass = null,
   onRefresh,
   onActivatedYear,
   onDirtyChange,
 }: {
+  activeClass?: ClassGroup | null;
   onRefresh: () => void;
   onActivatedYear?: (id: string) => void;
   onDirtyChange?: (dirty: boolean) => void;
@@ -966,7 +968,7 @@ export function AcademicYearsPage({
         schoolId={years[0]?.school_id ?? ""}
         years={years}
         targetYear={years.find((y) => y.is_active) ?? years[0] ?? null}
-        activeClass={null}
+        activeClass={activeClass}
       />
 
       <div className="space-y-3">

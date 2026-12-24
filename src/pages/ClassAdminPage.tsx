@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { ClipboardList, Plus, Save, Shuffle, Trash2 } from "lucide-react";
+import { ClipboardList, FileSpreadsheet, Plus, Printer, Save, Shuffle, Trash2 } from "lucide-react";
+import ExcelJS from "exceljs";
+import { triggerBlobDownload } from "../utils/eraporZipExport";
+import { resolveSchoolReportPlace } from "../utils/textFormat";
+import { formatDateId } from "../utils/dateFormat";
 import {
   loadClassroomAdminRecord,
   saveClassroomAdminRecord,
@@ -198,6 +202,88 @@ export function ClassAdminPage({
     );
   }
 
+  function handleOfficialPrint() {
+    if (!activeClass) return;
+    const win = window.open("", "_blank", "width=950,height=700");
+    if (!win) return;
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const place = resolveSchoolReportPlace(school, "Tempat");
+    const dateLabel = formatDateId(new Date());
+    let bodyHtml = "";
+    if (tab === "struktur") {
+      bodyHtml = `<h2>STRUKTUR ORGANISASI KELAS ${esc(activeClass.name)}</h2>
+        <table><tr><th>Jabatan</th><th>Nama</th></tr>
+        <tr><td>Wali Kelas</td><td>${esc(activeClass.homeroom_teacher_name || session.full_name)}</td></tr>
+        <tr><td>Ketua Kelas</td><td>${esc(struktur.ketua || "-")}</td></tr>
+        <tr><td>Wakil Ketua</td><td>${esc(struktur.wakil || "-")}</td></tr>
+        <tr><td>Sekretaris</td><td>${esc(struktur.sekretaris || "-")}</td></tr>
+        <tr><td>Bendahara</td><td>${esc(struktur.bendahara || "-")}</td></tr>
+        <tr><td>Seksi Kebersihan</td><td>${esc(struktur.seksiKebersihan || "-")}</td></tr>
+        <tr><td>Seksi Keamanan</td><td>${esc(struktur.seksiKeamanan || "-")}</td></tr></table>`;
+    } else if (tab === "piket") {
+      bodyHtml = `<h2>JADWAL PIKET KELAS ${esc(activeClass.name)}</h2>
+        <table><tr>${activeDays.map((d) => `<th>${DAY_NAMES[d]}</th>`).join("")}</tr>
+        <tr>${activeDays.map((d) => `<td style="vertical-align:top">${(piket[d] ?? []).map((n) => `• ${esc(n)}`).join("<br>") || "-"}</td>`).join("")}</tr></table>`;
+    } else if (tab === "denah") {
+      const list = denah.length > 0 ? denah : students.map((s) => s.full_name);
+      bodyHtml = `<h2>DENAH TEMPAT DUDUK KELAS ${esc(activeClass.name)}</h2>
+        <div style="text-align:center;border:1px solid #334155;padding:6px;margin-bottom:10px;font-weight:bold;background:#f1f5f9">PAPAN TULIS &amp; MEJA GURU (DEPAN)</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${list
+          .map((n, i) => `<div style="border:1px solid #334155;padding:8px;text-align:center"><div style="font-size:9px;color:#64748b">Bangku ${i + 1}</div><strong>${esc(n)}</strong></div>`)
+          .join("")}</div>`;
+    } else {
+      bodyHtml = `<h2>DAFTAR INVENTARIS KELAS ${esc(activeClass.name)}</h2>
+        <table><tr><th>No</th><th>Nama Barang</th><th>Jumlah</th><th>Kondisi</th></tr>
+        ${inventaris.map((inv, i) => `<tr><td>${i + 1}</td><td>${esc(inv.name)}</td><td>${esc(inv.qty)}</td><td>${esc(inv.condition)}</td></tr>`).join("")}</table>`;
+    }
+    win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Administrasi Kelas ${esc(activeClass.name)}</title><style>
+      @page{size:A4 landscape;margin:1.2cm} body{font-family:Arial,sans-serif;font-size:11px;color:#0f172a}
+      .kop{text-align:center;border-bottom:3px double #0f172a;padding-bottom:6px;margin-bottom:12px}
+      .kop h1{margin:0;font-size:15px;text-transform:uppercase} .kop p{margin:2px 0 0;font-size:10px}
+      h2{text-align:center;font-size:13px;margin:8px 0 10px}
+      table{width:100%;border-collapse:collapse} th,td{border:1px solid #334155;padding:6px;text-align:left} th{background:#e2e8f0}
+      .ttd{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:24px;text-align:center;page-break-inside:avoid}
+    </style></head><body>
+      <div class="kop"><h1>${esc(school?.name || "SEKOLAH DASAR")}</h1><p>TA ${esc(activeYear?.year_label || "-")} Semester ${esc(String(activeYear?.semester || "-"))}</p></div>
+      ${bodyHtml}
+      <div class="ttd">
+        <div><div>Mengetahui,<br><strong>Kepala Sekolah</strong></div><div style="height:48px"></div><div><strong><u>${esc(school?.principal_name || "....................")}</u></strong><br>NIP. ${esc(school?.principal_nip || "-")}</div></div>
+        <div><div>${esc(place)}, ${esc(dateLabel)}<br><strong>Wali Kelas ${esc(activeClass.name)}</strong></div><div style="height:48px"></div><div><strong><u>${esc(activeClass.homeroom_teacher_name || session.full_name)}</u></strong><br>NIP. ${esc(activeClass.homeroom_teacher_nip || session.nip || "-")}</div></div>
+      </div>
+      <script>window.onload=function(){window.print()}</script>
+    </body></html>`);
+    win.document.close();
+  }
+
+  async function handleExportExcel() {
+    if (!activeClass) return;
+    const wb = new ExcelJS.Workbook();
+    wb.creator = "Manajemen Guru Kelas by WanDrone APP";
+    const ws1 = wb.addWorksheet("Struktur");
+    ws1.addRow(["Jabatan", "Nama"]);
+    ws1.addRow(["Wali Kelas", activeClass.homeroom_teacher_name || session.full_name]);
+    ws1.addRow(["Ketua Kelas", struktur.ketua]);
+    ws1.addRow(["Wakil Ketua", struktur.wakil]);
+    ws1.addRow(["Sekretaris", struktur.sekretaris]);
+    ws1.addRow(["Bendahara", struktur.bendahara]);
+    ws1.addRow(["Seksi Kebersihan", struktur.seksiKebersihan]);
+    ws1.addRow(["Seksi Keamanan", struktur.seksiKeamanan]);
+    const ws2 = wb.addWorksheet("Piket");
+    ws2.addRow(activeDays.map((d) => DAY_NAMES[d]));
+    const maxP = Math.max(0, ...activeDays.map((d) => (piket[d] ?? []).length));
+    for (let i = 0; i < maxP; i += 1) {
+      ws2.addRow(activeDays.map((d) => (piket[d] ?? [])[i] ?? ""));
+    }
+    const ws3 = wb.addWorksheet("Inventaris");
+    ws3.addRow(["No", "Nama Barang", "Jumlah", "Kondisi"]);
+    inventaris.forEach((inv, i) => ws3.addRow([i + 1, inv.name, inv.qty, inv.condition]));
+    const buf = (await wb.xlsx.writeBuffer()) as ArrayBuffer;
+    triggerBlobDownload(
+      new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+      `Administrasi_Kelas_${activeClass.name.replace(/\s+/g, "_")}.xlsx`
+    );
+  }
+
   return (
     <div className="w-full space-y-3.5 pb-6">
       <PageHeaderCard
@@ -205,14 +291,32 @@ export function ClassAdminPage({
         subtitle="Struktur organisasi, jadwal piket, denah duduk seimbang L/P, dan inventaris kelas."
         icon={<ClipboardList className="w-5 h-5" />}
         actions={
-          <LoadingButton
-            loading={saving}
-            onClick={saveCurrent}
-            className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>Simpan</span>
-          </LoadingButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleOfficialPrint}
+              className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <Printer className="w-3.5 h-3.5 text-[#0F766E]" />
+              <span>Cetak</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportExcel}
+              className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />
+              <span>Excel</span>
+            </button>
+            <LoadingButton
+              loading={saving}
+              onClick={saveCurrent}
+              className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>Simpan</span>
+            </LoadingButton>
+          </div>
         }
       />
 

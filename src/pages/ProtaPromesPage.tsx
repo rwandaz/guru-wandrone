@@ -162,14 +162,15 @@ export function ProtaPromesPage({
   }, [loadData]);
 
   async function handleExportExcel() {
-    if (!selectedSubject || items.length === 0) return;
+    const targetItems = tab === "prota" ? yearItems : items;
+    if (!selectedSubject || targetItems.length === 0) return;
     try {
       const buf = await buildProtaPromesExcelBuffer({
         school,
         activeYear,
         activeClass,
         subjectName: selectedSubject.name,
-        items,
+        items: targetItems,
       });
       const fileName = buildProtaPromesExcelFileName({
         subjectName: selectedSubject.name,

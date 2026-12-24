@@ -57,6 +57,7 @@ import { triggerBlobDownload } from "../utils/eraporZipExport";
 import type { PaperSize } from "../utils/pdfExport";
 import { buildRekapAbsensiBulananExcelBuffer } from "../utils/portalExport";
 import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
+import { buildAttendanceWaMessage } from "../utils/whatsappTemplates";
 
 interface DailyAttendancePageProps {
   session: UserSession;
@@ -794,16 +795,43 @@ export function DailyAttendancePage({
                       })}
                     </div>
 
-                    <input
-                      type="text"
-                      disabled={!canMutateDaily}
-                      value={row.note}
-                      onChange={(e) =>
-                        updateStudentNote(row.student_enrollment_id, e.target.value)
-                      }
-                      placeholder="Catatan singkat (opsional)..."
-                      className="w-full h-9 rounded-lg border border-wan-line px-2.5 text-xs focus:outline-none focus:border-[#0F766E] disabled:bg-slate-100"
-                    />
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        disabled={!canMutateDaily}
+                        value={row.note}
+                        onChange={(e) =>
+                          updateStudentNote(row.student_enrollment_id, e.target.value)
+                        }
+                        placeholder="Catatan singkat (opsional)..."
+                        className="flex-1 min-w-0 h-9 rounded-lg border border-wan-line px-2.5 text-xs focus:outline-none focus:border-[#0F766E] disabled:bg-slate-100"
+                      />
+                      {row.status && row.status !== "H" && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const text = buildAttendanceWaMessage({
+                              schoolName: school?.name,
+                              className: activeClass?.name,
+                              date: selectedDate,
+                              studentName: row.student_name,
+                              status: row.status!,
+                              note: row.note,
+                              teacherName: activeClass?.homeroom_teacher_name || session.full_name,
+                            });
+                            try {
+                              await navigator.clipboard.writeText(text);
+                              setMsg(`Pesan WA untuk orang tua ${row.student_name} disalin.`);
+                            } catch {
+                              setErr("Gagal menyalin pesan WA.");
+                            }
+                          }}
+                          className="h-9 px-2.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] text-[#0A0E16] text-[11px] font-bold shrink-0"
+                        >
+                          Salin WA
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

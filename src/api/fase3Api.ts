@@ -103,7 +103,7 @@ export async function listLessonSchedules(
   const { data, error } = await sb
     .from("lesson_schedules")
     .select(
-      "id, school_id, academic_year_id, class_group_id, subject_id, day_of_week, lesson_slot, start_time, end_time, jp_count, notes, subjects(name)"
+      "id, school_id, academic_year_id, class_group_id, subject_id, day_of_week, lesson_slot, start_time, end_time, jp_count, slot_kind, notes, subjects(name)"
     )
     .eq("school_id", schoolId)
     .eq("academic_year_id", academicYearId)
@@ -132,6 +132,7 @@ export async function listLessonSchedules(
       start_time: r.start_time ? String(r.start_time) : null,
       end_time: r.end_time ? String(r.end_time) : null,
       jp_count: Number(r.jp_count ?? 1),
+      slot_kind: (r.slot_kind as LessonScheduleItem["slot_kind"]) || "PELAJARAN",
       notes: r.notes ? String(r.notes) : null,
     };
   });
@@ -154,6 +155,7 @@ export async function upsertLessonSchedule(input: LessonScheduleInput): Promise<
     start_time: input.start_time?.trim() || null,
     end_time: input.end_time?.trim() || null,
     jp_count: Math.max(1, Math.min(8, Math.round(input.jp_count || 1))),
+    slot_kind: input.slot_kind ?? "PELAJARAN",
     notes: input.notes?.trim() || null,
     created_by_user_id: userId,
     updated_at: new Date().toISOString(),
