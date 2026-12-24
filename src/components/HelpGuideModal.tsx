@@ -237,6 +237,24 @@ export const PAGE_HELP_GUIDES: Record<
       "Untuk Restore Manual, pilih file .db, tentukan cakupan (1 Sekolah saja atau Seluruh Database), setujui pembuatan cadangan darurat otomatis, lalu masukkan PIN dan ketik PULIHKAN.",
     ],
   },
+  atp: {
+    title: "Panduan Alur Tujuan Pembelajaran (ATP)",
+    summary: "Susun urutan Tujuan Pembelajaran (TP) yang sudah dibuat di menu CP & TP lengkap dengan alokasi JP, bulan/minggu target, lingkup materi, dan KKTP.",
+    steps: [
+      "Pilih mata pelajaran pada dropdown di atas, lalu gunakan panah Naik/Turun untuk mengatur urutan ATP.",
+      "Klik 'Atur' pada setiap TP untuk mengisi Lingkup Materi, Alokasi JP, Bulan/Minggu target, KKTP, dan status (Terjadwal/Berjalan/Selesai), atau gunakan 'Distribusi JP Otomatis'.",
+      "Gunakan menu 'Cetak / Excel' untuk Pratinjau & Cetak PDF (A4/F4), Ekspor Excel, Unduh Template, maupun Impor Excel dengan pratinjau validasi.",
+    ],
+  },
+  prota_promes: {
+    title: "Panduan Prota & Promes Otomatis",
+    summary: "Matriks Program Semester (Promes) dan Program Tahunan (Prota) dibentuk otomatis dari urutan ATP, alokasi JP, dan bulan target yang Anda atur.",
+    steps: [
+      "Pilih tab '1. Program Semester (Promes)' untuk melihat distribusi JP bulanan atau '2. Program Tahunan (Prota)' untuk rekap semester.",
+      "Klik 'Atur di ATP' jika Anda ingin menggeser urutan TP atau mengubah alokasi JP.",
+      "Gunakan menu 'Cetak / Excel' untuk Pratinjau & Cetak PDF resmi Kemendikdasmen (A4/F4) atau Ekspor Excel.",
+    ],
+  },
 };
 
 export function HelpGuideModal({

@@ -42,18 +42,18 @@ Semua tabel baru wajib `school_id`, RLS `private.user_has_school_access(school_i
 - [ ] Tambah `https://guru.wandrone.web.id` di Supabase Auth URL Configuration (bila belum).
 
 ### Fase 1 — Beranda Tile Berikon, Kalender Pendidikan & Absensi Harian
-- [x] Branch kerja `feat/portal-fase-1` sudah dibuat.
-- [ ] Migrasi `026` (kolom ATP di `tujuan_pembelajaran` + `academic_calendar_events` + `daily_attendance_entries`).
-- [ ] Bangun **Beranda Portal (kartu tile menarik berikon, tanpa sidebar)** dengan judul kategori besar (`DATA`, `PERENCANAAN KURIKULUM`, `PROSES PEMBELAJARAN`, `PENILAIAN`, `PRODUK AKHIR · E-RAPOR`) & tombol `Home`/`Dashboard` di header.
-- [ ] Pertahankan **bilah samping (sidebar) E-Rapor 100% utuh** (tidak ditambah/dikurangi/diubah); tambahkan hanya tombol **`Home`** di header dan tombol **`Tarik`** pada halaman terkait (`Kehadiran & Catatan`).
-- [ ] Implementasi `CalendarSettingsPage` & `DailyAttendancePage` (tanpa sidebar, cukup tombol `Home`; 3 tab: Input Harian mobile-first, Rekap Bulanan 1–31, Sinkron ke E-Rapor dgn pratinjau selisih).
-- [ ] Cetak/PDF A4/F4 & Excel untuk Kalender & Rekap Absensi Bulanan + daftarkan di `PusatDownloadPage` & `downloadFilename.ts`.
+- [x] Branch kerja `feat/portal-fase-1` sudah dibuat & di-merge ke `main` (`ef442ef`).
+- [x] Migrasi lokal `026` (kolom ATP di `tujuan_pembelajaran` + `academic_calendar_events` + `daily_attendance_entries`) siap dijalankan ke Supabase live.
+- [x] Bangun **Beranda Portal (kartu tile menarik berikon, tanpa sidebar)** dengan judul kategori besar (`DATA`, `PERENCANAAN KURIKULUM`, `PROSES PEMBELAJARAN`, `PENILAIAN`, `PRODUK AKHIR · E-RAPOR`) & tombol `Home`/`Dashboard` di header.
+- [x] Pertahankan **bilah samping (sidebar) E-Rapor 100% utuh** (tidak ditambah/dikurangi/diubah); tambahkan hanya tombol **`Home`** di header dan tombol **`Tarik`** pada halaman terkait (`Kehadiran & Catatan`).
+- [x] Implementasi `CalendarSettingsPage` & `DailyAttendancePage` (tanpa sidebar, cukup tombol `Home`; 3 tab: Input Harian mobile-first, Rekap Bulanan 1–31, Sinkron ke E-Rapor dgn pratinjau selisih).
+- [x] Cetak/PDF A4/F4 & Excel untuk Kalender & Rekap Absensi Bulanan + daftarkan di `PusatDownloadPage` & `downloadFilename.ts`.
 
 ### Fase 2 — Kurikulum Terpadu: CP → TP → ATP → Prota/Promes
-- [ ] Perluas input/preview `CpTpPage` & `TpGeneratorPanel` (lingkup materi, JP, KKTP).
-- [ ] Implementasi `AtpPage` (urutkan TP, alokasi JP, bulan/minggu, status).
-- [ ] Implementasi `ProtaPromesPage` (matriks otomatis dari ATP × Kalender Pendidikan).
-- [ ] Cetak/PDF A4/F4, Excel Export, Template Import + Preview Modal (ATP & CP/TP), dan integrasi `PusatDownloadPage`.
+- [x] Branch kerja `feat/portal-fase-2` dibuat dari `main` (`ef442ef`).
+- [x] Implementasi `src/api/atpApi.ts` & `src/pages/AtpPage.tsx` (urutkan TP naik/turun, lingkup materi, JP, bulan/minggu, level kognitif, KKTP, status, distribusi JP otomatis, mobile card view, & fallback ramah bila kolom `026` belum aktif).
+- [x] Implementasi `src/pages/ProtaPromesPage.tsx` (matriks Program Semester & ringkasan Program Tahunan otomatis dari ATP).
+- [x] Cetak/PDF A4/F4 resmi Kemendikdasmen (`AtpDocumentSheets.tsx`), Excel Export, Template Import + Preview Modal (`AtpImportPreviewModal.tsx`), builder nama file (`downloadFilename.ts`), dan integrasi penuh `PusatDownloadPage` + `StandalonePreviewPage`.
 
 ### Fase 3 — Jadwal, Jurnal Mengajar & Catatan Siswa
 - [ ] Migrasi `027` (`lesson_schedules`, `teaching_journals`, `student_anecdote_notes`).

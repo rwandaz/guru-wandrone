@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
+import { listAtpItems } from "../api/atpApi";
 import {
   getMonthlyAttendanceRecap,
   listAcademicCalendarEvents,
 } from "../api/learningPortalApi";
 import { api, triggerExcelDownload } from "../api/webApi";
 import { A4PreviewCanvas } from "../components/A4DocumentShell";
+import { AtpDocumentBody, ProtaPromesDocumentBody } from "../components/AtpDocumentSheets";
 import {
   DocumentPreviewModal,
   type DocumentPreviewState,
@@ -24,6 +26,7 @@ import {
 import type {
   AcademicCalendarEvent,
   AcademicYear,
+  AtpTpItem,
   BukuIndukRecord,
   ClassGroup,
   ClassRecapRow,
@@ -44,17 +47,27 @@ import {
   parseIsoDateParts,
 } from "../utils/academicCalendar";
 import {
+  buildAtpExcelFileName,
+  buildAtpPdfFileName,
   buildBukuIndukPdfFileName,
   buildDaftarNilaiPdfFileName,
   buildKalenderPendidikanExcelFileName,
   buildKalenderPendidikanPdfFileName,
   buildLegerPdfFileName,
+  buildProtaPromesExcelFileName,
+  buildProtaPromesPdfFileName,
   buildRaporPdfFileName,
   buildRekapAbsensiBulananExcelFileName,
   buildRekapAbsensiBulananPdfFileName,
   buildSampulBiodataPdfFileName,
+  buildTemplateAtpExcelFileName,
   buildTemplateKalenderExcelFileName,
 } from "../utils/downloadFilename";
+import {
+  buildAtpExcelBuffer,
+  buildAtpTemplateExcelBuffer,
+  buildProtaPromesExcelBuffer,
+} from "../utils/atpExport";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
 import { downloadStaticPublicFile, generateA4SheetsPdfBlob, type PaperSize } from "../utils/pdfExport";
 import {
@@ -153,6 +166,33 @@ export type PdfRenderJob =
       month: number;
       rows: MonthlyAttendanceStudentRecap[];
       calendarEvents: AcademicCalendarEvent[];
+      printDate: string;
+    }
+  | {
+      kind: "atp";
+      title: string;
+      fileName: string;
+      orientation: "landscape";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      subjectName: string;
+      items: AtpTpItem[];
+      printDate: string;
+    }
+  | {
+      kind: "prota_promes";
+      mode: "prota" | "promes";
+      title: string;
+      fileName: string;
+      orientation: "portrait" | "landscape";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      subjectName: string;
+      items: AtpTpItem[];
       printDate: string;
     };
 
@@ -330,6 +370,47 @@ export function renderPdfJobCanvas(
           />
         </A4PreviewCanvas>
       );
+    case "atp":
+      return (
+        <A4PreviewCanvas
+          orientation="landscape"
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`ATP · ${job.subjectName}`}
+        >
+          <AtpDocumentBody
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            subjectName={job.subjectName}
+            items={job.items}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
+    case "prota_promes":
+      return (
+        <A4PreviewCanvas
+          orientation={job.orientation}
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`${job.mode === "prota" ? "Prota" : "Promes"} · ${job.subjectName}`}
+        >
+          <ProtaPromesDocumentBody
+            mode={job.mode}
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            subjectName={job.subjectName}
+            items={job.items}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
   }
 }
 
@@ -344,6 +425,12 @@ const SUBJECT_SCOPED_DOCS = new Set([
   "xlsx_buku_nilai",
   "xlsx_template_nilai",
   "xlsx_tp_dapodik",
+  "pdf_atp",
+  "xlsx_atp",
+  "xlsx_template_atp",
+  "pdf_promes",
+  "pdf_prota",
+  "xlsx_prota_promes",
 ]);
 
 const YEAR_SCOPED_DOCS = new Set([
@@ -365,16 +452,29 @@ const YEAR_SCOPED_DOCS = new Set([
   "xlsx_kalender_pendidikan",
   "pdf_rekap_absensi_bulanan",
   "xlsx_rekap_absensi_bulanan",
+  "pdf_atp",
+  "xlsx_atp",
+  "pdf_promes",
+  "pdf_prota",
+  "xlsx_prota_promes",
 ]);
 
 const MONTH_SCOPED_DOCS = new Set([
   "pdf_rekap_absensi_bulanan",
   "xlsx_rekap_absensi_bulanan",
+  "pdf_atp",
+  "xlsx_atp",
+  "pdf_promes",
+  "pdf_prota",
+  "xlsx_prota_promes",
 ]);
 
 const PORTAL_PRINT_DATE_DOCS = new Set([
   "pdf_kalender_pendidikan",
   "pdf_rekap_absensi_bulanan",
+  "pdf_atp",
+  "pdf_promes",
+  "pdf_prota",
 ]);
 
 export function StandalonePreviewPage({
@@ -1017,6 +1117,143 @@ export function StandalonePreviewPage({
             buildRekapAbsensiBulananExcelFileName({
               className: activeClass.name,
               monthLabel,
+              academicYear: activeYear,
+            }),
+            buffer
+          );
+          break;
+        }
+        case "pdf_atp": {
+          if (!activeClass || !yearId || !selectedSubject) {
+            throw new Error("Kelas aktif dan mata pelajaran wajib dipilih.");
+          }
+          const atpRes = await listAtpItems({
+            academicYearId: yearId,
+            subjectId: selectedSubject.id,
+            gradeLevelId: activeClass.grade_level_id,
+          });
+          nextPreview = await makePdfPreview({
+            kind: "atp",
+            title: `Alur Tujuan Pembelajaran (ATP) — ${selectedSubject.name}`,
+            fileName: buildAtpPdfFileName({
+              subjectName: selectedSubject.name,
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: "landscape",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            subjectName: selectedSubject.name,
+            items: atpRes.items,
+            printDate,
+          });
+          break;
+        }
+        case "xlsx_atp": {
+          if (!activeClass || !yearId || !selectedSubject) {
+            throw new Error("Kelas aktif dan mata pelajaran wajib dipilih.");
+          }
+          const atpRes = await listAtpItems({
+            academicYearId: yearId,
+            subjectId: selectedSubject.id,
+            gradeLevelId: activeClass.grade_level_id,
+          });
+          const buffer = await buildAtpExcelBuffer({
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            subjectName: selectedSubject.name,
+            items: atpRes.items,
+          });
+          nextPreview = makeExcelPreview(
+            `Alur Tujuan Pembelajaran (ATP) — ${selectedSubject.name}`,
+            buildAtpExcelFileName({
+              subjectName: selectedSubject.name,
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            buffer
+          );
+          break;
+        }
+        case "xlsx_template_atp": {
+          if (!selectedSubject) {
+            throw new Error("Pilih mata pelajaran terlebih dahulu.");
+          }
+          const atpRes =
+            activeClass && yearId
+              ? await listAtpItems({
+                  academicYearId: yearId,
+                  subjectId: selectedSubject.id,
+                  gradeLevelId: activeClass.grade_level_id,
+                })
+              : { items: [] as AtpTpItem[] };
+          const buffer = await buildAtpTemplateExcelBuffer({
+            subjectName: selectedSubject.name,
+            items: atpRes.items,
+          });
+          nextPreview = makeExcelPreview(
+            `Template Impor ATP — ${selectedSubject.name}`,
+            buildTemplateAtpExcelFileName({ subjectName: selectedSubject.name }),
+            buffer
+          );
+          break;
+        }
+        case "pdf_promes":
+        case "pdf_prota": {
+          if (!activeClass || !yearId || !selectedSubject) {
+            throw new Error("Kelas aktif dan mata pelajaran wajib dipilih.");
+          }
+          const mode = initialDocId === "pdf_prota" ? "prota" : "promes";
+          const atpRes = await listAtpItems({
+            academicYearId: yearId,
+            subjectId: selectedSubject.id,
+            gradeLevelId: activeClass.grade_level_id,
+          });
+          nextPreview = await makePdfPreview({
+            kind: "prota_promes",
+            mode,
+            title: `${mode === "prota" ? "Program Tahunan (Prota)" : "Program Semester (Promes)"} — ${selectedSubject.name}`,
+            fileName: buildProtaPromesPdfFileName({
+              mode,
+              subjectName: selectedSubject.name,
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: mode === "prota" ? "portrait" : "landscape",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            subjectName: selectedSubject.name,
+            items: atpRes.items,
+            printDate,
+          });
+          break;
+        }
+        case "xlsx_prota_promes": {
+          if (!activeClass || !yearId || !selectedSubject) {
+            throw new Error("Kelas aktif dan mata pelajaran wajib dipilih.");
+          }
+          const atpRes = await listAtpItems({
+            academicYearId: yearId,
+            subjectId: selectedSubject.id,
+            gradeLevelId: activeClass.grade_level_id,
+          });
+          const buffer = await buildProtaPromesExcelBuffer({
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            subjectName: selectedSubject.name,
+            items: atpRes.items,
+          });
+          nextPreview = makeExcelPreview(
+            `Prota & Promes — ${selectedSubject.name}`,
+            buildProtaPromesExcelFileName({
+              subjectName: selectedSubject.name,
+              className: activeClass.name,
               academicYear: activeYear,
             }),
             buffer

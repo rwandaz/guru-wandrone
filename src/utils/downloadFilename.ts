@@ -272,3 +272,66 @@ export function buildRekapAbsensiBulananExcelFileName(params: {
     ".xlsx"
   );
 }
+
+export function buildAtpPdfFileName(params: {
+  subjectName?: string | null;
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const subj = sanitizeFileSegment(params.subjectName, "Mapel");
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["ATP", subj, cls || null, smt, yr]), ".pdf");
+}
+
+export function buildAtpExcelFileName(params: {
+  subjectName?: string | null;
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const subj = sanitizeFileSegment(params.subjectName, "Mapel");
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["ATP", subj, cls || null, smt, yr]), ".xlsx");
+}
+
+export function buildTemplateAtpExcelFileName(params?: {
+  subjectName?: string | null;
+}): string {
+  const subj = params?.subjectName ? sanitizeFileSegment(params.subjectName, "Mapel") : "";
+  return ensureFileExtension(
+    joinParts(["Template_Import_ATP", subj || null]),
+    ".xlsx"
+  );
+}
+
+export function buildProtaPromesPdfFileName(params: {
+  mode: "prota" | "promes";
+  subjectName?: string | null;
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const prefix = params.mode === "prota" ? "Prota" : "Promes";
+  const subj = sanitizeFileSegment(params.subjectName, "Mapel");
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = params.mode === "promes" ? formatSemesterSegment(params.academicYear) : null;
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts([prefix, subj, cls || null, smt, yr]), ".pdf");
+}
+
+export function buildProtaPromesExcelFileName(params: {
+  subjectName?: string | null;
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const subj = sanitizeFileSegment(params.subjectName, "Mapel");
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(
+    joinParts(["Prota_Promes", subj, cls || null, smt, yr]),
+    ".xlsx"
+  );
+}
