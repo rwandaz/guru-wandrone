@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  ArrowRight,
   Award,
   BookOpen,
   Calendar,
@@ -151,8 +152,6 @@ export function PortalHomePage({
           label: "Kalender Pendidikan",
           icon: CalendarDays,
           iconBg: "bg-[#0F766E] text-white",
-          badge: "BARU",
-          badgeClass: "bg-amber-100 text-amber-900",
           stat:
             effectiveWeeks > 0
               ? `${effectiveWeeks} Mgg Efektif · ${calEventsCount} Agenda`
@@ -183,8 +182,6 @@ export function PortalHomePage({
           label: "Jadwal Pelajaran",
           icon: Clock,
           iconBg: "bg-slate-100 text-[#0A0E16]",
-          badge: "BARU",
-          badgeClass: "bg-amber-100 text-amber-900",
           stat: "Rencana Mingguan",
           note: "Senin–Sabtu + cetak A4/F4",
           onClick: () => onNavigate("schedule", "portal"),
@@ -210,8 +207,6 @@ export function PortalHomePage({
           label: "ATP (Alur Tujuan)",
           icon: ListChecks,
           iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          badge: "BARU",
-          badgeClass: "bg-amber-100 text-amber-900",
           stat: `${tpCount} TP Siap Diurutkan`,
           note: "Urutan TP, JP, KKTP & cetak",
           onClick: () => onNavigate("atp", "portal"),
@@ -221,8 +216,6 @@ export function PortalHomePage({
           label: "Prota & Promes",
           icon: CalendarDays,
           iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          badge: "BARU",
-          badgeClass: "bg-amber-100 text-amber-900",
           stat: "Otomatis dari ATP",
           note: "Matriks bulanan & cetak A4/F4",
           onClick: () => onNavigate("prota_promes", "portal"),
@@ -239,8 +232,6 @@ export function PortalHomePage({
           label: "Absensi Harian",
           icon: CheckSquare,
           iconBg: "bg-[#0F766E] text-white",
-          badge: "BARU",
-          badgeClass: "bg-amber-100 text-amber-900",
           stat: todayAttStat,
           note: todayAttNote,
           onClick: () => onNavigate("daily_attendance", "portal"),
@@ -250,8 +241,6 @@ export function PortalHomePage({
           label: "Jurnal Mengajar",
           icon: NotebookPen,
           iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          badge: "BARU",
-          badgeClass: "bg-amber-100 text-amber-900",
           stat: "Agenda Harian Kelas",
           note: "Tarik absensi & progres ATP",
           onClick: () => onNavigate("teaching_journal", "portal"),
@@ -261,8 +250,6 @@ export function PortalHomePage({
           label: "Catatan Siswa",
           icon: MessageSquare,
           iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          badge: "BARU",
-          badgeClass: "bg-amber-100 text-amber-900",
           stat: "Catatan Anekdot",
           note: "Referensi catatan wali kelas",
           onClick: () => onNavigate("student_notes", "portal"),
@@ -316,8 +303,8 @@ export function PortalHomePage({
           badge: "UTAMA",
           badgeClass: "bg-[#2DD4BF] text-[#0A0E16]",
           featured: true,
-          stat: "Sidebar E-Rapor 100% Utuh",
-          note: "Leger, Rapor PDF, Buku Induk, dan tombol Tarik Absensi Harian.",
+          stat: "Leger, Rapor, Buku Induk & Rekap",
+          note: "Buka ruang pengolahan rapor akhir dan tarik rekap absensi atau catatan terbaru.",
           onClick: () => onNavigate("dashboard", "erapor"),
         },
         {
@@ -365,7 +352,10 @@ export function PortalHomePage({
             Selamat Datang, {session.full_name}
           </div>
           <h2 className="font-display font-bold text-xl sm:text-2xl text-white mt-0.5 leading-tight">
-            Portal Pembelajaran Terpadu Guru WanDrone
+            Manajemen Guru Kelas{" "}
+            <span className="text-sm sm:text-base font-semibold text-[#2DD4BF]">
+              by WanDrone APP
+            </span>
           </h2>
           <p className="text-xs text-[#9FB0C4] mt-1 leading-relaxed">
             {school?.name || session.school_name}
@@ -419,82 +409,142 @@ export function PortalHomePage({
         />
       )}
 
-      {/* 5 Category Tile Sections */}
+      {/* 5 Category Tile Sections — Uniform Balanced 3-Column Grid */}
       <div className="space-y-6">
-        {groups.map((group) => (
-          <section key={group.title} className="space-y-2.5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#D6DCE5] pb-1.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className={`w-1.5 h-6 rounded-full shrink-0 ${group.accentClass}`} />
-                <h3 className="font-display font-bold text-lg sm:text-xl uppercase tracking-wide text-[#0A0E16] leading-none">
-                  {group.title}
-                </h3>
-              </div>
-              <span className="text-xs text-slate-500 font-medium">{group.subtitle}</span>
-            </div>
+        {groups.map((group) => {
+          const featuredTiles = group.items.filter((t) => t.featured);
+          const regularTiles = group.items.filter((t) => !t.featured);
+          const isEvenSix = regularTiles.length === 6 && featuredTiles.length === 0;
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3">
-              {group.items.map((tile) => {
+          return (
+            <section key={group.title} className="space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#D6DCE5] pb-1.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className={`w-1.5 h-6 rounded-full shrink-0 ${group.accentClass}`} />
+                  <h3 className="font-display font-bold text-lg sm:text-xl uppercase tracking-wide text-[#0A0E16] leading-none">
+                    {group.title}
+                  </h3>
+                </div>
+                <span className="text-xs text-slate-500 font-medium">{group.subtitle}</span>
+              </div>
+
+              {featuredTiles.map((tile) => {
                 const Icon = tile.icon;
                 return (
                   <button
                     key={tile.key}
                     type="button"
                     onClick={tile.onClick}
-                    className={`text-left rounded-lg border p-3.5 min-h-[124px] flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
-                      tile.featured
-                        ? "bg-[#0A0E16] border-[#0F766E] hover:border-[#2DD4BF] text-white col-span-2"
-                        : "bg-white border-[#D6DCE5] hover:border-[#0F766E] text-[#0A0E16]"
-                    }`}
+                    className="w-full text-left rounded-lg border border-[#0F766E] bg-[#0A0E16] hover:border-[#2DD4BF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 text-white transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
-                    <div className="flex items-start justify-between gap-2 w-full">
+                    <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                       <div
-                        className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${tile.iconBg}`}
+                        className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${tile.iconBg}`}
                       >
                         <Icon className="w-5 h-5" />
                       </div>
-                      {tile.badge && (
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
-                            tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
-                          }`}
-                        >
-                          {tile.badge}
-                        </span>
-                      )}
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-display font-bold text-base sm:text-lg leading-tight text-white">
+                            {tile.label}
+                          </span>
+                          {tile.badge && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
+                                tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
+                              }`}
+                            >
+                              {tile.badge}
+                            </span>
+                          )}
+                        </div>
+                        {tile.stat && (
+                          <div className="text-xs font-semibold text-[#2DD4BF] tabular-nums">
+                            {tile.stat}
+                          </div>
+                        )}
+                        <div className="text-xs text-[#9FB0C4] leading-snug">{tile.note}</div>
+                      </div>
                     </div>
 
-                    <div className="mt-3 space-y-0.5 min-w-0 w-full">
-                      <div
-                        className={`font-display font-bold text-sm sm:text-[15px] leading-tight truncate ${
-                          tile.featured ? "text-white" : "text-[#0A0E16]"
-                        }`}
-                      >
-                        {tile.label}
-                      </div>
-                      {tile.stat && (
-                        <div
-                          className={`text-[11px] font-semibold tabular-nums truncate ${
-                            tile.featured ? "text-[#2DD4BF]" : "text-[#0F766E]"
-                          }`}
-                        >
-                          {tile.stat}
-                        </div>
-                      )}
-                      <div
-                        className={`text-[11px] leading-snug line-clamp-1 ${
-                          tile.featured ? "text-[#9FB0C4]" : "text-slate-500"
-                        }`}
-                      >
-                        {tile.note}
-                      </div>
+                    <div className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold shrink-0 self-start sm:self-center">
+                      <span>Buka Ruang E-Rapor</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </div>
                   </button>
                 );
               })}
-            </div>
-          </section>
-        ))}
+
+              <div
+                className={`grid gap-3 ${
+                  isEvenSix ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-3"
+                }`}
+              >
+                {regularTiles.map((tile) => {
+                  const Icon = tile.icon;
+                  return (
+                    <button
+                      key={tile.key}
+                      type="button"
+                      onClick={tile.onClick}
+                      className={`text-left rounded-lg border border-[#D6DCE5] bg-white hover:border-[#0F766E] p-3.5 text-[#0A0E16] transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] flex justify-between ${
+                        isEvenSix
+                          ? "flex-col min-h-[126px]"
+                          : "flex-row items-center gap-3 sm:flex-col sm:items-stretch sm:min-h-[126px]"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2 shrink-0 sm:w-full">
+                        <div
+                          className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${tile.iconBg}`}
+                        >
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        {tile.badge && (
+                          <span
+                            className={`hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
+                              tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
+                            }`}
+                          >
+                            {tile.badge}
+                          </span>
+                        )}
+                      </div>
+
+                      <div
+                        className={`space-y-0.5 min-w-0 flex-1 ${
+                          isEvenSix ? "mt-3 w-full" : "sm:mt-3 sm:w-full"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                          <div className="font-display font-bold text-sm sm:text-[15px] leading-tight truncate text-[#0A0E16]">
+                            {tile.label}
+                          </div>
+                          {tile.badge && !isEvenSix && (
+                            <span
+                              className={`sm:hidden px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
+                                tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
+                              }`}
+                            >
+                              {tile.badge}
+                            </span>
+                          )}
+                        </div>
+                        {tile.stat && (
+                          <div className="text-[11px] font-semibold tabular-nums truncate text-[#0F766E]">
+                            {tile.stat}
+                          </div>
+                        )}
+                        <div className="text-[11px] leading-snug line-clamp-1 text-slate-500">
+                          {tile.note}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

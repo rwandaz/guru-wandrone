@@ -161,7 +161,7 @@ const TEACHER_MENU_GROUPS: {
 ];
 
 const PAGE_TITLES: Record<PageId, string> = {
-  portal_home: "Beranda Portal Guru WanDrone",
+  portal_home: "Beranda Manajemen Guru Kelas by WanDrone APP",
   calendar: "Kalender Pendidikan & Hari Efektif",
   daily_attendance: "Absensi Harian & Rekap Bulanan",
   atp: "Alur Tujuan Pembelajaran (ATP)",
@@ -517,7 +517,7 @@ export function Layout({
                 {activePage === "portal_home" ? (
                   <img
                     src="/favicon.png"
-                    alt="Logo Guru WanDrone"
+                    alt="Logo Manajemen Guru Kelas by WanDrone APP"
                     className="w-8 h-8 object-contain shrink-0"
                   />
                 ) : (
@@ -535,8 +535,15 @@ export function Layout({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <h2 className="font-display font-bold text-sm sm:text-base text-wan-ink leading-tight truncate">
-                      {activePage === "portal_home" ? "GURU WANDRONE" : PAGE_TITLES[activePage]}
+                      {activePage === "portal_home"
+                        ? "Manajemen Guru Kelas"
+                        : PAGE_TITLES[activePage]}
                     </h2>
+                    {activePage === "portal_home" && (
+                      <span className="text-[11px] font-bold text-[#0F766E] tracking-wide shrink-0">
+                        by WanDrone APP
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => setHelpOpen(true)}

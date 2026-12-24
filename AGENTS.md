@@ -1,8 +1,9 @@
-# AGENTS.md — Konstitusi Proyek Guru WanDrone
+# AGENTS.md — Konstitusi Proyek Manajemen Guru Kelas by WanDrone APP
 
 Dokumen ini adalah pedoman wajib bagi setiap pengembang maupun AI agent yang mengubah repositori **`rwandaz/guru-wandrone`** (**https://guru.wandrone.web.id/**).
 
 ## 1. Visi & Prinsip Inti
+- **Nama resmi aplikasi:** **Manajemen Guru Kelas by WanDrone APP** (repo GitHub `rwandaz/guru-wandrone`, domain `https://guru.wandrone.web.id/`).
 - **Arah produk:** Portal Pembelajaran Terpadu SD (CP → TP → ATP → Prota/Promes → Absensi Harian → Jurnal Mengajar → Catatan Siswa → Asesmen → **E-Rapor sebagai produk akhir**).
 - **Zero Breaking Changes:** Jangan pernah merusak alur existing (`student_subject_summaries`, `student_attendance`, `report_card_snapshots`, Rapor Semester, Rekap Nilai, Buku Induk, Pusat Download, Export Manual, dan Live Sync E-Raport Dapodik).
 - **Kompleks, stabil, terarah:** Boleh kaya fitur (multi-tab, filter, matriks, pratinjau), tetapi alur selalu berurutan, konsisten, dan tidak membingungkan guru.
@@ -21,6 +22,7 @@ Dokumen ini adalah pedoman wajib bagi setiap pengembang maupun AI agent yang men
     - Nilai default distribusi JP otomatis pada modul ATP/Prota/Promes WAJIB mengikuti alokasi intrakurikuler resmi Kemendikbud/Kemendikdasmen (**Permendikbudristek No. 12/2024 jo. Permendikdasmen No. 13/2025**) per mata pelajaran dan tingkat kelas (`src/utils/kurikulumJp.ts`) — tidak boleh di-hardcode seragam `4 JP`.
     - Seluruh halaman Portal dan E-Rapor WAJIB memiliki margin kiri/kanan proporsional dan sejajar dengan header melalui container terpusat di `src/components/Layout.tsx` (`max-w-[1440px]` + `px-4 sm:px-6 lg:px-8` pada Mode Portal; `max-w-[1520px]` + `px-3.5 sm:px-5 lg:px-7` pada Mode E-Rapor) agar tidak terlihat dempet kiri maupun kanan.
 1d. **Label Tombol Polos & Ringkas:** Setiap tombol aksi WAJIB berlabel polos — **dilarang** mencantumkan angka rekomendasi/dinamis atau keterangan teknis di dalam teks tombol (mis. gunakan `Distribusi JP`, `Generate ATP Otomatis`, `Pakai Rekomendasi`, **bukan** `Distribusi JP (3 JP/mgg)` atau `Pakai Rekomendasi (3 JP)`). Rincian rekomendasi, angka JP, dan acuan regulasi ditampilkan di dalam modal, kartu info, atau banner pendamping.
+1e. **Tanpa Tag `BARU` & Grid Beranda Seimbang:** Tile pada Beranda Portal **dilarang** memakai tag/badge `BARU`. Seluruh kategori menggunakan grid 3 kolom seragam pada layar `sm+` (`DATA` 2×3, kategori isi 3 tile 1×3, dan `PRODUK AKHIR · E-RAPOR` berupa banner `Buka E-Rapor` lebar penuh + 3 tile sejajar 1×3) agar simetris tanpa ruang kosong atau tile yatim di desktop maupun HP.
 2. **Keseragaman UI & Komponen:** Gunakan komponen bersama yang sudah ada (`PageHeaderCard`, `EmptyStateBanner`, `AlertBanner`, `LockBanner`, `ModalDialog`, `ConfirmDialog`, `LoadingButton`, `ActionDropdown`, `HelpGuideModal`, `A4DocumentShell`, `DocumentPreviewModal`). Ikuti [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md).
 3. **Desktop & HP Sejak Awal:** Setiap halaman baru wajib nyaman di desktop (`lg:+`) sekaligus ponsel (`< 640px`):
    - Gunakan `h-10` untuk tombol utama di mobile (`h-9` di desktop).

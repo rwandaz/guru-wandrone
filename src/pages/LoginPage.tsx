@@ -107,15 +107,15 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
             <div className="flex items-center gap-3">
               <img
                 src="/favicon.png"
-                alt="Logo E-RAPORT WanDrone"
+                alt="Logo Manajemen Guru Kelas by WanDrone APP"
                 className="w-11 h-11 object-contain shrink-0"
               />
               <div>
                 <h1 className="font-display font-bold text-xl tracking-tight text-[#E8EEF4] leading-tight">
-                  E-RAPORT
+                  Manajemen Guru Kelas
                 </h1>
                 <p className="text-[11px] font-semibold text-[#2DD4BF] tracking-wide">
-                  By WanDrone APP
+                  by WanDrone APP
                 </p>
               </div>
             </div>
@@ -160,15 +160,15 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
             <div className="flex items-center gap-2.5 lg:hidden">
               <img
                 src="/favicon.png"
-                alt="Logo E-RAPORT"
+                alt="Logo Manajemen Guru Kelas by WanDrone APP"
                 className="w-9 h-9 object-contain shrink-0"
               />
               <div>
                 <div className="font-display font-bold text-base text-wan-ink leading-tight">
-                  E-RAPORT
+                  Manajemen Guru Kelas
                 </div>
                 <div className="text-[10px] font-semibold text-[#0F766E]">
-                  By WanDrone APP
+                  by WanDrone APP
                 </div>
               </div>
             </div>

@@ -12,7 +12,7 @@ export const PAGE_HELP_GUIDES: Record<
   }
 > = {
   portal_home: {
-    title: "Panduan Beranda Portal Guru WanDrone",
+    title: "Panduan Beranda Manajemen Guru Kelas by WanDrone APP",
     summary:
       "Pusat navigasi utama Portal Pembelajaran Terpadu SD yang menghubungkan data kelas, perencanaan kurikulum, absensi harian, penilaian, hingga Ruang E-Rapor dalam satu sumber data.",
     steps: [
