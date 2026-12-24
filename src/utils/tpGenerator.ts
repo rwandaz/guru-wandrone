@@ -778,7 +778,7 @@ function splitClausesSmart(
   return result;
 }
 
-function extractCompetencyAndScope(clause: string): {
+export function extractCompetencyAndScope(clause: string): {
   competency: string;
   taxonomyLevel: string;
   materialScope: string;

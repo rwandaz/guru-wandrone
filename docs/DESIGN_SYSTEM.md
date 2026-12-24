@@ -26,6 +26,7 @@ Panduan visual dan tata letak agar seluruh halaman lama maupun modul **Portal Pe
   - Kartu & kontrol standar memakai **`rounded-lg`** (bukan `rounded-2xl` yang terlalu longgar).
   - Padding area kerja: dikelola terpusat di `src/components/Layout.tsx` agar sejajar dengan header dan tidak dempet kiri/kanan — Mode Portal: **`max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8`** (`py-4 sm:py-5`); Mode E-Rapor: **`max-w-[1520px] mx-auto px-3.5 sm:px-5 lg:px-7`** (`py-3.5 sm:py-5`); jarak antar blok: **`space-y-3.5`**.
   - Tinggi kontrol standar: **`h-9`** di desktop, **`h-10`** untuk kontrol sentuh utama di mobile.
+  - Label tombol aksi wajib **polos & ringkas** (tanpa menyisipkan angka rekomendasi/dinamis seperti `(3 JP/mgg)` di dalam teks tombol — taruh detailnya di modal/info card).
   - Bayangan tipis & rapi: `shadow-sm` untuk kartu utama/header, border tajam `#D6DCE5`.
 
 ## 3. Dua Mode Shell Aplikasi

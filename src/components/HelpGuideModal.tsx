@@ -241,8 +241,8 @@ export const PAGE_HELP_GUIDES: Record<
     title: "Panduan Alur Tujuan Pembelajaran (ATP)",
     summary: "Susun urutan Tujuan Pembelajaran (TP) yang sudah dibuat di menu CP & TP lengkap dengan alokasi JP, bulan/minggu target, lingkup materi, dan KKTP.",
     steps: [
-      "Pilih mata pelajaran pada dropdown di atas, lalu gunakan panah Naik/Turun untuk mengatur urutan ATP.",
-      "Klik 'Atur' pada setiap TP untuk mengisi Lingkup Materi, Alokasi JP, Bulan/Minggu target, KKTP, dan status (Terjadwal/Berjalan/Selesai), atau gunakan 'Distribusi JP Otomatis'.",
+      "Pilih mata pelajaran pada dropdown di atas, lalu klik 'Generate ATP Otomatis' untuk menyusun urutan C1→C6, lingkup materi, alokasi JP proporsional, jadwal minggu efektif, dan draf KKTP secara otomatis.",
+      "Gunakan panah Naik/Turun untuk mengatur urutan ATP atau klik 'Atur' pada setiap TP untuk penyesuaian manual.",
       "Gunakan menu 'Cetak / Excel' untuk Pratinjau & Cetak PDF (A4/F4), Ekspor Excel, Unduh Template, maupun Impor Excel dengan pratinjau validasi.",
     ],
   },

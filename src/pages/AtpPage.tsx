@@ -24,9 +24,11 @@ import {
   sortAtpItems,
   updateAtpItem,
 } from "../api/atpApi";
+import { listAcademicCalendarEvents } from "../api/learningPortalApi";
 import { webApi } from "../api/webApi";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
+import { AtpAutoGenerateModal } from "../components/AtpAutoGenerateModal";
 import { AtpImportPreviewModal } from "../components/AtpImportPreviewModal";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { LoadingButton } from "../components/LoadingButton";
@@ -38,10 +40,12 @@ import {
   type PortalPdfDocumentSpec,
 } from "../components/PortalPdfPreviewModal";
 import type {
+  AcademicCalendarEvent,
   AcademicYear,
   AtpImportPreviewData,
   AtpStatus,
   AtpTpItem,
+  AtpUpdateInput,
   ClassGroup,
   PageId,
   PortalSchemaStatus,
@@ -107,8 +111,10 @@ export function AtpPage({
   const [editKktp, setEditKktp] = useState("");
   const [editStatus, setEditStatus] = useState<AtpStatus>("PLANNED");
 
-  // Auto distribute modal state
+  // Auto distribute & Auto generate modal state
   const [showAutoModal, setShowAutoModal] = useState(false);
+  const [showGenerateModal, setShowGenerateModal] = useState(false);
+  const [calendarEvents, setCalendarEvents] = useState<AcademicCalendarEvent[]>([]);
   const [jpPerWeek, setJpPerWeek] = useState("3");
 
   // Import & PDF Preview state
@@ -189,6 +195,36 @@ export function AtpPage({
   useEffect(() => {
     void loadAtp();
   }, [loadAtp]);
+
+  // Muat kalender pendidikan untuk pemetaan minggu efektif nyata pada Generate ATP Otomatis
+  useEffect(() => {
+    if (!academicYearId) {
+      setCalendarEvents([]);
+      return;
+    }
+    listAcademicCalendarEvents(academicYearId)
+      .then((res) => setCalendarEvents(res.events))
+      .catch(() => setCalendarEvents([]));
+  }, [academicYearId]);
+
+  async function handleConfirmGenerate(updates: AtpUpdateInput[]) {
+    if (readOnly || updates.length === 0) return;
+    setBulkBusy(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      await bulkUpdateAtpItems(academicYearId, updates);
+      setShowGenerateModal(false);
+      setMsg(
+        `Berhasil menyusun ATP otomatis untuk ${updates.length} TP. Cek hasilnya di tabel maupun Prota & Promes.`
+      );
+      await loadAtp();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal menerapkan hasil Generate ATP.");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
 
   function openEdit(item: AtpTpItem) {
     setEditing(item);
@@ -528,6 +564,15 @@ export function AtpPage({
           <button
             type="button"
             disabled={readOnly || items.length === 0}
+            onClick={() => setShowGenerateModal(true)}
+            className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Generate ATP Otomatis</span>
+          </button>
+          <button
+            type="button"
+            disabled={readOnly || items.length === 0}
             onClick={() => {
               setJpPerWeek(String(recommendedJp.jpPerWeek));
               setShowAutoModal(true);
@@ -535,7 +580,7 @@ export function AtpPage({
             className="h-10 sm:h-9 px-3 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <Wand2 className="w-3.5 h-3.5" />
-            <span>Distribusi JP ({recommendedJp.jpPerWeek} JP/mgg)</span>
+            <span>Distribusi JP</span>
           </button>
           <button
             type="button"
@@ -943,7 +988,7 @@ export function AtpPage({
                   onClick={() => setJpPerWeek(String(recommendedJp.jpPerWeek))}
                   className="h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold"
                 >
-                  Pakai Rekomendasi ({recommendedJp.jpPerWeek} JP)
+                  Pakai Rekomendasi
                 </button>
               )}
             </div>
@@ -967,6 +1012,18 @@ export function AtpPage({
           </div>
         </div>
       </ModalDialog>
+
+      <AtpAutoGenerateModal
+        open={showGenerateModal}
+        busy={bulkBusy}
+        items={items}
+        subject={selectedSubject}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        calendarEvents={calendarEvents}
+        onConfirm={handleConfirmGenerate}
+        onClose={() => setShowGenerateModal(false)}
+      />
 
       <AtpImportPreviewModal
         data={importPreview}
