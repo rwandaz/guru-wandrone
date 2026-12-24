@@ -9,6 +9,12 @@ Dokumen ini adalah pedoman wajib bagi setiap pengembang maupun AI agent yang men
 
 ## 2. Aturan Emas Konsistensi (Wajib)
 0. **Catat Setiap Aturan Baku:** Setiap kali pemilik proyek menetapkan aturan baku baru di percakapan, agen WAJIB langsung mencatatnya ke `AGENTS.md` ini (dan dokumen `docs/*.md` terkait bila perlu) agar selalu diingat dan dipatuhi di sesi berikutnya — jangan hanya dipegang dalam chat sementara.
+0b. **Arsitektur Dashboard Tile Menarik & Ruang E-Rapor Murni:**
+    - Halaman utama setelah login adalah **Beranda Portal (Tile Hub)** dengan **judul kategori besar** (`DATA`, `PERENCANAAN KURIKULUM`, `PROSES PEMBELAJARAN`, `PENILAIAN`, `PRODUK AKHIR · E-RAPOR`).
+    - Tile menu utama bergaya **kartu menarik multi-baris** (ikon tegas di dalam kotak `rounded-lg`, badge ringkas opsional, judul jelas, angka/status live, dan keterangan singkat — **bukan** daftar satu baris polos).
+    - **Tanpa bilah samping (sidebar)** di Beranda Portal maupun di seluruh halaman modul Portal (Kalender, Jadwal, ATP, Prota/Promes, Absensi Harian, Jurnal, Catatan Siswa): cukup sediakan tombol **Home / Dashboard** di header atas untuk kembali ke Beranda Tile.
+    - **Bilah samping (sidebar) E-Rapor DILARANG diubah** — jangan menambah, mengurangi, atau mengganti urutan/nama item `TEACHER_MENU_GROUPS` di `src/components/Layout.tsx`.
+    - Integrasi ke dalam **Ruang E-Rapor** cukup memakai satu sumber data bersama dan menyediakan **tombol `Tarik`** (mis. *Tarik dari Absensi Harian*, *Tarik Referensi Anekdot*, dengan pratinjau selisih dan menghormati `is_final_locked`) — plus tombol **Home / Dashboard** di **header atas** (bukan di dalam daftar sidebar E-Rapor).
 1. **Paritas Fitur & Cetak:** Setiap modul serupa WAJIB memiliki kapabilitas setara. Jika modul sejenis memiliki **Preview, Cetak A4/F4, Export PDF, Export Excel, Template Import + Preview Modal, dan entri di Pusat Download**, maka modul baru sejenis juga wajib memilikinya. Lihat matriks lengkap di [docs/STANDAR_FITUR_DAN_CETAK.md](./docs/STANDAR_FITUR_DAN_CETAK.md).
 2. **Keseragaman UI & Komponen:** Gunakan komponen bersama yang sudah ada (`PageHeaderCard`, `EmptyStateBanner`, `AlertBanner`, `LockBanner`, `ModalDialog`, `ConfirmDialog`, `LoadingButton`, `ActionDropdown`, `HelpGuideModal`, `A4DocumentShell`, `DocumentPreviewModal`). Ikuti [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md).
 3. **Desktop & HP Sejak Awal:** Setiap halaman baru wajib nyaman di desktop (`lg:+`) sekaligus ponsel (`< 640px`):

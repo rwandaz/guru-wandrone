@@ -41,12 +41,13 @@ Semua tabel baru wajib `school_id`, RLS `private.user_has_school_access(school_i
 - [ ] Backup Manual database *live* terbaru dari `http://127.0.0.1:4820`.
 - [ ] Tambah `https://guru.wandrone.web.id` di Supabase Auth URL Configuration (bila belum).
 
-### Fase 1 — Kalender Pendidikan, Absensi Harian & Navigasi Terpadu
-- [ ] Buat branch kerja `feat/portal-fase-1`.
+### Fase 1 — Beranda Tile Berikon, Kalender Pendidikan & Absensi Harian
+- [x] Branch kerja `feat/portal-fase-1` sudah dibuat.
 - [ ] Migrasi `026` (kolom ATP di `tujuan_pembelajaran` + `academic_calendar_events` + `daily_attendance_entries`).
-- [ ] Implementasi `CalendarSettingsPage` & `DailyAttendancePage` (3 tab: Input Harian mobile-first, Rekap Bulanan 1–31, Sinkron ke E-Rapor dgn pratinjau selisih).
+- [ ] Bangun **Beranda Portal (kartu tile menarik berikon, tanpa sidebar)** dengan judul kategori besar (`DATA`, `PERENCANAAN KURIKULUM`, `PROSES PEMBELAJARAN`, `PENILAIAN`, `PRODUK AKHIR · E-RAPOR`) & tombol `Home`/`Dashboard` di header.
+- [ ] Pertahankan **bilah samping (sidebar) E-Rapor 100% utuh** (tidak ditambah/dikurangi/diubah); tambahkan hanya tombol **`Home`** di header dan tombol **`Tarik`** pada halaman terkait (`Kehadiran & Catatan`).
+- [ ] Implementasi `CalendarSettingsPage` & `DailyAttendancePage` (tanpa sidebar, cukup tombol `Home`; 3 tab: Input Harian mobile-first, Rekap Bulanan 1–31, Sinkron ke E-Rapor dgn pratinjau selisih).
 - [ ] Cetak/PDF A4/F4 & Excel untuk Kalender & Rekap Absensi Bulanan + daftarkan di `PusatDownloadPage` & `downloadFilename.ts`.
-- [ ] Perbarui urutan sidebar `Layout.tsx`, `HelpGuideModal.tsx`, & `DashboardPage.tsx`.
 
 ### Fase 2 — Kurikulum Terpadu: CP → TP → ATP → Prota/Promes
 - [ ] Perluas input/preview `CpTpPage` & `TpGeneratorPanel` (lingkup materi, JP, KKTP).

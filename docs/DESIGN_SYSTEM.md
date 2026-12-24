@@ -28,22 +28,37 @@ Panduan visual dan tata letak agar seluruh halaman lama maupun modul **Portal Pe
   - Tinggi kontrol standar: **`h-9`** di desktop, **`h-10`** untuk kontrol sentuh utama di mobile.
   - Bayangan tipis & rapi: `shadow-sm` untuk kartu utama/header, border tajam `#D6DCE5`.
 
-## 3. Shell Aplikasi (`src/components/Layout.tsx`)
-Semua halaman guru dirender di dalam shell yang sama:
-1. **Sidebar kiri (`w-60`)**: latar `#0A0E16`, scroll independen, bisa di-collapse di desktop (`PanelLeftClose`/`PanelLeftOpen`), berubah menjadi **drawer overlay** di `< lg` (tombol hamburger `h-10 w-10`).
-2. **Garis aksen atas**: `h-1 w-full bg-[#2DD4BF]`.
-3. **Header putih (`min-h-[60px]`)**: Judul halaman (`PAGE_TITLES[activePage]`), tombol bantuan kuning (`HelpCircle` → `HelpGuideModal`), nama sekolah + jenjang + badge kelas/fase, dan selector Tahun Ajaran/Semester (full-width di HP).
-4. **Banner Offline** (otomatis jika `isOfflineMode()` aktif).
-5. **Konten `<main>`**: scroll independen, `overflow-x-hidden`, latar `#F3F5F8`.
+## 3. Dua Mode Shell Aplikasi
+Aplikasi memiliki **2 mode shell yang jelas** dan satu sumber data bersama:
 
-## 4. Urutan Grup Navigasi Sidebar (Target Portal Terpadu)
-1. **UTAMA:** Dashboard
-2. **DATA & SETUP:** Profil Guru & Kelas, Tahun Ajaran & Kalender, Data Siswa, Mata Pelajaran, Jadwal Pelajaran *(baru)*
-3. **KURIKULUM & PERENCANAAN:** CP & TP, ATP & Prota/Promes *(baru)*, Modul Ajar *(opsional Fase 4)*
-4. **PROSES HARIAN:** Absensi Harian *(baru)*, Jurnal Mengajar *(baru)*, Catatan Siswa *(baru)*
-5. **PENILAIAN:** Input & Olah Nilai, Kokurikuler SD, Ekstrakurikuler, Kehadiran & Catatan
-6. **RAPOR & ARSIP (PRODUK AKHIR):** Rapor Semester, Rekap Nilai Kelas, Buku Induk, Pusat Download
-7. **INTEGRASI E-RAPORT DAPODIK:** Sinkronisasi Live (`2-TAB`), Export Manual *(grup khusus `#132229` + `#2DD4BF`)*
+1. **Mode Portal (Beranda Tile & seluruh modul harian/kurikulum):**
+   - **Tanpa bilah samping (sidebar)** baik di Desktop maupun HP.
+   - Header atas putih (`min-h-[60px]`) dengan garis aksen `h-1 bg-[#2DD4BF]`, **tombol `Home` / `Dashboard`** untuk kembali ke Beranda Tile, judul halaman, info sekolah/kelas/fase, dan selector Tahun Ajaran/Semester.
+2. **Mode Ruang E-Rapor (`src/components/Layout.tsx` existing):**
+   - **Bilah samping (sidebar) E-Rapor `TEACHER_MENU_GROUPS` TIDAK BOLEH diubah** (tidak ditambah, tidak dikurangi, tidak diganti urutan/nama itemnya).
+   - Tetap memakai garis aksen `h-1 bg-[#2DD4BF]`, sidebar `#0A0E16` (`w-60`, collapsible di desktop / drawer di HP), tombol bantuan kuning (`HelpCircle` → `HelpGuideModal`), banner offline bila aktif, dan `<main>` berlatar `#F3F5F8`.
+   - Tambahkan hanya **tombol `Home` / `Dashboard`** di **header atas** untuk kembali ke Beranda Tile.
+
+## 4. Arsitektur Beranda Tile Menarik & Integrasi E-Rapor
+
+### A. Beranda Portal Utama (Kartu Tile Berikon)
+Halaman pertama setelah login berupa **grid kartu tile yang menarik** di bawah **judul kategori besar** (`font-display font-bold uppercase tracking-wide`):
+1. **DATA:** Profil Guru & Kelas, Tahun Ajaran & Kalender, Data Siswa, Mata Pelajaran, Jadwal Pelajaran
+2. **PERENCANAAN KURIKULUM:** CP & TP, ATP, Prota & Promes, Modul Ajar *(opsional Fase 4)*
+3. **PROSES PEMBELAJARAN:** Absensi Harian, Jurnal Mengajar, Catatan Siswa
+4. **PENILAIAN:** Input & Olah Nilai, Kokurikuler SD, Ekstrakurikuler
+5. **PRODUK AKHIR · E-RAPOR:** **Buka E-Rapor** (kartu unggulan gelap `#0A0E16` + `#2DD4BF`), Kehadiran & Catatan, Pusat Download, Sinkronisasi Dapodik
+
+Spesifikasi setiap tile:
+- Layout **kartu multi-baris (`rounded-lg border p-3.5 min-h-[124px] flex flex-col justify-between`)**: kotak ikon tegas (`w-10 h-10 rounded-lg`) + badge ringkas opsional di kanan atas, **judul tegas**, **angka/status live**, dan **keterangan singkat 1 baris**.
+- Grid responsif: **`grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3`**.
+
+### B. Integrasi di Dalam Ruang E-Rapor (Tanpa Mengubah Sidebar)
+Menu di dalam E-Rapor tetap 100% seperti semula (`UTAMA`, `PROFIL & MASTER`, `PENILAIAN`, `RAPOR & ARSIP`, `INTEGRASI E-RAPORT DAPODIK`). Integrasi dilakukan di **dalam konten halaman** melalui satu sumber data bersama dan **tombol `Tarik`**:
+- **Data Siswa / Profil / Tahun Ajaran / Mapel:** otomatis memakai tabel tunggal yang sama dengan Portal.
+- **CP & TP:** otomatis berbagi data dengan ATP & mirror kolom SLM (`Migration 017`).
+- **Kehadiran & Catatan (`KehadiranNotesPage`):** sediakan tombol **`Tarik dari Absensi Harian`** (dengan pratinjau selisih sebelum menimpa angka manual) dan **`Tarik Referensi Catatan`** (dari Catatan Anekdot).
+- Semua tombol `Tarik` wajib menghormati status kunci semester (`is_final_locked`).
 
 ## 5. Komponen Bersama Wajib
 | Kebutuhan | Komponen Existing |
