@@ -1,0 +1,996 @@
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  CalendarDays,
+  CalendarPlus,
+  Download,
+  FileSpreadsheet,
+  Pencil,
+  Printer,
+  Search,
+  Sparkles,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import {
+  bulkImportAcademicCalendarEvents,
+  deleteAcademicCalendarEvent,
+  listAcademicCalendarEvents,
+  seedDefaultAcademicCalendar,
+  upsertAcademicCalendarEvent,
+} from "../api/learningPortalApi";
+import { ActionDropdown, type ActionDropdownEntry } from "../components/ActionDropdown";
+import { AlertBanner } from "../components/AlertBanner";
+import { CalendarImportPreviewModal } from "../components/CalendarImportPreviewModal";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { EmptyStateBanner } from "../components/EmptyStateBanner";
+import { ActionButton } from "../components/LoadingButton";
+import { ActionLoadingBar } from "../components/LoadingScreen";
+import { LockBanner } from "../components/LockBanner";
+import { ModalDialog } from "../components/ModalDialog";
+import { PageHeaderCard } from "../components/PageHeaderCard";
+import {
+  PortalPdfPreviewModal,
+  type PortalPdfDocumentSpec,
+} from "../components/PortalPdfPreviewModal";
+import type {
+  AcademicCalendarEvent,
+  AcademicCalendarEventInput,
+  AcademicYear,
+  CalendarEventType,
+  CalendarImportPreviewData,
+  CalendarImportPreviewRow,
+  ClassGroup,
+  PortalSchemaStatus,
+  School,
+  UserSession,
+} from "../types";
+import {
+  EVENT_TYPE_META,
+  computeCalendarDaySummary,
+  getDefaultSemesterDateRange,
+} from "../utils/academicCalendar";
+import { formatDateId, formatDateShortId } from "../utils/dateFormat";
+import {
+  buildKalenderPendidikanExcelFileName,
+  buildKalenderPendidikanPdfFileName,
+  buildTemplateKalenderExcelFileName,
+} from "../utils/downloadFilename";
+import { triggerBlobDownload } from "../utils/eraporZipExport";
+import type { PaperSize } from "../utils/pdfExport";
+import {
+  buildKalenderPendidikanExcelBuffer,
+  buildKalenderTemplateExcelBuffer,
+  parseKalenderImportExcel,
+} from "../utils/portalExport";
+
+interface CalendarSettingsPageProps {
+  session: UserSession;
+  school: School | null;
+  activeYear: AcademicYear | null;
+  activeClass: ClassGroup | null;
+}
+
+const EVENT_TYPE_OPTIONS: CalendarEventType[] = [
+  "LIBUR_NASIONAL",
+  "LIBUR_SEMESTER",
+  "CUTI_BERSAMA",
+  "UJIAN_ASESMEN",
+  "PEMBAGIAN_RAPOR",
+  "KEGIATAN_SEKOLAH",
+  "HARI_EFEKTIF_KHUSUS",
+];
+
+const XLSX_MIME =
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+export function CalendarSettingsPage({
+  session,
+  school,
+  activeYear,
+  activeClass,
+}: CalendarSettingsPageProps) {
+  const isLocked = Boolean(activeYear?.is_final_locked);
+  const yearId = activeYear?.id ?? "";
+
+  const [events, setEvents] = useState<AcademicCalendarEvent[]>([]);
+  const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
+    ready: true,
+    missingTables: [],
+    warningMessage: null,
+  });
+  const [loading, setLoading] = useState(false);
+  const [busyAction, setBusyAction] = useState(false);
+  const [schoolDaysPerWeek, setSchoolDaysPerWeek] = useState<5 | 6>(5);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState<"ALL" | CalendarEventType>("ALL");
+
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  // Add/Edit Modal
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | undefined>(undefined);
+  const [formEventDate, setFormEventDate] = useState("");
+  const [formEndDate, setFormEndDate] = useState("");
+  const [formTitle, setFormTitle] = useState("");
+  const [formType, setFormType] = useState<CalendarEventType>("KEGIATAN_SEKOLAH");
+  const [formEffective, setFormEffective] = useState(true);
+  const [formNotes, setFormNotes] = useState("");
+
+  // Delete Confirm
+  const [deleteTarget, setDeleteTarget] = useState<AcademicCalendarEvent | null>(null);
+
+  // PDF Preview Modal
+  const [pdfModalOpen, setPdfModalOpen] = useState(false);
+  const [pdfPaperSize, setPdfPaperSize] = useState<PaperSize>("A4");
+
+  // Excel Import
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [importPreview, setImportPreview] = useState<CalendarImportPreviewData | null>(null);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+
+  const loadSeqRef = useRef(0);
+
+  const fetchEvents = useCallback(async () => {
+    if (!yearId) {
+      setEvents([]);
+      return;
+    }
+    const seq = ++loadSeqRef.current;
+    setLoading(true);
+    try {
+      const res = await listAcademicCalendarEvents(yearId);
+      if (seq !== loadSeqRef.current) return;
+      setEvents(res.events);
+      setSchemaStatus(res.schemaStatus);
+    } catch (e) {
+      if (seq === loadSeqRef.current) {
+        setErr(e instanceof Error ? e.message : String(e));
+      }
+    } finally {
+      if (seq === loadSeqRef.current) {
+        setLoading(false);
+      }
+    }
+  }, [yearId]);
+
+  useEffect(() => {
+    fetchEvents();
+  }, [fetchEvents]);
+
+  const semesterRange = useMemo(() => {
+    if (!activeYear) return null;
+    return getDefaultSemesterDateRange(activeYear);
+  }, [activeYear]);
+
+  const calendarSummary = useMemo(() => {
+    if (!semesterRange) {
+      return {
+        totalCalendarDays: 0,
+        weekendDays: 0,
+        holidayDays: 0,
+        effectiveDays: 0,
+        effectiveWeeks: 0,
+        monthlyBreakdown: [],
+      };
+    }
+    return computeCalendarDaySummary({
+      startDate: semesterRange.startDate,
+      endDate: semesterRange.endDate,
+      events,
+      schoolDaysPerWeek,
+    });
+  }, [semesterRange, events, schoolDaysPerWeek]);
+
+  const sortedFilteredEvents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return [...events]
+      .sort(
+        (a, b) =>
+          a.event_date.localeCompare(b.event_date) ||
+          a.title.localeCompare(b.title, "id")
+      )
+      .filter((ev) => {
+        if (typeFilter !== "ALL" && ev.event_type !== typeFilter) return false;
+        if (!q) return true;
+        const typeLabel = EVENT_TYPE_META[ev.event_type]?.label ?? ev.event_type;
+        const hay = `${ev.event_date} ${ev.end_date ?? ""} ${ev.title} ${typeLabel} ${ev.notes ?? ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+  }, [events, searchQuery, typeFilter]);
+
+  const canMutate = !isLocked && schemaStatus.ready && Boolean(activeYear);
+
+  function openCreateModal() {
+    if (!canMutate) return;
+    setEditingId(undefined);
+    setFormEventDate(semesterRange?.startDate ?? "");
+    setFormEndDate("");
+    setFormTitle("");
+    setFormType("KEGIATAN_SEKOLAH");
+    setFormEffective(true);
+    setFormNotes("");
+    setEditorOpen(true);
+  }
+
+  function openEditModal(ev: AcademicCalendarEvent) {
+    if (!canMutate) return;
+    setEditingId(ev.id);
+    setFormEventDate(ev.event_date);
+    setFormEndDate(ev.end_date ?? "");
+    setFormTitle(ev.title);
+    setFormType(ev.event_type);
+    setFormEffective(ev.is_effective_day);
+    setFormNotes(ev.notes ?? "");
+    setEditorOpen(true);
+  }
+
+  async function handleSaveEvent(e: FormEvent) {
+    e.preventDefault();
+    if (!activeYear || !canMutate) return;
+    setBusyAction(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      await upsertAcademicCalendarEvent({
+        id: editingId,
+        academic_year_id: activeYear.id,
+        event_date: formEventDate,
+        end_date: formEndDate.trim() || null,
+        title: formTitle,
+        event_type: formType,
+        is_effective_day: formEffective,
+        notes: formNotes.trim() || null,
+      });
+      setEditorOpen(false);
+      setMsg(editingId ? "Agenda kalender berhasil diperbarui." : "Agenda kalender berhasil ditambahkan.");
+      await fetchEvents();
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusyAction(false);
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget || !activeYear || !canMutate) return;
+    setBusyAction(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      await deleteAcademicCalendarEvent(deleteTarget.id, activeYear.id);
+      setDeleteTarget(null);
+      setMsg("Agenda kalender berhasil dihapus.");
+      await fetchEvents();
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusyAction(false);
+    }
+  }
+
+  async function handleSeedDefaults() {
+    if (!activeYear || !canMutate) return;
+    setBusyAction(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      const res = await seedDefaultAcademicCalendar(activeYear);
+      if (res.addedCount > 0) {
+        setMsg(
+          `Berhasil mengisi ${res.addedCount} agenda standar SD (MPLS, STS, SAS, Pembagian Rapor, Libur Semester & Hari Libur Nasional).`
+        );
+      } else {
+        setMsg("Semua agenda standar SD untuk semester ini sudah tersedia di kalender.");
+      }
+      await fetchEvents();
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusyAction(false);
+    }
+  }
+
+  async function handleExportExcel() {
+    if (!activeYear) return;
+    setBusyAction(true);
+    setErr(null);
+    try {
+      const buffer = await buildKalenderPendidikanExcelBuffer({
+        school,
+        activeYear,
+        activeClass,
+        session,
+        events,
+        schoolDaysPerWeek,
+      });
+      const fileName = buildKalenderPendidikanExcelFileName({
+        className: activeClass?.name ?? null,
+        academicYear: activeYear,
+      });
+      triggerBlobDownload(new Blob([buffer], { type: XLSX_MIME }), fileName);
+      setMsg(`File Excel "${fileName}" berhasil diunduh.`);
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusyAction(false);
+    }
+  }
+
+  async function handleDownloadTemplate() {
+    setBusyAction(true);
+    setErr(null);
+    try {
+      const buffer = await buildKalenderTemplateExcelBuffer();
+      const fileName = buildTemplateKalenderExcelFileName();
+      triggerBlobDownload(new Blob([buffer], { type: XLSX_MIME }), fileName);
+      setMsg(`Template "${fileName}" berhasil diunduh.`);
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusyAction(false);
+    }
+  }
+
+  async function handleImportFileSelected(file: File | null) {
+    if (!file) return;
+    setBusyAction(true);
+    setErr(null);
+    try {
+      const parsed = await parseKalenderImportExcel(file, events);
+      if (parsed.rows.length === 0) {
+        setErr("File Excel tidak memiliki baris agenda kalender yang dapat dibaca.");
+        return;
+      }
+      setImportPreview(parsed);
+      setImportModalOpen(true);
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusyAction(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  }
+
+  async function handleConfirmImport(selectedRows: CalendarImportPreviewRow[]) {
+    if (!activeYear || !canMutate || selectedRows.length === 0) return;
+    setBusyAction(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      const inputs: AcademicCalendarEventInput[] = selectedRows.map((r) => ({
+        academic_year_id: activeYear.id,
+        event_date: r.eventDate,
+        end_date: r.endDate,
+        title: r.title,
+        event_type: r.eventType,
+        is_effective_day: r.isEffectiveDay,
+        notes: r.notes || null,
+      }));
+      const res = await bulkImportAcademicCalendarEvents(activeYear.id, inputs);
+      setImportModalOpen(false);
+      setImportPreview(null);
+      setMsg(
+        `Impor kalender selesai: ${res.inserted} agenda baru ditambahkan, ${res.updated} diperbarui, ${res.skipped} dilewati.`
+      );
+      await fetchEvents();
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusyAction(false);
+    }
+  }
+
+  const pdfSpec: PortalPdfDocumentSpec | null = useMemo(() => {
+    if (!activeYear) return null;
+    return {
+      kind: "calendar",
+      title: "Kalender Pendidikan & Perhitungan Hari Efektif",
+      fileName: buildKalenderPendidikanPdfFileName({
+        className: activeClass?.name ?? null,
+        academicYear: activeYear,
+      }),
+      school,
+      activeYear,
+      activeClass,
+      session,
+      events,
+      schoolDaysPerWeek,
+    };
+  }, [activeYear, activeClass, school, session, events, schoolDaysPerWeek]);
+
+  const dropdownItems: ActionDropdownEntry[] = [
+    { type: "header", label: "Cetak & Dokumen Resmi" },
+    {
+      key: "print_a4",
+      label: "Pratinjau & Cetak PDF (A4)",
+      description: "Format resmi Kemendikdasmen ukuran A4",
+      icon: <Printer className="w-3.5 h-3.5 text-[#0F766E]" />,
+      onClick: () => {
+        setPdfPaperSize("A4");
+        setPdfModalOpen(true);
+      },
+    },
+    {
+      key: "print_f4",
+      label: "Pratinjau & Cetak PDF (F4 / Folio)",
+      description: "Format resmi Kemendikdasmen ukuran F4",
+      icon: <Printer className="w-3.5 h-3.5 text-[#0F766E]" />,
+      onClick: () => {
+        setPdfPaperSize("F4");
+        setPdfModalOpen(true);
+      },
+    },
+    { type: "divider" },
+    { type: "header", label: "Ekspor & Impor Excel" },
+    {
+      key: "export_xlsx",
+      label: "Ekspor Kalender ke Excel (.xlsx)",
+      description: "Agenda semester + rekap bulanan + tanda tangan",
+      icon: <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />,
+      onClick: handleExportExcel,
+    },
+    {
+      key: "download_tpl",
+      label: "Unduh Template Impor Excel",
+      description: "Format siap isi untuk impor agenda massal",
+      icon: <Download className="w-3.5 h-3.5 text-sky-700" />,
+      onClick: handleDownloadTemplate,
+    },
+    {
+      key: "import_xlsx",
+      label: "Impor Agenda dari Excel (.xlsx)",
+      description: "Dengan pratinjau duplikat & validasi sebelum simpan",
+      icon: <Upload className="w-3.5 h-3.5 text-amber-700" />,
+      disabled: !canMutate,
+      onClick: () => fileInputRef.current?.click(),
+    },
+  ];
+
+  if (!activeYear) {
+    return (
+      <EmptyStateBanner
+        title="Tahun Ajaran Aktif Belum Dipilih"
+        description="Pilih atau buat Tahun Ajaran terlebih dahulu di menu Tahun Ajaran sebelum menyusun Kalender Pendidikan."
+      />
+    );
+  }
+
+  return (
+    <div className="max-w-[1380px] mx-auto space-y-3.5 pb-6">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".xlsx,.xls"
+        className="hidden"
+        onChange={(e) => handleImportFileSelected(e.target.files?.[0] ?? null)}
+      />
+
+      <PageHeaderCard
+        title="Kalender Pendidikan & Hari Efektif"
+        subtitle={
+          semesterRange
+            ? `Semester ${activeYear.semester} (${activeYear.year_label}) · ${formatDateId(
+                semesterRange.startDate
+              )} – ${formatDateId(semesterRange.endDate)}`
+            : `TA ${activeYear.year_label} Semester ${activeYear.semester}`
+        }
+        icon={<CalendarDays className="w-4 h-4" />}
+        badges={
+          <span className="rounded-md bg-[#CCFBF1] border border-[#0F766E]/30 px-2 py-0.5 text-[11px] font-bold text-[#0F766E]">
+            {schoolDaysPerWeek} Hari/Minggu
+          </span>
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <ActionDropdown
+              label="Cetak & Excel"
+              icon={<Printer className="w-3.5 h-3.5" />}
+              variant="secondary-white"
+              items={dropdownItems}
+              busy={busyAction}
+              className="h-10 sm:h-9"
+            />
+            <ActionButton
+              variant="soft"
+              icon={<Sparkles className="w-3.5 h-3.5" />}
+              disabled={!canMutate || loading}
+              loading={busyAction}
+              onClick={handleSeedDefaults}
+              className="h-10 sm:h-9 flex-1 sm:flex-none"
+            >
+              Isi Kalender Standar SD
+            </ActionButton>
+            <ActionButton
+              variant="primary"
+              icon={<CalendarPlus className="w-3.5 h-3.5" />}
+              disabled={!canMutate}
+              onClick={openCreateModal}
+              className="h-10 sm:h-9 flex-1 sm:flex-none"
+            >
+              Tambah Agenda
+            </ActionButton>
+          </div>
+        }
+      />
+
+      {isLocked && (
+        <LockBanner
+          activeYear={activeYear}
+          subjectLabel="Pengaturan Kalender Pendidikan dan hari efektif"
+        />
+      )}
+
+      {!schemaStatus.ready && schemaStatus.warningMessage && (
+        <AlertBanner
+          tone="error"
+          message={schemaStatus.warningMessage}
+          onClose={() =>
+            setSchemaStatus((prev) => ({ ...prev, warningMessage: null }))
+          }
+        />
+      )}
+
+      <ActionLoadingBar
+        active={loading || busyAction}
+        label={loading ? "Memuat kalender pendidikan..." : "Memproses data kalender..."}
+      />
+
+      {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
+      {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
+
+      {/* KPI Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="bg-[#0A0E16] rounded-lg border border-[#232B38] p-3.5 text-white">
+          <div className="text-[11px] font-semibold text-[#9FB0C4]">Hari Efektif</div>
+          <div className="font-display font-bold text-2xl text-[#2DD4BF] tabular-nums mt-0.5">
+            {calendarSummary.effectiveDays}
+          </div>
+          <div className="text-[11px] text-[#9FB0C4] mt-0.5">
+            dari {calendarSummary.totalCalendarDays} hari kalender
+          </div>
+        </div>
+        <div className="bg-white rounded-lg border border-wan-line p-3.5">
+          <div className="text-[11px] font-semibold text-wan-slate">Minggu Efektif</div>
+          <div className="font-display font-bold text-2xl text-wan-ink tabular-nums mt-0.5">
+            {calendarSummary.effectiveWeeks}
+          </div>
+          <div className="text-[11px] text-[#0F766E] font-medium mt-0.5">
+            Pola {schoolDaysPerWeek} hari sekolah
+          </div>
+        </div>
+        <div className="bg-white rounded-lg border border-wan-line p-3.5">
+          <div className="text-[11px] font-semibold text-wan-slate">Hari Libur</div>
+          <div className="font-display font-bold text-2xl text-rose-700 tabular-nums mt-0.5">
+            {calendarSummary.holidayDays}
+          </div>
+          <div className="text-[11px] text-wan-slate mt-0.5">
+            + {calendarSummary.weekendDays} akhir pekan
+          </div>
+        </div>
+        <div className="bg-white rounded-lg border border-wan-line p-3.5">
+          <div className="text-[11px] font-semibold text-wan-slate">Total Kegiatan</div>
+          <div className="font-display font-bold text-2xl text-wan-ink tabular-nums mt-0.5">
+            {events.length}
+          </div>
+          <div className="text-[11px] text-[#0F766E] font-medium mt-0.5">
+            Agenda & libur tercatat
+          </div>
+        </div>
+      </div>
+
+      {/* Mode Hari Sekolah & Ringkasan Bulanan */}
+      <div className="bg-white rounded-lg border border-wan-line p-3.5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <h4 className="font-display font-bold text-sm text-wan-ink">
+              Rincian Hari Efektif per Bulan
+            </h4>
+            <p className="text-[11px] text-wan-slate">
+              Pilih pola hari sekolah untuk simulasi hari efektif & minggu efektif semester.
+            </p>
+          </div>
+          <div className="inline-flex rounded-lg border border-wan-line bg-wan-mist p-1 gap-1 self-start sm:self-auto">
+            {([5, 6] as const).map((days) => {
+              const active = schoolDaysPerWeek === days;
+              return (
+                <button
+                  key={days}
+                  type="button"
+                  onClick={() => setSchoolDaysPerWeek(days)}
+                  className={`h-8 px-3 rounded-md text-xs font-bold transition-colors whitespace-nowrap ${
+                    active
+                      ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                      : "text-wan-slate hover:text-wan-ink"
+                  }`}
+                >
+                  {days === 5 ? "5 Hari (Sen–Jum)" : "6 Hari (Sen–Sab)"}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {calendarSummary.monthlyBreakdown.map((m) => (
+            <div
+              key={`${m.year}-${m.month}`}
+              className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2"
+            >
+              <div className="text-xs font-bold text-wan-ink truncate">{m.label}</div>
+              <div className="mt-1 flex items-baseline justify-between gap-1">
+                <span className="font-display font-bold text-base text-[#0F766E] tabular-nums">
+                  {m.effectiveDays} hr
+                </span>
+                <span className="text-[11px] font-mono text-slate-500 tabular-nums">
+                  {m.effectiveWeeks} mgg
+                </span>
+              </div>
+              <div className="text-[10px] text-slate-500 mt-0.5">
+                Libur khusus: {m.holidayDays} hr
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Filter & Pencarian Agenda */}
+      <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="relative flex-1">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari nama kegiatan, tanggal, atau catatan..."
+            className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-wan-line bg-white text-xs focus:outline-none focus:border-[#0F766E]"
+          />
+        </div>
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value as "ALL" | CalendarEventType)}
+          aria-label="Filter jenis agenda"
+          className="h-10 sm:h-9 w-full sm:w-56 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-medium text-wan-ink focus:outline-none focus:border-[#0F766E]"
+        >
+          <option value="ALL">Semua Jenis Agenda ({events.length})</option>
+          {EVENT_TYPE_OPTIONS.map((t) => (
+            <option key={t} value={t}>
+              {EVENT_TYPE_META[t].label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Daftar Agenda: Empty / Mobile Cards / Desktop Table */}
+      {sortedFilteredEvents.length === 0 ? (
+        <EmptyStateBanner
+          tone="info"
+          title={
+            events.length === 0
+              ? "Belum Ada Agenda Kalender Pendidikan"
+              : "Tidak Ada Agenda yang Cocok"
+          }
+          description={
+            events.length === 0
+              ? "Klik 'Isi Kalender Standar SD' untuk mengisi otomatis hari libur nasional, MPLS, STS, SAS, dan pembagian rapor semester ini, atau tambah agenda secara manual."
+              : "Ubah kata kunci pencarian atau pilih filter jenis agenda lainnya."
+          }
+          actionLabel={events.length === 0 && canMutate ? "Isi Kalender Standar SD" : undefined}
+          onAction={events.length === 0 && canMutate ? handleSeedDefaults : undefined}
+          actionDisabled={busyAction}
+        />
+      ) : (
+        <>
+          {/* Mobile Vertical Cards */}
+          <div className="md:hidden space-y-2.5">
+            {sortedFilteredEvents.map((ev) => {
+              const meta = EVENT_TYPE_META[ev.event_type];
+              const dateRangeText =
+                ev.end_date && ev.end_date !== ev.event_date
+                  ? `${formatDateShortId(ev.event_date)} – ${formatDateShortId(ev.end_date)}`
+                  : formatDateId(ev.event_date);
+
+              return (
+                <div
+                  key={`m-${ev.id}`}
+                  className="bg-white rounded-lg border border-wan-line p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-mono font-bold text-[#0F766E]">
+                        {dateRangeText}
+                      </div>
+                      <h5 className="font-display font-bold text-sm text-wan-ink mt-0.5 leading-snug">
+                        {ev.title}
+                      </h5>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded border text-[10px] font-bold shrink-0 ${meta.badgeClass}`}
+                    >
+                      {meta.label}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span
+                      className={`px-2 py-0.5 rounded font-semibold ${
+                        ev.is_effective_day
+                          ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                          : "bg-rose-50 text-rose-800 border border-rose-200"
+                      }`}
+                    >
+                      {ev.is_effective_day ? "Hari Efektif" : "Non-Efektif / Libur"}
+                    </span>
+                  </div>
+
+                  {ev.notes && (
+                    <p className="text-xs text-wan-slate leading-relaxed">{ev.notes}</p>
+                  )}
+
+                  {canMutate && (
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(ev)}
+                        className="h-9 px-3 rounded-lg border border-wan-line bg-wan-mist hover:bg-slate-200 text-xs font-semibold text-wan-ink inline-flex items-center gap-1.5"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(ev)}
+                        className="h-9 px-3 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 inline-flex items-center gap-1.5"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead className="bg-[#0A0E16] text-white">
+                <tr>
+                  <th className="px-3 py-2.5 text-left w-12">No</th>
+                  <th className="px-3 py-2.5 text-left w-44">Tanggal</th>
+                  <th className="px-3 py-2.5 text-left min-w-[220px]">Nama Kegiatan / Hari Libur</th>
+                  <th className="px-3 py-2.5 text-left w-40">Jenis</th>
+                  <th className="px-3 py-2.5 text-center w-36">Status Hari</th>
+                  <th className="px-3 py-2.5 text-left min-w-[200px]">Catatan</th>
+                  <th className="px-3 py-2.5 text-right w-28">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-wan-line">
+                {sortedFilteredEvents.map((ev, idx) => {
+                  const meta = EVENT_TYPE_META[ev.event_type];
+                  const dateLabel =
+                    ev.end_date && ev.end_date !== ev.event_date
+                      ? `${formatDateShortId(ev.event_date)} – ${formatDateShortId(ev.end_date)}`
+                      : formatDateId(ev.event_date);
+
+                  return (
+                    <tr key={ev.id} className="hover:bg-wan-mist/70">
+                      <td className="px-3 py-2.5 font-mono text-slate-500">{idx + 1}</td>
+                      <td className="px-3 py-2.5 font-mono font-semibold text-wan-ink whitespace-nowrap">
+                        {dateLabel}
+                      </td>
+                      <td className="px-3 py-2.5 font-semibold text-wan-ink">{ev.title}</td>
+                      <td className="px-3 py-2.5">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-bold whitespace-nowrap ${meta.badgeClass}`}
+                        >
+                          {meta.label}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 text-center">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold whitespace-nowrap ${
+                            ev.is_effective_day
+                              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                              : "bg-rose-50 text-rose-800 border border-rose-200"
+                          }`}
+                        >
+                          {ev.is_effective_day ? "Hari Efektif" : "Libur / Non-Efektif"}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 text-wan-slate">{ev.notes || "-"}</td>
+                      <td className="px-3 py-2.5 text-right">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={!canMutate}
+                            onClick={() => openEditModal(ev)}
+                            title="Edit agenda"
+                            className="p-1.5 rounded-md border border-wan-line bg-white hover:bg-wan-mist text-wan-ink disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!canMutate}
+                            onClick={() => setDeleteTarget(ev)}
+                            title="Hapus agenda"
+                            className="p-1.5 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {/* Modal Tambah / Edit Agenda */}
+      <ModalDialog
+        open={editorOpen}
+        onClose={() => !busyAction && setEditorOpen(false)}
+        busy={busyAction}
+        maxWidthClass="max-w-lg"
+        title={editingId ? "Edit Agenda Kalender" : "Tambah Agenda Kalender"}
+        subtitle={`TA ${activeYear.year_label} · Semester ${activeYear.semester}`}
+      >
+        <form onSubmit={handleSaveEvent} className="space-y-3.5 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-wan-ink mb-1">
+                Tanggal Mulai <span className="text-rose-600">*</span>
+              </label>
+              <input
+                type="date"
+                required
+                value={formEventDate}
+                onChange={(e) => setFormEventDate(e.target.value)}
+                className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 font-mono focus:outline-none focus:border-[#0F766E]"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-wan-ink mb-1">
+                Tanggal Selesai <span className="text-slate-400 font-normal">(Opsional)</span>
+              </label>
+              <input
+                type="date"
+                value={formEndDate}
+                min={formEventDate || undefined}
+                onChange={(e) => setFormEndDate(e.target.value)}
+                className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 font-mono focus:outline-none focus:border-[#0F766E]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-wan-ink mb-1">
+              Nama Kegiatan / Hari Libur <span className="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              maxLength={160}
+              value={formTitle}
+              onChange={(e) => setFormTitle(e.target.value)}
+              placeholder="Contoh: Sumatif Tengah Semester (STS) Ganjil"
+              className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-3 focus:outline-none focus:border-[#0F766E]"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-wan-ink mb-1">Jenis Agenda</label>
+              <select
+                value={formType}
+                onChange={(e) => {
+                  const nextType = e.target.value as CalendarEventType;
+                  setFormType(nextType);
+                  setFormEffective(EVENT_TYPE_META[nextType].defaultEffective);
+                }}
+                className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 bg-white focus:outline-none focus:border-[#0F766E]"
+              >
+                {EVENT_TYPE_OPTIONS.map((t) => (
+                  <option key={t} value={t}>
+                    {EVENT_TYPE_META[t].label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold text-wan-ink mb-1">Status Hari Sekolah</label>
+              <select
+                value={formEffective ? "EFFECTIVE" : "HOLIDAY"}
+                onChange={(e) => setFormEffective(e.target.value === "EFFECTIVE")}
+                className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 bg-white focus:outline-none focus:border-[#0F766E]"
+              >
+                <option value="EFFECTIVE">Hari Efektif (Masuk)</option>
+                <option value="HOLIDAY">Non-Efektif / Libur</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-wan-ink mb-1">
+              Catatan <span className="text-slate-400 font-normal">(Opsional)</span>
+            </label>
+            <textarea
+              rows={2}
+              value={formNotes}
+              onChange={(e) => setFormNotes(e.target.value)}
+              placeholder="Keterangan tambahan kegiatan atau dasar SK..."
+              className="w-full rounded-lg border border-wan-line p-2.5 focus:outline-none focus:border-[#0F766E]"
+            />
+          </div>
+
+          <div className="pt-2 border-t border-slate-200 flex flex-col-reverse sm:flex-row justify-end gap-2">
+            <button
+              type="button"
+              disabled={busyAction}
+              onClick={() => setEditorOpen(false)}
+              className="h-10 sm:h-9 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 px-4 font-semibold text-slate-700"
+            >
+              Batal
+            </button>
+            <ActionButton
+              type="submit"
+              variant="primary"
+              loading={busyAction}
+              loadingText="Menyimpan..."
+              className="h-10 sm:h-9"
+            >
+              {editingId ? "Simpan Perubahan" : "Simpan Agenda"}
+            </ActionButton>
+          </div>
+        </form>
+      </ModalDialog>
+
+      {/* Confirm Hapus Agenda */}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Hapus Agenda Kalender"
+        message={`Hapus agenda "${deleteTarget?.title ?? ""}" pada tanggal ${
+          deleteTarget ? formatDateId(deleteTarget.event_date) : "-"
+        }?`}
+        details={[
+          "Perhitungan hari efektif dan minggu efektif semester akan otomatis diperbarui.",
+        ]}
+        confirmLabel="Ya, Hapus"
+        tone="danger"
+        busy={busyAction}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => !busyAction && setDeleteTarget(null)}
+      />
+
+      {/* Pratinjau PDF Resmi Kemendikdasmen */}
+      <PortalPdfPreviewModal
+        open={pdfModalOpen}
+        spec={pdfSpec}
+        initialPaperSize={pdfPaperSize}
+        onClose={() => setPdfModalOpen(false)}
+      />
+
+      {/* Pratinjau Impor Excel */}
+      <CalendarImportPreviewModal
+        open={importModalOpen}
+        preview={importPreview}
+        isLocked={isLocked}
+        busy={busyAction}
+        onClose={() => {
+          if (!busyAction) {
+            setImportModalOpen(false);
+            setImportPreview(null);
+          }
+        }}
+        onConfirm={handleConfirmImport}
+      />
+    </div>
+  );
+}

@@ -1,4 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { CalendarDays } from "lucide-react";
+import {
+  getMonthlyAttendanceRecap,
+  listAcademicCalendarEvents,
+} from "../api/learningPortalApi";
 import { api, triggerExcelDownload } from "../api/webApi";
 import { A4PreviewCanvas } from "../components/A4DocumentShell";
 import {
@@ -6,6 +11,10 @@ import {
   type DocumentPreviewState,
 } from "../components/DocumentPreviewModal";
 import { GradebookDocumentBody } from "../components/GradebookPrintView";
+import {
+  CalendarDocumentBody,
+  MonthlyAttendanceDocumentBody,
+} from "../components/PortalDocumentSheets";
 import { RaporCoverBiodataPages } from "../components/RaporCoverBiodataPrint";
 import {
   BukuIndukDocumentBody,
@@ -13,12 +22,14 @@ import {
   ReportCardDocumentBody,
 } from "../components/ReportDocumentViews";
 import type {
+  AcademicCalendarEvent,
   AcademicYear,
   BukuIndukRecord,
   ClassGroup,
   ClassRecapRow,
   GradeLevel,
   GradebookData,
+  MonthlyAttendanceStudentRecap,
   School,
   Student,
   StudentReportCard,
@@ -26,14 +37,31 @@ import type {
   UserSession,
 } from "../types";
 import {
+  formatMonthYearLabel,
+  getDefaultMonthForAcademicYear,
+  getDefaultSemesterDateRange,
+  getTodayIsoLocal,
+  parseIsoDateParts,
+} from "../utils/academicCalendar";
+import {
   buildBukuIndukPdfFileName,
   buildDaftarNilaiPdfFileName,
+  buildKalenderPendidikanExcelFileName,
+  buildKalenderPendidikanPdfFileName,
   buildLegerPdfFileName,
   buildRaporPdfFileName,
+  buildRekapAbsensiBulananExcelFileName,
+  buildRekapAbsensiBulananPdfFileName,
   buildSampulBiodataPdfFileName,
+  buildTemplateKalenderExcelFileName,
 } from "../utils/downloadFilename";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
 import { downloadStaticPublicFile, generateA4SheetsPdfBlob, type PaperSize } from "../utils/pdfExport";
+import {
+  buildKalenderPendidikanExcelBuffer,
+  buildKalenderTemplateExcelBuffer,
+  buildRekapAbsensiBulananExcelBuffer,
+} from "../utils/portalExport";
 
 export type PdfRenderJob =
   | {
@@ -99,6 +127,33 @@ export type PdfRenderJob =
       activeYear?: AcademicYear | null;
       subject: Subject | null;
       gradebook: GradebookData;
+    }
+  | {
+      kind: "kalender_pendidikan";
+      title: string;
+      fileName: string;
+      orientation: "portrait";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      events: AcademicCalendarEvent[];
+      printDate: string;
+    }
+  | {
+      kind: "rekap_absensi_bulanan";
+      title: string;
+      fileName: string;
+      orientation: "landscape";
+      school: School | null;
+      activeClass: ClassGroup;
+      activeYear?: AcademicYear | null;
+      session: UserSession;
+      year: number;
+      month: number;
+      rows: MonthlyAttendanceStudentRecap[];
+      calendarEvents: AcademicCalendarEvent[];
+      printDate: string;
     };
 
 export function renderPdfJobCanvas(
@@ -234,6 +289,47 @@ export function renderPdfJobCanvas(
           />
         </A4PreviewCanvas>
       );
+    case "kalender_pendidikan":
+      return (
+        <A4PreviewCanvas
+          orientation="portrait"
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`Kalender Pendidikan · ${job.activeYear?.year_label ?? ""}`}
+        >
+          <CalendarDocumentBody
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            events={job.events}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
+    case "rekap_absensi_bulanan":
+      return (
+        <A4PreviewCanvas
+          orientation="landscape"
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`${formatMonthYearLabel(job.year, job.month)} · ${job.activeClass.name} · ${job.rows.length} Siswa`}
+        >
+          <MonthlyAttendanceDocumentBody
+            school={job.school}
+            activeClass={job.activeClass}
+            activeYear={job.activeYear}
+            session={job.session}
+            year={job.year}
+            month={job.month}
+            rows={job.rows}
+            calendarEvents={job.calendarEvents}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
   }
 }
 
@@ -265,6 +361,20 @@ const YEAR_SCOPED_DOCS = new Set([
   "xlsx_buku_nilai",
   "xlsx_template_nilai",
   "xlsx_tp_dapodik",
+  "pdf_kalender_pendidikan",
+  "xlsx_kalender_pendidikan",
+  "pdf_rekap_absensi_bulanan",
+  "xlsx_rekap_absensi_bulanan",
+]);
+
+const MONTH_SCOPED_DOCS = new Set([
+  "pdf_rekap_absensi_bulanan",
+  "xlsx_rekap_absensi_bulanan",
+]);
+
+const PORTAL_PRINT_DATE_DOCS = new Set([
+  "pdf_kalender_pendidikan",
+  "pdf_rekap_absensi_bulanan",
 ]);
 
 export function StandalonePreviewPage({
@@ -297,6 +407,19 @@ export function StandalonePreviewPage({
   const [studentId, setStudentId] = useState(initialStudentId || "");
   const [subjectId, setSubjectId] = useState(initialSubjectId || "");
   const [paperSize, setPaperSize] = useState<PaperSize>(initialPaperSize);
+  const [attPeriod, setAttPeriod] = useState<{ year: number; month: number }>(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const m = Number(sp.get("month"));
+      const y = Number(sp.get("year"));
+      if (Number.isInteger(m) && m >= 1 && m <= 12 && Number.isInteger(y) && y >= 2000 && y <= 2100) {
+        return { year: y, month: m };
+      }
+    }
+    return getDefaultMonthForAcademicYear(null);
+  });
+  const [printDate, setPrintDate] = useState<string>(() => getTodayIsoLocal());
+  const printDateTouchedRef = useRef(false);
 
   const [contextReady, setContextReady] = useState(false);
   const [loadingPreview, setLoadingPreview] = useState(true);
@@ -365,6 +488,26 @@ export function StandalonePreviewPage({
         const pool = classStudents.length > 0 ? classStudents : schoolStudents;
         setStudentId((prev) => (pool.some((s) => s.id === prev) ? prev : pool[0]?.id ?? ""));
         setSubjectId((prev) => (subs.some((s) => s.id === prev) ? prev : subs[0]?.id ?? ""));
+
+        const chosenYearObj = years.find((y) => y.id === chosenYearId) ?? null;
+        const fallbackPeriod = getDefaultMonthForAcademicYear(chosenYearObj);
+        const semMonths = chosenYearObj ? getDefaultSemesterDateRange(chosenYearObj).months : [];
+        setAttPeriod((prev) => {
+          if (
+            semMonths.length === 0 ||
+            semMonths.some((m) => m.year === prev.year && m.month === prev.month)
+          ) {
+            return prev;
+          }
+          return fallbackPeriod;
+        });
+        if (!printDateTouchedRef.current) {
+          const repDate = chosenYearObj?.final_report_date;
+          setPrintDate(
+            repDate && parseIsoDateParts(repDate) ? repDate.slice(0, 10) : getTodayIsoLocal()
+          );
+        }
+
         setContextReady(true);
       })
       .catch((e) => {
@@ -386,8 +529,12 @@ export function StandalonePreviewPage({
       subjectId: subjectId || "",
       paperSize,
     });
+    if (MONTH_SCOPED_DOCS.has(docId)) {
+      params.set("month", String(attPeriod.month));
+      params.set("year", String(attPeriod.year));
+    }
     window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
-  }, [contextReady, docId, yearId, activeClass?.id, studentId, subjectId, paperSize]);
+  }, [contextReady, docId, yearId, activeClass?.id, studentId, subjectId, paperSize, attPeriod.year, attPeriod.month]);
 
   useEffect(() => {
     if (!pdfJob || !pdfRenderRef.current) return;
@@ -759,6 +906,123 @@ export function StandalonePreviewPage({
           );
           break;
         }
+        case "pdf_kalender_pendidikan": {
+          if (!yearId) throw new Error("Tahun ajaran belum dipilih.");
+          const { events } = await listAcademicCalendarEvents(yearId);
+          nextPreview = await makePdfPreview({
+            kind: "kalender_pendidikan",
+            title: `Kalender Pendidikan & Hari Efektif (${activeYear?.year_label ?? ""})`,
+            fileName: buildKalenderPendidikanPdfFileName({
+              className: activeClass?.name ?? null,
+              academicYear: activeYear,
+            }),
+            orientation: "portrait",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            events,
+            printDate,
+          });
+          break;
+        }
+        case "xlsx_kalender_pendidikan": {
+          if (!yearId) throw new Error("Tahun ajaran belum dipilih.");
+          const { events } = await listAcademicCalendarEvents(yearId);
+          const buffer = await buildKalenderPendidikanExcelBuffer({
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            events,
+            printDate,
+          });
+          nextPreview = makeExcelPreview(
+            "Kalender Pendidikan & Hari Efektif",
+            buildKalenderPendidikanExcelFileName({
+              className: activeClass?.name ?? null,
+              academicYear: activeYear,
+            }),
+            buffer
+          );
+          break;
+        }
+        case "xlsx_template_kalender": {
+          const buffer = await buildKalenderTemplateExcelBuffer();
+          nextPreview = makeExcelPreview(
+            "Template Impor Kalender Pendidikan",
+            buildTemplateKalenderExcelFileName(),
+            buffer
+          );
+          break;
+        }
+        case "pdf_rekap_absensi_bulanan": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum diatur.");
+          const [recapRes, calRes] = await Promise.all([
+            getMonthlyAttendanceRecap({
+              academicYearId: yearId,
+              classGroupId: activeClass.id,
+              year: attPeriod.year,
+              month: attPeriod.month,
+            }),
+            listAcademicCalendarEvents(yearId),
+          ]);
+          const monthLabel = formatMonthYearLabel(attPeriod.year, attPeriod.month);
+          nextPreview = await makePdfPreview({
+            kind: "rekap_absensi_bulanan",
+            title: `Rekap Absensi Bulanan — ${monthLabel} (${activeClass.name})`,
+            fileName: buildRekapAbsensiBulananPdfFileName({
+              className: activeClass.name,
+              monthLabel,
+              academicYear: activeYear,
+            }),
+            orientation: "landscape",
+            school: schoolProfile,
+            activeClass,
+            activeYear,
+            session,
+            year: attPeriod.year,
+            month: attPeriod.month,
+            rows: recapRes.rows,
+            calendarEvents: calRes.events,
+            printDate,
+          });
+          break;
+        }
+        case "xlsx_rekap_absensi_bulanan": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum diatur.");
+          const [recapRes, calRes] = await Promise.all([
+            getMonthlyAttendanceRecap({
+              academicYearId: yearId,
+              classGroupId: activeClass.id,
+              year: attPeriod.year,
+              month: attPeriod.month,
+            }),
+            listAcademicCalendarEvents(yearId),
+          ]);
+          const monthLabel = formatMonthYearLabel(attPeriod.year, attPeriod.month);
+          const buffer = await buildRekapAbsensiBulananExcelBuffer({
+            school: schoolProfile,
+            activeClass,
+            activeYear,
+            session,
+            year: attPeriod.year,
+            month: attPeriod.month,
+            rows: recapRes.rows,
+            calendarEvents: calRes.events,
+            printDate,
+          });
+          nextPreview = makeExcelPreview(
+            `Rekap Absensi Bulanan — ${monthLabel}`,
+            buildRekapAbsensiBulananExcelFileName({
+              className: activeClass.name,
+              monthLabel,
+              academicYear: activeYear,
+            }),
+            buffer
+          );
+          break;
+        }
         case "pedoman_cp_020_2026": {
           const url = `${import.meta.env.BASE_URL}dokumen/CP_Nomor_020_Tahun_2026.pdf`;
           nextPreview = {
@@ -830,12 +1094,29 @@ export function StandalonePreviewPage({
     schoolProfile,
     session,
     paperSize,
+    attPeriod.year,
+    attPeriod.month,
+    printDate,
   ]);
+
+  const activeYearObj = useMemo(
+    () => academicYears.find((y) => y.id === yearId) ?? null,
+    [academicYears, yearId]
+  );
+  const semesterMonths = useMemo(() => {
+    if (!activeYearObj) {
+      const def = getDefaultMonthForAcademicYear(null);
+      return [{ year: def.year, month: def.month, label: formatMonthYearLabel(def.year, def.month) }];
+    }
+    return getDefaultSemesterDateRange(activeYearObj).months;
+  }, [activeYearObj]);
 
   const studentPool = students.length > 0 ? students : allStudents;
   const showStudentDropdown = STUDENT_SCOPED_DOCS.has(docId) && studentPool.length > 0;
   const showSubjectDropdown = SUBJECT_SCOPED_DOCS.has(docId) && subjects.length > 0;
   const showYearDropdown = YEAR_SCOPED_DOCS.has(docId) && academicYears.length > 1;
+  const showMonthDropdown = MONTH_SCOPED_DOCS.has(docId) && semesterMonths.length > 0;
+  const showPrintDateInput = PORTAL_PRINT_DATE_DOCS.has(docId);
 
   function handleCloseTab() {
     window.close();
@@ -845,7 +1126,11 @@ export function StandalonePreviewPage({
   }
 
   const contextControl =
-    showStudentDropdown || showSubjectDropdown || showYearDropdown ? (
+    showStudentDropdown ||
+    showSubjectDropdown ||
+    showYearDropdown ||
+    showMonthDropdown ||
+    showPrintDateInput ? (
       <div className="flex flex-wrap items-center gap-1.5">
         {showStudentDropdown && (
           <select
@@ -876,6 +1161,27 @@ export function StandalonePreviewPage({
             ))}
           </select>
         )}
+        {showMonthDropdown && (
+          <select
+            value={`${attPeriod.year}-${attPeriod.month}`}
+            onChange={(e) => {
+              const [yStr, mStr] = e.target.value.split("-");
+              const y = Number(yStr);
+              const m = Number(mStr);
+              if (Number.isInteger(y) && Number.isInteger(m)) {
+                setAttPeriod({ year: y, month: m });
+              }
+            }}
+            aria-label="Pilih Bulan Rekap Absensi"
+            className="h-8 max-w-[180px] rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 text-xs font-semibold text-[#E8EEF4] focus:outline-none focus:border-[#2DD4BF]"
+          >
+            {semesterMonths.map((m) => (
+              <option key={`${m.year}-${m.month}`} value={`${m.year}-${m.month}`}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+        )}
         {showYearDropdown && (
           <select
             value={yearId}
@@ -889,6 +1195,27 @@ export function StandalonePreviewPage({
               </option>
             ))}
           </select>
+        )}
+        {showPrintDateInput && (
+          <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 h-8 text-xs text-[#E8EEF4]">
+            <CalendarDays className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0" />
+            <span className="hidden sm:inline text-[11px] font-semibold text-[#CBD5E1]">
+              Tgl Cetak:
+            </span>
+            <input
+              type="date"
+              value={printDate}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val) {
+                  printDateTouchedRef.current = true;
+                  setPrintDate(val);
+                }
+              }}
+              aria-label="Tanggal Cetak Dokumen"
+              className="bg-transparent text-xs font-semibold text-[#E8EEF4] focus:outline-none [color-scheme:dark]"
+            />
+          </label>
         )}
       </div>
     ) : undefined;

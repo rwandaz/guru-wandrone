@@ -9,9 +9,21 @@ import { hasFeatureAccess, isAdminPanelRole, isSuperAdminRole } from "./utils/fe
 import { trackAppVisit } from "./utils/visitorTracker";
 import { Layout } from "./components/Layout";
 import { LoadingScreen } from "./components/LoadingScreen";
-import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
-import type { AcademicYear, ClassGroup, PageId, UserSession } from "./types";
+import type { AcademicYear, AppShellMode, ClassGroup, PageId, School, UserSession } from "./types";
+
+const PortalHomePage = lazy(() =>
+  import("./pages/PortalHomePage").then((m) => ({ default: m.PortalHomePage }))
+);
+const CalendarSettingsPage = lazy(() =>
+  import("./pages/CalendarSettingsPage").then((m) => ({ default: m.CalendarSettingsPage }))
+);
+const DailyAttendancePage = lazy(() =>
+  import("./pages/DailyAttendancePage").then((m) => ({ default: m.DailyAttendancePage }))
+);
+const DashboardPage = lazy(() =>
+  import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage }))
+);
 
 const AccountSettingsPage = lazy(() =>
   import("./pages/AccountSettingsPage").then((m) => ({ default: m.AccountSettingsPage }))
@@ -91,11 +103,31 @@ function RouteSuspenseFallback() {
 
 const ADMIN_MODE_STORAGE_KEY = "wandrone_admin_mode";
 
+const PORTAL_ONLY_PAGES = new Set<PageId>(["portal_home", "calendar", "daily_attendance"]);
+const ERAPOR_ONLY_PAGES = new Set<PageId>([
+  "dashboard",
+  "kehadiran",
+  "rapor_semester",
+  "rekap_nilai",
+  "buku_induk",
+  "pusat_download",
+  "erapor_live_sync",
+  "erapor_export",
+]);
+
+function resolveEffectiveShellMode(page: PageId, currentShell: AppShellMode): AppShellMode {
+  if (PORTAL_ONLY_PAGES.has(page)) return "portal";
+  if (ERAPOR_ONLY_PAGES.has(page)) return "erapor";
+  return currentShell;
+}
+
 export function App() {
   const [session, setSession] = useState<UserSession | null>(null);
   const [adminMode, setAdminMode] = useState<"teacher" | "admin" | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [activePage, setActivePage] = useState<PageId>("dashboard");
+  const [activePage, setActivePage] = useState<PageId>("portal_home");
+  const [shellMode, setShellMode] = useState<AppShellMode>("portal");
+  const [school, setSchool] = useState<School | null>(null);
   const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
   const [activeYearId, setActiveYearId] = useState<string>("");
   const [activeClass, setActiveClass] = useState<ClassGroup | null>(null);
@@ -104,7 +136,7 @@ export function App() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [pendingNavAction, setPendingNavAction] = useState<
-    | { type: "page"; page: PageId }
+    | { type: "page"; page: PageId; targetShell: AppShellMode }
     | { type: "year"; yearId: string }
     | { type: "mode"; mode: "teacher" | "admin" }
     | null
@@ -149,13 +181,15 @@ export function App() {
     sessionStorage.removeItem(ADMIN_MODE_STORAGE_KEY);
     setSession(null);
     setAdminMode(null);
+    setSchool(null);
     setAcademicYears([]);
     setActiveYearId("");
     setActiveClass(null);
     setWorkspaceErr(null);
     setHasUnsavedChanges(false);
     setPendingNavAction(null);
-    setActivePage("dashboard");
+    setActivePage("portal_home");
+    setShellMode("portal");
   }, []);
 
   const loadWorkspaceData = useCallback(async () => {
@@ -175,9 +209,10 @@ export function App() {
         setActiveYearId(chosenYearId);
       }
 
-      const [freshSession, ensuredClass] = await Promise.all([
+      const [freshSession, ensuredClass, freshSchool] = await Promise.all([
         api.getCurrentSession(true),
         chosenYearId ? api.ensureActiveClass(chosenYearId) : Promise.resolve(null),
+        api.getSchoolProfile().catch(() => null),
       ]);
       if (seq !== workspaceSeqRef.current) return;
       if (!freshSession) {
@@ -186,6 +221,7 @@ export function App() {
       }
       setSession(freshSession);
       setActiveClass(ensuredClass);
+      setSchool(freshSchool);
     } catch (e) {
       if (seq !== workspaceSeqRef.current) return;
       setWorkspaceErr(
@@ -210,14 +246,18 @@ export function App() {
               hasFeatureAccess(s, "erapor_live_sync")
             ) {
               setActivePage("erapor_live_sync");
+              setShellMode("erapor");
             } else if (
               saved === "admin" &&
               returnPage === "admin_maintenance" &&
               isSuperAdminRole(s?.role)
             ) {
               setActivePage("admin_maintenance");
+            } else if (saved === "admin") {
+              setActivePage("admin_users");
             } else {
-              setActivePage(saved === "admin" ? "admin_users" : "dashboard");
+              setActivePage("portal_home");
+              setShellMode("portal");
             }
           } else {
             setAdminMode(null);
@@ -226,6 +266,10 @@ export function App() {
           setAdminMode("teacher");
           if (returnPage === "erapor_live_sync" && hasFeatureAccess(s, "erapor_live_sync")) {
             setActivePage("erapor_live_sync");
+            setShellMode("erapor");
+          } else {
+            setActivePage("portal_home");
+            setShellMode("portal");
           }
         }
       })
@@ -258,6 +302,7 @@ export function App() {
               return;
             }
             setSession(latest);
+            setSchool(null);
             setAcademicYears([]);
             setActiveYearId("");
             setActiveClass(null);
@@ -267,7 +312,8 @@ export function App() {
               setAdminMode(null);
             } else {
               setAdminMode("teacher");
-              setActivePage("dashboard");
+              setActivePage("portal_home");
+              setShellMode("portal");
             }
           })
           .catch(() => {
@@ -296,7 +342,8 @@ export function App() {
       setAdminMode(null);
     } else {
       setAdminMode("teacher");
-      setActivePage("dashboard");
+      setActivePage("portal_home");
+      setShellMode("portal");
     }
   }
 
@@ -312,7 +359,8 @@ export function App() {
         activePage === "erapor_live_sync" &&
         !hasFeatureAccess(latest, "erapor_live_sync")
       ) {
-        setActivePage("dashboard");
+        setActivePage("portal_home");
+        setShellMode("portal");
       }
     } catch {
       // Abaikan jika gagal memuat ulang sementara
@@ -323,13 +371,14 @@ export function App() {
     setHasUnsavedChanges(false);
     setAdminMode(mode);
     sessionStorage.setItem(ADMIN_MODE_STORAGE_KEY, mode);
-    setActivePage(mode === "admin" ? "admin_users" : "dashboard");
+    setActivePage(mode === "admin" ? "admin_users" : "portal_home");
     if (mode === "teacher") {
+      setShellMode("portal");
       void refreshSession();
     }
   }
 
-  function requestNavigate(nextPage: PageId) {
+  function requestNavigate(nextPage: PageId, targetShell?: AppShellMode) {
     if (
       nextPage === "erapor_live_sync" &&
       !hasFeatureAccess(session, "erapor_live_sync")
@@ -347,12 +396,14 @@ export function App() {
     ) {
       return;
     }
-    if (nextPage === activePage) return;
+    const resolvedShell = resolveEffectiveShellMode(nextPage, targetShell ?? shellMode);
+    if (nextPage === activePage && resolvedShell === shellMode) return;
     if (hasUnsavedChanges) {
-      setPendingNavAction({ type: "page", page: nextPage });
+      setPendingNavAction({ type: "page", page: nextPage, targetShell: resolvedShell });
       return;
     }
     setActivePage(nextPage);
+    setShellMode(resolvedShell);
   }
 
   function requestYearChange(yearId: string) {
@@ -381,6 +432,7 @@ export function App() {
     setHasUnsavedChanges(false);
     if (action.type === "page") {
       setActivePage(action.page);
+      setShellMode(action.targetShell);
     } else if (action.type === "year") {
       setActiveClass(null);
       setActiveYearId(action.yearId);
@@ -401,11 +453,13 @@ export function App() {
       sessionStorage.removeItem(ADMIN_MODE_STORAGE_KEY);
       setSession(null);
       setAdminMode(null);
+      setSchool(null);
       setAcademicYears([]);
       setActiveYearId("");
       setActiveClass(null);
       setWorkspaceErr(null);
-      setActivePage("dashboard");
+      setActivePage("portal_home");
+      setShellMode("portal");
     }
   }
 
@@ -530,6 +584,7 @@ export function App() {
 
   const refresh = () => setRefreshTick((x) => x + 1);
   const currentMode = adminMode ?? "teacher";
+  const effectiveShellMode = resolveEffectiveShellMode(activePage, shellMode);
   const activeAcademicYear =
     academicYears.find((y) => y.id === activeYearId) ?? null;
   const syncedActiveClass =
@@ -543,6 +598,8 @@ export function App() {
         session={session}
         adminMode={currentMode}
         onSwitchMode={isAdminPanelRole(session.role) ? requestSwitchMode : undefined}
+        shellMode={effectiveShellMode}
+        onGoHome={() => requestNavigate("portal_home", "portal")}
         activePage={activePage}
         onNavigate={requestNavigate}
         academicYears={academicYears}
@@ -582,6 +639,32 @@ export function App() {
           )
         ) : (
           <>
+            {activePage === "portal_home" && (
+              <PortalHomePage
+                session={session}
+                school={school}
+                activeYear={activeAcademicYear}
+                activeClass={syncedActiveClass}
+                onNavigate={requestNavigate}
+              />
+            )}
+            {activePage === "calendar" && (
+              <CalendarSettingsPage
+                session={session}
+                school={school}
+                activeYear={activeAcademicYear}
+                activeClass={syncedActiveClass}
+              />
+            )}
+            {activePage === "daily_attendance" && (
+              <DailyAttendancePage
+                session={session}
+                school={school}
+                activeYear={activeAcademicYear}
+                activeClass={syncedActiveClass}
+                onDirtyChange={setHasUnsavedChanges}
+              />
+            )}
             {activePage === "dashboard" && (
               <DashboardPage
                 academicYearId={activeYearId}

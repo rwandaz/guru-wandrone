@@ -124,6 +124,7 @@ function findRelationRow(
     student_enrollments: { local: "student_enrollment_id", remote: "id" },
     p5_dimensions: { local: "p5_dimension_id", remote: "id" },
     p5_project_targets: { local: "id", remote: "p5_project_id", many: true },
+    academic_years: { local: "academic_year_id", remote: "id" },
   };
   const cfg = fkMap[relTable];
   if (!cfg) return null;
@@ -199,6 +200,7 @@ class OfflineQueryBuilder {
   private rangeVal: [number, number] | null = null;
   private singleMode: "none" | "single" | "maybeSingle" = "none";
   private payload: unknown = null;
+  private upsertOpts: { onConflict?: string; ignoreDuplicates?: boolean } = {};
 
   constructor(table: string, getTables: () => Promise<OfflineTables>) {
     this.table = table;
@@ -217,9 +219,10 @@ class OfflineQueryBuilder {
     return this;
   }
 
-  upsert(rows: unknown) {
+  upsert(rows: unknown, opts?: { onConflict?: string; ignoreDuplicates?: boolean }) {
     this.op = "upsert";
     this.payload = rows;
+    this.upsertOpts = opts || {};
     return this;
   }
 
@@ -241,6 +244,26 @@ class OfflineQueryBuilder {
 
   neq(col: string, val: unknown) {
     this.filters.push((r) => r[col] !== val);
+    return this;
+  }
+
+  gte(col: string, val: unknown) {
+    this.filters.push((r) => {
+      const rv = r[col];
+      if (rv === null || rv === undefined || val === null || val === undefined) return false;
+      if (typeof rv === "number" && typeof val === "number") return rv >= val;
+      return String(rv) >= String(val);
+    });
+    return this;
+  }
+
+  lte(col: string, val: unknown) {
+    this.filters.push((r) => {
+      const rv = r[col];
+      if (rv === null || rv === undefined || val === null || val === undefined) return false;
+      if (typeof rv === "number" && typeof val === "number") return rv <= val;
+      return String(rv) <= String(val);
+    });
     return this;
   }
 
@@ -313,15 +336,35 @@ class OfflineQueryBuilder {
 
     if (this.op === "insert" || this.op === "upsert") {
       const items = Array.isArray(this.payload) ? this.payload : [this.payload];
+      const conflictCols = (this.upsertOpts.onConflict || "")
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean);
       const added: TableRow[] = [];
       for (const raw of items) {
         const obj = { ...(raw as TableRow) };
-        if (!obj.id) obj.id = crypto.randomUUID();
-        const existingIdx = list.findIndex((r) => r.id && r.id === obj.id);
+        let existingIdx = obj.id ? list.findIndex((r) => r.id && r.id === obj.id) : -1;
+        if (existingIdx < 0 && this.op === "upsert" && conflictCols.length > 0) {
+          existingIdx = list.findIndex((r) =>
+            conflictCols.every(
+              (c) =>
+                r[c] !== undefined &&
+                obj[c] !== undefined &&
+                r[c] !== null &&
+                obj[c] !== null &&
+                String(r[c]) === String(obj[c])
+            )
+          );
+        }
         if (existingIdx >= 0) {
-          list[existingIdx] = { ...list[existingIdx], ...obj };
+          if (this.op === "upsert" && this.upsertOpts.ignoreDuplicates) {
+            continue;
+          }
+          const preservedId = obj.id ?? list[existingIdx].id;
+          list[existingIdx] = { ...list[existingIdx], ...obj, id: preservedId };
           added.push(list[existingIdx]);
         } else {
+          if (!obj.id) obj.id = crypto.randomUUID();
           list.push(obj);
           added.push(obj);
         }
