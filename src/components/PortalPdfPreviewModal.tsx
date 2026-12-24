@@ -3,6 +3,7 @@ import { CalendarDays } from "lucide-react";
 import type {
   AcademicCalendarEvent,
   AcademicYear,
+  AtpTpItem,
   ClassGroup,
   MonthlyAttendanceStudentRecap,
   School,
@@ -12,6 +13,7 @@ import { getTodayIsoLocal, parseIsoDateParts } from "../utils/academicCalendar";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
 import { generateA4SheetsPdfBlob, type PaperSize } from "../utils/pdfExport";
 import { A4PreviewCanvas } from "./A4DocumentShell";
+import { AtpDocumentBody, ProtaPromesDocumentBody } from "./AtpDocumentSheets";
 import { DocumentPreviewModal, type DocumentPreviewState } from "./DocumentPreviewModal";
 import {
   CalendarDocumentBody,
@@ -43,6 +45,29 @@ export type PortalPdfDocumentSpec =
       rows: MonthlyAttendanceStudentRecap[];
       calendarEvents?: AcademicCalendarEvent[];
       schoolDaysPerWeek?: 5 | 6;
+    }
+  | {
+      kind: "atp";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      subjectName: string;
+      items: AtpTpItem[];
+    }
+  | {
+      kind: "prota_promes";
+      mode: "prota" | "promes";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      subjectName: string;
+      items: AtpTpItem[];
     };
 
 function resolveInitialPrintDate(year?: AcademicYear | null): string {
@@ -87,7 +112,11 @@ export function PortalPdfPreviewModal({
   }, [open, spec?.kind, spec?.activeYear?.id, spec?.activeYear?.final_report_date]);
 
   const orientation: "portrait" | "landscape" =
-    spec?.kind === "monthly_attendance" ? "landscape" : "portrait";
+    spec?.kind === "monthly_attendance" ||
+    spec?.kind === "atp" ||
+    (spec?.kind === "prota_promes" && spec.mode === "promes")
+      ? "landscape"
+      : "portrait";
 
   function renderBody(currentSpec: PortalPdfDocumentSpec, currentPrintDate: string) {
     if (currentSpec.kind === "calendar") {
@@ -99,6 +128,33 @@ export function PortalPdfPreviewModal({
           session={currentSpec.session}
           events={currentSpec.events}
           schoolDaysPerWeek={currentSpec.schoolDaysPerWeek}
+          printDate={currentPrintDate}
+        />
+      );
+    }
+    if (currentSpec.kind === "atp") {
+      return (
+        <AtpDocumentBody
+          school={currentSpec.school}
+          activeYear={currentSpec.activeYear}
+          activeClass={currentSpec.activeClass}
+          session={currentSpec.session}
+          subjectName={currentSpec.subjectName}
+          items={currentSpec.items}
+          printDate={currentPrintDate}
+        />
+      );
+    }
+    if (currentSpec.kind === "prota_promes") {
+      return (
+        <ProtaPromesDocumentBody
+          mode={currentSpec.mode}
+          school={currentSpec.school}
+          activeYear={currentSpec.activeYear}
+          activeClass={currentSpec.activeClass}
+          session={currentSpec.session}
+          subjectName={currentSpec.subjectName}
+          items={currentSpec.items}
           printDate={currentPrintDate}
         />
       );

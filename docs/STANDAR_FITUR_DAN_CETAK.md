@@ -56,8 +56,8 @@ Legenda: ✅ Sudah ada · 🟡 Wajib dilengkapi (target Portal Terpadu) · ➖ T
 | Data Siswa | Existing | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ |
 | Mata Pelajaran | Existing | ➖ | ➖ | ➖ | ➖ | ➖ (Template 1-klik) | ➖ | 🟡 | ✅ | ✅ |
 | **CP & TP** | Existing → Perluas | 🟡 | 🟡 | 🟡 | ✅ (E-Rapor TP) | ✅ | ✅ | 🟡 | ✅ | ✅ |
-| **ATP (Alur Tujuan)** | Rencana Fase 2 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| **Prota & Promes** | Rencana Fase 2 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ (otomatis dari ATP) | 🟡 | ➖ (scroll matriks) | 🟡 | 🟡 |
+| **ATP (Alur Tujuan)** | Selesai (Fase 2) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Prota & Promes** | Selesai (Fase 2) | ✅ | ✅ | ✅ | ✅ | ➖ (otomatis dari ATP) | ✅ | ➖ (scroll matriks) | ✅ | ✅ |
 | **Kalender Pendidikan** | Selesai (Fase 1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Jadwal Pelajaran** | Rencana Fase 3 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | **Absensi Harian & Rekap Bulanan** | Selesai (Fase 1) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ (wajib) | ✅ | ✅ |

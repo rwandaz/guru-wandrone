@@ -91,6 +91,12 @@ const PusatDownloadPage = lazy(() =>
 const StandalonePreviewPage = lazy(() =>
   import("./pages/StandalonePreviewPage").then((m) => ({ default: m.StandalonePreviewPage }))
 );
+const AtpPage = lazy(() =>
+  import("./pages/AtpPage").then((m) => ({ default: m.AtpPage }))
+);
+const ProtaPromesPage = lazy(() =>
+  import("./pages/ProtaPromesPage").then((m) => ({ default: m.ProtaPromesPage }))
+);
 
 function RouteSuspenseFallback() {
   return (
@@ -103,7 +109,13 @@ function RouteSuspenseFallback() {
 
 const ADMIN_MODE_STORAGE_KEY = "wandrone_admin_mode";
 
-const PORTAL_ONLY_PAGES = new Set<PageId>(["portal_home", "calendar", "daily_attendance"]);
+const PORTAL_ONLY_PAGES = new Set<PageId>([
+  "portal_home",
+  "calendar",
+  "daily_attendance",
+  "atp",
+  "prota_promes",
+]);
 const ERAPOR_ONLY_PAGES = new Set<PageId>([
   "dashboard",
   "kehadiran",
@@ -663,6 +675,24 @@ export function App() {
                 activeYear={activeAcademicYear}
                 activeClass={syncedActiveClass}
                 onDirtyChange={setHasUnsavedChanges}
+              />
+            )}
+            {activePage === "atp" && (
+              <AtpPage
+                session={session}
+                school={school}
+                activeYear={activeAcademicYear}
+                activeClass={syncedActiveClass}
+                onNavigate={requestNavigate}
+              />
+            )}
+            {activePage === "prota_promes" && (
+              <ProtaPromesPage
+                session={session}
+                school={school}
+                activeYear={activeAcademicYear}
+                activeClass={syncedActiveClass}
+                onNavigate={requestNavigate}
               />
             )}
             {activePage === "dashboard" && (

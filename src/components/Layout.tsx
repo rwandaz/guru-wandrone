@@ -164,6 +164,8 @@ const PAGE_TITLES: Record<PageId, string> = {
   portal_home: "Beranda Portal Guru WanDrone",
   calendar: "Kalender Pendidikan & Hari Efektif",
   daily_attendance: "Absensi Harian & Rekap Bulanan",
+  atp: "Alur Tujuan Pembelajaran (ATP)",
+  prota_promes: "Program Tahunan (Prota) & Semester (Promes)",
   dashboard: "Dashboard Rapor Guru SD",
   school: "Profil Guru, Sekolah & Kelas Aktif",
   academic_years: "Tahun Ajaran & Kunci Rapor",

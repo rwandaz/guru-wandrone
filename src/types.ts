@@ -2,6 +2,8 @@
   | "portal_home"
   | "calendar"
   | "daily_attendance"
+  | "atp"
+  | "prota_promes"
   | "dashboard"
   | "school"
   | "academic_years"
@@ -854,5 +856,68 @@ export interface CalendarImportPreviewRow {
 export interface CalendarImportPreviewData {
   fileName: string;
   rows: CalendarImportPreviewRow[];
+}
+
+// ============================================================================
+// Portal Pembelajaran Terpadu SD — Fase 2 (ATP, Prota & Promes)
+// ============================================================================
+
+export type AtpStatus = "PLANNED" | "IN_PROGRESS" | "COMPLETED";
+
+export interface AtpTpItem extends TujuanPembelajaran {
+  atp_order: number;
+  material_scope?: string | null;
+  jp_allocation?: number | null;
+  planned_month?: number | null;
+  planned_week?: number | null;
+  taxonomy_level?: string | null;
+  kktp_criteria?: string | null;
+  status: AtpStatus;
+}
+
+export interface AtpUpdateInput {
+  id: string;
+  atp_order?: number;
+  material_scope?: string | null;
+  jp_allocation?: number | null;
+  planned_month?: number | null;
+  planned_week?: number | null;
+  taxonomy_level?: string | null;
+  kktp_criteria?: string | null;
+  status?: AtpStatus;
+}
+
+export interface AtpImportPreviewRow {
+  rowKey: string;
+  rowNumber: number;
+  tpCode: string;
+  targetTpId: string | null;
+  tpDescription: string | null;
+  atpOrder: number;
+  materialScope: string | null;
+  jpAllocation: number | null;
+  plannedMonth: number | null;
+  plannedWeek: number | null;
+  taxonomyLevel: string | null;
+  kktpCriteria: string | null;
+  status: AtpStatus;
+  matchStatus: "update" | "missing_tp" | "error";
+  errorReason?: string;
+}
+
+export interface AtpImportPreviewData {
+  fileName: string;
+  subjectName: string;
+  rows: AtpImportPreviewRow[];
+}
+
+export interface ProtaPromesSummary {
+  totalTp: number;
+  mappedTp: number;
+  totalJp: number;
+  completedJp: number;
+  inProgressJp: number;
+  plannedJp: number;
+  monthlyJp: Record<number, number>;
 }
 
