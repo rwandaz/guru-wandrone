@@ -1,4 +1,7 @@
 ﻿export type PageId =
+  | "portal_home"
+  | "calendar"
+  | "daily_attendance"
   | "dashboard"
   | "school"
   | "academic_years"
@@ -21,6 +24,8 @@
   | "admin_features"
   | "admin_maintenance"
   | "admin_backup";
+
+export type AppShellMode = "portal" | "erapor";
 
 export type PeriodType = "AKHIR_SEMESTER";
 
@@ -158,6 +163,14 @@ export interface TujuanPembelajaran {
   description: string;
   target_semester: number;
   is_active: boolean;
+  atp_order?: number | null;
+  material_scope?: string | null;
+  jp_allocation?: number | null;
+  planned_month?: number | null;
+  planned_week?: number | null;
+  taxonomy_level?: string | null;
+  kktp_criteria?: string | null;
+  status?: "PLANNED" | "IN_PROGRESS" | "COMPLETED" | null;
 }
 
 export interface GeneratedTpItem {
@@ -693,5 +706,153 @@ export interface GradebookImportPreviewData {
   fileName: string;
   matchedColumns: { id: string; title: string; category: AssessmentCategory }[];
   rows: GradebookImportPreviewRow[];
+}
+
+// ============================================================================
+// Portal Pembelajaran Terpadu SD — Fase 1 (Kalender Pendidikan & Absensi Harian)
+// ============================================================================
+
+export type CalendarEventType =
+  | "LIBUR_NASIONAL"
+  | "LIBUR_SEMESTER"
+  | "CUTI_BERSAMA"
+  | "UJIAN_ASESMEN"
+  | "PEMBAGIAN_RAPOR"
+  | "KEGIATAN_SEKOLAH"
+  | "HARI_EFEKTIF_KHUSUS";
+
+export interface AcademicCalendarEvent {
+  id: string;
+  school_id: string;
+  academic_year_id: string;
+  event_date: string; // YYYY-MM-DD
+  end_date?: string | null; // YYYY-MM-DD (inclusive if range)
+  title: string;
+  event_type: CalendarEventType;
+  is_effective_day: boolean;
+  notes?: string | null;
+  created_by_user_id?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface AcademicCalendarEventInput {
+  id?: string;
+  academic_year_id: string;
+  event_date: string;
+  end_date?: string | null;
+  title: string;
+  event_type: CalendarEventType;
+  is_effective_day: boolean;
+  notes?: string | null;
+}
+
+export type DailyAttendanceStatus = "H" | "S" | "I" | "A" | "T";
+
+export interface DailyAttendanceEntry {
+  id?: string;
+  school_id?: string;
+  academic_year_id: string;
+  class_group_id: string;
+  student_enrollment_id: string;
+  attendance_date: string; // YYYY-MM-DD
+  status: DailyAttendanceStatus;
+  note?: string | null;
+  recorded_by_user_id?: string | null;
+  updated_at?: string;
+}
+
+export interface DailyAttendanceStudentRow {
+  student_enrollment_id: string;
+  attendance_number?: number | null;
+  nis?: string | null;
+  nisn?: string | null;
+  student_name: string;
+  status: DailyAttendanceStatus;
+  note: string;
+  has_saved_record: boolean;
+}
+
+export interface MonthlyAttendanceStudentRecap {
+  student_enrollment_id: string;
+  attendance_number?: number | null;
+  nis?: string | null;
+  nisn?: string | null;
+  student_name: string;
+  days: Record<number, DailyAttendanceStatus | null>; // 1..31 -> status or null
+  total_h: number;
+  total_s: number;
+  total_i: number;
+  total_a: number;
+  total_t: number;
+  effective_recorded_days: number;
+  attendance_percent: number | null;
+}
+
+export interface AttendanceSyncDiffRow {
+  student_enrollment_id: string;
+  attendance_number?: number | null;
+  nis?: string | null;
+  student_name: string;
+  daily_h: number;
+  daily_t: number;
+  daily_s: number;
+  daily_i: number;
+  daily_a: number;
+  current_s: number;
+  current_i: number;
+  current_a: number;
+  has_diff: boolean;
+  recorded_days_count: number;
+}
+
+export interface PortalSchemaStatus {
+  ready: boolean;
+  missingTables: string[];
+  warningMessage: string | null;
+}
+
+export interface PortalHomeSummary {
+  schemaStatus: PortalSchemaStatus;
+  studentCount: number;
+  subjectCount: number;
+  tpCount: number;
+  effectiveDaysCount: number;
+  effectiveWeeksCount: number;
+  calendarEventsCount: number;
+  todayAttendanceCounts: {
+    H: number;
+    S: number;
+    I: number;
+    A: number;
+    T: number;
+    totalStudents: number;
+    recordedCount: number;
+    percent: number | null;
+  };
+  gradingProgress: {
+    intrakurikulerPercent: number;
+    kokurikulerPercent: number;
+    ekstrakurikulerPercent: number;
+    kehadiranPercent: number;
+  };
+}
+
+export interface CalendarImportPreviewRow {
+  rowKey: string;
+  rowNumber: number;
+  eventDate: string;
+  endDate: string | null;
+  title: string;
+  eventType: CalendarEventType;
+  isEffectiveDay: boolean;
+  notes: string;
+  status: "new" | "duplicate" | "error";
+  errorReason?: string;
+}
+
+export interface CalendarImportPreviewData {
+  fileName: string;
+  rows: CalendarImportPreviewRow[];
 }
 

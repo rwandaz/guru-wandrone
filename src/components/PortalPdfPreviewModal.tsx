@@ -1,0 +1,278 @@
+import { useEffect, useRef, useState } from "react";
+import { CalendarDays } from "lucide-react";
+import type {
+  AcademicCalendarEvent,
+  AcademicYear,
+  ClassGroup,
+  MonthlyAttendanceStudentRecap,
+  School,
+  UserSession,
+} from "../types";
+import { getTodayIsoLocal, parseIsoDateParts } from "../utils/academicCalendar";
+import { triggerBlobDownload } from "../utils/eraporZipExport";
+import { generateA4SheetsPdfBlob, type PaperSize } from "../utils/pdfExport";
+import { A4PreviewCanvas } from "./A4DocumentShell";
+import { DocumentPreviewModal, type DocumentPreviewState } from "./DocumentPreviewModal";
+import {
+  CalendarDocumentBody,
+  MonthlyAttendanceDocumentBody,
+} from "./PortalDocumentSheets";
+
+export type PortalPdfDocumentSpec =
+  | {
+      kind: "calendar";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      events: AcademicCalendarEvent[];
+      schoolDaysPerWeek?: 5 | 6;
+    }
+  | {
+      kind: "monthly_attendance";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeClass: ClassGroup;
+      activeYear?: AcademicYear | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      year: number;
+      month: number;
+      rows: MonthlyAttendanceStudentRecap[];
+      calendarEvents?: AcademicCalendarEvent[];
+      schoolDaysPerWeek?: 5 | 6;
+    };
+
+function resolveInitialPrintDate(year?: AcademicYear | null): string {
+  const raw = year?.final_report_date;
+  if (raw && parseIsoDateParts(raw)) {
+    return raw.slice(0, 10);
+  }
+  return getTodayIsoLocal();
+}
+
+export function PortalPdfPreviewModal({
+  open,
+  spec,
+  initialPaperSize = "A4",
+  onClose,
+}: {
+  open: boolean;
+  spec: PortalPdfDocumentSpec | null;
+  initialPaperSize?: PaperSize;
+  onClose: () => void;
+}) {
+  const [paperSize, setPaperSize] = useState<PaperSize>(initialPaperSize);
+  const [printDate, setPrintDate] = useState<string>(() =>
+    resolveInitialPrintDate(spec?.activeYear)
+  );
+  const [previewState, setPreviewState] = useState<DocumentPreviewState | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [loadingLabel, setLoadingLabel] = useState("Menyiapkan pratinjau dokumen...");
+  const [busyDownload, setBusyDownload] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const pdfRenderRef = useRef<HTMLDivElement | null>(null);
+  const genSeqRef = useRef(0);
+
+  useEffect(() => {
+    setPaperSize(initialPaperSize);
+  }, [initialPaperSize]);
+
+  useEffect(() => {
+    if (!open || !spec) return;
+    setPrintDate(resolveInitialPrintDate(spec.activeYear));
+  }, [open, spec?.kind, spec?.activeYear?.id, spec?.activeYear?.final_report_date]);
+
+  const orientation: "portrait" | "landscape" =
+    spec?.kind === "monthly_attendance" ? "landscape" : "portrait";
+
+  function renderBody(currentSpec: PortalPdfDocumentSpec, currentPrintDate: string) {
+    if (currentSpec.kind === "calendar") {
+      return (
+        <CalendarDocumentBody
+          school={currentSpec.school}
+          activeYear={currentSpec.activeYear}
+          activeClass={currentSpec.activeClass}
+          session={currentSpec.session}
+          events={currentSpec.events}
+          schoolDaysPerWeek={currentSpec.schoolDaysPerWeek}
+          printDate={currentPrintDate}
+        />
+      );
+    }
+    return (
+      <MonthlyAttendanceDocumentBody
+        school={currentSpec.school}
+        activeClass={currentSpec.activeClass}
+        activeYear={currentSpec.activeYear}
+        session={currentSpec.session}
+        year={currentSpec.year}
+        month={currentSpec.month}
+        rows={currentSpec.rows}
+        calendarEvents={currentSpec.calendarEvents}
+        schoolDaysPerWeek={currentSpec.schoolDaysPerWeek}
+        printDate={currentPrintDate}
+      />
+    );
+  }
+
+  useEffect(() => {
+    if (!open || !spec) {
+      setPreviewState(null);
+      setLoadingPreview(false);
+      setErr(null);
+      return;
+    }
+
+    const seq = ++genSeqRef.current;
+    let cancelled = false;
+    setLoadingPreview(true);
+    setErr(null);
+    setLoadingLabel(`Menyiapkan pratinjau PDF "${spec.fileName}"...`);
+
+    // Beri 1 frame agar offscreen data-pdf-root terpasang sebelum generateA4SheetsPdfBlob memindai
+    const rafId = window.requestAnimationFrame(() => {
+      if (cancelled || seq !== genSeqRef.current) return;
+      const container = pdfRenderRef.current;
+      if (!container) {
+        setLoadingPreview(false);
+        setErr("Kontainer render PDF belum siap.");
+        return;
+      }
+
+      generateA4SheetsPdfBlob(container, {
+        fileName: spec.fileName,
+        orientation,
+        paperSize,
+        onProgress: (cur, total) => {
+          if (!cancelled && seq === genSeqRef.current) {
+            setLoadingLabel(`Menyiapkan pratinjau PDF "${spec.fileName}" (${cur}/${total})...`);
+          }
+        },
+      })
+        .then(({ fileName, blob, pageCount }) => {
+          if (cancelled || seq !== genSeqRef.current) return;
+          const fallbackA4Content = (
+            <A4PreviewCanvas
+              orientation={orientation}
+              portraitMargin="1cm"
+              forceScaleOne={false}
+              paperSize={paperSize}
+              onPaperSizeChange={setPaperSize}
+              label={spec.title}
+            >
+              {renderBody(spec, printDate)}
+            </A4PreviewCanvas>
+          );
+
+          setPreviewState({
+            kind: "generated_pdf",
+            title: spec.title,
+            fileName,
+            blob,
+            pageCount,
+            fallbackA4Content,
+            onDownloadPdf: async () => {
+              setBusyDownload(true);
+              try {
+                triggerBlobDownload(blob, fileName);
+              } finally {
+                setBusyDownload(false);
+              }
+            },
+          });
+        })
+        .catch((e) => {
+          if (!cancelled && seq === genSeqRef.current) {
+            setErr(e instanceof Error ? e.message : String(e));
+          }
+        })
+        .finally(() => {
+          if (!cancelled && seq === genSeqRef.current) {
+            setLoadingPreview(false);
+          }
+        });
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [open, spec, orientation, paperSize, printDate]);
+
+  if (!open || !spec) return null;
+
+  const contextControl = (
+    <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 h-8 text-xs text-[#E8EEF4]">
+      <CalendarDays className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0" />
+      <span className="hidden sm:inline text-[11px] font-semibold text-[#CBD5E1]">
+        Tanggal Cetak:
+      </span>
+      <input
+        type="date"
+        value={printDate}
+        onChange={(e) => {
+          const val = e.target.value;
+          if (val) setPrintDate(val);
+        }}
+        aria-label="Tanggal Cetak Dokumen"
+        className="bg-transparent text-xs font-semibold text-[#E8EEF4] focus:outline-none [color-scheme:dark]"
+      />
+    </label>
+  );
+
+  return (
+    <>
+      {err ? (
+        <div className="no-print fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="max-w-md w-full rounded-xl bg-white border border-rose-300 shadow-xl p-5 space-y-3">
+            <h3 className="font-display font-bold text-base text-rose-900">
+              Gagal Menyiapkan Pratinjau PDF
+            </h3>
+            <p className="text-xs text-slate-700 leading-relaxed">{err}</p>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-9 rounded-lg bg-[#0A0E16] text-[#2DD4BF] px-4 text-xs font-bold"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <DocumentPreviewModal
+          preview={previewState}
+          busyDownload={busyDownload}
+          loadingPreview={loadingPreview}
+          loadingLabel={loadingLabel}
+          contextControl={contextControl}
+          paperSize={paperSize}
+          onPaperSizeChange={setPaperSize}
+          onClose={onClose}
+        />
+      )}
+
+      {/* Render offscreen ukuran 1:1 agar html-to-image / jsPDF menghasilkan PDF persis seperti cetak */}
+      <div
+        ref={pdfRenderRef}
+        data-pdf-root="true"
+        aria-hidden="true"
+        className="no-print fixed -left-[16000px] top-0 w-[1350px] pointer-events-none select-none bg-white z-[-1]"
+      >
+        <A4PreviewCanvas
+          orientation={orientation}
+          portraitMargin="1cm"
+          forceScaleOne={true}
+          paperSize={paperSize}
+        >
+          {renderBody(spec, printDate)}
+        </A4PreviewCanvas>
+      </div>
+    </>
+  );
+}

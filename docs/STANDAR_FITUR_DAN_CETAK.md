@@ -26,6 +26,18 @@ Setiap dokumen yang dapat dicetak atau diunduh WAJIB memakai utilitas terpusat b
    - Aksi jamak (Impor / Ekspor / Cetak / Template) dikelompokkan dalam `ActionDropdown` atau tombol kanan pada `PageHeaderCard`.
    - Seluruh halaman menghormati `LockBanner` (semester terkunci), `EmptyStateBanner`, `AlertBanner`, dan `HelpGuideModal`.
 
+## 1b. Standar Cetak Resmi Kemendikdasmen & UX Intuitif
+Setiap dokumen resmi, rekap, dan administrasi kelas yang dicetak atau diekspor ke PDF (`A4` & `F4`, portrait maupun landscape) WAJIB memenuhi struktur administrasi sekolah resmi Kemendikdasmen:
+
+1. **Kop Sekolah Resmi (`DocumentSchoolKop`):** Memuat logo sekolah (jika ada), nama satuan pendidikan, NPSN, alamat, kontak, serta judul dan subjudul dokumen yang tegas.
+2. **Identitas Administrasi:** Menampilkan Satuan Pendidikan, Tahun Ajaran & Semester (Ganjil/Genap), Kelas & Fase (bila relevan), periode/bulan, dan nama Wali Kelas.
+3. **Tabel Terstruktur & Ringkasan/Legenda:** Menggunakan border tegas (`border-slate-800`), pengulangan header tabel (`thead`) saat multi-halaman, baris kosong informatif bila data belum tersedia, total/rekap kelas di bagian bawah, serta legenda kode status (mis. `H=Hadir, S=Sakit, I=Izin, A=Alpa, T=Terlambat`).
+4. **Penanggalan Fleksibel & Blok Tanda Tangan 2 Pihak (`.print-avoid-break`):**
+   - Tempat cetak diambil via `resolveSchoolReportPlace(school)` sesuai pengaturan `report_place_mode` sekolah.
+   - Tanggal cetak bersifat **dapat disesuaikan (adjustable)** pada modal pratinjau dokumen (`PortalPdfPreviewModal` / `DocumentPreviewModal`, default ke `final_report_date` atau tanggal hari ini).
+   - Blok tanda tangan di bawah dokumen selalu memuat **Kepala Sekolah** (kiri: `school.principal_name` & `NIP. school.principal_nip`) dan **Wali Kelas** (kanan: `activeClass.homeroom_teacher_name` / `session.full_name` & `NIP`), dibungkus `.print-avoid-break` dengan margin `A4`/`F4` yang bersih.
+5. **Default Cerdas & UX Intuitif:** Setiap modul harian maupun perencanaan wajib langsung siap pakai tanpa konfigurasi rumit — misalnya tombol **Isi Kalender Standar SD** pada Kalender Pendidikan, tombol **Tandai Semua Hadir** + kartu sentuh mobile (`md:hidden`) pada Absensi Harian, serta **pratinjau selisih (diff preview)** yang mempertahankan entri manual sebelum menimpa data saat menarik ke E-Rapor.
+
 ## 2. Pengelompokan Tipe Modul & Standar Wajibnya
 
 | Tipe Modul | Contoh | Standar Wajib |
@@ -46,16 +58,16 @@ Legenda: ✅ Sudah ada · 🟡 Wajib dilengkapi (target Portal Terpadu) · ➖ T
 | **CP & TP** | Existing → Perluas | 🟡 | 🟡 | 🟡 | ✅ (E-Rapor TP) | ✅ | ✅ | 🟡 | ✅ | ✅ |
 | **ATP (Alur Tujuan)** | Rencana Fase 2 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | **Prota & Promes** | Rencana Fase 2 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ (otomatis dari ATP) | 🟡 | ➖ (scroll matriks) | 🟡 | 🟡 |
-| **Kalender Pendidikan** | Rencana Fase 1 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| **Kalender Pendidikan** | Selesai (Fase 1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Jadwal Pelajaran** | Rencana Fase 3 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| **Absensi Harian & Rekap Bulanan** | Rencana Fase 1 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 (wajib) | 🟡 | 🟡 |
+| **Absensi Harian & Rekap Bulanan** | Selesai (Fase 1) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ (wajib) | ✅ | ✅ |
 | **Jurnal Mengajar** | Rencana Fase 3 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 (wajib) | 🟡 | 🟡 |
 | **Catatan Siswa (Anekdot)** | Rencana Fase 3 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 (wajib) | 🟡 | 🟡 |
 | **Modul Ajar / RPP Ringkas** | Rencana Fase 4 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 |
 | Input & Olah Nilai | Existing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ |
 | Kokurikuler SD | Existing | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ✅ |
-| Ekstrakurikuler | Existing | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ✅ |
-| Kehadiran & Catatan | Existing → Integrasi | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ✅ |
+| Ekstrakurikuler | Existing | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Kehadiran & Catatan | Existing + Tarik Fase 1 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ✅ |
 | Rapor Semester & Sampul | Existing | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ | ➖ (viewer A4) | ✅ | ✅ |
 | Rekap Nilai Kelas (Leger) | Existing | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ➖ (scroll matriks) | ✅ | ✅ |
 | Buku Induk | Existing | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ | ➖ (viewer A4) | ✅ | ✅ |

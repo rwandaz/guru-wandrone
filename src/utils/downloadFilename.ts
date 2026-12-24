@@ -212,3 +212,63 @@ export function buildEraporTpExcelFileName(params: {
   const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
   return ensureFileExtension(joinParts([`f_tp__${subj}`, cls || null]), ".xlsx");
 }
+
+export function buildKalenderPendidikanPdfFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(
+    joinParts(["Kalender_Pendidikan", cls || null, smt, yr]),
+    ".pdf"
+  );
+}
+
+export function buildKalenderPendidikanExcelFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(
+    joinParts(["Kalender_Pendidikan", cls || null, smt, yr]),
+    ".xlsx"
+  );
+}
+
+export function buildTemplateKalenderExcelFileName(): string {
+  return "Template_Import_Kalender_Pendidikan.xlsx";
+}
+
+export function buildRekapAbsensiBulananPdfFileName(params: {
+  className?: string | null;
+  monthLabel?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const month = sanitizeFileSegment(params.monthLabel, "Bulan");
+  const cls = sanitizeFileSegment(params.className, "Kelas");
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(
+    joinParts(["Rekap_Absensi_Bulanan", month, `Kelas_${cls}`, smt, yr]),
+    ".pdf"
+  );
+}
+
+export function buildRekapAbsensiBulananExcelFileName(params: {
+  className?: string | null;
+  monthLabel?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const month = sanitizeFileSegment(params.monthLabel, "Bulan");
+  const cls = sanitizeFileSegment(params.className, "Kelas");
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(
+    joinParts(["Rekap_Absensi_Bulanan", month, `Kelas_${cls}`, smt, yr]),
+    ".xlsx"
+  );
+}

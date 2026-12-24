@@ -26,18 +26,27 @@ import type {
   UserSession,
 } from "../types";
 import {
+  formatMonthYearLabel,
+  getDefaultMonthForAcademicYear,
+} from "../utils/academicCalendar";
+import {
   buildBukuIndukPdfFileName,
   buildBukuNilaiExcelFileName,
   buildDaftarNilaiPdfFileName,
   buildDataSiswaExcelFileName,
   buildEraporTpExcelFileName,
+  buildKalenderPendidikanExcelFileName,
+  buildKalenderPendidikanPdfFileName,
   buildLegerExcelFileName,
   buildLegerPdfFileName,
   buildRaporPdfFileName,
+  buildRekapAbsensiBulananExcelFileName,
+  buildRekapAbsensiBulananPdfFileName,
   buildRekapEkskulExcelFileName,
   buildRekapKehadiranExcelFileName,
   buildRekapKokurikulerExcelFileName,
   buildSampulBiodataPdfFileName,
+  buildTemplateKalenderExcelFileName,
   buildTemplateNilaiExcelFileName,
   buildTemplateSiswaExcelFileName,
 } from "../utils/downloadFilename";
@@ -177,6 +186,11 @@ export function PusatDownloadPage({
   const selectedSubject =
     subjects.find((s) => s.id === selectedSubjectId) ?? subjects[0] ?? null;
 
+  const defaultAttendanceMonth = useMemo(
+    () => getDefaultMonthForAcademicYear(activeYear),
+    [activeYear]
+  );
+
   function openPreviewInNewTab(docId: string) {
     const params = new URLSearchParams({
       preview_doc: docId,
@@ -186,6 +200,13 @@ export function PusatDownloadPage({
       subjectId: selectedSubject?.id || "",
       paperSize,
     });
+    if (
+      docId === "pdf_rekap_absensi_bulanan" ||
+      docId === "xlsx_rekap_absensi_bulanan"
+    ) {
+      params.set("month", String(defaultAttendanceMonth.month));
+      params.set("year", String(defaultAttendanceMonth.year));
+    }
     const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
     const win = window.open(url, "_blank");
     if (!win) {
@@ -393,6 +414,88 @@ export function PusatDownloadPage({
         format: "XLSX",
         fileName: buildRekapKokurikulerExcelFileName({
           className,
+          academicYear: activeYear,
+        }),
+        disabled: !hasClass || students.length === 0,
+        disabledHint: "Memerlukan kelas aktif dan data siswa",
+        previewInNewTab: true,
+      },
+      {
+        id: "pdf_kalender_pendidikan",
+        group: "kelas",
+        title: "Kalender Pendidikan & Hari Efektif",
+        description:
+          "Dokumen resmi A4/F4 berisi ringkasan hari & minggu efektif bulanan, daftar agenda/libur, serta pengesahan Kepala Sekolah dan Wali Kelas.",
+        format: "PDF",
+        fileName: buildKalenderPendidikanPdfFileName({
+          className: activeClass?.name ?? null,
+          academicYear: activeYear,
+        }),
+        disabled: !academicYearId,
+        disabledHint: "Pilih tahun ajaran terlebih dahulu",
+        previewInNewTab: true,
+      },
+      {
+        id: "xlsx_kalender_pendidikan",
+        group: "kelas",
+        title: "Kalender Pendidikan Semester",
+        description:
+          "Workbook Excel berisi agenda kegiatan, hari libur, serta rekapitulasi hari efektif bulanan per semester.",
+        format: "XLSX",
+        fileName: buildKalenderPendidikanExcelFileName({
+          className: activeClass?.name ?? null,
+          academicYear: activeYear,
+        }),
+        disabled: !academicYearId,
+        disabledHint: "Pilih tahun ajaran terlebih dahulu",
+        previewInNewTab: true,
+      },
+      {
+        id: "xlsx_template_kalender",
+        group: "kelas",
+        title: "Template Impor Kalender Pendidikan",
+        description:
+          "Template Excel standar lengkap dengan panduan kode jenis kegiatan dan format tanggal untuk impor kalender.",
+        format: "XLSX",
+        fileName: buildTemplateKalenderExcelFileName(),
+        previewInNewTab: true,
+      },
+      {
+        id: "pdf_rekap_absensi_bulanan",
+        group: "kelas",
+        title: "Rekap Absensi Harian Bulanan (1–31)",
+        description: `Matriks absensi harian siswa tanggal 1–31 (${formatMonthYearLabel(
+          defaultAttendanceMonth.year,
+          defaultAttendanceMonth.month
+        )}) siap cetak A4/F4 Landscape.`,
+        format: "PDF",
+        fileName: buildRekapAbsensiBulananPdfFileName({
+          className,
+          monthLabel: formatMonthYearLabel(
+            defaultAttendanceMonth.year,
+            defaultAttendanceMonth.month
+          ),
+          academicYear: activeYear,
+        }),
+        disabled: !hasClass || students.length === 0,
+        disabledHint: "Memerlukan kelas aktif dan data siswa",
+        previewInNewTab: true,
+      },
+      {
+        id: "xlsx_rekap_absensi_bulanan",
+        group: "kelas",
+        title: "Rekap Absensi Harian Bulanan (1–31)",
+        description: `Workbook Excel matriks absensi harian 1–31 (${formatMonthYearLabel(
+          defaultAttendanceMonth.year,
+          defaultAttendanceMonth.month
+        )}) beserta rekap H/S/I/A/T dan persentase hadir.`,
+        format: "XLSX",
+        fileName: buildRekapAbsensiBulananExcelFileName({
+          className,
+          monthLabel: formatMonthYearLabel(
+            defaultAttendanceMonth.year,
+            defaultAttendanceMonth.month
+          ),
           academicYear: activeYear,
         }),
         disabled: !hasClass || students.length === 0,

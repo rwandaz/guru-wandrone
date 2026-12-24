@@ -11,6 +11,39 @@ export const PAGE_HELP_GUIDES: Record<
     tip?: string;
   }
 > = {
+  portal_home: {
+    title: "Panduan Beranda Portal Guru WanDrone",
+    summary:
+      "Pusat navigasi utama Portal Pembelajaran Terpadu SD yang menghubungkan data kelas, perencanaan kurikulum, absensi harian, penilaian, hingga Ruang E-Rapor dalam satu sumber data.",
+    steps: [
+      "Pastikan Tahun Ajaran dan Semester aktif di kanan atas sudah sesuai dengan semester berjalan.",
+      "Gunakan kartu di kategori DATA, PERENCANAAN KURIKULUM, PROSES PEMBELAJARAN, dan PENILAIAN untuk mengelola kegiatan kelas sehari-hari.",
+      "Klik kartu unggulan Buka E-Rapor (atau Kehadiran & Catatan / Pusat Download / Sinkronisasi Dapodik) di bagian PRODUK AKHIR · E-RAPOR untuk masuk ke Ruang E-Rapor lengkap dengan bilah sampingnya.",
+    ],
+    tip: "Setiap halaman modul Portal menyediakan tombol Home di pojok kiri atas header untuk kembali cepat ke Beranda Portal.",
+  },
+  calendar: {
+    title: "Panduan Kalender Pendidikan & Hari Efektif",
+    summary:
+      "Atur agenda semester, hari libur nasional, libur semester, ujian/asesmen, dan hitung otomatis Hari Efektif serta Minggu Efektif sesuai standar Kemendikdasmen.",
+    steps: [
+      "Jika kalender semester masih kosong, klik tombol Isi Kalender Standar SD untuk mengisi otomatis hari libur nasional dan agenda umum semester SD.",
+      "Pilih pola 5 Hari Sekolah (Senin–Jumat) atau 6 Hari Sekolah (Senin–Sabtu) untuk menyesuaikan perhitungan Hari Efektif dan Minggu Efektif.",
+      "Klik Tambah Agenda untuk menambah/mengubah acara atau gunakan menu Excel & Cetak untuk mengunduh Template Impor, mengimpor file .xlsx (dengan pratinjau), mengekspor Excel, atau mencetak PDF resmi A4/F4.",
+    ],
+    tip: "Tanggal libur yang Anda tandai sebagai Non-Efektif otomatis ditandai sebagai hari libur pada Absensi Harian dan Rekap Bulanan.",
+  },
+  daily_attendance: {
+    title: "Panduan Absensi Harian & Rekap Bulanan",
+    summary:
+      "Catat kehadiran siswa harian (Hadir, Sakit, Izin, Alpa, Terlambat), pantau matriks rekap bulanan tanggal 1–31, cetak format Kemendikdasmen, dan sinkronkan ke Kehadiran E-Rapor.",
+    steps: [
+      "Tab Input Harian: Pilih tanggal absen, klik Tandai Semua Hadir untuk pengisian cepat, sesuaikan siswa yang Sakit (S), Izin (I), Alpa (A), atau Terlambat (T), lalu klik Simpan Absensi.",
+      "Tab Rekap Bulanan: Pilih bulan berjalan untuk melihat matriks tanggal 1–31 beserta persentase hadir, lalu cetak/PDF (A4/F4) atau ekspor ke Excel.",
+      "Tab Sinkron ke E-Rapor: Periksa tabel selisih (diff) jumlah S/I/A harian terhadap angka di E-Rapor sebelum menekan Terapkan ke Kehadiran E-Rapor.",
+    ],
+    tip: "Status Terlambat (T) tetap dihitung hadir pada rekap ketidakhadiran E-Rapor sehingga tidak menambah jumlah Sakit, Izin, atau Alpa.",
+  },
   dashboard: {
     title: "Panduan Dashboard Rapor Guru SD",
     summary: "Pantau progres kelengkapan data kelas, nilai, kokurikuler, ekstrakurikuler, hingga arsip rapor semester dalam satu layar.",

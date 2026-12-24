@@ -1,5 +1,6 @@
 import { FormEvent, TextareaHTMLAttributes, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Calculator, ClipboardCheck, Download, FileSpreadsheet, Info, Layers, Loader2, Pencil, Plus, Save, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, Calculator, ClipboardCheck, Download, FileSpreadsheet, Info, Layers, Loader2, Pencil, Plus, RefreshCw, Save, Trash2, Upload } from "lucide-react";
+import { computeAttendanceSyncDiff } from "../api/learningPortalApi";
 import { api } from "../api/webApi";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
@@ -22,6 +23,7 @@ import { buildSplitDescriptions, createDefaultGradeWeightConfig } from "../utils
 import type {
   AcademicYear,
   AttendanceAndNoteRow,
+  AttendanceSyncDiffRow,
   ClassGroup,
   ExcelImportResult,
   Extracurricular,
@@ -32,6 +34,7 @@ import type {
   P5Dimension,
   P5Project,
   PageId,
+  PortalSchemaStatus,
   Student,
   StudentExtracurricularRow,
   Subject,
@@ -3506,6 +3509,18 @@ export function KehadiranNotesPage({
   const loadSeqRef = useRef(0);
   const [loadingAtt, setLoadingAtt] = useState(false);
 
+  // Tarik dari Absensi Harian (Portal Fase 1)
+  const [pullModalOpen, setPullModalOpen] = useState(false);
+  const [loadingPull, setLoadingPull] = useState(false);
+  const [pullDiffs, setPullDiffs] = useState<AttendanceSyncDiffRow[]>([]);
+  const [pullTotalEntries, setPullTotalEntries] = useState(0);
+  const [pullSchemaStatus, setPullSchemaStatus] = useState<PortalSchemaStatus>({
+    ready: true,
+    missingTables: [],
+    warningMessage: null,
+  });
+  const [selectedPullIds, setSelectedPullIds] = useState<Set<string>>(new Set());
+
   function parseNonNegativeInt(raw: string): number {
     const digits = raw.replace(/[^0-9]/g, "");
     if (!digits) return 0;
@@ -3592,6 +3607,84 @@ export function KehadiranNotesPage({
     }
   }
 
+  async function handleOpenPullAttendance() {
+    if (!classId || !academicYearId || isLocked || rows.length === 0) return;
+    setPullModalOpen(true);
+    setLoadingPull(true);
+    setErr(null);
+    try {
+      const res = await computeAttendanceSyncDiff({
+        academicYearId,
+        classGroupId: classId,
+      });
+      const currentRowMap = new Map(
+        rows.map((r) => [r.student_enrollment_id, r])
+      );
+      const mergedDiffs: AttendanceSyncDiffRow[] = res.diffs.map((d) => {
+        const local = currentRowMap.get(d.student_enrollment_id);
+        if (!local) return d;
+        const curS = Number(local.sick_days ?? 0);
+        const curI = Number(local.permission_days ?? 0);
+        const curA = Number(local.absent_days ?? 0);
+        return {
+          ...d,
+          current_s: curS,
+          current_i: curI,
+          current_a: curA,
+          has_diff: d.daily_s !== curS || d.daily_i !== curI || d.daily_a !== curA,
+        };
+      });
+
+      setPullDiffs(mergedDiffs);
+      setPullTotalEntries(res.totalDailyEntries);
+      setPullSchemaStatus(res.schemaStatus);
+
+      // Opt-in untuk baris yang belum punya absensi harian (recorded_days_count === 0)
+      const defaultSelected = new Set<string>();
+      for (const d of mergedDiffs) {
+        if (d.recorded_days_count > 0 && d.has_diff) {
+          defaultSelected.add(d.student_enrollment_id);
+        }
+      }
+      setSelectedPullIds(defaultSelected);
+    } catch (e) {
+      setPullModalOpen(false);
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoadingPull(false);
+    }
+  }
+
+  function handleApplyPullAttendance() {
+    if (isLocked || !pullSchemaStatus.ready || pullTotalEntries === 0 || selectedPullIds.size === 0) {
+      return;
+    }
+    const diffMap = new Map(
+      pullDiffs
+        .filter((d) => selectedPullIds.has(d.student_enrollment_id))
+        .map((d) => [d.student_enrollment_id, d])
+    );
+    if (diffMap.size === 0) return;
+
+    setRows((prev) =>
+      prev.map((row) => {
+        const d = diffMap.get(row.student_enrollment_id);
+        if (!d) return row;
+        return {
+          ...row,
+          sick_days: d.daily_s,
+          permission_days: d.daily_i,
+          absent_days: d.daily_a,
+        };
+      })
+    );
+    setIsDirty(true);
+    setPullModalOpen(false);
+    setMsg(
+      `Data Sakit/Izin/Alpa untuk ${diffMap.size} siswa berhasil ditarik dari Absensi Harian. Periksa hasilnya lalu klik Simpan.`
+    );
+  }
+
   if (!activeClass) {
     return (
       <EmptyStateBanner
@@ -3624,18 +3717,32 @@ export function KehadiranNotesPage({
           ) : undefined
         }
         actions={
-          <ActionButton
-            variant="primary"
-            size="sm"
-            disabled={isLocked || loadingAtt || rows.length === 0}
-            loading={saving}
-            loadingText="Menyimpan..."
-            icon={<Save className="w-3.5 h-3.5" />}
-            onClick={handleSave}
-            className="w-full sm:w-auto"
-          >
-            Simpan
-          </ActionButton>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <ActionButton
+              variant="soft"
+              size="sm"
+              disabled={isLocked || loadingAtt || rows.length === 0}
+              loading={loadingPull}
+              loadingText="Memuat..."
+              icon={<RefreshCw className="w-3.5 h-3.5" />}
+              onClick={handleOpenPullAttendance}
+              className="h-10 sm:h-9 flex-1 sm:flex-none"
+            >
+              Tarik dari Absensi Harian
+            </ActionButton>
+            <ActionButton
+              variant="primary"
+              size="sm"
+              disabled={isLocked || loadingAtt || rows.length === 0}
+              loading={saving}
+              loadingText="Menyimpan..."
+              icon={<Save className="w-3.5 h-3.5" />}
+              onClick={handleSave}
+              className="h-10 sm:h-9 flex-1 sm:flex-none"
+            >
+              Simpan
+            </ActionButton>
+          </div>
         }
       />
 
@@ -3957,6 +4064,197 @@ export function KehadiranNotesPage({
           </button>
         </div>
       )}
+
+      <ModalDialog
+        open={pullModalOpen}
+        onClose={() => !loadingPull && setPullModalOpen(false)}
+        busy={loadingPull}
+        maxWidthClass="max-w-4xl"
+        title="Tarik Ketidakhadiran dari Absensi Harian"
+        subtitle={`Kelas ${activeClass.name} · Periksa perbandingan S/I/A sebelum menerapkan ke editor`}
+      >
+        <div className="space-y-3.5 text-xs">
+          <ActionLoadingBar
+            active={loadingPull}
+            label="Menghitung selisih rekap Absensi Harian..."
+            compact
+          />
+
+          {!pullSchemaStatus.ready ? (
+            <AlertBanner
+              tone="error"
+              message={
+                pullSchemaStatus.warningMessage ||
+                "Tabel Absensi Harian (migrasi 026) belum tersedia di database. Penarikan data belum dapat dilakukan."
+              }
+              onClose={() => {}}
+            />
+          ) : !loadingPull && pullTotalEntries === 0 ? (
+            <AlertBanner
+              tone="error"
+              message="Belum ada catatan Absensi Harian untuk kelas dan semester aktif. Isi Absensi Harian terlebih dahulu agar data manual tidak tertimpa angka nol."
+              onClose={() => {}}
+            />
+          ) : (
+            <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 flex items-start gap-2 text-amber-950">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <strong>Perhatian sebelum menimpa:</strong> Nilai Sakit, Izin, dan Alpa pada
+                siswa yang dicentang akan menggantikan angka di editor saat ini (catatan wali
+                kelas & status kenaikan kelas tidak berubah). Siswa dengan keterangan{" "}
+                <strong>"Belum ada absen harian"</strong> tidak dicentang secara default.
+              </div>
+            </div>
+          )}
+
+          {!loadingPull && pullDiffs.length > 0 && pullSchemaStatus.ready && (
+            <div className="rounded-lg border border-wan-line overflow-hidden">
+              <div className="px-3.5 py-2 bg-slate-50 border-b border-wan-line flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-wan-ink">
+                  Dipilih: <strong className="text-[#0F766E]">{selectedPullIds.size}</strong> dari{" "}
+                  {pullDiffs.length} siswa
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={pullTotalEntries === 0}
+                    onClick={() =>
+                      setSelectedPullIds(
+                        new Set(
+                          pullDiffs
+                            .filter((d) => d.recorded_days_count > 0)
+                            .map((d) => d.student_enrollment_id)
+                        )
+                      )
+                    }
+                    className="font-bold text-[#0F766E] hover:underline disabled:opacity-40"
+                  >
+                    Pilih Semua yang Ada Data
+                  </button>
+                  <span className="text-slate-300">|</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPullIds(new Set())}
+                    className="font-semibold text-slate-600 hover:underline"
+                  >
+                    Kosongkan Pilihan
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto max-h-[50vh]">
+                <table className="w-full text-xs">
+                  <thead className="bg-[#0A0E16] text-white sticky top-0">
+                    <tr>
+                      <th className="px-3 py-2 text-center w-12">Pilih</th>
+                      <th className="px-3 py-2 text-left min-w-[180px]">Siswa</th>
+                      <th className="px-3 py-2 text-center">Saat Ini (S/I/A)</th>
+                      <th className="px-3 py-2 text-center">Hasil Absensi Harian (S/I/A)</th>
+                      <th className="px-3 py-2 text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-wan-line">
+                    {pullDiffs.map((d, idx) => {
+                      const noData = d.recorded_days_count === 0;
+                      const checked = selectedPullIds.has(d.student_enrollment_id);
+                      return (
+                        <tr
+                          key={d.student_enrollment_id}
+                          className={
+                            noData
+                              ? "bg-slate-50/70 text-slate-500"
+                              : d.has_diff
+                              ? "bg-amber-50/40"
+                              : ""
+                          }
+                        >
+                          <td className="px-3 py-2 text-center">
+                            <input
+                              type="checkbox"
+                              disabled={pullTotalEntries === 0}
+                              checked={checked}
+                              onChange={(e) => {
+                                setSelectedPullIds((prev) => {
+                                  const next = new Set(prev);
+                                  if (e.target.checked) next.add(d.student_enrollment_id);
+                                  else next.delete(d.student_enrollment_id);
+                                  return next;
+                                });
+                              }}
+                              aria-label={`Pilih ${d.student_name}`}
+                              className="w-4 h-4 accent-[#0F766E] rounded cursor-pointer"
+                            />
+                          </td>
+                          <td className="px-3 py-2">
+                            <div className="font-semibold text-wan-ink">
+                              {d.attendance_number ?? idx + 1}. {d.student_name}
+                            </div>
+                            {noData ? (
+                              <span className="inline-block mt-0.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
+                                Belum ada absen harian
+                              </span>
+                            ) : (
+                              <span className="text-[10px] text-slate-500">
+                                {d.recorded_days_count} hari tercatat
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2 text-center font-mono">
+                            {d.current_s} / {d.current_i} / {d.current_a}
+                          </td>
+                          <td className="px-3 py-2 text-center font-mono font-bold text-[#0F766E]">
+                            {d.daily_s} / {d.daily_i} / {d.daily_a}
+                          </td>
+                          <td className="px-3 py-2 text-center">
+                            {noData ? (
+                              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-semibold">
+                                Belum Ada Data
+                              </span>
+                            ) : d.has_diff ? (
+                              <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">
+                                Berubah
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                                Sama
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-slate-200 flex flex-col-reverse sm:flex-row justify-end gap-2">
+            <button
+              type="button"
+              disabled={loadingPull}
+              onClick={() => setPullModalOpen(false)}
+              className="h-10 sm:h-9 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 px-4 font-semibold text-slate-700"
+            >
+              Batal
+            </button>
+            <ActionButton
+              variant="primary"
+              disabled={
+                isLocked ||
+                loadingPull ||
+                !pullSchemaStatus.ready ||
+                pullTotalEntries === 0 ||
+                selectedPullIds.size === 0
+              }
+              onClick={handleApplyPullAttendance}
+              className="h-10 sm:h-9"
+            >
+              Terapkan Perubahan ({selectedPullIds.size})
+            </ActionButton>
+          </div>
+        </div>
+      </ModalDialog>
     </div>
   );
 }

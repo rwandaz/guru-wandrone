@@ -15,6 +15,7 @@ import {
   FolderDown,
   GraduationCap,
   HelpCircle,
+  Home,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -31,7 +32,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import type { AcademicYear, ClassGroup, PageId, UserSession } from "../types";
+import type { AcademicYear, AppShellMode, ClassGroup, PageId, UserSession } from "../types";
 import {
   onExtensionReady,
   pingExtension,
@@ -49,6 +50,8 @@ interface LayoutProps {
   session: UserSession;
   adminMode: "teacher" | "admin";
   onSwitchMode?: (mode: "teacher" | "admin") => void;
+  shellMode?: AppShellMode;
+  onGoHome?: () => void;
   activePage: PageId;
   onNavigate: (page: PageId) => void;
   academicYears: AcademicYear[];
@@ -158,6 +161,9 @@ const TEACHER_MENU_GROUPS: {
 ];
 
 const PAGE_TITLES: Record<PageId, string> = {
+  portal_home: "Beranda Portal Guru WanDrone",
+  calendar: "Kalender Pendidikan & Hari Efektif",
+  daily_attendance: "Absensi Harian & Rekap Bulanan",
   dashboard: "Dashboard Rapor Guru SD",
   school: "Profil Guru, Sekolah & Kelas Aktif",
   academic_years: "Tahun Ajaran & Kunci Rapor",
@@ -186,6 +192,8 @@ export function Layout({
   session,
   adminMode,
   onSwitchMode,
+  shellMode = "erapor",
+  onGoHome,
   activePage,
   onNavigate,
   academicYears,
@@ -202,6 +210,8 @@ export function Layout({
 
   const isSuperAdmin = isSuperAdminRole(session.role);
   const isAdminPanel = isAdminPanelRole(session.role) && adminMode === "admin";
+  const effectiveShellMode: AppShellMode = isAdminPanel ? "erapor" : shellMode;
+  const isPortalShell = !isAdminPanel && effectiveShellMode === "portal";
   const levelCode = session.education_level_code || "SD";
   const canUseLiveSync = hasFeatureAccess(session, "erapor_live_sync");
 
@@ -454,17 +464,19 @@ export function Layout({
 
   return (
     <div className="h-screen overflow-hidden flex bg-[#F3F5F8] text-wan-ink print-root-unlock">
-      {/* Desktop Collapsible Sidebar (Scroll Independen) */}
-      <aside
-        className={`no-print hidden lg:block h-full shrink-0 transition-all duration-200 overflow-hidden ${
-          desktopSidebarOpen ? "w-60" : "w-0"
-        }`}
-      >
-        {sidebarContent}
-      </aside>
+      {/* Desktop Collapsible Sidebar (Scroll Independen) — tidak dirender pada Portal shell */}
+      {!isPortalShell && (
+        <aside
+          className={`no-print hidden lg:block h-full shrink-0 transition-all duration-200 overflow-hidden ${
+            desktopSidebarOpen ? "w-60" : "w-0"
+          }`}
+        >
+          {sidebarContent}
+        </aside>
+      )}
 
-      {/* Mobile Overlay Drawer */}
-      {mobileMenuOpen && (
+      {/* Mobile Overlay Drawer — tidak dirender pada Portal shell */}
+      {!isPortalShell && mobileMenuOpen && (
         <div className="no-print fixed inset-0 z-40 flex lg:hidden">
           <div
             className="fixed inset-0 bg-[#0A0E16]/70"
@@ -494,82 +506,209 @@ export function Layout({
         )}
         <div className="no-print h-1 w-full bg-[#2DD4BF] shrink-0" />
         <header className="no-print min-h-[60px] bg-white border-b border-[#D6DCE5] px-3 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0">
-          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-            {/* Desktop Toggle */}
-            <button
-              type="button"
-              onClick={() => setDesktopSidebarOpen((v) => !v)}
-              title={desktopSidebarOpen ? "Sembunyikan panel samping" : "Tampilkan panel samping"}
-              className="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-slate-600 shrink-0 transition-colors"
-            >
-              {desktopSidebarOpen ? (
-                <PanelLeftClose className="w-4 h-4" />
-              ) : (
-                <PanelLeftOpen className="w-4 h-4" />
-              )}
-            </button>
+          {isPortalShell ? (
+            <>
+              <div className="flex flex-wrap items-center gap-2.5 min-w-0 flex-1">
+                {activePage === "portal_home" ? (
+                  <img
+                    src="/favicon.png"
+                    alt="Logo Guru WanDrone"
+                    className="w-8 h-8 object-contain shrink-0"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => (onGoHome ? onGoHome() : onNavigate("portal_home"))}
+                    title="Kembali ke Beranda Portal"
+                    className="inline-flex items-center gap-1.5 bg-[#0A0E16] text-[#2DD4BF] hover:bg-[#161F2E] h-10 sm:h-9 px-3 rounded-lg text-xs font-bold shrink-0 transition-colors"
+                  >
+                    <Home className="w-4 h-4 shrink-0" />
+                    <span>Home</span>
+                  </button>
+                )}
 
-            {/* Mobile Hamburger */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              title="Buka menu navigasi"
-              className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-wan-line bg-wan-mist hover:bg-slate-200 text-slate-800 shrink-0"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <h2 className="font-display font-bold text-sm sm:text-base text-wan-ink leading-tight truncate">
+                      {activePage === "portal_home" ? "GURU WANDRONE" : PAGE_TITLES[activePage]}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setHelpOpen(true)}
+                      title="Petunjuk penggunaan menu ini"
+                      aria-label="Petunjuk penggunaan menu ini"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-amber-300 bg-amber-100 hover:bg-amber-200 text-amber-900 shrink-0 shadow-sm"
+                    >
+                      <HelpCircle className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#3A4657] font-medium mt-0.5">
+                    <span className="truncate max-w-[180px] sm:max-w-none">{session.school_name}</span>
+                    <span>•</span>
+                    <span className="font-bold text-[#0F766E]">{levelCode}</span>
+                    {activeClass && (
+                      <>
+                        <span>•</span>
+                        <span className="inline-flex items-center rounded bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                          {activeClass.name} · Fase {activeClass.phase_code}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
 
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <h2 className="font-display font-bold text-sm sm:text-base text-wan-ink leading-tight truncate">
-                  {PAGE_TITLES[activePage]}
-                </h2>
+              <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto sm:ml-auto min-w-0">
+                <select
+                  value={activeYearId}
+                  onChange={(e) => onYearChange(e.target.value)}
+                  disabled={academicYears.length === 0}
+                  aria-label="Pilih Tahun Ajaran"
+                  className="h-10 sm:h-9 min-w-0 flex-1 sm:flex-none sm:w-auto rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink focus:outline-none focus:border-teal-600 disabled:bg-slate-100 disabled:text-slate-500"
+                >
+                  {academicYears.length === 0 ? (
+                    <option value="">-- Belum Ada Tahun Ajaran --</option>
+                  ) : (
+                    academicYears.map((y) => (
+                      <option key={y.id} value={y.id}>
+                        {y.year_label} - Semester {y.semester}
+                        {y.is_active ? " (Aktif)" : ""}
+                      </option>
+                    ))
+                  )}
+                </select>
                 <button
                   type="button"
-                  onClick={() => setHelpOpen(true)}
-                  title="Petunjuk penggunaan menu ini"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-amber-300 bg-amber-100 hover:bg-amber-200 text-amber-900 shrink-0 shadow-sm"
+                  onClick={() => onNavigate("account_settings")}
+                  title="Pengaturan Akun"
+                  aria-label="Pengaturan Akun"
+                  className={`h-10 sm:h-9 w-10 sm:w-9 inline-flex items-center justify-center rounded-lg border shrink-0 transition-colors ${
+                    activePage === "account_settings"
+                      ? "bg-[#2DD4BF] border-[#2DD4BF] text-[#0A0E16]"
+                      : "border-wan-line bg-white hover:bg-wan-mist text-slate-700"
+                  }`}
                 >
-                  <HelpCircle className="w-4 h-4" />
+                  <Settings className="w-4 h-4" />
+                </button>
+                {isAdminPanelRole(session.role) && onSwitchMode && (
+                  <button
+                    type="button"
+                    onClick={() => onSwitchMode("admin")}
+                    title={isSuperAdmin ? "Beralih ke Mode Super Admin" : "Beralih ke Mode Admin"}
+                    aria-label={isSuperAdmin ? "Beralih ke Mode Super Admin" : "Beralih ke Mode Admin"}
+                    className="h-10 sm:h-9 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] text-xs font-bold shrink-0 transition-colors"
+                  >
+                    <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
+                    <span className="hidden md:inline">
+                      {isSuperAdmin ? "Super Admin" : "Admin"}
+                    </span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onRequestLogout}
+                  title="Keluar dari akun"
+                  aria-label="Keluar dari akun"
+                  className="h-10 sm:h-9 w-10 sm:w-9 inline-flex items-center justify-center rounded-lg border border-wan-line bg-white text-slate-700 hover:bg-rose-600 hover:border-rose-600 hover:text-white shrink-0 transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
                 </button>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#3A4657] font-medium mt-0.5">
-                <span className="truncate max-w-[180px] sm:max-w-none">{session.school_name}</span>
-                <span>•</span>
-                <span className="font-bold text-[#0F766E]">{levelCode}</span>
-                {activeClass && !isAdminPanel && (
-                  <>
-                    <span>•</span>
-                    <span className="inline-flex items-center rounded bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
-                      {activeClass.name} · Fase {activeClass.phase_code}
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+                {/* Desktop Toggle */}
+                <button
+                  type="button"
+                  onClick={() => setDesktopSidebarOpen((v) => !v)}
+                  title={desktopSidebarOpen ? "Sembunyikan panel samping" : "Tampilkan panel samping"}
+                  className="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-slate-600 shrink-0 transition-colors"
+                >
+                  {desktopSidebarOpen ? (
+                    <PanelLeftClose className="w-4 h-4" />
+                  ) : (
+                    <PanelLeftOpen className="w-4 h-4" />
+                  )}
+                </button>
 
-          {!isAdminPanel && (
-            <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto sm:ml-auto">
-              <select
-                value={activeYearId}
-                onChange={(e) => onYearChange(e.target.value)}
-                disabled={academicYears.length === 0}
-                aria-label="Pilih Tahun Ajaran"
-                className="h-9 w-full sm:w-auto rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink focus:outline-none focus:border-teal-600 disabled:bg-slate-100 disabled:text-slate-500"
-              >
-                {academicYears.length === 0 ? (
-                  <option value="">-- Belum Ada Tahun Ajaran --</option>
-                ) : (
-                  academicYears.map((y) => (
-                    <option key={y.id} value={y.id}>
-                      {y.year_label} - Semester {y.semester}
-                      {y.is_active ? " (Aktif)" : ""}
-                    </option>
-                  ))
+                {/* Mobile Hamburger */}
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  title="Buka menu navigasi"
+                  className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-wan-line bg-wan-mist hover:bg-slate-200 text-slate-800 shrink-0"
+                >
+                  <Menu className="w-5 h-5" />
+                </button>
+
+                {/* Home Button in E-Rapor top header */}
+                {!isAdminPanel && (
+                  <button
+                    type="button"
+                    onClick={() => (onGoHome ? onGoHome() : onNavigate("portal_home"))}
+                    title="Kembali ke Beranda Portal"
+                    className="inline-flex items-center gap-1.5 bg-[#0A0E16] text-[#2DD4BF] hover:bg-[#161F2E] h-10 sm:h-9 px-2.5 sm:px-3 rounded-lg text-xs font-bold shrink-0 transition-colors"
+                  >
+                    <Home className="w-4 h-4 shrink-0" />
+                    <span>Home</span>
+                  </button>
                 )}
-              </select>
-            </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <h2 className="font-display font-bold text-sm sm:text-base text-wan-ink leading-tight truncate">
+                      {PAGE_TITLES[activePage]}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setHelpOpen(true)}
+                      title="Petunjuk penggunaan menu ini"
+                      aria-label="Petunjuk penggunaan menu ini"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-amber-300 bg-amber-100 hover:bg-amber-200 text-amber-900 shrink-0 shadow-sm"
+                    >
+                      <HelpCircle className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#3A4657] font-medium mt-0.5">
+                    <span className="truncate max-w-[180px] sm:max-w-none">{session.school_name}</span>
+                    <span>•</span>
+                    <span className="font-bold text-[#0F766E]">{levelCode}</span>
+                    {activeClass && !isAdminPanel && (
+                      <>
+                        <span>•</span>
+                        <span className="inline-flex items-center rounded bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                          {activeClass.name} · Fase {activeClass.phase_code}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {!isAdminPanel && (
+                <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto sm:ml-auto min-w-0">
+                  <select
+                    value={activeYearId}
+                    onChange={(e) => onYearChange(e.target.value)}
+                    disabled={academicYears.length === 0}
+                    aria-label="Pilih Tahun Ajaran"
+                    className="h-10 sm:h-9 min-w-0 flex-1 sm:flex-none sm:w-auto rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink focus:outline-none focus:border-teal-600 disabled:bg-slate-100 disabled:text-slate-500"
+                  >
+                    {academicYears.length === 0 ? (
+                      <option value="">-- Belum Ada Tahun Ajaran --</option>
+                    ) : (
+                      academicYears.map((y) => (
+                        <option key={y.id} value={y.id}>
+                          {y.year_label} - Semester {y.semester}
+                          {y.is_active ? " (Aktif)" : ""}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                </div>
+              )}
+            </>
           )}
         </header>
 
