@@ -104,7 +104,12 @@ export function ScheduleDocumentBody({
   const slotList = slots.length > 0 ? slots : [1, 2, 3, 4, 5, 6];
   const map = new Map<string, LessonScheduleItem>();
   items.forEach((it) => map.set(`${it.day_of_week}-${it.lesson_slot}`, it));
-  const totalJp = items.reduce((s, x) => s + (x.jp_count || 1), 0);
+  const totalJp = items
+    .filter((x) => (x.slot_kind ?? "PELAJARAN") === "PELAJARAN")
+    .reduce((s, x) => s + (x.jp_count || 1), 0);
+  const lessonSessionCount = items.filter(
+    (x) => (x.slot_kind ?? "PELAJARAN") === "PELAJARAN"
+  ).length;
 
   return (
     <div className="text-slate-900 font-sans space-y-3 text-[9px]">
@@ -156,7 +161,8 @@ export function ScheduleDocumentBody({
       </table>
 
       <div className="text-[8px] text-slate-700">
-        <strong>Total Alokasi:</strong> {totalJp} JP / minggu ({items.length} sesi terjadwal).
+        <strong>Total Alokasi Pelajaran:</strong> {totalJp} JP / minggu ({lessonSessionCount} sesi
+        pembelajaran).
       </div>
 
       <OfficialSignatures

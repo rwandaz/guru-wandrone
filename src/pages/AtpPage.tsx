@@ -337,6 +337,7 @@ export function AtpPage({
         items,
         semester,
         jpPerWeek: Number(jpPerWeek) || recommendedJp.jpPerWeek,
+        effectiveWeeks: recommendedJp.effectiveWeeksPerSemester,
       });
       await bulkUpdateAtpItems(academicYearId, plan);
       setShowAutoModal(false);
@@ -626,7 +627,7 @@ export function AtpPage({
             {summary.totalJp} JP
           </div>
           <div className="text-[11px] text-[#9FB0C4]">
-            {summary.mappedTp}/{summary.totalTp} TP terpetakan bulan
+            Target {recommendedJp.jpPerSemester} JP · {summary.mappedTp}/{summary.totalTp} TP terpetakan
           </div>
         </div>
         <div className="bg-white rounded-lg border border-wan-line p-3">

@@ -309,26 +309,49 @@ export function generateAtpPlan(params: {
   const targetBudgetJp =
     items.length === 0 ? 0 : Math.max(items.length * 2, Math.round(weeklyJp * effectiveWeeks));
 
-  const totalWeight = ordered.reduce((s, x) => s + x.weight, 0) || 1;
-  const computedJp = ordered.map((x) => Math.max(2, Math.round((x.weight / totalWeight) * targetBudgetJp)));
+  const isOverwriteMode = mode === "overwrite_all";
+  const emptyEntries = isOverwriteMode
+    ? ordered
+    : ordered.filter((x) => !x.tp.jp_allocation || x.tp.jp_allocation <= 0);
+  const alreadyFilledJp = isOverwriteMode
+    ? 0
+    : ordered.reduce(
+        (s, x) => s + (x.tp.jp_allocation && x.tp.jp_allocation > 0 ? x.tp.jp_allocation : 0),
+        0
+      );
+  const emptyBudgetJp =
+    emptyEntries.length === 0
+      ? 0
+      : Math.max(emptyEntries.length * 2, targetBudgetJp - alreadyFilledJp);
 
-  // Koreksi selisih pembulatan agar total JP sesuai targetBudgetJp
-  if (ordered.length > 0) {
-    let diff = targetBudgetJp - computedJp.reduce((s, v) => s + v, 0);
+  const emptyTotalWeight = emptyEntries.reduce((s, x) => s + x.weight, 0) || 1;
+  const computedEmptyJp = emptyEntries.map((x) =>
+    Math.max(2, Math.round((x.weight / emptyTotalWeight) * emptyBudgetJp))
+  );
+
+  // Koreksi selisih pembulatan agar total JP sesuai target anggaran
+  if (emptyEntries.length > 0) {
+    let diff = emptyBudgetJp - computedEmptyJp.reduce((s, v) => s + v, 0);
     let safety = 0;
     while (diff !== 0 && safety < 200) {
       safety += 1;
-      for (let i = ordered.length - 1; i >= 0 && diff !== 0; i -= 1) {
+      for (let i = emptyEntries.length - 1; i >= 0 && diff !== 0; i -= 1) {
         if (diff > 0) {
-          computedJp[i] += 1;
+          computedEmptyJp[i] += 1;
           diff -= 1;
-        } else if (computedJp[i] > 2) {
-          computedJp[i] -= 1;
+        } else if (computedEmptyJp[i] > 2) {
+          computedEmptyJp[i] -= 1;
           diff += 1;
         }
       }
     }
   }
+
+  const emptyJpMap = new Map<string, number>();
+  emptyEntries.forEach((entry, i) => {
+    emptyJpMap.set(entry.tp.id, computedEmptyJp[i]);
+  });
+  const computedJp = ordered.map((entry) => emptyJpMap.get(entry.tp.id) ?? (entry.tp.jp_allocation || 2));
 
   // 4. Petakan ke Bulan & Minggu Efektif
   const slotRemaining = slots.map((s) => s.capacityJp);

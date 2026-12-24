@@ -156,6 +156,10 @@ export function ProtaPromesPage({
     () => yearItems.reduce((s, it) => s + (it.jp_allocation ?? 0), 0),
     [yearItems]
   );
+  const semesterTotalJp = useMemo(
+    () => items.reduce((s, it) => s + (it.jp_allocation ?? 0), 0),
+    [items]
+  );
 
   useEffect(() => {
     void loadData();
@@ -328,31 +332,67 @@ export function ProtaPromesPage({
         </select>
       </div>
 
-      {tab === "prota" && activeItems.length > 0 && (
-        <div className="rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1]/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="text-slate-800">
-            <strong>Prota 1 Tahun ({activeYear?.year_label || "-"})</strong> — menggabungkan{" "}
-            {yearSemesters.length >= 2
-              ? "Semester 1 (Ganjil) & Semester 2 (Genap)"
-              : `Semester ${yearSemesters[0] ?? semester}`}
-            . Total terencana:{" "}
-            <strong className="font-mono text-[#0F766E]">{yearTotalJp} JP</strong> vs target resmi{" "}
-            <strong className="font-mono">{recommendedJp.jpPerYear} JP</strong> (
-            {recommendedJp.jpPerWeek} JP/mgg × {recommendedJp.effectiveWeeksPerYear} mgg).
+      {tab === "promes" && items.length > 0 && (() => {
+        const diff = semesterTotalJp - recommendedJp.jpPerSemester;
+        const badgeCls =
+          diff === 0
+            ? "bg-emerald-100 text-emerald-800"
+            : diff < 0
+            ? "bg-amber-100 text-amber-900"
+            : "bg-rose-100 text-rose-800";
+        const badgeText =
+          diff === 0
+            ? "Sesuai Target"
+            : diff < 0
+            ? `Kurang ${Math.abs(diff)} JP`
+            : `Lebih ${diff} JP`;
+        return (
+          <div className="rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1]/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="text-slate-800">
+              <strong>Promes Semester {semester}</strong> — Total terencana:{" "}
+              <strong className="font-mono text-[#0F766E]">{semesterTotalJp} JP</strong> vs target resmi{" "}
+              <strong className="font-mono">{recommendedJp.jpPerSemester} JP</strong> (
+              {recommendedJp.jpPerWeek} JP/mgg × {recommendedJp.effectiveWeeksPerSemester} mgg).
+            </div>
+            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}`}>
+              {badgeText}
+            </span>
           </div>
-          <span
-            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-              yearTotalJp >= recommendedJp.jpPerYear
-                ? "bg-emerald-100 text-emerald-800"
-                : "bg-amber-100 text-amber-900"
-            }`}
-          >
-            {yearTotalJp >= recommendedJp.jpPerYear
-              ? "Target Tahunan Tercukupi"
-              : `Kurang ${recommendedJp.jpPerYear - yearTotalJp} JP`}
-          </span>
-        </div>
-      )}
+        );
+      })()}
+
+      {tab === "prota" && activeItems.length > 0 && (() => {
+        const diff = yearTotalJp - recommendedJp.jpPerYear;
+        const badgeCls =
+          diff === 0
+            ? "bg-emerald-100 text-emerald-800"
+            : diff < 0
+            ? "bg-amber-100 text-amber-900"
+            : "bg-rose-100 text-rose-800";
+        const badgeText =
+          diff === 0
+            ? "Sesuai Target"
+            : diff < 0
+            ? `Kurang ${Math.abs(diff)} JP`
+            : `Lebih ${diff} JP`;
+        return (
+          <div className="rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1]/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="text-slate-800">
+              <strong>Prota 1 Tahun ({activeYear?.year_label || "-"})</strong> — menggabungkan{" "}
+              {yearSemesters.length >= 2
+                ? "Semester 1 (Ganjil) & Semester 2 (Genap)"
+                : `Semester ${yearSemesters[0] ?? semester}`}
+              . Total terencana:{" "}
+              <strong className="font-mono text-[#0F766E]">{yearTotalJp} JP</strong> vs target resmi{" "}
+              <strong className="font-mono">{recommendedJp.jpPerYear} JP</strong> (
+              {recommendedJp.jpPerWeek} JP/mgg × {recommendedJp.effectiveWeeksPerYear} mgg).
+            </div>
+            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}`}>
+              {badgeText}
+            </span>
+          </div>
+        );
+      })()}
 
       {loading ? (
         <div className="bg-white rounded-lg border border-wan-line p-8 text-center text-xs text-wan-slate">

@@ -140,7 +140,10 @@ export function SchedulePage({
   }, [load]);
 
   const totalJp = useMemo(
-    () => items.reduce((s, x) => s + (x.jp_count || 1), 0),
+    () =>
+      items
+        .filter((x) => (x.slot_kind ?? "PELAJARAN") === "PELAJARAN")
+        .reduce((s, x) => s + (x.jp_count || 1), 0),
     [items]
   );
 

@@ -24,14 +24,18 @@ export function resolveSdGradeNumber(
 ): number | null {
   if (gradeLabel) {
     const trimmed = gradeLabel.trim();
-    const digitMatch = trimmed.match(/\b([1-6])\b/) || trimmed.match(/([1-6])/);
-    if (digitMatch) return Number(digitMatch[1]);
+    const explicitGradeMatch = trimmed.match(/(?:kelas|kls)\.?\s*([1-6])(?:\b|[a-z])/i);
+    if (explicitGradeMatch) return Number(explicitGradeMatch[1]);
     if (/\bVI\b/i.test(trimmed)) return 6;
     if (/\bV\b/i.test(trimmed)) return 5;
     if (/\bIV\b/i.test(trimmed)) return 4;
     if (/\bIII\b/i.test(trimmed)) return 3;
     if (/\bII\b/i.test(trimmed)) return 2;
     if (/\bI\b/i.test(trimmed)) return 1;
+    const digitWordMatch = trimmed.match(/\b([1-6])\b/);
+    if (digitWordMatch) return Number(digitWordMatch[1]);
+    const digitMatch = trimmed.match(/([1-6])/);
+    if (digitMatch) return Number(digitMatch[1]);
   }
   if (gradeLevelId && gradeLevelId >= 1 && gradeLevelId <= 6) {
     return gradeLevelId;
@@ -97,13 +101,15 @@ export function getRecommendedWeeklyJp(params: {
     return make(4, "Intrakurikuler Pendidikan Pancasila SD (Kelas I–VI).");
   }
 
-  // 3. Bahasa Indonesia (Kelas I: 6 JP, Kelas II: 7 JP, Kelas III–VI: 6 JP)
+  // 3. Bahasa Indonesia (Permendikdasmen 13/2025: Kelas I: 7 JP/252, Kelas II: 8 JP/288, Kelas III–VI: 6 JP/216 atau 192)
   if (code === "BIND" || code === "BIN" || dapodik === "300110000" || name.includes("bahasa indonesia")) {
-    const jp = grade === 2 ? 7 : 6;
+    const jp = grade === 1 ? 7 : grade === 2 ? 8 : 6;
     const note =
-      grade === 2
-        ? "Intrakurikuler Bahasa Indonesia Kelas II SD (7 JP/minggu)."
-        : "Intrakurikuler Bahasa Indonesia SD (6 JP/minggu untuk Kelas I dan III–VI).";
+      grade === 1
+        ? "Intrakurikuler Bahasa Indonesia Kelas I SD (7 JP/minggu, Permendikdasmen 13/2025)."
+        : grade === 2
+        ? "Intrakurikuler Bahasa Indonesia Kelas II SD (8 JP/minggu, Permendikdasmen 13/2025)."
+        : "Intrakurikuler Bahasa Indonesia SD (6 JP/minggu untuk Kelas III–VI).";
     return make(jp, note);
   }
 
@@ -134,7 +140,7 @@ export function getRecommendedWeeklyJp(params: {
 
   // 7. Seni dan Budaya (Seni Musik, Rupa, Tari, Teater: 3 JP/minggu Kelas 1–6)
   if (
-    ["SBD", "SBDP", "SRU", "SMU", "STA", "STE"].includes(code) ||
+    ["SBD", "SBDP", "SB", "SENI", "SRU", "SMU", "STA", "STE"].includes(code) ||
     name.includes("seni")
   ) {
     return make(3, "Intrakurikuler Seni dan Budaya SD (Musik/Rupa/Teater/Tari, Kelas I–VI).");
@@ -152,7 +158,12 @@ export function getRecommendedWeeklyJp(params: {
     name.includes("kecerdasan artifisial") ||
     name.includes("informatika")
   ) {
-    return make(2, "Mata pelajaran pilihan Koding & KA SD (2 JP/minggu, Permendikdasmen 13/2025).");
+    return make(
+      2,
+      grade != null && grade < 5
+        ? "Catatan: Pilihan Koding & KA dimulai di Kelas V–VI SD (2 JP/minggu, Permendikdasmen 13/2025)."
+        : "Mata pelajaran pilihan Koding & KA SD (2 JP/minggu, Kelas V–VI, Permendikdasmen 13/2025)."
+    );
   }
 
   // 10. Muatan Lokal (paling banyak 2 JP/minggu Kelas 1–6)
@@ -163,7 +174,7 @@ export function getRecommendedWeeklyJp(params: {
     name.includes("bahasa daerah") ||
     name.includes("mulok")
   ) {
-    return make(2, "Muatan Lokal SD (paling banyak 2 JP/minggu sesuai Permendikbudristek 12/2024).");
+    return make(2, "Muatan Lokal SD (paling banyak 2 JP/minggu sesuai Permendikbudristek 12/2024 jo. Permendikdasmen 13/2025).");
   }
 
   return make(

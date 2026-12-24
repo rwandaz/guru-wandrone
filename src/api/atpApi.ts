@@ -149,30 +149,54 @@ export function buildAutoDistributedAtpPlan(params: {
   items: AtpTpItem[];
   semester: number;
   jpPerWeek: number;
+  effectiveWeeks?: number;
 }): AtpUpdateInput[] {
-  const { items, semester, jpPerWeek } = params;
+  const { items, semester, jpPerWeek, effectiveWeeks } = params;
   if (items.length === 0) return [];
-  const safeJpPerWeek = Math.max(1, Math.min(20, Math.round(jpPerWeek || 4)));
+  const safeJpPerWeek = Math.max(1, Math.min(20, Math.round(jpPerWeek || 3)));
+  const maxWeeks = Math.max(1, Math.min(24, Math.round(effectiveWeeks || 18)));
   const months = getSemesterMonthsList(semester).map((m) => m.month);
-  // Asumsi praktis SD: ~18–20 minggu belajar aktif per semester (bulan 1–5 penuh 4 mgg, bulan terakhir 2 mgg sebelum asesmen/rapor)
+
+  // Sebar tepat sesuai minggu efektif resmi (18 mgg Kelas I–V; 16 mgg Kelas VI)
   const slots: { month: number; week: number }[] = [];
+  let added = 0;
   months.forEach((m, idx) => {
-    const weekCount = idx === months.length - 1 ? 2 : 4;
+    const remaining = maxWeeks - added;
+    if (remaining <= 0) return;
+    const monthsLeft = months.length - idx;
+    const weekCount = Math.max(1, Math.min(remaining, Math.round(remaining / monthsLeft)));
     for (let w = 1; w <= weekCount; w += 1) {
       slots.push({ month: m, week: w });
+      added += 1;
     }
   });
 
+  const targetBudgetJp = Math.max(items.length * 2, safeJpPerWeek * maxWeeks);
+  const filledJp = items.reduce(
+    (sum, it) => sum + (it.jp_allocation && it.jp_allocation > 0 ? it.jp_allocation : 0),
+    0
+  );
+  const emptyCount = items.filter((it) => !it.jp_allocation || it.jp_allocation <= 0).length;
+  const remainingBudget = Math.max(emptyCount * 2, targetBudgetJp - filledJp);
+  const baseEmptyJp = emptyCount > 0 ? Math.max(2, Math.floor(remainingBudget / emptyCount)) : 0;
+  let extraEmptyJp = emptyCount > 0 ? remainingBudget - baseEmptyJp * emptyCount : 0;
+
   const updates: AtpUpdateInput[] = [];
-  let cursor = 0;
+  let jpCursor = 0;
 
   items.forEach((item, index) => {
-    const jp =
-      item.jp_allocation && item.jp_allocation > 0
-        ? item.jp_allocation
-        : Math.max(2, Math.min(12, safeJpPerWeek * 2));
-    const slot = slots[Math.min(cursor, slots.length - 1)];
-    const weeksNeeded = Math.max(1, Math.ceil(jp / safeJpPerWeek));
+    let jp: number;
+    if (item.jp_allocation && item.jp_allocation > 0) {
+      jp = item.jp_allocation;
+    } else {
+      jp = baseEmptyJp + (extraEmptyJp > 0 ? 1 : 0);
+      if (extraEmptyJp > 0) extraEmptyJp -= 1;
+    }
+    const slotIdx = Math.min(
+      Math.floor(jpCursor / safeJpPerWeek),
+      Math.max(0, slots.length - 1)
+    );
+    const slot = slots[slotIdx];
     updates.push({
       id: item.id,
       atp_order: index + 1,
@@ -180,7 +204,7 @@ export function buildAutoDistributedAtpPlan(params: {
       planned_month: slot.month,
       planned_week: slot.week,
     });
-    cursor += weeksNeeded;
+    jpCursor += jp;
   });
 
   return updates;

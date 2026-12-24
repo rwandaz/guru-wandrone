@@ -85,7 +85,7 @@ export function AtpAutoGenerateModal({
             <div className="flex items-center gap-1.5 font-bold">
               <Sparkles className="w-4 h-4 text-[#0F766E] shrink-0" />
               <span>
-                Acuan: {recommended.jpPerWeek} JP/minggu × {plan.summary.effectiveWeeks} minggu ={" "}
+                Acuan: {plan.summary.weeklyJp} JP/minggu × {plan.summary.effectiveWeeks} minggu ={" "}
                 {plan.summary.totalJp} JP
               </span>
             </div>
