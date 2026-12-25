@@ -38,12 +38,14 @@ export const DEFAULT_AI_PROMPT_OPTIONS: AiPromptContextOptions = {
   includeDimensions: true,
 };
 
+const SCHEMA_VERSION = "PRD-SD-1.0";
+
 function getPhaseData(pedoman?: PedomanSubjectData | null, phase?: SdPhase): PedomanPhaseData | null {
   if (!pedoman || !phase) return null;
   return pedoman.phases[phase] ?? null;
 }
 
-function buildContextLines(params: BuildAiPromptParams): string[] {
+function buildMetadataTable(params: BuildAiPromptParams): string {
   const {
     school,
     activeYear,
@@ -54,6 +56,7 @@ function buildContextLines(params: BuildAiPromptParams): string[] {
     tpItem,
     pedoman,
     options,
+    style,
   } = params;
 
   const jpRec = getRecommendedWeeklyJp({
@@ -62,54 +65,110 @@ function buildContextLines(params: BuildAiPromptParams): string[] {
     gradeLevelId: activeClass?.grade_level_id,
   });
 
-  const lines: string[] = [
-    `- Jenjang/Kelas: SD ${activeClass?.grade_label || activeClass?.name || "-"} (Fase ${phase})`,
-    `- Mata Pelajaran: ${subjectName}`,
-    `- Semester/TA: Semester ${activeYear?.semester ?? 1} · ${activeYear?.year_label || "-"}`,
+  const rows: [string, string][] = [
+    ["Standar Dokumen", `${SCHEMA_VERSION} (Markdown / PRD Lintas AI)`],
+    ["Satuan Pendidikan", school?.name || "-"],
+    ["Jenjang / Kelas / Fase", `SD · ${activeClass?.grade_label || activeClass?.name || "-"} · Fase ${phase}`],
+    ["Mata Pelajaran", subjectName],
+    ["Semester / Tahun Ajaran", `Semester ${activeYear?.semester ?? 1} · ${activeYear?.year_label || "-"}`],
+    ["Mode Kedalaman", style === "lengkap" ? "Lengkap (Siap Supervisi)" : "Ringkas (Harian)"],
+    ["Regulasi Acuan", pedoman?.regulationLabel || "Kep. Kepala BSKAP No. 046/H/KR/2025"],
   ];
-  if (school?.name) {
-    lines.push(`- Satuan Pendidikan: ${school.name}`);
-  }
+
   if (options.includeJp) {
-    const tpJp = tpItem?.jp_allocation ? `${tpItem.jp_allocation} JP untuk TP ini; ` : "";
-    lines.push(
-      `- Alokasi JP Resmi (${tpJp}acuan wajib ${jpRec.jpPerWeek} JP/minggu × ${jpRec.effectiveWeeksPerSemester} minggu efektif = ${jpRec.jpPerSemester} JP/semester, 1 JP SD = 35 menit). JANGAN mengubah angka JP ini.`
-    );
-  }
-  if (options.includeDimensions) {
-    lines.push(
-      `- Dimensi Profil Lulusan (Kemendikdasmen 2025): ${GRADUATE_PROFILE_DIMENSIONS.join(", ")}.`
-    );
+    const tpJpText = tpItem?.jp_allocation ? `${tpItem.jp_allocation} JP (${tpItem.jp_allocation * 35} menit) · ` : "";
+    rows.push([
+      "Alokasi JP Resmi",
+      `${tpJpText}${jpRec.jpPerWeek} JP/mgg × ${jpRec.effectiveWeeksPerSemester} mgg = ${jpRec.jpPerSemester} JP/smt (Permendikdasmen 13/2025)`,
+    ]);
   }
 
+  return [
+    "| Field | Nilai |",
+    "| :--- | :--- |",
+    ...rows.map(([k, v]) => `| ${k} | ${v} |`),
+  ].join("\n");
+}
+
+function buildOptionalReferenceBlock(params: BuildAiPromptParams): string {
+  const { phase, tpItem, pedoman, options } = params;
   const phaseData = getPhaseData(pedoman, phase);
+  const parts: string[] = [];
+
+  if (options.includeDimensions) {
+    parts.push(`- **8 Dimensi Profil Lulusan:** ${GRADUATE_PROFILE_DIMENSIONS.join(", ")}.`);
+  }
   if (options.includeCp) {
-    const cpText =
-      tpItem?.cp_description?.trim() ||
-      phaseData?.cpElements?.[0]?.text ||
-      "";
+    const cpText = tpItem?.cp_description?.trim() || phaseData?.cpElements?.[0]?.text || "";
     if (cpText) {
-      lines.push(`- Acuan CP Resmi (${pedoman?.regulationLabel || "BSKAP 046/2025"}): ${cpText.slice(0, 700)}`);
+      parts.push(`- **Capaian Pembelajaran (CP):** ${cpText.slice(0, 700)}`);
     }
   }
   if (options.includePedomanMaterials && phaseData) {
     if (phaseData.essentialMaterials.length > 0) {
-      lines.push(
-        `- Materi Esensial Panduan Resmi: ${phaseData.essentialMaterials.slice(0, 8).join("; ")}.`
+      parts.push(
+        `- **Materi Esensial Panduan Resmi:** ${phaseData.essentialMaterials.slice(0, 8).join("; ")}.`
       );
     }
     if (pedoman?.characteristicSummary) {
-      lines.push(`- Karakteristik Mapel: ${pedoman.characteristicSummary.slice(0, 320)}`);
+      parts.push(`- **Karakteristik Mapel:** ${pedoman.characteristicSummary.slice(0, 320)}`);
     }
   }
+  return parts.length > 0 ? parts.join("\n") : "- (Gunakan acuan standar Kurikulum Nasional SD 2025/2026.)";
+}
 
-  return lines;
+function buildCommonGuardrails(lockJp: boolean): string {
+  return [
+    "## 3. Batasan Wajib (Guardrails)",
+    "- **Konsistensi lintas AI:** Keluarkan **langsung dokumen Markdown sesuai Kontrak Format Output** di Bagian 4 tanpa basa-basi pembuka atau penutup di luar struktur.",
+    "- **Istilah resmi terbaru:** Gunakan istilah **8 Dimensi Profil Lulusan** dan **Kokurikuler** (bukan *P5 / 6 Dimensi Profil Pelajar Pancasila*).",
+    "- **Bahasa:** Bahasa Indonesia formal, jelas, ramah guru & siswa SD.",
+    lockJp
+      ? "- **Kunci JP & Waktu:** **DILARANG** mengubah angka JP, minggu efektif, maupun total menit yang tertulis di Bagian 1."
+      : "- **Kunci Ketepatan:** Setiap butir/kriteria harus spesifik ke materi TP, bukan kalimat umum yang berulang.",
+    "- **Privasi:** **DILARANG** mencantumkan nama lengkap, NISN, atau data pribadi siswa nyata. Gunakan placeholder `[Nama Siswa]` bila diperlukan.",
+    "- **Anti-halusinasi:** Jika ada data yang tidak tersedia di dokumen ini, tulis `[Sesuaikan sekolah]` — jangan mengarang nomor surat, tanggal, atau aturan baru.",
+  ].join("\n");
+}
+
+export function buildAiPromptFileName(params: {
+  kind: AiPromptKind;
+  subjectName: string;
+  phase: SdPhase;
+  tpCode?: string | null;
+}): string {
+  const slug = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 32) || "dokumen";
+  const prefix =
+    params.kind === "modul_ajar"
+      ? "prd-modul-ajar"
+      : params.kind === "kisi_soal"
+      ? "prd-soal-ujian"
+      : "prd-rubrik-kktp";
+  const code = params.tpCode ? `-${slug(params.tpCode)}` : "";
+  return `${prefix}-${slug(params.subjectName)}-fase-${params.phase.toLowerCase()}${code}.md`;
 }
 
 export function buildAiPromptText(params: BuildAiPromptParams): string {
-  const { kind, style, subjectName, activeClass, phase, tpItem, tpItems = [], pgCount = 20, essayCount = 5, examTitle = "Sumatif Akhir Semester (SAS)" } = params;
-  const ctx = buildContextLines(params).join("\n");
+  const {
+    kind,
+    style,
+    subjectName,
+    activeClass,
+    phase,
+    tpItem,
+    tpItems = [],
+    pgCount = 20,
+    essayCount = 5,
+    examTitle = "Sumatif Akhir Semester (SAS)",
+  } = params;
   const isFull = style === "lengkap";
+  const metaTable = buildMetadataTable(params);
+  const refs = buildOptionalReferenceBlock(params);
 
   if (kind === "modul_ajar") {
     const tpCode = tpItem?.tp_code || "TP";
@@ -117,91 +176,207 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
     const scope = tpItem?.material_scope || "-";
     const tax = tpItem?.taxonomy_level || "C2 Memahami";
     const jpCount = tpItem?.jp_allocation || 2;
+    const totalMinutes = jpCount * 35;
     const meetings = Math.max(1, Math.ceil(jpCount / 2));
 
     return [
-      `Bertindaklah sebagai guru SD profesional yang menguasai Kurikulum Nasional terbaru (Permendikbudristek No. 12/2024 jo. Permendikdasmen No. 13/2025) dan pendekatan Pembelajaran Mendalam (Deep Learning: berkesadaran, bermakna, menggembirakan).`,
+      `# PRD: Modul Ajar Pembelajaran Mendalam — ${subjectName} (${tpCode})`,
       "",
-      `Susunlah **Modul Ajar / Perencanaan Pembelajaran Mendalam** untuk:`,
-      ctx,
-      `- Kode & Deskripsi TP: ${tpCode} — ${tpDesc}`,
-      `- Lingkup Materi: ${scope}`,
-      `- Level Kognitif: ${tax}`,
-      `- Rencana Pertemuan: ${meetings} pertemuan (${jpCount} JP × 35 menit)`,
+      "## 1. Peran & Konteks Resmi",
+      "Anda adalah **Guru SD Profesional** yang menguasai Kurikulum Nasional terbaru (Permendikbudristek No. 12/2024 jo. Permendikdasmen No. 13/2025) dan pendekatan **Pembelajaran Mendalam (*Deep Learning*: berkesadaran, bermakna, menggembirakan)**.",
       "",
-      `Gunakan bahasa Indonesia formal yang ramah guru dan siswa SD. Susun dengan bagian berikut:`,
-      `1. **Identifikasi**: Kesiapan murid, karakteristik materi, dimensi profil lulusan terpilih (maks. 3 relevan).`,
-      `2. **Desain Pembelajaran**: Tujuan pembelajaran, praktik pedagogis, kemitraan/lingkungan belajar, pemanfaatan media sederhana yang realistis untuk SD.`,
-      `3. **Pengalaman Belajar** per pertemuan (Pendahuluan, Inti: *Memahami → Mengaplikasi → Merefleksi*, Penutup) lengkap estimasi menit tepat ${jpCount * 35} menit total.`,
-      `4. **Asesmen**: Asesmen awal (diagnostik ringan), asesmen proses (formatif + rubrik singkat 4 tingkat), dan asesmen akhir (sumatif).`,
+      metaTable,
+      "",
+      "### Bahan Resmi Acuan",
+      refs,
+      `- **Kode & Deskripsi TP:** ${tpCode} — ${tpDesc}`,
+      `- **Lingkup Materi:** ${scope}`,
+      `- **Level Kognitif:** ${tax}`,
+      `- **Rencana Pertemuan:** ${meetings} pertemuan (${jpCount} JP × 35 menit = **${totalMinutes} menit total**)`,
+      "",
+      "## 2. Tujuan & Kriteria Keberhasilan",
+      `- Menghasilkan Modul Ajar SD siap pakai di kelas yang langsung selaras dengan ${tpCode}.`,
+      `- Seluruh alokasi waktu pada Langkah Pembelajaran **tepat berjumlah ${totalMinutes} menit**.`,
+      "- Aktivitas belajar memakai alat/media sederhana yang realistis tersedia di SD.",
+      "",
+      buildCommonGuardrails(true),
+      "",
+      "## 4. Kontrak Format Output (WAJIB Persis)",
+      "Gunakan **urutan heading Markdown berikut persis tanpa menambah/mengubah judul**:",
+      "",
+      "```markdown",
+      `# Modul Ajar ${subjectName} — ${tpCode}`,
+      "## A. Identifikasi",
+      "- Kesiapan Murid: ...",
+      "- Karakteristik Materi: ...",
+      "- Dimensi Profil Lulusan (maks. 3): ...",
+      "## B. Desain Pembelajaran",
+      "- Tujuan Pembelajaran: ...",
+      "- Praktik Pedagogis: ...",
+      "- Kemitraan & Lingkungan Belajar: ...",
+      "- Media / Pemanfaatan Digital Sederhana: ...",
+      "## C. Pengalaman Belajar",
+      "*(Ulangi untuk tiap pertemuan; jumlah menit wajib pas)*",
+      "### Pertemuan 1 (... menit)",
+      "| Tahap | Aktivitas Guru & Murid | Prinsip | Durasi |",
+      "| :--- | :--- | :--- | :--- |",
+      "| Pendahuluan | ... | Berkesadaran | ... menit |",
+      "| Inti — Memahami | ... | Bermakna | ... menit |",
+      "| Inti — Mengaplikasi | ... | Menggembirakan | ... menit |",
+      "| Inti — Merefleksi | ... | Berkesadaran | ... menit |",
+      "| Penutup | ... | Bermakna | ... menit |",
+      "## D. Asesmen & Rubrik KKTP",
+      "- Asesmen Awal: ...",
+      "- Asesmen Proses (Formatif): ...",
+      "- Asesmen Akhir (Sumatif): ...",
+      "| Tingkat | Interval | Deskriptor Konkret |",
+      "| :--- | :--- | :--- |",
+      "| Baru Berkembang | 0 – 40% | ... |",
+      "| Layak | 41 – 65% | ... |",
+      "| Cakap | 66 – 85% | ... |",
+      "| Mahir | 86 – 100% | ... |",
       isFull
-        ? `5. **Lampiran Lengkap**: Lembar Kerja Peserta Didik (LKPD) siap cetak, bahan bacaan ringkas siswa, rencana diferensiasi (remedial & pengayaan), serta pertanyaan refleksi guru dan murid.`
-        : `5. **Lampiran Ringkas**: 3–5 soal latihan/LKPD singkat serta 2 pertanyaan refleksi murid.`,
+        ? "## E. Lampiran Lengkap\n### 1. LKPD Siap Cetak\n### 2. Bahan Bacaan Ringkas Siswa\n### 3. Diferensiasi (Remedial & Pengayaan)\n### 4. Pertanyaan Refleksi Guru & Murid"
+        : "## E. Lampiran Ringkas\n### 1. Latihan / LKPD Singkat (3–5 butir)\n### 2. Refleksi Murid (2 pertanyaan)",
+      "```",
       "",
-      `Aturan tambahan: Jangan menyertakan data pribadi siswa. Jangan mengubah alokasi JP yang tertulis di atas.`,
+      "## 5. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
+      `- [ ] Semua heading \`## A.\` sampai \`## E.\` lengkap dan urut persis.`,
+      `- [ ] Total durasi seluruh pertemuan tepat **${totalMinutes} menit**.`,
+      "- [ ] Tidak memakai istilah *P5 / 6 Dimensi* dan tidak ada data pribadi siswa.",
+      "- [ ] Output langsung berupa dokumen Markdown bersih (tanpa pembuka basa-basi).",
     ].join("\n");
   }
 
   if (kind === "kisi_soal") {
     const tpList = tpItems.length > 0 ? tpItems : tpItem ? [tpItem] : [];
     const tpLines = tpList.map(
-      (t, i) => `  ${i + 1}. ${t.tp_code}: ${t.description} (${t.taxonomy_level || "C2 Memahami"})`
+      (t, i) => `| ${i + 1} | ${t.tp_code} | ${t.description} | ${t.taxonomy_level || "C2 Memahami"} |`
     );
 
     return [
-      `Bertindaklah sebagai penulis soal SD profesional sesuai Panduan Pembelajaran dan Asesmen Kemendikdasmen 2025.`,
+      `# PRD: Kisi-Kisi, Naskah Soal & Kunci Jawaban — ${examTitle}`,
       "",
-      `Buatkan **Naskah Soal Lengkap, Kunci Jawaban, dan Pedoman Penskoran** untuk **${examTitle}**:`,
-      ctx,
-      `- Jumlah Soal: **${pgCount} Pilihan Ganda** (opsi A, B, C, D untuk SD) dan **${essayCount} Uraian / Isian**.`,
-      `- Daftar Tujuan Pembelajaran (TP) yang harus terwakili secara proporsional:`,
-      tpLines.length > 0 ? tpLines.join("\n") : `  (Tidak ada daftar TP spesifik; sesuaikan dengan Fase ${phase} ${subjectName})`,
+      "## 1. Peran & Konteks Resmi",
+      "Anda adalah **Penulis Soal SD Profesional** sesuai Panduan Pembelajaran dan Asesmen Kemendikdasmen 2025.",
       "",
-      `Sajikan berurutan:`,
-      `1. **Tabel Kisi-Kisi Singkat** (No Soal | Kode TP | Indikator Soal | Level Kognitif | Bentuk Soal).`,
-      `2. **Naskah Soal** (bahasa sederhana, kontekstual kehidupan sehari-hari siswa ${activeClass?.grade_label || `Fase ${phase}`}, bebas bias & tanpa gambar rumit — beri deskripsi jelas bila perlu ilustrasi).`,
-      `3. **Kunci Jawaban Pilihan Ganda** (nomor 1–${pgCount}).`,
+      metaTable,
+      "",
+      "### Bahan Resmi Acuan",
+      refs,
+      `- **Jenis Asesmen:** ${examTitle}`,
+      `- **Komposisi Soal Wajib:** **${pgCount} Pilihan Ganda** (A–D) dan **${essayCount} Uraian / Isian**`,
+      "",
+      "### Daftar Tujuan Pembelajaran (TP)",
+      tpLines.length > 0
+        ? ["| No | Kode TP | Deskripsi TP | Level |", "| :--- | :--- | :--- | :--- |", ...tpLines].join("\n")
+        : `- (Sesuaikan dengan Fase ${phase} ${subjectName}.)`,
+      "",
+      "## 2. Tujuan & Kriteria Keberhasilan",
+      `- Jumlah soal **tepat ${pgCount} PG + ${essayCount} Uraian**, terbagi proporsional ke seluruh TP.`,
+      `- Bahasa sederhana, kontekstual kehidupan sehari-hari siswa ${activeClass?.grade_label || `Fase ${phase}`}.`,
+      "- Setiap PG memiliki tepat **1 jawaban benar pasti** dan 3 pengecoh logis.",
+      "",
+      buildCommonGuardrails(false),
+      "",
+      "## 4. Kontrak Format Output (WAJIB Persis)",
+      "```markdown",
+      `# Naskah Asesmen ${examTitle} — ${subjectName}`,
+      "## A. Tabel Kisi-Kisi Soal",
+      "| No Soal | Kode TP | Indikator Soal | Level Kognitif | Bentuk |",
+      "| :--- | :--- | :--- | :--- | :--- |",
+      "| 1 | ... | ... | C2 | PG |",
+      "## B. Soal Pilihan Ganda",
+      "1. [Pertanyaan jelas tanpa gambar rumit]",
+      "   - A. ...",
+      "   - B. ...",
+      "   - C. ...",
+      "   - D. ...",
+      "## C. Soal Uraian / Isian",
+      "1. [Pertanyaan uraian]",
+      "## D. Kunci Jawaban Pilihan Ganda",
+      "| No | Kunci |",
+      "| :--- | :--- |",
+      "| 1 | A |",
       isFull
-        ? `4. **Kunci Jawaban & Rubrik Penskoran Uraian** (skor bertahap 0–4 per soal + rumus konversi nilai akhir 0–100 + catatan remedial/pengayaan).`
-        : `4. **Kunci Jawaban Singkat & Skor Maksimal Uraian**.`,
+        ? "## E. Kunci & Rubrik Penskoran Uraian\n| No | Kunci Jawaban | Skor Maks | Kriteria Penskoran (0–4) |\n| :--- | :--- | :--- | :--- |\n| 1 | ... | 4 | ... |\n## F. Rumus Nilai Akhir & Tindak Lanjut\n- Rumus skor 0–100 + ringkasan tindak lanjut (<66 Remedial, 66–85 Tuntas, 86–100 Pengayaan)."
+        : "## E. Kunci Jawaban Singkat Uraian\n| No | Kunci Jawaban | Skor Maks |\n| :--- | :--- | :--- |\n| 1 | ... | 4 |",
+      "```",
       "",
-      `Aturan tambahan: Pastikan setiap soal punya 1 jawaban benar yang pasti, pengecoh logis, dan tidak mengandung nama pribadi siswa nyata.`,
+      "## 5. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
+      `- [ ] Jumlah nomor PG tepat **${pgCount}** dan Uraian tepat **${essayCount}**.`,
+      "- [ ] Setiap nomor di Kisi-Kisi cocok 100% dengan nomor di Naskah Soal dan Kunci Jawaban.",
+      "- [ ] Tidak ada jawaban ganda, tidak ada soal ambigu, tidak ada nama siswa nyata.",
+      "- [ ] Output langsung berupa dokumen Markdown bersih (tanpa pembuka basa-basi).",
     ].join("\n");
   }
 
   // rubrik_kktp
   const tpCode = tpItem?.tp_code || "TP";
   const tpDesc = tpItem?.description || "-";
-  const intervalLines = KKTP_VALUE_INTERVALS.map((iv) => `  - ${iv.level} (${iv.range})`).join("\n");
+  const intervalTable = [
+    "| Tingkat | Interval Nilai | Makna Resmi |",
+    "| :--- | :--- | :--- |",
+    ...KKTP_VALUE_INTERVALS.map((iv) => `| ${iv.level} | ${iv.range} | ${iv.status} |`),
+  ].join("\n");
 
   return [
-    `Bertindaklah sebagai pengembang asesmen SD yang memahami Panduan Pembelajaran dan Asesmen (PPA) Kemendikdasmen 2025.`,
+    `# PRD: Rubrik KKTP 4 Tingkat — ${subjectName} (${tpCode})`,
     "",
-    `Susunlah **Rubrik KKTP 4 Tingkat yang Spesifik dan Mudah Diamati Guru** untuk TP berikut:`,
-    ctx,
-    `- Kode & Deskripsi TP: ${tpCode} — ${tpDesc}`,
-    `- Lingkup Materi: ${tpItem?.material_scope || "-"}`,
-    `- Rentang Nilai Interval KKTP:`,
-    intervalLines,
+    "## 1. Peran & Konteks Resmi",
+    "Anda adalah **Pengembang Asesmen SD** yang menguasai Panduan Pembelajaran dan Asesmen (PPA) Kemendikdasmen 2025.",
     "",
-    `WAJIB kembalikan hasil **tepat dalam 4 baris berlabel berikut** agar mudah saya salin balik ke aplikasi:`,
-    `Baru Berkembang: [1 kalimat konkret tentang tanda awal/perlu bimbingan pada materi ini]`,
-    `Layak: [1 kalimat konkret tentang capaian dasar/cukup pada materi ini]`,
-    `Cakap: [1 kalimat konkret tentang capaian sesuai harapan pada materi ini]`,
-    `Mahir: [1 kalimat konkret tentang capaian sangat baik/mandiri/bernalar tinggi pada materi ini]`,
-    isFull
-      ? `\nSetelah 4 baris tersebut, tambahkan juga: (1) 2 dimensi profil lulusan paling relevan beserta alasannya, dan (2) 1 contoh instrumen ceklis observasi singkat untuk guru.`
-      : "",
+    metaTable,
     "",
-    `Aturan tambahan: Setiap deskriptor harus menyebutkan perilaku/hasil nyata siswa terkait materi TP (bukan kalimat umum seperti "belum paham" atau "sudah sangat paham").`,
-  ]
-    .filter((line) => line !== undefined)
-    .join("\n")
-    .trim();
+    "### Bahan Resmi Acuan",
+    refs,
+    `- **Kode & Deskripsi TP:** ${tpCode} — ${tpDesc}`,
+    `- **Lingkup Materi:** ${tpItem?.material_scope || "-"}`,
+    "",
+    intervalTable,
+    "",
+    "## 2. Tujuan & Kriteria Keberhasilan",
+    "- Setiap tingkat menggambarkan **perilaku/hasil nyata siswa** terkait materi TP (bukan kalimat umum seperti *belum paham* / *sudah sangat paham*).",
+    "- Siap **langsung ditempel balik** ke form edit Rubrik KKTP aplikasi tanpa merapikan manual.",
+    "",
+    buildCommonGuardrails(false),
+    "",
+    "## 4. Kontrak Format Output (WAJIB Persis)",
+    "Kembalikan **tepat 4 baris berlabel berikut** di bagian paling atas (tanpa nomor urut atau bullet):",
+    "",
+    "```markdown",
+    "Baru Berkembang: [1 kalimat konkret indikator awal/perlu bimbingan pada materi ini]",
+    "Layak: [1 kalimat konkret indikator dasar/cukup pada materi ini]",
+    "Cakap: [1 kalimat konkret indikator sesuai harapan pada materi ini]",
+    "Mahir: [1 kalimat konkret indikator sangat baik/mandiri/bernalar tinggi pada materi ini]",
+    "```",
+    ...(isFull
+      ? [
+          "",
+          "Setelah blok 4 baris di atas, tambahkan tepat 2 bagian berikut:",
+          "```markdown",
+          "## Dimensi Profil Lulusan Relevan",
+          "- [Nama Dimensi 1]: [alasan singkat]",
+          "- [Nama Dimensi 2]: [alasan singkat]",
+          "## Ceklis Observasi Guru",
+          "| Indikator Pengamatan | Ya | Belum | Catatan |",
+          "| :--- | :--- | :--- | :--- |",
+          "| ... | ☐ | ☐ | ... |",
+          "```",
+        ]
+      : []),
+    "",
+    "## 5. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
+    "- [ ] Tepat 4 baris `Baru Berkembang:`, `Layak:`, `Cakap:`, `Mahir:` hadir dengan awalan persis.",
+    "- [ ] Setiap baris menyebut objek/materi spesifik dari TP.",
+    "- [ ] Tidak ada nama/NISN siswa dan tidak ada pembuka basa-basi.",
+  ].join("\n");
 }
 
 /**
- * Mengurai 4 baris rubrik hasil tempel balik dari AI (Baru Berkembang / Layak / Cakap / Mahir).
+ * Mengurai 4 tingkat rubrik hasil tempel balik dari AI mana pun.
+ * Mendukung format baris berlabel (`Baru Berkembang: ...`), heading Markdown,
+ * bold (`**Baru Berkembang**: ...`), maupun tabel Markdown (`| Baru Berkembang | 0–40% | ... |`).
  */
 export function parseRubricPasteFromAi(rawText: string): Partial<{
   baruBerkembang: string;
@@ -216,24 +391,52 @@ export function parseRubricPasteFromAi(rawText: string): Partial<{
     mahir: string;
   }> = {};
 
-  for (const line of rawText.split(/\r?\n/)) {
-    const clean = line.replace(/^\*+|\*+$/g, "").replace(/^[-•\d.)\s]+/, "").trim();
-    const mBB = clean.match(/^baru\s+berkembang\s*[:\-]\s*(.+)$/i);
+  for (const rawLine of rawText.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) continue;
+
+    // 1. Format tabel Markdown: | Baru Berkembang | 0 - 40% | Deskripsi |
+    if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+      const cells = trimmed
+        .slice(1, -1)
+        .split("|")
+        .map((c) => c.replace(/\*\*/g, "").trim());
+      if (cells.length >= 2) {
+        const label = cells[0].toLowerCase();
+        const value = (cells.length >= 3 ? cells[2] : cells[1]).trim();
+        if (!value || value === "..." || /^[-:]+$/.test(value)) continue;
+        if (label.includes("baru berkembang")) result.baruBerkembang = value;
+        else if (label === "layak") result.layak = value;
+        else if (label === "cakap") result.cakap = value;
+        else if (label === "mahir") result.mahir = value;
+        continue;
+      }
+    }
+
+    // 2. Format baris berlabel: "Baru Berkembang: ..." / "**Layak**: ..." / "- Cakap: ..."
+    const clean = trimmed
+      .replace(/^#{1,4}\s+/, "")
+      .replace(/^[-•*]\s+/, "")
+      .replace(/^\d+[.)]\s+/, "")
+      .replace(/\*\*/g, "")
+      .trim();
+
+    const mBB = clean.match(/^baru\s+berkembang(?:\s*\([^)]*\))?\s*[:\-–]\s*(.+)$/i);
     if (mBB) {
       result.baruBerkembang = mBB[1].trim();
       continue;
     }
-    const mL = clean.match(/^layak\s*[:\-]\s*(.+)$/i);
+    const mL = clean.match(/^layak(?:\s*\([^)]*\))?\s*[:\-–]\s*(.+)$/i);
     if (mL) {
       result.layak = mL[1].trim();
       continue;
     }
-    const mC = clean.match(/^cakap\s*[:\-]\s*(.+)$/i);
+    const mC = clean.match(/^cakap(?:\s*\([^)]*\))?\s*[:\-–]\s*(.+)$/i);
     if (mC) {
       result.cakap = mC[1].trim();
       continue;
     }
-    const mM = clean.match(/^mahir\s*[:\-]\s*(.+)$/i);
+    const mM = clean.match(/^mahir(?:\s*\([^)]*\))?\s*[:\-–]\s*(.+)$/i);
     if (mM) {
       result.mahir = mM[1].trim();
     }

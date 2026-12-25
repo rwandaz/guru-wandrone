@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, ClipboardPaste, Copy, ExternalLink, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, ClipboardPaste, Copy, Download, ExternalLink, ShieldCheck, Sparkles } from "lucide-react";
 import type { AcademicYear, AtpTpItem, ClassGroup, School, Subject } from "../types";
 import {
+  buildAiPromptFileName,
   buildAiPromptText,
   DEFAULT_AI_PROMPT_OPTIONS,
   type AiPromptContextOptions,
@@ -120,6 +121,24 @@ export function AiPromptModal({
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
+  }
+
+  function handleDownloadMd() {
+    const fileName = buildAiPromptFileName({
+      kind,
+      subjectName,
+      phase,
+      tpCode: tpItem?.tp_code,
+    });
+    const blob = new Blob([displayedPrompt], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   function toggleOpt(key: keyof AiPromptContextOptions) {
@@ -276,6 +295,14 @@ export function AiPromptModal({
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copied ? "Tersalin" : "Salin Prompt"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadMd}
+                className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] font-bold inline-flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Unduh .md</span>
               </button>
               <a
                 href="https://chatgpt.com/"
