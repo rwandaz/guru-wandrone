@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Copy, FileText, Printer, Sparkles } from "lucide-react";
+import { Copy, Download, FileText, Printer, Sparkles } from "lucide-react";
 import type { AcademicYear, AtpTpItem, ClassGroup, School, UserSession } from "../types";
 import { buildTpRubric } from "../utils/atpRubric";
 import { formatDateId } from "../utils/dateFormat";
@@ -111,14 +111,12 @@ export function ModulAjarModal({
     }
   }
 
-  function handleOfficialPrint() {
-    const win = window.open("", "_blank", "width=900,height=700");
-    if (!win) return;
+  function buildDocumentHtml(autoPrint: boolean): string {
     const place = resolveSchoolReportPlace(school, "Tempat");
     const dateLabel = formatDateId(new Date());
     const esc = (s: string) =>
       s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Modul Ajar ${esc(
+    return `<!doctype html><html lang="id" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Modul Ajar ${esc(
       item?.tp_code ?? ""
     )}</title><style>
       @page { size: A4 portrait; margin: 1.5cm; }
@@ -127,7 +125,8 @@ export function ModulAjarModal({
       .kop h1 { margin: 0; font-size: 15px; text-transform: uppercase; }
       .kop p { margin: 2px 0 0; font-size: 10px; color: #334155; }
       pre { white-space: pre-wrap; font-family: Arial, sans-serif; font-size: 11px; margin: 0; }
-      .ttd { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 28px; text-align: center; page-break-inside: avoid; }
+      table.ttd { width: 100%; border: none; border-collapse: collapse; margin-top: 28px; page-break-inside: avoid; }
+      table.ttd td { width: 50%; text-align: center; vertical-align: top; border: none; padding: 4px; font-size: 11px; }
       .space { height: 56px; }
     </style></head><body>
       <div class="kop">
@@ -135,16 +134,39 @@ export function ModulAjarModal({
         <p>${esc([school?.address, school?.city, school?.province].filter(Boolean).join(", "))}</p>
       </div>
       <pre>${esc(draftText)}</pre>
-      <div class="ttd">
-        <div><div>Mengetahui,<br><strong>Kepala Sekolah</strong></div><div class="space"></div><div><strong><u>${esc(
+      <table class="ttd"><tr>
+        <td><div>Mengetahui,<br><strong>Kepala Sekolah</strong></div><div class="space"></div><div><strong><u>${esc(
           school?.principal_name || "........................"
-        )}</u></strong><br>NIP. ${esc(school?.principal_nip || "-")}</div></div>
-        <div><div>${esc(place)}, ${esc(dateLabel)}<br><strong>Guru / Wali Kelas</strong></div><div class="space"></div><div><strong><u>${esc(
+        )}</u></strong><br>NIP. ${esc(school?.principal_nip || "-")}</div></td>
+        <td><div>${esc(place)}, ${esc(dateLabel)}<br><strong>Guru / Wali Kelas</strong></div><div class="space"></div><div><strong><u>${esc(
           activeClass?.homeroom_teacher_name || session?.full_name || "........................"
-        )}</u></strong><br>NIP. ${esc(activeClass?.homeroom_teacher_nip || session?.nip || "-")}</div></div>
-      </div>
-      <script>window.onload = function(){ window.print(); };</script>
-    </body></html>`);
+        )}</u></strong><br>NIP. ${esc(activeClass?.homeroom_teacher_nip || session?.nip || "-")}</div></td>
+      </tr></table>
+      ${autoPrint ? "<script>window.onload = function(){ window.print(); };</script>" : ""}
+    </body></html>`;
+  }
+
+  function handleDownloadWord() {
+    if (!item) return;
+    const blob = new Blob(["\ufeff", buildDocumentHtml(false)], {
+      type: "application/msword;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const safeSub = subjectName.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 24) || "Mapel";
+    const safeTp = item.tp_code.replace(/[^a-zA-Z0-9]+/g, "_") || "TP";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Modul_Ajar_${safeSub}_${safeTp}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function handleOfficialPrint() {
+    const win = window.open("", "_blank", "width=900,height=700");
+    if (!win) return;
+    win.document.write(buildDocumentHtml(true));
     win.document.close();
   }
 
@@ -180,6 +202,14 @@ export function ModulAjarModal({
           >
             <Copy className="w-3.5 h-3.5" />
             <span>{copied ? "Tersalin" : "Salin Teks"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadWord}
+            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center gap-1.5"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Unduh Word</span>
           </button>
           <button
             type="button"

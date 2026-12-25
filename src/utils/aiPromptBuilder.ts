@@ -13,6 +13,35 @@ export interface AiPromptContextOptions {
   includeDimensions: boolean;
 }
 
+export type WordPaperSize = "A4" | "F4";
+export type WordOrientation = "portrait" | "landscape";
+export type WordFontChoice = "Arial 11 pt" | "Times New Roman 12 pt" | "Calibri 11 pt";
+export type WordMarginChoice = "Standar (2 cm)" | "Rapi (2,5 cm)" | "Rapat (1,5 cm)";
+
+export interface AiWordOutputConfig {
+  paperSize: WordPaperSize;
+  orientation: WordOrientation;
+  fontChoice: WordFontChoice;
+  marginChoice: WordMarginChoice;
+  includeKop: boolean;
+  includeSignatures: boolean;
+  includePageNumbers: boolean;
+  includeBorderedTables: boolean;
+  outputFileName: string;
+}
+
+export const DEFAULT_WORD_OUTPUT_CONFIG: AiWordOutputConfig = {
+  paperSize: "A4",
+  orientation: "portrait",
+  fontChoice: "Arial 11 pt",
+  marginChoice: "Standar (2 cm)",
+  includeKop: true,
+  includeSignatures: true,
+  includePageNumbers: true,
+  includeBorderedTables: true,
+  outputFileName: "",
+};
+
 export interface BuildAiPromptParams {
   kind: AiPromptKind;
   style: AiPromptStyle;
@@ -29,6 +58,29 @@ export interface BuildAiPromptParams {
   examTitle?: string;
   pedoman?: PedomanSubjectData | null;
   options: AiPromptContextOptions;
+  wordOutput?: Partial<AiWordOutputConfig>;
+}
+
+export function buildWordOutputFileName(params: {
+  kind: AiPromptKind;
+  subjectName: string;
+  phase: SdPhase;
+  tpCode?: string | null;
+}): string {
+  const clean = (s: string) =>
+    s
+      .trim()
+      .replace(/[^a-zA-Z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 28) || "Dokumen";
+  const prefix =
+    params.kind === "modul_ajar"
+      ? "Modul_Ajar"
+      : params.kind === "kisi_soal"
+      ? "Soal_dan_Kisi"
+      : "Rubrik_KKTP";
+  const tp = params.tpCode ? `_${clean(params.tpCode)}` : "";
+  return `${prefix}_${clean(params.subjectName)}_Fase_${params.phase}${tp}.docx`;
 }
 
 export const DEFAULT_AI_PROMPT_OPTIONS: AiPromptContextOptions = {
@@ -38,7 +90,7 @@ export const DEFAULT_AI_PROMPT_OPTIONS: AiPromptContextOptions = {
   includeDimensions: true,
 };
 
-const SCHEMA_VERSION = "PRD-SD-1.0";
+const SCHEMA_VERSION = "PRD-SD-1.1";
 
 function getPhaseData(pedoman?: PedomanSubjectData | null, phase?: SdPhase): PedomanPhaseData | null {
   if (!pedoman || !phase) return null;
@@ -117,10 +169,54 @@ function buildOptionalReferenceBlock(params: BuildAiPromptParams): string {
   return parts.length > 0 ? parts.join("\n") : "- (Gunakan acuan standar Kurikulum Nasional SD 2025/2026.)";
 }
 
+function buildWordSpecSection(params: BuildAiPromptParams): string {
+  const wc: AiWordOutputConfig = {
+    ...DEFAULT_WORD_OUTPUT_CONFIG,
+    ...(params.wordOutput ?? {}),
+  };
+  const fileName = (wc.outputFileName || "").trim() || buildWordOutputFileName({
+    kind: params.kind,
+    subjectName: params.subjectName,
+    phase: params.phase,
+    tpCode: params.tpItem?.tp_code,
+  });
+  const paperDesc =
+    wc.paperSize === "F4" ? "F4 / Folio (215 × 330 mm)" : "A4 (210 × 297 mm)";
+  const orientDesc = wc.orientation === "landscape" ? "Lanskap (Landscape)" : "Potret (Portrait)";
+  const principal = params.school?.principal_name || "[Nama Kepala Sekolah]";
+  const principalNip = params.school?.principal_nip || "-";
+  const teacher = params.activeClass?.homeroom_teacher_name || "[Nama Wali Kelas]";
+  const teacherNip = params.activeClass?.homeroom_teacher_nip || "-";
+
+  const elements: string[] = [];
+  if (wc.includeKop) elements.push(`Kop sekolah resmi (${params.school?.name || "[Nama Sekolah]"})`);
+  if (wc.includeBorderedTables) elements.push("Tabel berbingkai rapi dengan header diulang bila pindah halaman");
+  if (wc.includePageNumbers) elements.push("Nomor halaman di footer kanan bawah");
+  if (wc.includeSignatures) {
+    elements.push(`Blok tanda tangan resmi: Kepala Sekolah (${principal}, NIP. ${principalNip}) & Guru/Wali Kelas (${teacher}, NIP. ${teacherNip})`);
+  }
+
+  return [
+    "## 4. Target File Output Microsoft Word (`.docx`)",
+    "**PERINTAH UTAMA:** Jika platform AI ini mendukung pembuatan file (mis. Python / `python-docx` / Code Interpreter / Artifact), **WAJIB langsung hasilkan dan berikan tautan unduh file Microsoft Word (`.docx`)** dengan spesifikasi persis:",
+    "",
+    "| Pengaturan Word | Nilai Wajib |",
+    "| :--- | :--- |",
+    `| Nama File | \`${fileName}\` |`,
+    `| Ukuran Kertas | ${paperDesc} |`,
+    `| Orientasi | ${orientDesc} |`,
+    `| Huruf & Ukuran | ${wc.fontChoice} |`,
+    `| Margin | ${wc.marginChoice} |`,
+    `| Elemen Wajib | ${elements.length > 0 ? elements.join("; ") : "Dokumen bersih tanpa kop/TTD"} |`,
+    "",
+    "**Cadangan Lintas AI:** Jika platform ini **tidak** mendukung pembuatan tautan unduh `.docx`, keluarkan isi dokumen dalam **Markdown bersih berstruktur persis** sesuai Bagian 5 (tanpa basa-basi) agar siap disalin ke Microsoft Word / Google Docs atau diunduh via tombol **`Unduh Word`** di aplikasi.",
+  ].join("\n");
+}
+
 function buildCommonGuardrails(lockJp: boolean): string {
   return [
     "## 3. Batasan Wajib (Guardrails)",
-    "- **Konsistensi lintas AI:** Keluarkan **langsung dokumen Markdown sesuai Kontrak Format Output** di Bagian 4 tanpa basa-basi pembuka atau penutup di luar struktur.",
+    "- **Konsistensi lintas AI:** Ikuti urutan & kontrak format di Bagian 4 dan 5 persis tanpa basa-basi pembuka atau penutup di luar dokumen.",
     "- **Istilah resmi terbaru:** Gunakan istilah **8 Dimensi Profil Lulusan** dan **Kokurikuler** (bukan *P5 / 6 Dimensi Profil Pelajar Pancasila*).",
     "- **Bahasa:** Bahasa Indonesia formal, jelas, ramah guru & siswa SD.",
     lockJp
@@ -201,7 +297,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "",
       buildCommonGuardrails(true),
       "",
-      "## 4. Kontrak Format Output (WAJIB Persis)",
+      buildWordSpecSection(params),
+      "",
+      "## 5. Kontrak Isi & Struktur Dokumen (WAJIB Persis)",
       "Gunakan **urutan heading Markdown berikut persis tanpa menambah/mengubah judul**:",
       "",
       "```markdown",
@@ -240,7 +338,8 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         : "## E. Lampiran Ringkas\n### 1. Latihan / LKPD Singkat (3–5 butir)\n### 2. Refleksi Murid (2 pertanyaan)",
       "```",
       "",
-      "## 5. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
+      "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
+      "- [ ] File `.docx` telah dibuat sesuai kertas, orientasi, font, margin & nama file di Bagian 4 (atau cadangan Markdown bersih).",
       `- [ ] Semua heading \`## A.\` sampai \`## E.\` lengkap dan urut persis.`,
       `- [ ] Total durasi seluruh pertemuan tepat **${totalMinutes} menit**.`,
       "- [ ] Tidak memakai istilah *P5 / 6 Dimensi* dan tidak ada data pribadi siswa.",
@@ -279,7 +378,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "",
       buildCommonGuardrails(false),
       "",
-      "## 4. Kontrak Format Output (WAJIB Persis)",
+      buildWordSpecSection(params),
+      "",
+      "## 5. Kontrak Isi & Struktur Dokumen (WAJIB Persis)",
       "```markdown",
       `# Naskah Asesmen ${examTitle} — ${subjectName}`,
       "## A. Tabel Kisi-Kisi Soal",
@@ -303,7 +404,8 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         : "## E. Kunci Jawaban Singkat Uraian\n| No | Kunci Jawaban | Skor Maks |\n| :--- | :--- | :--- |\n| 1 | ... | 4 |",
       "```",
       "",
-      "## 5. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
+      "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
+      "- [ ] File `.docx` telah dibuat sesuai kertas, orientasi, font, margin & nama file di Bagian 4 (atau cadangan Markdown bersih).",
       `- [ ] Jumlah nomor PG tepat **${pgCount}** dan Uraian tepat **${essayCount}**.`,
       "- [ ] Setiap nomor di Kisi-Kisi cocok 100% dengan nomor di Naskah Soal dan Kunci Jawaban.",
       "- [ ] Tidak ada jawaban ganda, tidak ada soal ambigu, tidak ada nama siswa nyata.",
@@ -366,7 +468,8 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         ]
       : []),
     "",
-    "## 5. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
+    "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
+    "- [ ] File `.docx` telah dibuat sesuai kertas, orientasi, font, margin & nama file di Bagian 4 (atau cadangan Markdown bersih).",
     "- [ ] Tepat 4 baris `Baru Berkembang:`, `Layak:`, `Cakap:`, `Mahir:` hadir dengan awalan persis.",
     "- [ ] Setiap baris menyebut objek/materi spesifik dari TP.",
     "- [ ] Tidak ada nama/NISN siswa dan tidak ada pembuka basa-basi.",

@@ -4,10 +4,17 @@ import type { AcademicYear, AtpTpItem, ClassGroup, School, Subject } from "../ty
 import {
   buildAiPromptFileName,
   buildAiPromptText,
+  buildWordOutputFileName,
   DEFAULT_AI_PROMPT_OPTIONS,
+  DEFAULT_WORD_OUTPUT_CONFIG,
   type AiPromptContextOptions,
   type AiPromptKind,
   type AiPromptStyle,
+  type AiWordOutputConfig,
+  type WordFontChoice,
+  type WordMarginChoice,
+  type WordOrientation,
+  type WordPaperSize,
 } from "../utils/aiPromptBuilder";
 import {
   loadPedomanSubject,
@@ -61,6 +68,7 @@ export function AiPromptModal({
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [style, setStyle] = useState<AiPromptStyle>("lengkap");
   const [options, setOptions] = useState<AiPromptContextOptions>(DEFAULT_AI_PROMPT_OPTIONS);
+  const [wordOutput, setWordOutput] = useState<AiWordOutputConfig>(DEFAULT_WORD_OUTPUT_CONFIG);
   const [pedoman, setPedoman] = useState<PedomanSubjectData | null>(null);
   const [customPrompt, setCustomPrompt] = useState("");
   const [edited, setEdited] = useState(false);
@@ -78,9 +86,19 @@ export function AiPromptModal({
     setEdited(false);
     setCopied(false);
     setPastedText("");
+    setWordOutput({
+      ...DEFAULT_WORD_OUTPUT_CONFIG,
+      orientation: kind === "kisi_soal" ? "landscape" : "portrait",
+      outputFileName: buildWordOutputFileName({
+        kind,
+        subjectName,
+        phase,
+        tpCode: tpItem?.tp_code,
+      }),
+    });
     const code = mapSubjectToPedomanCode(subject ?? { code: "", dapodik_code: null, name: subjectName });
     void loadPedomanSubject(code).then(setPedoman);
-  }, [open, subject, subjectName]);
+  }, [open, kind, phase, tpItem?.tp_code, subject, subjectName]);
 
   const generatedPrompt = useMemo(
     () =>
@@ -100,8 +118,9 @@ export function AiPromptModal({
         examTitle,
         pedoman,
         options,
+        wordOutput,
       }),
-    [kind, style, school, activeYear, activeClass, subject, subjectName, phase, tpItem, tpItems, pgCount, essayCount, examTitle, pedoman, options]
+    [kind, style, school, activeYear, activeClass, subject, subjectName, phase, tpItem, tpItems, pgCount, essayCount, examTitle, pedoman, options, wordOutput]
   );
 
   const displayedPrompt = edited ? customPrompt : generatedPrompt;
@@ -245,6 +264,88 @@ export function AiPromptModal({
                   </label>
                 ))}
               </div>
+            </div>
+
+            <div className="space-y-2 rounded-lg border border-[#2DD4BF]/60 bg-[#CCFBF1]/25 p-3">
+              <div className="font-semibold text-wan-ink">Target File Word (.docx):</div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <select
+                  value={wordOutput.paperSize}
+                  onChange={(e) => {
+                    setEdited(false);
+                    setWordOutput((w) => ({ ...w, paperSize: e.target.value as WordPaperSize }));
+                  }}
+                  className="h-9 rounded-lg border border-wan-line bg-white px-2 text-[11px] font-semibold"
+                >
+                  <option value="A4">Kertas A4</option>
+                  <option value="F4">Kertas F4 (Folio)</option>
+                </select>
+                <select
+                  value={wordOutput.orientation}
+                  onChange={(e) => {
+                    setEdited(false);
+                    setWordOutput((w) => ({ ...w, orientation: e.target.value as WordOrientation }));
+                  }}
+                  className="h-9 rounded-lg border border-wan-line bg-white px-2 text-[11px] font-semibold"
+                >
+                  <option value="portrait">Potret</option>
+                  <option value="landscape">Lanskap</option>
+                </select>
+                <select
+                  value={wordOutput.fontChoice}
+                  onChange={(e) => {
+                    setEdited(false);
+                    setWordOutput((w) => ({ ...w, fontChoice: e.target.value as WordFontChoice }));
+                  }}
+                  className="h-9 rounded-lg border border-wan-line bg-white px-2 text-[11px] font-semibold"
+                >
+                  <option value="Arial 11 pt">Arial 11 pt</option>
+                  <option value="Times New Roman 12 pt">Times 12 pt</option>
+                  <option value="Calibri 11 pt">Calibri 11 pt</option>
+                </select>
+                <select
+                  value={wordOutput.marginChoice}
+                  onChange={(e) => {
+                    setEdited(false);
+                    setWordOutput((w) => ({ ...w, marginChoice: e.target.value as WordMarginChoice }));
+                  }}
+                  className="h-9 rounded-lg border border-wan-line bg-white px-2 text-[11px] font-semibold"
+                >
+                  <option value="Standar (2 cm)">Margin 2 cm</option>
+                  <option value="Rapi (2,5 cm)">Margin 2,5 cm</option>
+                  <option value="Rapat (1,5 cm)">Margin 1,5 cm</option>
+                </select>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px]">
+                {[
+                  { key: "includeKop" as const, label: "Kop Sekolah" },
+                  { key: "includeSignatures" as const, label: "Tanda Tangan NIP" },
+                  { key: "includePageNumbers" as const, label: "Nomor Halaman" },
+                  { key: "includeBorderedTables" as const, label: "Tabel Berbingkai" },
+                ].map((opt) => (
+                  <label key={opt.key} className="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={wordOutput[opt.key]}
+                      onChange={() => {
+                        setEdited(false);
+                        setWordOutput((w) => ({ ...w, [opt.key]: !w[opt.key] }));
+                      }}
+                    />
+                    <span className="text-wan-ink font-medium">{opt.label}</span>
+                  </label>
+                ))}
+              </div>
+              <input
+                type="text"
+                value={wordOutput.outputFileName}
+                onChange={(e) => {
+                  setEdited(false);
+                  setWordOutput((w) => ({ ...w, outputFileName: e.target.value }));
+                }}
+                placeholder="Nama file .docx"
+                className="h-9 w-full rounded-lg border border-wan-line bg-white px-2.5 text-[11px] font-mono text-wan-ink"
+              />
             </div>
 
             <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-900">

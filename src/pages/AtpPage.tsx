@@ -3,7 +3,6 @@ import {
   ArrowDown,
   ArrowUp,
   CalendarRange,
-  CheckCircle2,
   Download,
   Edit3,
   FileSpreadsheet,
@@ -11,10 +10,8 @@ import {
   Printer,
   Sparkles,
   Upload,
-  Wand2,
 } from "lucide-react";
 import {
-  buildAutoDistributedAtpPlan,
   bulkUpdateAtpItems,
   computeProtaPromesSummary,
   formatAtpStatusLabel,
@@ -121,11 +118,9 @@ export function AtpPage({
   const [editKktp, setEditKktp] = useState("");
   const [editStatus, setEditStatus] = useState<AtpStatus>("PLANNED");
 
-  // Auto distribute & Auto generate modal state
-  const [showAutoModal, setShowAutoModal] = useState(false);
+  // Auto generate modal state
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [calendarEvents, setCalendarEvents] = useState<AcademicCalendarEvent[]>([]);
-  const [jpPerWeek, setJpPerWeek] = useState("3");
 
   // Import & PDF Preview state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -147,11 +142,6 @@ export function AtpPage({
       }),
     [selectedSubject, activeClass?.grade_label, activeClass?.grade_level_id]
   );
-
-  // Sinkronkan nilai default JP per minggu sesuai struktur kurikulum Kemendikbud/Kemendikdasmen setiap kali mapel/kelas berubah
-  useEffect(() => {
-    setJpPerWeek(String(recommendedJp.jpPerWeek));
-  }, [recommendedJp.jpPerWeek, selectedSubjectId, activeClass?.id]);
 
   const summary = useMemo(() => computeProtaPromesSummary(items), [items]);
   const readOnly = isLocked || !schemaStatus.ready;
@@ -327,28 +317,6 @@ export function AtpPage({
       setErr(e instanceof Error ? e.message : "Gagal mengubah status TP.");
     } finally {
       setSavingId(null);
-    }
-  }
-
-  async function handleAutoDistribute() {
-    if (readOnly || items.length === 0) return;
-    setBulkBusy(true);
-    setErr(null);
-    try {
-      const plan = buildAutoDistributedAtpPlan({
-        items,
-        semester,
-        jpPerWeek: Number(jpPerWeek) || recommendedJp.jpPerWeek,
-        effectiveWeeks: recommendedJp.effectiveWeeksPerSemester,
-      });
-      await bulkUpdateAtpItems(academicYearId, plan);
-      setShowAutoModal(false);
-      setMsg(`Distribusi otomatis diterapkan pada ${plan.length} TP. Cek hasilnya di Prota & Promes.`);
-      await loadAtp();
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Gagal mendistribusikan JP otomatis.");
-    } finally {
-      setBulkBusy(false);
     }
   }
 
@@ -596,19 +564,7 @@ export function AtpPage({
             className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Generate ATP Otomatis</span>
-          </button>
-          <button
-            type="button"
-            disabled={readOnly || items.length === 0}
-            onClick={() => {
-              setJpPerWeek(String(recommendedJp.jpPerWeek));
-              setShowAutoModal(true);
-            }}
-            className="h-10 sm:h-9 px-3 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
-          >
-            <Wand2 className="w-3.5 h-3.5" />
-            <span>Distribusi JP</span>
+            <span>Susun ATP Otomatis</span>
           </button>
           <button
             type="button"
@@ -1014,75 +970,6 @@ export function AtpPage({
               className="h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold"
             >
               Simpan Perubahan
-            </LoadingButton>
-          </div>
-        </div>
-      </ModalDialog>
-
-      {/* Modal Distribusi JP Otomatis */}
-      <ModalDialog
-        open={showAutoModal}
-        onClose={() => setShowAutoModal(false)}
-        title="Distribusi JP & Jadwal Otomatis"
-      >
-        <div className="space-y-3 text-xs text-wan-slate">
-          <p className="leading-relaxed">
-            Fitur ini mengisi urutan, alokasi JP default (bagi TP yang belum memiliki JP), serta
-            bulan &amp; minggu target secara merata pada Semester {semester}.
-          </p>
-          <div className="rounded-lg border border-[#2DD4BF] bg-[#CCFBF1]/60 px-3 py-2.5 text-[#0A0E16] space-y-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-bold">
-                Rekomendasi Resmi: {recommendedJp.jpPerWeek} JP / minggu
-              </span>
-              <span className="font-mono text-[11px] font-semibold text-[#0F766E]">
-                ≈ {recommendedJp.jpPerSemester} JP/smt · {recommendedJp.jpPerYear} JP/thn
-              </span>
-            </div>
-            <div className="text-[11px] text-[#3A4657] leading-snug">{recommendedJp.note}</div>
-            <div className="text-[10px] text-[#0F766E] font-medium">
-              Acuan: {recommendedJp.regulationLabel}
-            </div>
-          </div>
-          <div>
-            <label className="block font-semibold text-wan-ink mb-1">
-              Jumlah JP per Minggu untuk {selectedSubject?.name ?? "Mapel ini"}:
-            </label>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="number"
-                min={1}
-                max={20}
-                value={jpPerWeek}
-                onChange={(e) => setJpPerWeek(e.target.value)}
-                className="h-9 w-28 rounded-lg border border-wan-line px-2.5 font-mono font-bold text-wan-ink"
-              />
-              {Number(jpPerWeek) !== recommendedJp.jpPerWeek && (
-                <button
-                  type="button"
-                  onClick={() => setJpPerWeek(String(recommendedJp.jpPerWeek))}
-                  className="h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold"
-                >
-                  Pakai Rekomendasi
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="pt-3 border-t border-wan-line flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowAutoModal(false)}
-              className="h-9 px-3.5 rounded-lg border border-wan-line bg-white text-xs font-semibold"
-            >
-              Batal
-            </button>
-            <LoadingButton
-              loading={bulkBusy}
-              onClick={handleAutoDistribute}
-              className="h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Terapkan Distribusi</span>
             </LoadingButton>
           </div>
         </div>
