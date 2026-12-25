@@ -6,6 +6,37 @@ import type { PedomanPhaseData, PedomanSubjectData, SdPhase } from "./pedomanDat
 export type AiPromptKind = "modul_ajar" | "kisi_soal" | "rubrik_kktp";
 export type AiPromptStyle = "ringkas" | "lengkap";
 
+export type ModulLearningModel =
+  | "Discovery Learning (Penemuan)"
+  | "Problem Based Learning (Berbasis Masalah)"
+  | "Project Based Learning (Berbasis Proyek)"
+  | "Pembelajaran Kooperatif (Diskusi Kelompok)"
+  | "Demonstrasi & Praktik Langsung";
+
+export interface AiModulAjarConfig {
+  meetings: number;
+  learningModel: ModulLearningModel;
+  includeLkpd: boolean;
+  includeMaterial: boolean;
+  includeAssessmentRubric: boolean;
+  includeDifferentiation: boolean;
+  includeReflection: boolean;
+  includeGlossary: boolean;
+  classroomContext: string;
+}
+
+export const DEFAULT_MODUL_AJAR_CONFIG: AiModulAjarConfig = {
+  meetings: 0, // 0 = otomatis hitung dari JP
+  learningModel: "Discovery Learning (Penemuan)",
+  includeLkpd: true,
+  includeMaterial: true,
+  includeAssessmentRubric: true,
+  includeDifferentiation: true,
+  includeReflection: true,
+  includeGlossary: false,
+  classroomContext: "",
+};
+
 export interface AiPromptContextOptions {
   includeCp: boolean;
   includeJp: boolean;
@@ -59,6 +90,7 @@ export interface BuildAiPromptParams {
   pedoman?: PedomanSubjectData | null;
   options: AiPromptContextOptions;
   wordOutput?: Partial<AiWordOutputConfig>;
+  modulConfig?: Partial<AiModulAjarConfig>;
 }
 
 export function buildWordOutputFileName(params: {
@@ -273,7 +305,58 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
     const tax = tpItem?.taxonomy_level || "C2 Memahami";
     const jpCount = tpItem?.jp_allocation || 2;
     const totalMinutes = jpCount * 35;
-    const meetings = Math.max(1, Math.ceil(jpCount / 2));
+    const mc: AiModulAjarConfig = {
+      ...DEFAULT_MODUL_AJAR_CONFIG,
+      ...(params.modulConfig ?? {}),
+    };
+    const meetings =
+      mc.meetings && mc.meetings > 0
+        ? mc.meetings
+        : Math.max(1, Math.ceil(jpCount / 2));
+    const minutesPerMeeting = Math.round(totalMinutes / meetings);
+
+    const lampiranItems: string[] = [];
+    if (mc.includeLkpd) {
+      lampiranItems.push("LKPD Siap Cetak (petunjuk jelas, tabel/ruang jawab siswa, dan rubrik penilaian singkat)");
+    }
+    if (mc.includeMaterial) {
+      lampiranItems.push("Bahan Bacaan / Materi Ajar Ringkas beserta contoh konkret sesuai kehidupan SD");
+    }
+    if (mc.includeDifferentiation) {
+      lampiranItems.push("Diferensiasi (strategi pendampingan bagi siswa perlu bimbingan & pengayaan bagi siswa mahir)");
+    }
+    if (mc.includeReflection) {
+      lampiranItems.push("Pertanyaan Refleksi Guru & Refleksi Murid");
+    }
+    if (mc.includeGlossary) {
+      lampiranItems.push("Glosarium Istilah Penting & Daftar Pustaka Ringkas");
+    }
+    const lampiranBlock =
+      lampiranItems.length > 0
+        ? [
+            isFull ? "## E. Lampiran Lengkap" : "## E. Lampiran Ringkas",
+            ...lampiranItems.map((l, idx) => `### ${idx + 1}. ${l}`),
+          ].join("\n")
+        : "## E. Lampiran Ringkas\n### 1. Catatan Tindak Lanjut Guru";
+
+    const assessmentBlock = mc.includeAssessmentRubric
+      ? [
+          "## D. Asesmen & Rubrik KKTP",
+          "- Asesmen Awal: ...",
+          "- Asesmen Proses (Formatif): ...",
+          "- Asesmen Akhir (Sumatif + Kunci Jawaban Singkat): ...",
+          "| Tingkat | Interval | Deskriptor Konkret |",
+          "| :--- | :--- | :--- |",
+          "| Baru Berkembang | 0 – 40% | ... |",
+          "| Layak | 41 – 65% | ... |",
+          "| Cakap | 66 – 85% | ... |",
+          "| Mahir | 86 – 100% | ... |",
+        ].join("\n")
+      : "## D. Asesmen Pembelajaran\n- Asesmen Awal: ...\n- Asesmen Proses (Formatif): ...\n- Asesmen Akhir (Sumatif): ...";
+
+    const contextLine = mc.classroomContext.trim()
+      ? `- **Konteks & Sarana Kelas:** ${mc.classroomContext.trim()}`
+      : "- **Konteks & Sarana Kelas:** Sesuaikan dengan sarana standar SD (papan tulis, buku paket, alat peraga sederhana).";
 
     return [
       `# PRD: Modul Ajar Pembelajaran Mendalam — ${subjectName} (${tpCode})`,
@@ -288,11 +371,14 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       `- **Kode & Deskripsi TP:** ${tpCode} — ${tpDesc}`,
       `- **Lingkup Materi:** ${scope}`,
       `- **Level Kognitif:** ${tax}`,
-      `- **Rencana Pertemuan:** ${meetings} pertemuan (${jpCount} JP × 35 menit = **${totalMinutes} menit total**)`,
+      `- **Model Pembelajaran:** ${mc.learningModel}`,
+      `- **Rencana Pertemuan:** ${meetings} pertemuan (±${minutesPerMeeting} menit/pertemuan; ${jpCount} JP × 35 menit = **${totalMinutes} menit total**)`,
+      contextLine,
       "",
       "## 2. Tujuan & Kriteria Keberhasilan",
-      `- Menghasilkan Modul Ajar SD siap pakai di kelas yang langsung selaras dengan ${tpCode}.`,
+      `- Menghasilkan Modul Ajar SD utuh, detail, mudah dipahami, dan siap pakai yang selaras dengan ${tpCode}.`,
       `- Seluruh alokasi waktu pada Langkah Pembelajaran **tepat berjumlah ${totalMinutes} menit**.`,
+      `- Langkah kegiatan mengikuti sintaks **${mc.learningModel}** secara nyata (bukan sekadar teori).`,
       "- Aktivitas belajar memakai alat/media sederhana yang realistis tersedia di SD.",
       "",
       buildCommonGuardrails(true),
@@ -310,12 +396,12 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "- Dimensi Profil Lulusan (maks. 3): ...",
       "## B. Desain Pembelajaran",
       "- Tujuan Pembelajaran: ...",
-      "- Praktik Pedagogis: ...",
+      `- Praktik Pedagogis (Model): ${mc.learningModel}`,
       "- Kemitraan & Lingkungan Belajar: ...",
-      "- Media / Pemanfaatan Digital Sederhana: ...",
+      "- Media / Alat Peraga / Pemanfaatan Digital Sederhana: ...",
       "## C. Pengalaman Belajar",
-      "*(Ulangi untuk tiap pertemuan; jumlah menit wajib pas)*",
-      "### Pertemuan 1 (... menit)",
+      `*(Buat lengkap untuk seluruh ${meetings} pertemuan; total menit wajib pas ${totalMinutes} menit)*`,
+      `### Pertemuan 1 (±${minutesPerMeeting} menit)`,
       "| Tahap | Aktivitas Guru & Murid | Prinsip | Durasi |",
       "| :--- | :--- | :--- | :--- |",
       "| Pendahuluan | ... | Berkesadaran | ... menit |",
@@ -323,27 +409,17 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "| Inti — Mengaplikasi | ... | Menggembirakan | ... menit |",
       "| Inti — Merefleksi | ... | Berkesadaran | ... menit |",
       "| Penutup | ... | Bermakna | ... menit |",
-      "## D. Asesmen & Rubrik KKTP",
-      "- Asesmen Awal: ...",
-      "- Asesmen Proses (Formatif): ...",
-      "- Asesmen Akhir (Sumatif): ...",
-      "| Tingkat | Interval | Deskriptor Konkret |",
-      "| :--- | :--- | :--- |",
-      "| Baru Berkembang | 0 – 40% | ... |",
-      "| Layak | 41 – 65% | ... |",
-      "| Cakap | 66 – 85% | ... |",
-      "| Mahir | 86 – 100% | ... |",
-      isFull
-        ? "## E. Lampiran Lengkap\n### 1. LKPD Siap Cetak\n### 2. Bahan Bacaan Ringkas Siswa\n### 3. Diferensiasi (Remedial & Pengayaan)\n### 4. Pertanyaan Refleksi Guru & Murid"
-        : "## E. Lampiran Ringkas\n### 1. Latihan / LKPD Singkat (3–5 butir)\n### 2. Refleksi Murid (2 pertanyaan)",
+      assessmentBlock,
+      lampiranBlock,
       "```",
       "",
       "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
       "- [ ] File `.docx` telah dibuat sesuai kertas, orientasi, font, margin & nama file di Bagian 4 (atau cadangan Markdown bersih).",
       `- [ ] Semua heading \`## A.\` sampai \`## E.\` lengkap dan urut persis.`,
-      `- [ ] Total durasi seluruh pertemuan tepat **${totalMinutes} menit**.`,
+      `- [ ] Seluruh ${meetings} pertemuan ditulis lengkap (tidak disingkat) dan total durasi tepat **${totalMinutes} menit**.`,
+      `- [ ] Aktivitas benar-benar menerapkan sintaks **${mc.learningModel}**.`,
       "- [ ] Tidak memakai istilah *P5 / 6 Dimensi* dan tidak ada data pribadi siswa.",
-      "- [ ] Output langsung berupa dokumen Markdown bersih (tanpa pembuka basa-basi).",
+      "- [ ] Output langsung berupa dokumen lengkap yang siap dipakai guru (tanpa pembuka basa-basi).",
     ].join("\n");
   }
 

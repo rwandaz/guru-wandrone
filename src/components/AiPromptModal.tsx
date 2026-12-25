@@ -6,11 +6,14 @@ import {
   buildAiPromptText,
   buildWordOutputFileName,
   DEFAULT_AI_PROMPT_OPTIONS,
+  DEFAULT_MODUL_AJAR_CONFIG,
   DEFAULT_WORD_OUTPUT_CONFIG,
+  type AiModulAjarConfig,
   type AiPromptContextOptions,
   type AiPromptKind,
   type AiPromptStyle,
   type AiWordOutputConfig,
+  type ModulLearningModel,
   type WordFontChoice,
   type WordMarginChoice,
   type WordOrientation,
@@ -69,6 +72,7 @@ export function AiPromptModal({
   const [style, setStyle] = useState<AiPromptStyle>("lengkap");
   const [options, setOptions] = useState<AiPromptContextOptions>(DEFAULT_AI_PROMPT_OPTIONS);
   const [wordOutput, setWordOutput] = useState<AiWordOutputConfig>(DEFAULT_WORD_OUTPUT_CONFIG);
+  const [modulConfig, setModulConfig] = useState<AiModulAjarConfig>(DEFAULT_MODUL_AJAR_CONFIG);
   const [pedoman, setPedoman] = useState<PedomanSubjectData | null>(null);
   const [customPrompt, setCustomPrompt] = useState("");
   const [edited, setEdited] = useState(false);
@@ -119,8 +123,9 @@ export function AiPromptModal({
         pedoman,
         options,
         wordOutput,
+        modulConfig,
       }),
-    [kind, style, school, activeYear, activeClass, subject, subjectName, phase, tpItem, tpItems, pgCount, essayCount, examTitle, pedoman, options, wordOutput]
+    [kind, style, school, activeYear, activeClass, subject, subjectName, phase, tpItem, tpItems, pgCount, essayCount, examTitle, pedoman, options, wordOutput, modulConfig]
   );
 
   const displayedPrompt = edited ? customPrompt : generatedPrompt;
@@ -265,6 +270,104 @@ export function AiPromptModal({
                 ))}
               </div>
             </div>
+
+            {kind === "modul_ajar" && (
+              <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                <div className="font-semibold text-wan-ink">
+                  Pengaturan Modul Ajar (Agar Hasil Lengkap &amp; Siap Pakai):
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-medium text-slate-600 block">
+                      Jumlah Pertemuan
+                    </span>
+                    <select
+                      value={modulConfig.meetings}
+                      onChange={(e) => {
+                        setEdited(false);
+                        setModulConfig((m) => ({ ...m, meetings: Number(e.target.value) }));
+                      }}
+                      className="w-full h-9 rounded-lg border border-wan-line bg-white px-2.5 text-[11px] font-semibold"
+                    >
+                      <option value={0}>Otomatis dari JP</option>
+                      <option value={1}>1 Pertemuan</option>
+                      <option value={2}>2 Pertemuan</option>
+                      <option value={3}>3 Pertemuan</option>
+                      <option value={4}>4 Pertemuan</option>
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-medium text-slate-600 block">
+                      Model Pembelajaran
+                    </span>
+                    <select
+                      value={modulConfig.learningModel}
+                      onChange={(e) => {
+                        setEdited(false);
+                        setModulConfig((m) => ({
+                          ...m,
+                          learningModel: e.target.value as ModulLearningModel,
+                        }));
+                      }}
+                      className="w-full h-9 rounded-lg border border-wan-line bg-white px-2.5 text-[11px] font-semibold"
+                    >
+                      <option value="Discovery Learning (Penemuan)">Discovery (Penemuan)</option>
+                      <option value="Problem Based Learning (Berbasis Masalah)">Berbasis Masalah (PBL)</option>
+                      <option value="Project Based Learning (Berbasis Proyek)">Berbasis Proyek (PjBL)</option>
+                      <option value="Pembelajaran Kooperatif (Diskusi Kelompok)">Diskusi Kooperatif</option>
+                      <option value="Demonstrasi & Praktik Langsung">Demonstrasi &amp; Praktik</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="text-[11px] font-medium text-slate-600">
+                    Bagian Tambahan yang Diminta:
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                    {[
+                      { key: "includeLkpd" as const, label: "LKPD siap cetak & ruang jawab" },
+                      { key: "includeMaterial" as const, label: "Materi ajar ringkas + contoh SD" },
+                      { key: "includeAssessmentRubric" as const, label: "Asesmen, kunci & rubrik KKTP" },
+                      { key: "includeDifferentiation" as const, label: "Diferensiasi (bimbingan & pengayaan)" },
+                      { key: "includeReflection" as const, label: "Refleksi guru & siswa" },
+                      { key: "includeGlossary" as const, label: "Glosarium & daftar pustaka" },
+                    ].map((it) => (
+                      <label
+                        key={it.key}
+                        className="flex items-center gap-2 rounded-lg border border-wan-line bg-white px-2.5 py-1.5 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={modulConfig[it.key]}
+                          onChange={() => {
+                            setEdited(false);
+                            setModulConfig((m) => ({ ...m, [it.key]: !m[it.key] }));
+                          }}
+                        />
+                        <span className="text-wan-ink font-medium">{it.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-medium text-slate-600 block">
+                    Catatan Sarana / Karakter Kelas (opsional)
+                  </span>
+                  <input
+                    type="text"
+                    value={modulConfig.classroomContext}
+                    onChange={(e) => {
+                      setEdited(false);
+                      setModulConfig((m) => ({ ...m, classroomContext: e.target.value }));
+                    }}
+                    placeholder="Contoh: 28 siswa, tanpa LCD, gunakan alat peraga sederhana"
+                    className="w-full h-9 rounded-lg border border-wan-line bg-white px-2.5 text-[11px] focus:outline-none focus:border-[#0F766E]"
+                  />
+                </label>
+              </div>
+            )}
 
             <div className="space-y-2 rounded-lg border border-[#2DD4BF]/60 bg-[#CCFBF1]/25 p-3">
               <div className="font-semibold text-wan-ink">Target File Word (.docx):</div>

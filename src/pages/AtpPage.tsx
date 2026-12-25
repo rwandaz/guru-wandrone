@@ -31,7 +31,6 @@ import { AtpImportPreviewModal } from "../components/AtpImportPreviewModal";
 import { AtpRubricModal } from "../components/AtpRubricModal";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ExamAdminModal } from "../components/ExamAdminModal";
-import { ModulAjarModal } from "../components/ModulAjarModal";
 import { PedomanPickerModal, type SelectedPedomanTp } from "../components/PedomanPickerModal";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { LoadingButton } from "../components/LoadingButton";
@@ -108,7 +107,6 @@ export function AtpPage({
   // Edit modal state
   const [editing, setEditing] = useState<AtpTpItem | null>(null);
   const [rubricItem, setRubricItem] = useState<AtpTpItem | null>(null);
-  const [modulItem, setModulItem] = useState<AtpTpItem | null>(null);
   const [examOpen, setExamOpen] = useState(false);
   const [pedomanOpen, setPedomanOpen] = useState(false);
   const [confirmDeleteTp, setConfirmDeleteTp] = useState<AtpTpItem | null>(null);
@@ -550,16 +548,9 @@ export function AtpPage({
           <button
             type="button"
             disabled={readOnly || !selectedSubject}
-            onClick={() => setPedomanOpen(true)}
-            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
-          >
-            <ListChecks className="w-3.5 h-3.5" />
-            <span>Tarik Contoh ATP</span>
-          </button>
-          <button
-            type="button"
-            disabled={readOnly || items.length === 0}
-            onClick={() => setShowGenerateModal(true)}
+            onClick={() =>
+              items.length === 0 ? setPedomanOpen(true) : setShowGenerateModal(true)
+            }
             className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -727,13 +718,6 @@ export function AtpPage({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setModulItem(item)}
-                          className="h-8 px-2.5 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1"
-                        >
-                          <span>Modul</span>
-                        </button>
-                        <button
-                          type="button"
                           disabled={readOnly}
                           onClick={() => openEdit(item)}
                           className="h-8 px-2.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
@@ -836,13 +820,6 @@ export function AtpPage({
                     >
                       <ListChecks className="w-3.5 h-3.5 text-[#0F766E]" />
                       <span>Rubrik</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setModulItem(item)}
-                      className="h-10 px-2.5 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1"
-                    >
-                      <span>Modul</span>
                     </button>
                     <button
                       type="button"
@@ -1010,17 +987,6 @@ export function AtpPage({
         activeClass={activeClass}
       />
 
-      <ModulAjarModal
-        open={Boolean(modulItem)}
-        onClose={() => setModulItem(null)}
-        item={modulItem}
-        school={school}
-        activeYear={activeYear}
-        activeClass={activeClass}
-        session={session}
-        subjectName={selectedSubject?.name ?? ""}
-      />
-
       <ExamAdminModal
         open={examOpen}
         onClose={() => setExamOpen(false)}
@@ -1041,6 +1007,10 @@ export function AtpPage({
         activeClass={activeClass}
         calendarEvents={calendarEvents}
         onConfirm={handleConfirmGenerate}
+        onPullFromGuide={() => {
+          setShowGenerateModal(false);
+          setPedomanOpen(true);
+        }}
         onClose={() => setShowGenerateModal(false)}
       />
 

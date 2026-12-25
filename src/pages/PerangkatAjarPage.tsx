@@ -13,7 +13,6 @@ import { AlertBanner } from "../components/AlertBanner";
 import { AtpRubricModal } from "../components/AtpRubricModal";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { LockBanner } from "../components/LockBanner";
-import { ModulAjarModal } from "../components/ModulAjarModal";
 import { PageHeaderCard } from "../components/PageHeaderCard";
 import type {
   AcademicYear,
@@ -52,7 +51,6 @@ interface PerangkatAjarPageProps {
 }
 
 export function PerangkatAjarPage({
-  session,
   school,
   activeYear,
   activeClass,
@@ -168,7 +166,7 @@ export function PerangkatAjarPage({
     <div className="space-y-4 pb-6">
       <PageHeaderCard
         title="Perangkat Ajar"
-        subtitle="Kelola rubrik KKTP 4 tingkat, Modul Ajar siap unduh Word, dan prompt kisi-kisi soal dari daftar TP kelas aktif."
+        subtitle="Kelola rubrik KKTP 4 tingkat serta generator Prompt AI lengkap untuk Modul Ajar dan Kisi-kisi Soal dari daftar TP kelas aktif."
         badges={
           activeClass ? (
             <span className="inline-flex items-center rounded bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
@@ -355,7 +353,7 @@ export function PerangkatAjarPage({
                       }
                       className="w-full h-10 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold transition-colors"
                     >
-                      {tab === "kktp" ? "Lihat Rubrik KKTP" : "Buka Modul Ajar"}
+                      {tab === "kktp" ? "Lihat Rubrik KKTP" : "Buat Prompt Modul"}
                     </button>
                   )}
                 </div>
@@ -419,7 +417,7 @@ export function PerangkatAjarPage({
                             }
                             className="inline-flex items-center justify-center h-9 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white font-semibold whitespace-nowrap transition-colors"
                           >
-                            {tab === "kktp" ? "Lihat Rubrik" : "Buka Modul Ajar"}
+                            {tab === "kktp" ? "Lihat Rubrik" : "Buat Prompt"}
                           </button>
                         </td>
                       )}
@@ -445,15 +443,16 @@ export function PerangkatAjarPage({
         activeClass={activeClass}
       />
 
-      <ModulAjarModal
+      <AiPromptModal
         open={Boolean(modulItem)}
         onClose={() => setModulItem(null)}
-        item={modulItem}
+        kind="modul_ajar"
         school={school}
         activeYear={activeYear}
         activeClass={activeClass}
-        session={session}
+        subject={selectedSubject}
         subjectName={subjectName}
+        tpItem={modulItem}
       />
 
       <AiPromptModal

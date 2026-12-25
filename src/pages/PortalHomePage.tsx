@@ -343,8 +343,8 @@ export function PortalHomePage({
           label: "Modul Ajar / RPP",
           icon: FileText,
           iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          stat: "Unduh Word",
-          note: "Siap pakai & selaras dengan TP serta rubrik KKTP",
+          stat: "Prompt AI Lengkap",
+          note: "Atur pertemuan, model belajar, LKPD & target Word",
           onClick: () => openPerangkatAjar("modul_ajar"),
         },
         {
@@ -510,8 +510,182 @@ export function PortalHomePage({
     },
   ];
 
+  const activeDesktopGroup =
+    groups.find((g) => g.title === openGroup) ?? groups[0];
+
+  const renderGroupContent = (
+    group: (typeof groups)[number],
+    desktopSpacious = false
+  ) => {
+    const featuredTiles = group.items.filter((t) => t.featured);
+    const regularTiles = group.items.filter((t) => !t.featured);
+    const isEvenSix = regularTiles.length === 6 && featuredTiles.length === 0;
+
+    return (
+      <div className="space-y-3">
+        {featuredTiles.map((tile) => {
+          const Icon = tile.icon;
+          return (
+            <button
+              key={tile.key}
+              type="button"
+              onClick={tile.onClick}
+              className="w-full text-left rounded-lg border border-[#0F766E] bg-[#0A0E16] hover:border-[#2DD4BF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 text-white transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+            >
+              <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                <div
+                  className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${tile.iconBg}`}
+                >
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-display font-bold text-base sm:text-lg leading-tight text-white">
+                      {tile.label}
+                    </span>
+                    {tile.badge && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
+                          tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
+                        }`}
+                      >
+                        {tile.badge}
+                      </span>
+                    )}
+                  </div>
+                  {tile.stat && (
+                    <div className="text-xs font-semibold text-[#2DD4BF] tabular-nums">
+                      {tile.stat}
+                    </div>
+                  )}
+                  <div className="text-xs text-[#9FB0C4] leading-snug">{tile.note}</div>
+                </div>
+              </div>
+
+              <div className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold shrink-0 self-start sm:self-center">
+                <span>Masuk</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </button>
+          );
+        })}
+
+        <div
+          className={`grid gap-3 ${
+            isEvenSix ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-3"
+          }`}
+        >
+          {regularTiles.map((tile) => {
+            const Icon = tile.icon;
+            return (
+              <button
+                key={tile.key}
+                type="button"
+                onClick={tile.onClick}
+                className={`group text-left rounded-lg border border-[#D6DCE5] bg-white hover:border-[#0F766E] p-3.5 text-[#0A0E16] transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] flex justify-between ${
+                  isEvenSix
+                    ? desktopSpacious
+                      ? "flex-col min-h-[144px]"
+                      : "flex-col min-h-[126px]"
+                    : desktopSpacious
+                    ? "flex-col items-stretch min-h-[148px]"
+                    : "flex-row items-center gap-3 sm:flex-col sm:items-stretch sm:min-h-[126px]"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2 shrink-0 sm:w-full">
+                  <div
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${tile.iconBg}`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  {tile.badge && (
+                    <span
+                      className={`hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
+                        tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
+                      }`}
+                    >
+                      {tile.badge}
+                    </span>
+                  )}
+                </div>
+
+                <div
+                  className={`space-y-0.5 min-w-0 flex-1 ${
+                    isEvenSix ? "mt-3 w-full" : "sm:mt-3 sm:w-full"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="font-display font-bold text-sm sm:text-[15px] leading-tight truncate text-[#0A0E16]">
+                      {tile.label}
+                    </div>
+                    {tile.badge && !isEvenSix && (
+                      <span
+                        className={`sm:hidden px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
+                          tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
+                        }`}
+                      >
+                        {tile.badge}
+                      </span>
+                    )}
+                  </div>
+                  {tile.stat && (
+                    <div className="text-[11px] font-semibold tabular-nums truncate text-[#0F766E]">
+                      {tile.stat}
+                    </div>
+                  )}
+                  <div className="text-[11px] leading-snug line-clamp-2 text-slate-500">
+                    {tile.note}
+                  </div>
+                </div>
+
+                {desktopSpacious && (
+                  <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-400 group-hover:text-[#0F766E] transition-colors">
+                    <span>Buka menu</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const renderPriorityCard = () => {
+    const PriorityIcon = nextPriority.icon;
+    return (
+      <section className="rounded-xl border border-[#0F766E]/40 bg-[#F0FDFA] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+            <PriorityIcon className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wide text-[#0F766E]">
+              Langkah Berikutnya
+            </div>
+            <div className="font-display font-bold text-sm sm:text-base text-[#0A0E16] leading-tight truncate">
+              {nextPriority.title}
+            </div>
+            <p className="text-xs text-slate-600 leading-snug mt-0.5">
+              {nextPriority.desc}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
+          className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold shrink-0 self-start sm:self-center transition-colors"
+        >
+          <span>Buka Sekarang</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+      </section>
+    );
+  };
+
   return (
-    <div className="w-full space-y-5 pb-6">
+    <div className="w-full space-y-4 pb-6">
       {/* Compact Welcome Strip — no duplicate title, school/class/TA, or KPIs */}
       <section className="rounded-lg bg-[#0A0E16] border border-[#232B38] px-4 py-3 text-white shadow-sm">
         <div className="font-display font-bold text-base sm:text-lg text-white leading-tight truncate">
@@ -521,39 +695,6 @@ export function PortalHomePage({
           Pilih menu sesuai alur kerja kelas — mulai dari perencanaan hingga rapor akhir.
         </p>
       </section>
-
-      {/* Single Contextual Priority Card */}
-      {(() => {
-        const PriorityIcon = nextPriority.icon;
-        return (
-          <section className="rounded-xl border border-[#0F766E]/40 bg-[#F0FDFA] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-[#0F766E] text-white flex items-center justify-center shrink-0">
-                <PriorityIcon className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[11px] font-bold uppercase tracking-wide text-[#0F766E]">
-                  Langkah Berikutnya
-                </div>
-                <div className="font-display font-bold text-sm sm:text-base text-[#0A0E16] leading-tight truncate">
-                  {nextPriority.title}
-                </div>
-                <p className="text-xs text-slate-600 leading-snug mt-0.5">
-                  {nextPriority.desc}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
-              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold shrink-0 self-start sm:self-center transition-colors"
-            >
-              <span>Buka Sekarang</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </section>
-        );
-      })()}
 
       {summary && !summary.schemaStatus.ready && !schemaNoticeDismissed && (
         <AlertBanner
@@ -566,56 +707,213 @@ export function PortalHomePage({
         />
       )}
 
-      {/* 6 Category Accordion Sections — 1 Open at a Time, Balanced 3-Column Grid */}
-      <div className="space-y-3">
-        {groups.map((group) => {
-          const featuredTiles = group.items.filter((t) => t.featured);
-          const regularTiles = group.items.filter((t) => !t.featured);
-          const isEvenSix = regularTiles.length === 6 && featuredTiles.length === 0;
-          const isOpen = openGroup === group.title;
-
-          return (
-            <section
-              key={group.title}
-              className={`rounded-xl border bg-white overflow-hidden transition-colors ${
-                isOpen ? "border-[#0F766E] shadow-sm" : "border-[#D6DCE5] hover:border-[#9FB0C4]"
-              }`}
-            >
+      {/* ==================== DESKTOP: Balanced 2-Column In-Page Hub ==================== */}
+      <div className="hidden lg:grid lg:grid-cols-12 gap-4 items-stretch">
+        {/* Left: Category Selector List */}
+        <aside
+          aria-label="Kategori Menu Portal"
+          className="lg:col-span-4 xl:col-span-3 rounded-xl border border-[#D6DCE5] bg-white p-2.5 flex flex-col gap-1.5"
+        >
+          {groups.map((group) => {
+            const isSelected = activeDesktopGroup.title === group.title;
+            return (
               <button
+                key={group.title}
                 type="button"
-                aria-expanded={isOpen}
-                onClick={() => handleToggleGroup(group.title)}
-                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2DD4BF]"
+                onClick={() => {
+                  setOpenGroup(group.title);
+                  try {
+                    window.localStorage.setItem(PORTAL_OPEN_GROUP_KEY, group.title);
+                  } catch {
+                    // ignore storage errors
+                  }
+                }}
+                className={`w-full rounded-lg px-3 py-2.5 text-left transition-colors flex items-center justify-between gap-2 ${
+                  isSelected
+                    ? "bg-[#0A0E16] text-white shadow-sm"
+                    : "hover:bg-slate-50 text-[#0A0E16]"
+                }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`w-1.5 h-7 rounded-full shrink-0 transition-opacity ${group.accentClass} ${
-                      isOpen ? "opacity-100" : "opacity-60"
-                    }`}
+                    className={`w-1.5 h-7 rounded-full shrink-0 ${
+                      isSelected ? "bg-[#2DD4BF]" : group.accentClass
+                    } ${isSelected ? "opacity-100" : "opacity-65"}`}
                   />
                   <div className="min-w-0">
-                    <h3 className="font-display font-bold text-base sm:text-lg uppercase tracking-wide text-[#0A0E16] leading-tight truncate">
-                      {group.title}
+                    <div
+                      className={`font-display font-bold text-xs uppercase tracking-wide truncate ${
+                        isSelected ? "text-white" : "text-[#0A0E16]"
+                      }`}
+                    >
+                      {group.title.replace("PRODUK AKHIR · ", "")}
+                    </div>
+                    <div
+                      className={`text-[11px] truncate ${
+                        isSelected ? "text-[#9FB0C4]" : "text-slate-500"
+                      }`}
+                    >
+                      {group.subtitle}
+                    </div>
+                  </div>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums shrink-0 whitespace-nowrap ${
+                    isSelected
+                      ? "bg-[#2DD4BF]/20 text-[#2DD4BF]"
+                      : group.readyInfo && group.readyInfo.done === group.readyInfo.total
+                      ? "bg-[#CCFBF1] text-[#0F766E]"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {group.readyInfo
+                    ? `${group.readyInfo.done}/${group.readyInfo.total}`
+                    : `${group.items.length}`}
+                </span>
+              </button>
+            );
+          })}
+        </aside>
+
+        {/* Right: Priority Card + Active Category Tiles + Quick Flow Strip */}
+        <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-4 min-w-0">
+          {renderPriorityCard()}
+
+          <section className="flex-1 rounded-xl border border-[#D6DCE5] bg-slate-50/70 p-4 flex flex-col justify-between gap-4">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#D6DCE5]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className={`w-1.5 h-6 rounded-full shrink-0 ${activeDesktopGroup.accentClass}`} />
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold text-lg uppercase tracking-wide text-[#0A0E16] leading-tight truncate">
+                      {activeDesktopGroup.title}
                     </h3>
                     <p className="text-xs text-slate-500 font-medium truncate">
-                      {group.subtitle}
+                      {activeDesktopGroup.subtitle}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 shrink-0">
-                  {group.readyInfo ? (
-                    <div className="flex items-center gap-2">
-                      <div className="hidden sm:block w-14 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[#0F766E] transition-all"
-                          style={{
-                            width: `${Math.round(
-                              (group.readyInfo.done / group.readyInfo.total) * 100
-                            )}%`,
-                          }}
-                        />
-                      </div>
+                {activeDesktopGroup.readyInfo ? (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="w-20 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#0F766E] transition-all"
+                        style={{
+                          width: `${Math.round(
+                            (activeDesktopGroup.readyInfo.done /
+                              activeDesktopGroup.readyInfo.total) *
+                              100
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums whitespace-nowrap ${
+                        activeDesktopGroup.readyInfo.done ===
+                        activeDesktopGroup.readyInfo.total
+                          ? "bg-[#CCFBF1] text-[#0F766E]"
+                          : "bg-white border border-[#D6DCE5] text-slate-600"
+                      }`}
+                    >
+                      {activeDesktopGroup.readyInfo.done}/{activeDesktopGroup.readyInfo.total} siap
+                    </span>
+                  </div>
+                ) : (
+                  <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#D6DCE5] text-slate-600 text-[11px] font-semibold tabular-nums whitespace-nowrap">
+                    {activeDesktopGroup.items.length} menu
+                  </span>
+                )}
+              </div>
+
+              {renderGroupContent(activeDesktopGroup, true)}
+            </div>
+
+            {/* Bottom Quick Flow Strip — fills vertical balance naturally */}
+            <div className="pt-3 border-t border-[#D6DCE5] flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500 mr-1">
+                Urutan:
+              </span>
+              {groups.map((g, idx) => {
+                const active = g.title === activeDesktopGroup.title;
+                const shortTitle = g.title
+                  .replace("PRODUK AKHIR · ", "")
+                  .replace("PERENCANAAN KURIKULUM", "Perencanaan")
+                  .replace("PERANGKAT AJAR", "Perangkat Ajar")
+                  .replace("PROSES PEMBELAJARAN", "Pembelajaran")
+                  .replace("ADMINISTRASI KELAS", "Administrasi")
+                  .replace("PENILAIAN", "Penilaian")
+                  .replace("DATA", "Data");
+                return (
+                  <div key={g.title} className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenGroup(g.title);
+                        try {
+                          window.localStorage.setItem(PORTAL_OPEN_GROUP_KEY, g.title);
+                        } catch {
+                          // ignore storage errors
+                        }
+                      }}
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${
+                        active
+                          ? "bg-[#0F766E] text-white"
+                          : "text-slate-600 hover:bg-white hover:text-[#0F766E]"
+                      }`}
+                    >
+                      {idx + 1}. {shortTitle}
+                    </button>
+                    {idx < groups.length - 1 && (
+                      <span className="text-slate-300 text-xs">›</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* ==================== MOBILE / TABLET: Single-Open Accordion ==================== */}
+      <div className="lg:hidden space-y-4">
+        {renderPriorityCard()}
+
+        <div className="space-y-3">
+          {groups.map((group) => {
+            const isOpen = openGroup === group.title;
+
+            return (
+              <section
+                key={group.title}
+                className={`rounded-xl border bg-white overflow-hidden transition-colors ${
+                  isOpen ? "border-[#0F766E] shadow-sm" : "border-[#D6DCE5] hover:border-[#9FB0C4]"
+                }`}
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => handleToggleGroup(group.title)}
+                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2DD4BF]"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-1.5 h-7 rounded-full shrink-0 transition-opacity ${group.accentClass} ${
+                        isOpen ? "opacity-100" : "opacity-60"
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <h3 className="font-display font-bold text-base uppercase tracking-wide text-[#0A0E16] leading-tight truncate">
+                        {group.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 font-medium truncate">
+                        {group.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    {group.readyInfo ? (
                       <span
                         className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums whitespace-nowrap ${
                           group.readyInfo.done === group.readyInfo.total
@@ -625,142 +923,30 @@ export function PortalHomePage({
                       >
                         {group.readyInfo.done}/{group.readyInfo.total} siap
                       </span>
-                    </div>
-                  ) : (
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums whitespace-nowrap">
-                      {group.items.length} menu
-                    </span>
-                  )}
-                  <ChevronDown
-                    className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${
-                      isOpen ? "rotate-180 text-[#0F766E]" : ""
-                    }`}
-                  />
-                </div>
-              </button>
-
-              {isOpen && (
-                <div className="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3 bg-slate-50/50">
-                  {featuredTiles.map((tile) => {
-                    const Icon = tile.icon;
-                    return (
-                      <button
-                        key={tile.key}
-                        type="button"
-                        onClick={tile.onClick}
-                        className="w-full text-left rounded-lg border border-[#0F766E] bg-[#0A0E16] hover:border-[#2DD4BF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 text-white transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                      >
-                        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                          <div
-                            className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${tile.iconBg}`}
-                          >
-                            <Icon className="w-5 h-5" />
-                          </div>
-                          <div className="min-w-0 space-y-0.5">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-display font-bold text-base sm:text-lg leading-tight text-white">
-                                {tile.label}
-                              </span>
-                              {tile.badge && (
-                                <span
-                                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
-                                    tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
-                                  }`}
-                                >
-                                  {tile.badge}
-                                </span>
-                              )}
-                            </div>
-                            {tile.stat && (
-                              <div className="text-xs font-semibold text-[#2DD4BF] tabular-nums">
-                                {tile.stat}
-                              </div>
-                            )}
-                            <div className="text-xs text-[#9FB0C4] leading-snug">{tile.note}</div>
-                          </div>
-                        </div>
-
-                        <div className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold shrink-0 self-start sm:self-center">
-                          <span>Masuk</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </div>
-                      </button>
-                    );
-                  })}
-
-                  <div
-                    className={`grid gap-3 ${
-                      isEvenSix ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-3"
-                    }`}
-                  >
-                    {regularTiles.map((tile) => {
-                      const Icon = tile.icon;
-                      return (
-                        <button
-                          key={tile.key}
-                          type="button"
-                          onClick={tile.onClick}
-                          className={`text-left rounded-lg border border-[#D6DCE5] bg-white hover:border-[#0F766E] p-3.5 text-[#0A0E16] transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] flex justify-between ${
-                            isEvenSix
-                              ? "flex-col min-h-[126px]"
-                              : "flex-row items-center gap-3 sm:flex-col sm:items-stretch sm:min-h-[126px]"
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-2 shrink-0 sm:w-full">
-                            <div
-                              className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${tile.iconBg}`}
-                            >
-                              <Icon className="w-5 h-5" />
-                            </div>
-                            {tile.badge && (
-                              <span
-                                className={`hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
-                                  tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
-                                }`}
-                              >
-                                {tile.badge}
-                              </span>
-                            )}
-                          </div>
-
-                          <div
-                            className={`space-y-0.5 min-w-0 flex-1 ${
-                              isEvenSix ? "mt-3 w-full" : "sm:mt-3 sm:w-full"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2 min-w-0">
-                              <div className="font-display font-bold text-sm sm:text-[15px] leading-tight truncate text-[#0A0E16]">
-                                {tile.label}
-                              </div>
-                              {tile.badge && !isEvenSix && (
-                                <span
-                                  className={`sm:hidden px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
-                                    tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
-                                  }`}
-                                >
-                                  {tile.badge}
-                                </span>
-                              )}
-                            </div>
-                            {tile.stat && (
-                              <div className="text-[11px] font-semibold tabular-nums truncate text-[#0F766E]">
-                                {tile.stat}
-                              </div>
-                            )}
-                            <div className="text-[11px] leading-snug line-clamp-2 text-slate-500">
-                              {tile.note}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums whitespace-nowrap">
+                        {group.items.length} menu
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${
+                        isOpen ? "rotate-180 text-[#0F766E]" : ""
+                      }`}
+                    />
                   </div>
-                </div>
-              )}
-            </section>
-          );
-        })}
+                </button>
+
+                {isOpen && (
+                  <div className="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/50">
+                    {renderGroupContent(group, false)}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
       </div>
+
       <ReportReadinessModal
         open={readinessOpen}
         onClose={() => setReadinessOpen(false)}

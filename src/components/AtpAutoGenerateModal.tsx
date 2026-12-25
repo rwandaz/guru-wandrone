@@ -24,6 +24,7 @@ export function AtpAutoGenerateModal({
   activeClass,
   calendarEvents,
   onConfirm,
+  onPullFromGuide,
   onClose,
 }: {
   open: boolean;
@@ -34,6 +35,7 @@ export function AtpAutoGenerateModal({
   activeClass: ClassGroup | null;
   calendarEvents: AcademicCalendarEvent[];
   onConfirm: (updates: AtpUpdateInput[]) => void;
+  onPullFromGuide?: () => void;
   onClose: () => void;
 }) {
   const recommended = useMemo(
@@ -95,8 +97,19 @@ export function AtpAutoGenerateModal({
                 : "Sumber: Asumsi Standar Kurikulum"}
             </span>
           </div>
-          <div className="text-[11px] text-[#3A4657] leading-snug">
-            {recommended.note} · {plan.summary.regulationLabel}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[11px] text-[#3A4657] leading-snug">
+              {recommended.note} · {plan.summary.regulationLabel}
+            </div>
+            {onPullFromGuide && (
+              <button
+                type="button"
+                onClick={onPullFromGuide}
+                className="h-8 px-2.5 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-[11px] font-bold shrink-0"
+              >
+                Tambah dari Panduan
+              </button>
+            )}
           </div>
         </div>
 
