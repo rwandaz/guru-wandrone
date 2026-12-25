@@ -1,0 +1,383 @@
+import { useEffect, useMemo, useState } from "react";
+import { Check, ClipboardPaste, Copy, ExternalLink, ShieldCheck, Sparkles } from "lucide-react";
+import type { AcademicYear, AtpTpItem, ClassGroup, School, Subject } from "../types";
+import {
+  buildAiPromptText,
+  DEFAULT_AI_PROMPT_OPTIONS,
+  type AiPromptContextOptions,
+  type AiPromptKind,
+  type AiPromptStyle,
+} from "../utils/aiPromptBuilder";
+import {
+  loadPedomanSubject,
+  mapSubjectToPedomanCode,
+  resolveSdPhase,
+  type PedomanSubjectData,
+} from "../utils/pedomanData";
+import { ModalDialog } from "./ModalDialog";
+
+interface AiPromptModalProps {
+  open: boolean;
+  onClose: () => void;
+  kind: AiPromptKind;
+  school?: School | null;
+  activeYear?: AcademicYear | null;
+  activeClass?: ClassGroup | null;
+  subject?: Pick<Subject, "code" | "dapodik_code" | "name"> | null;
+  subjectName: string;
+  tpItem?: AtpTpItem | null;
+  tpItems?: AtpTpItem[];
+  pgCount?: number;
+  essayCount?: number;
+  examTitle?: string;
+  onApplyPaste?: (pastedText: string) => void;
+  applyPasteLabel?: string;
+}
+
+const KIND_TITLES: Record<AiPromptKind, string> = {
+  modul_ajar: "Prompt AI — Modul Ajar",
+  kisi_soal: "Prompt AI — Soal & Kunci Jawaban",
+  rubrik_kktp: "Prompt AI — Rubrik KKTP",
+};
+
+export function AiPromptModal({
+  open,
+  onClose,
+  kind,
+  school,
+  activeYear,
+  activeClass,
+  subject,
+  subjectName,
+  tpItem,
+  tpItems,
+  pgCount,
+  essayCount,
+  examTitle,
+  onApplyPaste,
+  applyPasteLabel = "Terapkan Hasil",
+}: AiPromptModalProps) {
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [style, setStyle] = useState<AiPromptStyle>("lengkap");
+  const [options, setOptions] = useState<AiPromptContextOptions>(DEFAULT_AI_PROMPT_OPTIONS);
+  const [pedoman, setPedoman] = useState<PedomanSubjectData | null>(null);
+  const [customPrompt, setCustomPrompt] = useState("");
+  const [edited, setEdited] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [pastedText, setPastedText] = useState("");
+
+  const phase = useMemo(
+    () => resolveSdPhase(activeClass?.grade_label, activeClass?.grade_level_id),
+    [activeClass?.grade_label, activeClass?.grade_level_id]
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    setStep(1);
+    setEdited(false);
+    setCopied(false);
+    setPastedText("");
+    const code = mapSubjectToPedomanCode(subject ?? { code: "", dapodik_code: null, name: subjectName });
+    void loadPedomanSubject(code).then(setPedoman);
+  }, [open, subject, subjectName]);
+
+  const generatedPrompt = useMemo(
+    () =>
+      buildAiPromptText({
+        kind,
+        style,
+        school,
+        activeYear,
+        activeClass,
+        subject,
+        subjectName,
+        phase,
+        tpItem,
+        tpItems,
+        pgCount,
+        essayCount,
+        examTitle,
+        pedoman,
+        options,
+      }),
+    [kind, style, school, activeYear, activeClass, subject, subjectName, phase, tpItem, tpItems, pgCount, essayCount, examTitle, pedoman, options]
+  );
+
+  const displayedPrompt = edited ? customPrompt : generatedPrompt;
+
+  if (!open) return null;
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(displayedPrompt);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = displayedPrompt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+  }
+
+  function toggleOpt(key: keyof AiPromptContextOptions) {
+    setEdited(false);
+    setOptions((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
+
+  return (
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      maxWidthClass="max-w-3xl"
+      title={KIND_TITLES[kind]}
+      subtitle={`${subjectName} · Fase ${phase} (${activeClass?.grade_label || activeClass?.name || "SD"})`}
+    >
+      <div className="space-y-3.5 text-xs">
+        {/* Indikator 3 langkah */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {[
+            { num: 1 as const, label: "1. Pilih" },
+            { num: 2 as const, label: "2. Cek & Salin" },
+            ...(onApplyPaste ? [{ num: 3 as const, label: "3. Tempel Hasil" }] : []),
+          ].map((s) => (
+            <button
+              key={s.num}
+              type="button"
+              onClick={() => setStep(s.num)}
+              className={`h-8 px-3 rounded-lg border text-[11px] font-bold whitespace-nowrap transition-colors ${
+                step === s.num
+                  ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
+                  : "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Langkah 1: Pilih gaya & bahan resmi */}
+        {step === 1 && (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <div className="font-semibold text-wan-ink">Format Hasil:</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label className="flex items-start gap-2 rounded-lg border border-wan-line bg-white px-3 py-2.5 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="aiPromptStyle"
+                    checked={style === "ringkas"}
+                    onChange={() => {
+                      setEdited(false);
+                      setStyle("ringkas");
+                    }}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    <strong className="block text-wan-ink">Ringkas</strong>
+                    <span className="text-[11px] text-slate-600">Cepat dibaca untuk persiapan harian.</span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-2 rounded-lg border border-wan-line bg-white px-3 py-2.5 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="aiPromptStyle"
+                    checked={style === "lengkap"}
+                    onChange={() => {
+                      setEdited(false);
+                      setStyle("lengkap");
+                    }}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    <strong className="block text-wan-ink">Lengkap</strong>
+                    <span className="text-[11px] text-slate-600">Detail lengkap beserta lampiran &amp; rubrik.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="font-semibold text-wan-ink">Bahan Resmi yang Disertakan:</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {[
+                  { key: "includeCp" as const, label: "Capaian Pembelajaran (CP)" },
+                  { key: "includeJp" as const, label: "Aturan JP Permendikdasmen 13/2025" },
+                  {
+                    key: "includePedomanMaterials" as const,
+                    label: pedoman
+                      ? "Materi Esensial Panduan Resmi"
+                      : "Karakteristik Mapel (bila tersedia)",
+                  },
+                  { key: "includeDimensions" as const, label: "8 Dimensi Profil Lulusan" },
+                ].map((item) => (
+                  <label
+                    key={item.key}
+                    className="flex items-center gap-2 rounded-lg border border-wan-line bg-wan-mist/50 px-3 py-2 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={options[item.key]}
+                      onChange={() => toggleOpt(item.key)}
+                    />
+                    <span className="text-wan-ink font-medium">{item.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-900">
+              <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+              <span>
+                Nama lengkap dan NISN siswa tidak pernah dimasukkan ke dalam prompt ini.
+              </span>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-wan-line">
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-10 sm:h-9 px-3.5 rounded-lg border border-wan-line bg-white font-semibold"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] font-bold inline-flex items-center gap-1.5"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Lanjut</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Langkah 2: Cek, Edit, Salin & Buka AI */}
+        {step === 2 && (
+          <div className="space-y-3">
+            <textarea
+              value={displayedPrompt}
+              onChange={(e) => {
+                setEdited(true);
+                setCustomPrompt(e.target.value);
+              }}
+              rows={12}
+              className="w-full rounded-lg border border-wan-line bg-white p-3 text-[11.5px] font-mono leading-relaxed text-slate-800 focus:outline-none focus:border-[#0F766E]"
+            />
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] font-bold inline-flex items-center gap-1.5"
+              >
+                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                <span>{copied ? "Tersalin" : "Salin Prompt"}</span>
+              </button>
+              <a
+                href="https://chatgpt.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist font-semibold inline-flex items-center gap-1.5 text-wan-ink"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Buka ChatGPT</span>
+              </a>
+              <a
+                href="https://gemini.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist font-semibold inline-flex items-center gap-1.5 text-wan-ink"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Buka Gemini</span>
+              </a>
+              <a
+                href="https://claude.ai/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist font-semibold inline-flex items-center gap-1.5 text-wan-ink"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Buka Claude</span>
+              </a>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-wan-line">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="h-10 sm:h-9 px-3.5 rounded-lg border border-wan-line bg-white font-semibold"
+              >
+                Kembali
+              </button>
+              {onApplyPaste ? (
+                <button
+                  type="button"
+                  onClick={() => setStep(3)}
+                  className="h-10 sm:h-9 px-4 rounded-lg bg-[#0A0E16] text-[#2DD4BF] font-bold inline-flex items-center gap-1.5"
+                >
+                  <ClipboardPaste className="w-3.5 h-3.5" />
+                  <span>Tempel Hasil</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="h-10 sm:h-9 px-4 rounded-lg bg-[#0A0E16] text-white font-bold"
+                >
+                  Selesai
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Langkah 3: Tempel balik hasil dari AI */}
+        {step === 3 && onApplyPaste && (
+          <div className="space-y-3">
+            <p className="text-[11px] text-slate-600 leading-relaxed">
+              {kind === "rubrik_kktp"
+                ? "Tempel 4 baris hasil dari AI (Baru Berkembang, Layak, Cakap, Mahir) di bawah ini agar otomatis masuk ke kotak edit rubrik."
+                : "Tempel hasil lengkap dari AI di bawah ini untuk menggantikan draf pada editor dan langsung siap dicetak dengan kop sekolah."}
+            </p>
+            <textarea
+              value={pastedText}
+              onChange={(e) => setPastedText(e.target.value)}
+              rows={10}
+              placeholder={
+                kind === "rubrik_kktp"
+                  ? "Baru Berkembang: ...\nLayak: ...\nCakap: ...\nMahir: ..."
+                  : "Tempel hasil dari ChatGPT / Gemini / Claude di sini..."
+              }
+              className="w-full rounded-lg border border-wan-line bg-white p-3 text-xs leading-relaxed focus:outline-none focus:border-[#0F766E]"
+            />
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-wan-line">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="h-10 sm:h-9 px-3.5 rounded-lg border border-wan-line bg-white font-semibold"
+              >
+                Kembali
+              </button>
+              <button
+                type="button"
+                disabled={!pastedText.trim()}
+                onClick={() => {
+                  onApplyPaste(pastedText.trim());
+                  onClose();
+                }}
+                className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] font-bold disabled:opacity-40"
+              >
+                {applyPasteLabel}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </ModalDialog>
+  );
+}

@@ -27,6 +27,7 @@ import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { ActionButton } from "../components/LoadingButton";
+import { PedomanPickerModal, type SelectedPedomanTp } from "../components/PedomanPickerModal";
 import { ActionLoadingBar, PageLoadingCard } from "../components/LoadingScreen";
 import { LockBanner } from "../components/LockBanner";
 import { ModalDialog } from "../components/ModalDialog";
@@ -3097,6 +3098,7 @@ export function CpTpPage({
   const [preselectedCpId, setPreselectedCpId] = useState<string | null>(null);
   const [selectedTp, setSelectedTp] = useState<TujuanPembelajaran | null>(null);
   const [showManualForm, setShowManualForm] = useState(false);
+  const [pedomanOpen, setPedomanOpen] = useState(false);
 
   const isLocked = Boolean(activeYear?.is_final_locked);
 
@@ -3661,7 +3663,17 @@ export function CpTpPage({
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                <ActionButton
+                  variant="secondary-white"
+                  size="sm"
+                  disabled={isLocked}
+                  icon={<BookOpenText className="w-3.5 h-3.5 text-[#0F766E]" />}
+                  onClick={() => setPedomanOpen(true)}
+                  className="flex-1 sm:flex-none"
+                >
+                  Tarik Contoh TP
+                </ActionButton>
                 <ActionButton
                   variant="primary"
                   size="sm"
@@ -4402,6 +4414,45 @@ export function CpTpPage({
           if (!tpImportSaving) setTpImportPreview(null);
         }}
         onConfirm={handleConfirmTpImport}
+      />
+
+      <PedomanPickerModal
+        open={pedomanOpen}
+        onClose={() => setPedomanOpen(false)}
+        mode="tp"
+        subject={activeSubject}
+        activeClass={activeClass}
+        activeYear={activeYear}
+        existingDescriptions={currentSubjectTps.map((t) => t.description)}
+        nextActionLabel="Lanjut ke ATP"
+        onNextAction={() => onNavigate("atp")}
+        onSaveSelected={async (picked: SelectedPedomanTp[]) => {
+          if (!activeSubject || !activeGrade) return 0;
+          const existingCodes = new Set(currentSubjectTps.map((t) => t.tp_code.toUpperCase()));
+          let seq = currentSubjectTps.length + 1;
+          let inserted = 0;
+          for (const item of picked) {
+            let code = `TP.${seq}`;
+            while (existingCodes.has(code.toUpperCase())) {
+              seq += 1;
+              code = `TP.${seq}`;
+            }
+            existingCodes.add(code.toUpperCase());
+            seq += 1;
+            await api.upsertTujuanPembelajaran({
+              academic_year_id: academicYearId,
+              subject_id: activeSubject.id,
+              grade_level_id: activeGrade.id,
+              tp_code: code,
+              description: item.description,
+              target_semester: item.targetSemester,
+            });
+            inserted += 1;
+          }
+          await load();
+          onRefresh();
+          return inserted;
+        }}
       />
     </div>
   );

@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Edit3, Info, RotateCcw, Sparkles } from "lucide-react";
 import { saveCustomTpRubric } from "../api/completeAdminApi";
-import type { AtpTpItem } from "../types";
+import type { AcademicYear, AtpTpItem, ClassGroup, School } from "../types";
+import { parseRubricPasteFromAi } from "../utils/aiPromptBuilder";
 import {
   buildTpRubric,
   GRADUATE_PROFILE_DIMENSIONS,
   KKTP_VALUE_INTERVALS,
 } from "../utils/atpRubric";
+import { AiPromptModal } from "./AiPromptModal";
 import { AlertBanner } from "./AlertBanner";
 import { LoadingButton } from "./LoadingButton";
 import { ModalDialog } from "./ModalDialog";
@@ -16,6 +18,9 @@ interface AtpRubricModalProps {
   onClose: () => void;
   item: AtpTpItem | null;
   subjectName?: string;
+  school?: School | null;
+  activeYear?: AcademicYear | null;
+  activeClass?: ClassGroup | null;
 }
 
 export function AtpRubricModal({
@@ -23,8 +28,12 @@ export function AtpRubricModal({
   onClose,
   item,
   subjectName,
+  school,
+  activeYear,
+  activeClass,
 }: AtpRubricModalProps) {
   const [editing, setEditing] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [baruBerkembang, setBaruBerkembang] = useState("");
@@ -204,7 +213,15 @@ export function AtpRubricModal({
             <h4 className="font-display font-bold text-sm text-wan-ink">
               Rubrik Ketercapaian 4 Tingkat
             </h4>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setPromptOpen(true)}
+                className="h-8 px-2.5 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center gap-1"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Prompt AI</span>
+              </button>
               {!editing ? (
                 <button
                   type="button"
@@ -317,6 +334,31 @@ export function AtpRubricModal({
           </button>
         </div>
       </div>
+      <AiPromptModal
+        open={promptOpen}
+        onClose={() => setPromptOpen(false)}
+        kind="rubrik_kktp"
+        school={school}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        subjectName={subjectName || "Mata Pelajaran"}
+        tpItem={item}
+        applyPasteLabel="Isi Rubrik"
+        onApplyPaste={(raw) => {
+          const parsed = parseRubricPasteFromAi(raw);
+          if (parsed.baruBerkembang) setBaruBerkembang(parsed.baruBerkembang);
+          if (parsed.layak) setLayak(parsed.layak);
+          if (parsed.cakap) setCakap(parsed.cakap);
+          if (parsed.mahir) setMahir(parsed.mahir);
+          setEditing(true);
+          const count = [parsed.baruBerkembang, parsed.layak, parsed.cakap, parsed.mahir].filter(Boolean).length;
+          setMsg(
+            count > 0
+              ? `${count} tingkat rubrik diisi dari hasil AI. Periksa lalu klik Simpan.`
+              : "Format baris belum dikenali. Gunakan awalan Baru Berkembang:, Layak:, Cakap:, Mahir:."
+          );
+        }}
+      />
     </ModalDialog>
   );
 }

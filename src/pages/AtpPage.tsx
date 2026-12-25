@@ -33,6 +33,7 @@ import { AtpImportPreviewModal } from "../components/AtpImportPreviewModal";
 import { AtpRubricModal } from "../components/AtpRubricModal";
 import { ExamAdminModal } from "../components/ExamAdminModal";
 import { ModulAjarModal } from "../components/ModulAjarModal";
+import { PedomanPickerModal, type SelectedPedomanTp } from "../components/PedomanPickerModal";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { LoadingButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
@@ -110,6 +111,7 @@ export function AtpPage({
   const [rubricItem, setRubricItem] = useState<AtpTpItem | null>(null);
   const [modulItem, setModulItem] = useState<AtpTpItem | null>(null);
   const [examOpen, setExamOpen] = useState(false);
+  const [pedomanOpen, setPedomanOpen] = useState(false);
   const [classStudents, setClassStudents] = useState<Student[]>([]);
   const [editScope, setEditScope] = useState("");
   const [editTax, setEditTax] = useState("");
@@ -578,6 +580,15 @@ export function AtpPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={readOnly || !selectedSubject}
+            onClick={() => setPedomanOpen(true)}
+            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+          >
+            <ListChecks className="w-3.5 h-3.5" />
+            <span>Tarik Contoh ATP</span>
+          </button>
           <button
             type="button"
             disabled={readOnly || items.length === 0}
@@ -1082,6 +1093,9 @@ export function AtpPage({
         onClose={() => setRubricItem(null)}
         item={rubricItem}
         subjectName={selectedSubject?.name}
+        school={school}
+        activeYear={activeYear}
+        activeClass={activeClass}
       />
 
       <ModulAjarModal
@@ -1130,6 +1144,51 @@ export function AtpPage({
         spec={pdfSpec}
         initialPaperSize="A4"
         onClose={() => setPdfSpec(null)}
+      />
+
+      <PedomanPickerModal
+        open={pedomanOpen}
+        onClose={() => setPedomanOpen(false)}
+        mode="atp"
+        subject={selectedSubject}
+        activeClass={activeClass}
+        activeYear={activeYear}
+        existingDescriptions={items.map((t) => t.description)}
+        nextActionLabel="Buka Prota & Promes"
+        onNextAction={() => onNavigate("prota_promes")}
+        onSaveSelected={async (picked: SelectedPedomanTp[]) => {
+          if (!selectedSubject || !activeClass?.grade_level_id) return 0;
+          const existingCodes = new Set(items.map((t) => t.tp_code.toUpperCase()));
+          let seq = items.length + 1;
+          const updates: { id: string; atp_order: number; jp_allocation: number | null }[] = [];
+          for (const item of picked) {
+            let code = `TP.${seq}`;
+            while (existingCodes.has(code.toUpperCase())) {
+              seq += 1;
+              code = `TP.${seq}`;
+            }
+            existingCodes.add(code.toUpperCase());
+            seq += 1;
+            const created = await webApi.upsertTujuanPembelajaran({
+              academic_year_id: academicYearId,
+              subject_id: selectedSubject.id,
+              grade_level_id: activeClass.grade_level_id,
+              tp_code: code,
+              description: item.description,
+              target_semester: item.targetSemester,
+            });
+            updates.push({
+              id: created.id,
+              atp_order: items.length + updates.length + 1,
+              jp_allocation: item.jpAllocation,
+            });
+          }
+          if (updates.length > 0) {
+            await bulkUpdateAtpItems(academicYearId, updates).catch(() => undefined);
+          }
+          await loadAtp();
+          return updates.length;
+        }}
       />
     </div>
   );

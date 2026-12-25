@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { FileSpreadsheet } from "lucide-react";
+import { FileSpreadsheet, Sparkles } from "lucide-react";
 import ExcelJS from "exceljs";
 import type { AcademicYear, AtpTpItem, ClassGroup, School, Student } from "../types";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
+import { AiPromptModal } from "./AiPromptModal";
 import { ModalDialog } from "./ModalDialog";
 
 const XLSX_MIME =
@@ -33,6 +34,7 @@ export function ExamAdminModal({
   const [pgCount, setPgCount] = useState("20");
   const [essayCount, setEssayCount] = useState("5");
   const [busy, setBusy] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
 
   async function handleDownloadExcel() {
     setBusy(true);
@@ -181,11 +183,19 @@ export function ExamAdminModal({
           </ul>
         </div>
 
-        <div className="pt-2 border-t border-wan-line flex justify-end gap-2">
+        <div className="pt-2 border-t border-wan-line flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setPromptOpen(true)}
+            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1]/60 hover:bg-[#CCFBF1] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 mr-auto"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />
+            <span>Prompt AI</span>
+          </button>
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-3.5 rounded-lg border border-wan-line bg-white text-xs font-semibold"
+            className="h-10 sm:h-9 px-3.5 rounded-lg border border-wan-line bg-white text-xs font-semibold"
           >
             Batal
           </button>
@@ -193,13 +203,27 @@ export function ExamAdminModal({
             type="button"
             disabled={busy || items.length === 0}
             onClick={handleDownloadExcel}
-            className="h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span>{busy ? "Membuat..." : "Unduh Excel"}</span>
           </button>
         </div>
       </div>
+
+      <AiPromptModal
+        open={promptOpen}
+        onClose={() => setPromptOpen(false)}
+        kind="kisi_soal"
+        school={school}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        subjectName={subjectName}
+        tpItems={items}
+        pgCount={Math.max(0, Number(pgCount) || 0)}
+        essayCount={Math.max(0, Number(essayCount) || 0)}
+        examTitle={examTitle}
+      />
     </ModalDialog>
   );
 }

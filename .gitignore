@@ -17,6 +17,9 @@ backup-server/state.json
 .env.*
 !.env.example
 
+# Local reference documents (~196 MB PDFs, never commit)
+/PEDOMAN/
+
 # OS & editor files
 .DS_Store
 Thumbs.db

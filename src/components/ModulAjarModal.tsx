@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
-import { Copy, FileText, Printer } from "lucide-react";
+import { Copy, FileText, Printer, Sparkles } from "lucide-react";
 import type { AcademicYear, AtpTpItem, ClassGroup, School, UserSession } from "../types";
 import { buildTpRubric } from "../utils/atpRubric";
 import { formatDateId } from "../utils/dateFormat";
+import {
+  loadPedomanSubject,
+  mapSubjectToPedomanCode,
+  resolveSdPhase,
+} from "../utils/pedomanData";
 import { resolveSchoolReportPlace } from "../utils/textFormat";
+import { AiPromptModal } from "./AiPromptModal";
 import { ModalDialog } from "./ModalDialog";
 
 interface ModulAjarModalProps {
@@ -29,15 +35,17 @@ export function ModulAjarModal({
 }: ModulAjarModalProps) {
   const [copied, setCopied] = useState(false);
   const [draftText, setDraftText] = useState("");
+  const [promptOpen, setPromptOpen] = useState(false);
 
   useEffect(() => {
     if (!open || !item) return;
+    let active = true;
     const rubric = buildTpRubric(item, subjectName);
     const teacherName = activeClass?.homeroom_teacher_name || session?.full_name || "-";
     const jp = item.jp_allocation || 2;
     const durationMin = jp * 35;
 
-    setDraftText(
+    const compose = (materials: string[]) =>
       [
         `MODUL AJAR / RPP PEMBELAJARAN MENDALAM`,
         `Satuan Pendidikan : ${school?.name || "-"}`,
@@ -50,6 +58,9 @@ export function ModulAjarModal({
         ``,
         `1. TUJUAN PEMBELAJARAN`,
         `${item.description}`,
+        ...(materials.length > 0
+          ? [``, `MATERI ESENSIAL PANDUAN RESMI`, ...materials.slice(0, 5).map((m) => `• ${m}`)]
+          : []),
         ``,
         `2. DIMENSI PROFIL LULUSAN`,
         `${rubric.dimensions.join(", ")}`,
@@ -61,7 +72,7 @@ export function ModulAjarModal({
         ``,
         `4. LANGKAH KEGIATAN PEMBELAJARAN`,
         `A. Pendahuluan (10 menit): Salam, doa, cek kehadiran, apersepsi, penyampaian tujuan.`,
-        `B. Kegiatan Inti (${Math.max(30, durationMin - 25)} menit): Eksplorasi konsep, diskusi kelompok, latihan terbimbing & mandiri, presentasi.`,
+        `B. Kegiatan Inti (${Math.max(30, durationMin - 25)} menit): Memahami konsep, mengaplikasikan melalui diskusi/latihan/praktik, serta merefleksikan hasil belajar.`,
         `C. Penutup (15 menit): Simpulan bersama, refleksi, umpan balik, tindak lanjut & doa.`,
         ``,
         `5. ASESMEN & RUBRIK KKTP`,
@@ -71,9 +82,21 @@ export function ModulAjarModal({
         `• Layak (41–65%)          : ${rubric.levels.layak}`,
         `• Cakap (66–85%)          : ${rubric.levels.cakap}`,
         `• Mahir (86–100%)         : ${rubric.levels.mahir}`,
-      ].join("\n")
-    );
+      ].join("\n");
+
+    setDraftText(compose([]));
     setCopied(false);
+
+    const code = mapSubjectToPedomanCode({ code: "", dapodik_code: null, name: subjectName });
+    const phase = resolveSdPhase(activeClass?.grade_label, activeClass?.grade_level_id);
+    void loadPedomanSubject(code).then((data) => {
+      if (!active || !data) return;
+      const mats = data.phases[phase]?.essentialMaterials ?? [];
+      if (mats.length > 0) setDraftText(compose(mats));
+    });
+    return () => {
+      active = false;
+    };
   }, [open, item?.id, subjectName]);
 
   if (!item) return null;
@@ -144,8 +167,16 @@ export function ModulAjarModal({
         <div className="pt-2 border-t border-wan-line flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
+            onClick={() => setPromptOpen(true)}
+            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1]/60 hover:bg-[#CCFBF1] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 mr-auto"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />
+            <span>Prompt AI</span>
+          </button>
+          <button
+            type="button"
             onClick={handleCopy}
-            className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-xs font-semibold inline-flex items-center gap-1.5"
+            className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Copy className="w-3.5 h-3.5" />
             <span>{copied ? "Tersalin" : "Salin Teks"}</span>
@@ -153,7 +184,7 @@ export function ModulAjarModal({
           <button
             type="button"
             onClick={handleOfficialPrint}
-            className="h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5"
+            className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Cetak Resmi</span>
@@ -161,13 +192,29 @@ export function ModulAjarModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-lg bg-[#0A0E16] text-[#2DD4BF] text-xs font-bold inline-flex items-center gap-1.5"
+            className="h-10 sm:h-9 px-4 rounded-lg bg-[#0A0E16] text-[#2DD4BF] text-xs font-bold inline-flex items-center gap-1.5"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Tutup</span>
           </button>
         </div>
       </div>
+
+      <AiPromptModal
+        open={promptOpen}
+        onClose={() => setPromptOpen(false)}
+        kind="modul_ajar"
+        school={school}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        subjectName={subjectName}
+        tpItem={item}
+        applyPasteLabel="Tempel ke Draf"
+        onApplyPaste={(text) => {
+          setDraftText(text);
+          setCopied(false);
+        }}
+      />
     </ModalDialog>
   );
 }

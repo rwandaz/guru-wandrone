@@ -1,6 +1,7 @@
 import { useEffect, useId } from "react";
-import { HelpCircle, X } from "lucide-react";
+import { ExternalLink, HelpCircle, X } from "lucide-react";
 import type { PageId } from "../types";
+import { FALLBACK_PEDOMAN_REFERENCES } from "../utils/pedomanData";
 
 export const PAGE_HELP_GUIDES: Record<
   PageId,
@@ -358,6 +359,27 @@ export function HelpGuideModal({
               <strong>Catatan:</strong> {guide.tip}
             </div>
           )}
+
+          <div className="pt-2 border-t border-wan-line space-y-2">
+            <div className="font-bold text-wan-ink">Referensi Resmi Kemendikdasmen</div>
+            <div className="space-y-1.5">
+              {FALLBACK_PEDOMAN_REFERENCES.map((ref) => (
+                <a
+                  key={ref.url}
+                  href={ref.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start justify-between gap-2 rounded-lg border border-wan-line bg-wan-mist/50 hover:border-[#0F766E] hover:bg-[#CCFBF1]/30 px-3 py-2 transition-colors"
+                >
+                  <div>
+                    <div className="font-semibold text-wan-ink">{ref.label}</div>
+                    <div className="text-[11px] text-slate-500">{ref.note}</div>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" />
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="px-5 py-3 bg-wan-mist border-t border-wan-line flex justify-end">

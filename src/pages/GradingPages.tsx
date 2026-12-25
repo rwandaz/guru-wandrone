@@ -1,5 +1,5 @@
 import { FormEvent, TextareaHTMLAttributes, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Calculator, ClipboardCheck, Download, FileSpreadsheet, Info, Layers, Loader2, Pencil, Plus, RefreshCw, Save, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, Calculator, ClipboardCheck, Download, FileSpreadsheet, Info, Layers, Loader2, Pencil, Plus, Printer, RefreshCw, Save, Trash2, Upload } from "lucide-react";
 import { listStudentAnecdotes } from "../api/fase3Api";
 import { computeAttendanceSyncDiff } from "../api/learningPortalApi";
 import { api } from "../api/webApi";
@@ -10,6 +10,8 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { GradeGlossaryFooter } from "../components/GradeGlossaryFooter";
 import { GradeImportPreviewModal } from "../components/GradeImportPreviewModal";
+import { openKokurikulerOfficialPrint } from "../components/KokurikulerPrintSheet";
+import { KOKURIKULER_SAMPLE_PROGRAMS } from "../utils/kokurikulerTemplates";
 import {
   AppliedFinalGradePayload,
   GradeProcessingTab,
@@ -1281,6 +1283,7 @@ export function KokurikulerPage({
   academicYearId,
   activeClass,
   activeYear,
+  school,
   onNavigate,
   onRefresh,
   onDirtyChange,
@@ -1288,6 +1291,7 @@ export function KokurikulerPage({
   academicYearId: string;
   activeClass: ClassGroup | null;
   activeYear?: AcademicYear | null;
+  school?: import("../types").School | null;
   onNavigate: (page: PageId) => void;
   onRefresh: () => void;
   onDirtyChange?: (dirty: boolean) => void;
@@ -1854,7 +1858,22 @@ export function KokurikulerPage({
               )}
             </div>
 
-            <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+              <ActionButton
+                variant="secondary-white"
+                icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+                onClick={() =>
+                  openKokurikulerOfficialPrint({
+                    school: school ?? null,
+                    activeYear,
+                    activeClass,
+                    projects,
+                    dimensions: dims,
+                  })
+                }
+              >
+                Cetak
+              </ActionButton>
               <ActionDropdown
                 label="Kegiatan"
                 icon={<Layers className="w-3.5 h-3.5 text-[#0F766E]" />}
@@ -2250,6 +2269,47 @@ export function KokurikulerPage({
               message={createModalErr}
               onClose={() => setCreateModalErr(null)}
             />
+          )}
+
+          {!editingProj && (
+            <div className="rounded-lg border border-[#2DD4BF]/50 bg-[#CCFBF1]/30 p-3 space-y-1.5">
+              <label className="block font-semibold text-wan-ink">
+                Gunakan Contoh Program (Opsional)
+              </label>
+              <select
+                disabled={isLocked || creatingProj}
+                defaultValue=""
+                onChange={(e) => {
+                  const idx = Number(e.target.value);
+                  const tpl = Number.isInteger(idx) ? KOKURIKULER_SAMPLE_PROGRAMS[idx] : undefined;
+                  if (!tpl) return;
+                  setTitle(tpl.title);
+                  if (KOKURIKULER_THEMES.includes(tpl.theme)) {
+                    setTheme(tpl.theme);
+                  } else {
+                    setTheme("__CUSTOM__");
+                    setCustomTheme(tpl.theme);
+                  }
+                  const matchedIds = dims
+                    .filter((d) =>
+                      tpl.dimensions.some((td) =>
+                        d.dimension_name.toLowerCase().includes(td.toLowerCase().split(" ")[0])
+                      )
+                    )
+                    .slice(0, 3)
+                    .map((d) => d.id);
+                  if (matchedIds.length > 0) setTargetDims(matchedIds);
+                }}
+                className="w-full h-9 rounded-lg border border-wan-line px-2.5 bg-white text-xs"
+              >
+                <option value="">-- Pilih Contoh dari Panduan SD --</option>
+                {KOKURIKULER_SAMPLE_PROGRAMS.map((tpl, idx) => (
+                  <option key={`${tpl.theme}-${idx}`} value={idx}>
+                    {tpl.title} ({tpl.theme})
+                  </option>
+                ))}
+              </select>
+            </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
