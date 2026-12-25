@@ -366,13 +366,26 @@ export function ClassAdminPage({
           ] as const).map(([key, label]) => (
             <div key={key}>
               <label className="block font-semibold text-wan-ink mb-1">{label}</label>
-              <input
-                list="class-students-list"
-                value={struktur[key]}
-                onChange={(e) => setStruktur({ ...struktur, [key]: e.target.value })}
-                placeholder={`Pilih atau ketik ${label}`}
-                className="h-9 w-full rounded-lg border border-wan-line px-2.5"
-              />
+              <div className="flex items-center gap-1.5">
+                <input
+                  list="class-students-list"
+                  value={struktur[key]}
+                  onChange={(e) => setStruktur({ ...struktur, [key]: e.target.value })}
+                  placeholder={`Pilih atau ketik ${label}`}
+                  className="h-9 flex-1 rounded-lg border border-wan-line px-2.5"
+                />
+                {struktur[key] && (
+                  <button
+                    type="button"
+                    onClick={() => setStruktur({ ...struktur, [key]: "" })}
+                    className="h-9 w-9 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 inline-flex items-center justify-center shrink-0"
+                    aria-label={`Hapus ${label}`}
+                    title={`Kosongkan ${label}`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
           ))}
           <datalist id="class-students-list">
@@ -398,15 +411,43 @@ export function ClassAdminPage({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {activeDays.map((d) => (
               <div key={d} className="bg-white rounded-lg border border-wan-line p-3 space-y-2">
-                <div className="font-display font-bold text-sm text-[#0F766E] border-b border-slate-100 pb-1">
-                  {DAY_NAMES[d]}
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1">
+                  <div className="font-display font-bold text-sm text-[#0F766E]">
+                    {DAY_NAMES[d]}
+                  </div>
+                  {(piket[d] ?? []).length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setPiket({ ...piket, [d]: [] })}
+                      className="text-[11px] font-semibold text-rose-600 hover:underline"
+                    >
+                      Kosongkan
+                    </button>
+                  )}
                 </div>
                 {(piket[d] ?? []).length === 0 ? (
                   <p className="text-[11px] text-slate-400">Belum ada petugas</p>
                 ) : (
-                  <ul className="space-y-1 text-xs text-slate-800 list-decimal pl-4">
+                  <ul className="space-y-1 text-xs text-slate-800">
                     {(piket[d] ?? []).map((name, i) => (
-                      <li key={`${d}-${i}`}>{name}</li>
+                      <li key={`${d}-${i}`} className="flex items-center justify-between gap-2">
+                        <span className="truncate">
+                          {i + 1}. {name}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPiket({
+                              ...piket,
+                              [d]: (piket[d] ?? []).filter((_, idx) => idx !== i),
+                            })
+                          }
+                          className="p-1 rounded text-rose-600 hover:bg-rose-50 shrink-0"
+                          aria-label={`Hapus ${name}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </li>
                     ))}
                   </ul>
                 )}

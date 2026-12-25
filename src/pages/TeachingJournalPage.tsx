@@ -245,7 +245,7 @@ export function TeachingJournalPage({
   async function handleDelete() {
     if (!confirmDelete || readOnly) return;
     try {
-      await deleteTeachingJournal(academicYearId, confirmDelete.id);
+      await deleteTeachingJournal(academicYearId, confirmDelete.id, classGroupId);
       setConfirmDelete(null);
       setMsg("Entri jurnal berhasil dihapus.");
       await load();

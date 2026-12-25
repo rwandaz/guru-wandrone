@@ -9,6 +9,7 @@ import {
   ListChecks,
   Printer,
   Sparkles,
+  Trash2,
   Upload,
 } from "lucide-react";
 import {
@@ -28,6 +29,7 @@ import { AlertBanner } from "../components/AlertBanner";
 import { AtpAutoGenerateModal } from "../components/AtpAutoGenerateModal";
 import { AtpImportPreviewModal } from "../components/AtpImportPreviewModal";
 import { AtpRubricModal } from "../components/AtpRubricModal";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ExamAdminModal } from "../components/ExamAdminModal";
 import { ModulAjarModal } from "../components/ModulAjarModal";
 import { PedomanPickerModal, type SelectedPedomanTp } from "../components/PedomanPickerModal";
@@ -109,6 +111,8 @@ export function AtpPage({
   const [modulItem, setModulItem] = useState<AtpTpItem | null>(null);
   const [examOpen, setExamOpen] = useState(false);
   const [pedomanOpen, setPedomanOpen] = useState(false);
+  const [confirmDeleteTp, setConfirmDeleteTp] = useState<AtpTpItem | null>(null);
+  const [deletingTp, setDeletingTp] = useState(false);
   const [classStudents, setClassStudents] = useState<Student[]>([]);
   const [editScope, setEditScope] = useState("");
   const [editTax, setEditTax] = useState("");
@@ -737,6 +741,16 @@ export function AtpPage({
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>Atur</span>
                         </button>
+                        <button
+                          type="button"
+                          disabled={readOnly}
+                          onClick={() => setConfirmDeleteTp(item)}
+                          className="h-8 w-8 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 inline-flex items-center justify-center disabled:opacity-40"
+                          aria-label={`Hapus ${item.tp_code}`}
+                          title={`Hapus ${item.tp_code}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -838,6 +852,15 @@ export function AtpPage({
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Atur</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={readOnly}
+                      onClick={() => setConfirmDeleteTp(item)}
+                      className="h-10 w-10 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 inline-flex items-center justify-center disabled:opacity-40"
+                      aria-label={`Hapus ${item.tp_code}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -1026,6 +1049,36 @@ export function AtpPage({
         busy={importing}
         onConfirm={handleConfirmImport}
         onCancel={() => setImportPreview(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteTp)}
+        title={`Hapus ${confirmDeleteTp?.tp_code ?? "TP/ATP"}?`}
+        message={confirmDeleteTp?.description ?? ""}
+        details={[
+          "Item ini akan dihapus dari daftar TP & ATP kelas/tingkat aktif.",
+          "Jika masih terhubung ke nilai asesmen di semester terkunci, sistem akan menolak penghapusan secara aman.",
+        ]}
+        confirmLabel="Hapus"
+        tone="danger"
+        busy={deletingTp}
+        onCancel={() => setConfirmDeleteTp(null)}
+        onConfirm={async () => {
+          if (!confirmDeleteTp) return;
+          setDeletingTp(true);
+          setErr(null);
+          try {
+            await webApi.deleteTujuanPembelajaran(confirmDeleteTp.id);
+            setMsg(`${confirmDeleteTp.tp_code} berhasil dihapus.`);
+            setConfirmDeleteTp(null);
+            await loadAtp();
+          } catch (e) {
+            setErr(e instanceof Error ? e.message : "Gagal menghapus item ATP.");
+            setConfirmDeleteTp(null);
+          } finally {
+            setDeletingTp(false);
+          }
+        }}
       />
 
       <PortalPdfPreviewModal

@@ -217,7 +217,7 @@ export function SchedulePage({
     if (!confirmDelete || readOnly) return;
     setSaving(true);
     try {
-      await deleteLessonSchedule(academicYearId, confirmDelete.id);
+      await deleteLessonSchedule(academicYearId, confirmDelete.id, classGroupId);
       setConfirmDelete(null);
       setMsg("Sesi jadwal berhasil dihapus.");
       await load();

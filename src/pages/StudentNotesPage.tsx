@@ -213,7 +213,7 @@ export function StudentNotesPage({
   async function handleDelete() {
     if (!confirmDelete || readOnly) return;
     try {
-      await deleteStudentAnecdote(academicYearId, confirmDelete.id);
+      await deleteStudentAnecdote(academicYearId, confirmDelete.id, classGroupId);
       setConfirmDelete(null);
       setMsg("Catatan siswa berhasil dihapus.");
       await load();

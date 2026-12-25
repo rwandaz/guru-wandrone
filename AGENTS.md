@@ -44,6 +44,7 @@ Dokumen ini adalah pedoman wajib bagi setiap pengembang maupun AI agent yang men
    - Semua migrasi bersifat **additive** & idempoten (`supabase/migrations/026_...` dst.).
    - Setiap tabel baru wajib memiliki kolom `school_id`, RLS `private.user_has_school_access(school_id)`, `GRANT` sesuai pola `013_grade_processing_assessments.sql`, dan indeks komposit pada kolom filter utama.
    - `app_backup_manifest` (Migration 022) memindai `information_schema.tables` otomatis; evaluasi juga `src/api/offlineSupabaseShim.ts` jika tabel baru dibutuhkan di mode offline.
+6b. **Isolasi Kelas Menyeluruh & Tombol Hapus Aman:** Setiap operasi baca, salin tahun ajaran, ubah, dan hapus pada modul berbasis kelas (`lesson_schedules`, `teaching_journals`, `student_anecdote_notes`, `daily_attendance`, `classroom_admin_records`, `remedial_enrichment_records`) **WAJIB** memfilter `school_id` **sekaligus** `class_group_id` (dan `grade_level_id` untuk `tujuan_pembelajaran` / `ATP` / `Prota` / `Promes`). Setiap modul yang dapat menambah/menarik data wajib menyediakan tombol **`Hapus`** dengan `ConfirmDialog` yang menghormati `is_final_locked`.
 7. **Identitas Sensitif & Kompatibilitas:**
    - Jangan mengubah email login Supabase (`@eraport.wandrone.web.id` / `@phone.eraport.local`) saat melakukan rebrand UI atau domain.
    - Saat mengubah `extension/`, pastikan `scripts/pack-extension.mjs` dijalankan dan `manifest.json` tetap sinkron dengan `REQUIRED_EXTENSION_VERSION` di `src/utils/eraporExtensionBridge.ts`.

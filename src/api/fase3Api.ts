@@ -177,15 +177,21 @@ export async function upsertLessonSchedule(input: LessonScheduleInput): Promise<
   }
 }
 
-export async function deleteLessonSchedule(academicYearId: string, id: string): Promise<void> {
+export async function deleteLessonSchedule(
+  academicYearId: string,
+  id: string,
+  classGroupId?: string | null
+): Promise<void> {
   const { schoolId } = await requireCtx();
   await assertUnlocked(academicYearId, schoolId);
   const sb = getSupabase();
-  const { error } = await sb
+  let q = sb
     .from("lesson_schedules")
     .delete()
     .eq("id", id)
     .eq("school_id", schoolId);
+  if (classGroupId) q = q.eq("class_group_id", classGroupId);
+  const { error } = await q;
   if (error) {
     if (isMissingPortalSchemaError(error)) throw new Error(FASE3_WRITE_MISSING_ERROR);
     throw new Error(error.message);
@@ -301,15 +307,21 @@ export async function saveTeachingJournal(input: TeachingJournalInput): Promise<
   }
 }
 
-export async function deleteTeachingJournal(academicYearId: string, id: string): Promise<void> {
+export async function deleteTeachingJournal(
+  academicYearId: string,
+  id: string,
+  classGroupId?: string | null
+): Promise<void> {
   const { schoolId } = await requireCtx();
   await assertUnlocked(academicYearId, schoolId);
   const sb = getSupabase();
-  const { error } = await sb
+  let q = sb
     .from("teaching_journals")
     .delete()
     .eq("id", id)
     .eq("school_id", schoolId);
+  if (classGroupId) q = q.eq("class_group_id", classGroupId);
+  const { error } = await q;
   if (error) {
     if (isMissingPortalSchemaError(error)) throw new Error(FASE3_WRITE_MISSING_ERROR);
     throw new Error(error.message);
@@ -409,15 +421,21 @@ export async function saveStudentAnecdote(input: StudentAnecdoteInput): Promise<
   }
 }
 
-export async function deleteStudentAnecdote(academicYearId: string, id: string): Promise<void> {
+export async function deleteStudentAnecdote(
+  academicYearId: string,
+  id: string,
+  classGroupId?: string | null
+): Promise<void> {
   const { schoolId } = await requireCtx();
   await assertUnlocked(academicYearId, schoolId);
   const sb = getSupabase();
-  const { error } = await sb
+  let q = sb
     .from("student_anecdote_notes")
     .delete()
     .eq("id", id)
     .eq("school_id", schoolId);
+  if (classGroupId) q = q.eq("class_group_id", classGroupId);
+  const { error } = await q;
   if (error) {
     if (isMissingPortalSchemaError(error)) throw new Error(FASE3_WRITE_MISSING_ERROR);
     throw new Error(error.message);

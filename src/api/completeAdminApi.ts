@@ -340,6 +340,7 @@ export async function copyPortalYearSetup(params: {
   sourceYearId: string;
   targetYearId: string;
   classGroupId: string;
+  gradeLevelId?: number | null;
   includeCalendar: boolean;
   includeSchedule: boolean;
   includeTp: boolean;
@@ -386,9 +387,10 @@ export async function copyPortalYearSetup(params: {
     try {
       const { data: srcSched } = await supabase
         .from("lesson_schedules")
-        .select("day_of_week, lesson_slot, subject_id, start_time, end_time, jp_count, notes")
+        .select("day_of_week, lesson_slot, subject_id, start_time, end_time, jp_count, slot_kind, notes")
         .eq("school_id", params.schoolId)
-        .eq("academic_year_id", params.sourceYearId);
+        .eq("academic_year_id", params.sourceYearId)
+        .eq("class_group_id", params.classGroupId);
       const rows = (srcSched ?? []) as Partial<LessonScheduleItem>[];
       if (rows.length > 0) {
         const inserts = rows.map((r) => ({
@@ -401,6 +403,7 @@ export async function copyPortalYearSetup(params: {
           start_time: r.start_time ?? null,
           end_time: r.end_time ?? null,
           jp_count: r.jp_count ?? 1,
+          slot_kind: r.slot_kind ?? "PELAJARAN",
           notes: r.notes ?? null,
         }));
         const { error } = await supabase.from("lesson_schedules").insert(inserts);
@@ -414,12 +417,16 @@ export async function copyPortalYearSetup(params: {
 
   if (params.includeTp) {
     try {
-      const { data: srcTp } = await supabase
+      let tpQuery = supabase
         .from("tujuan_pembelajaran")
         .select("subject_id, grade_level_id, cp_id, tp_code, description, target_semester, atp_order, jp_allocation, material_scope, taxonomy_level, kktp_criteria")
         .eq("school_id", params.schoolId)
         .eq("academic_year_id", params.sourceYearId)
         .eq("is_active", true);
+      if (params.gradeLevelId) {
+        tpQuery = tpQuery.eq("grade_level_id", params.gradeLevelId);
+      }
+      const { data: srcTp } = await tpQuery;
       const rows = (srcTp ?? []) as Partial<AtpTpItem>[];
       if (rows.length > 0) {
         const inserts = rows.map((r) => ({

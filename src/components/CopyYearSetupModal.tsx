@@ -43,6 +43,7 @@ export function CopyYearSetupModal({
         sourceYearId,
         targetYearId: targetYear.id,
         classGroupId: activeClass?.id ?? "",
+        gradeLevelId: activeClass?.grade_level_id ?? null,
         includeCalendar,
         includeSchedule,
         includeTp,
