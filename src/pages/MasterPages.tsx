@@ -3183,6 +3183,13 @@ export function CpTpPage({
     return grades.find((g) => g.grade_number === 4) ?? grades[0];
   }, [grades, activeClass]);
 
+  // Kunci filter Katalog CP otomatis mengikuti fase kelas aktif (isolasi konteks kelas)
+  useEffect(() => {
+    if (activeGrade?.phase_code) {
+      setCatPhaseFilter(activeGrade.phase_code);
+    }
+  }, [activeGrade?.phase_code, activeClass?.id]);
+
   const activeSubject = useMemo(
     () => subjects.find((s) => s.id === activeSubjectId) ?? subjects[0] ?? null,
     [subjects, activeSubjectId]

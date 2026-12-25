@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ArrowRight, BookOpenCheck, CheckCircle2 } from "lucide-react";
 import type { AcademicYear, ClassGroup, Subject } from "../types";
-import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
+import { getRecommendedWeeklyJp, resolveSdGradeNumber } from "../utils/kurikulumJp";
 import {
   getPedomanUnavailableReason,
   loadPedomanSubject,
@@ -55,9 +55,15 @@ export function PedomanPickerModal({
     [activeClass?.grade_label, activeClass?.grade_level_id]
   );
 
+  const activeGradeNumber = useMemo(
+    () => resolveSdGradeNumber(activeClass?.grade_label, activeClass?.grade_level_id),
+    [activeClass?.grade_label, activeClass?.grade_level_id]
+  );
+
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedPhase, setSelectedPhase] = useState<SdPhase>(defaultPhase);
   const [semesterFilter, setSemesterFilter] = useState<"ALL" | 1 | 2>("ALL");
+  const [includeOtherGradeInPhase, setIncludeOtherGradeInPhase] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -88,12 +94,13 @@ export function PedomanPickerModal({
     setStep(1);
     setSelectedPhase(defaultPhase);
     setSemesterFilter("ALL");
+    setIncludeOtherGradeInPhase(false);
     setErr(null);
     setSavedCount(0);
     setEditedTexts({});
+    setCheckedKeys(new Set());
     if (!pedomanCode) {
       setPedoman(null);
-      setCheckedKeys(new Set());
       return;
     }
     setLoading(true);
@@ -110,15 +117,45 @@ export function PedomanPickerModal({
   const phaseData = pedoman?.phases[selectedPhase] ?? null;
   const rawList = phaseData?.sampleTps ?? [];
 
-  const filteredList = useMemo(
-    () =>
-      rawList
-        .map((tp, idx) => ({ tp, idx }))
-        .filter(({ tp }) => semesterFilter === "ALL" || tp.semester === semesterFilter),
-    [rawList, semesterFilter]
-  );
+  // Cek apakah PDF memisahkan item khusus untuk kelas aktif (mis. Kelas 5 vs Kelas 6)
+  const hasExactGradeMatch = useMemo(() => {
+    if (!activeGradeNumber) return false;
+    return rawList.some((tp) => tp.gradeHint === activeGradeNumber);
+  }, [rawList, activeGradeNumber]);
 
-  // Auto-select non-duplicate rows when moving to step 2
+  const hasOtherGradeItems = useMemo(() => {
+    if (!activeGradeNumber) return false;
+    return rawList.some((tp) => tp.gradeHint !== activeGradeNumber);
+  }, [rawList, activeGradeNumber]);
+
+  const filteredList = useMemo(() => {
+    return rawList
+      .map((tp, idx) => ({ tp, idx }))
+      .filter(({ tp }) => {
+        if (semesterFilter !== "ALL" && tp.semester !== semesterFilter) return false;
+        if (
+          activeGradeNumber &&
+          hasExactGradeMatch &&
+          !includeOtherGradeInPhase &&
+          tp.gradeHint !== activeGradeNumber
+        ) {
+          return false;
+        }
+        return true;
+      });
+  }, [rawList, semesterFilter, activeGradeNumber, hasExactGradeMatch, includeOtherGradeInPhase]);
+
+  const matchingExistingCount = useMemo(() => {
+    return filteredList.filter(({ tp }) => {
+      const short = tp.shortText || tp.text;
+      return (
+        existingSet.has(normalizeCompare(short)) ||
+        existingSet.has(normalizeCompare(tp.text))
+      );
+    }).length;
+  }, [filteredList, existingSet]);
+
+  // Saat masuk langkah 2, otomatis centang hanya item baru untuk kelas aktif (tanpa duplikat)
   useEffect(() => {
     if (step !== 2 || checkedKeys.size > 0) return;
     const next = new Set<number>();
@@ -129,7 +166,7 @@ export function PedomanPickerModal({
       }
     });
     setCheckedKeys(next);
-  }, [step, filteredList, existingSet]);
+  }, [step, filteredList, existingSet, checkedKeys.size]);
 
   if (!open) return null;
 
@@ -151,7 +188,12 @@ export function PedomanPickerModal({
   function selectAllNonDup() {
     const next = new Set<number>();
     filteredList.forEach(({ tp, idx }) => {
-      if (!existingSet.has(normalizeCompare(tp.shortText || tp.text))) next.add(idx);
+      if (
+        !existingSet.has(normalizeCompare(tp.shortText || tp.text)) &&
+        !existingSet.has(normalizeCompare(tp.text))
+      ) {
+        next.add(idx);
+      }
     });
     setCheckedKeys(next);
   }
@@ -183,6 +225,12 @@ export function PedomanPickerModal({
   }
 
   const titleText = mode === "atp" ? "Tarik Contoh ATP" : "Tarik Contoh TP";
+  const phaseLockedToActiveClass = Boolean(
+    pedoman && pedoman.availableAtpPhases.includes(defaultPhase)
+  );
+  const classContextLabel = activeGradeNumber
+    ? `Kelas ${activeGradeNumber} · Fase ${selectedPhase}`
+    : `Fase ${selectedPhase}`;
 
   return (
     <ModalDialog
@@ -191,13 +239,13 @@ export function PedomanPickerModal({
       busy={saving}
       maxWidthClass="max-w-4xl"
       title={`${titleText} — ${subject?.name || "Mata Pelajaran"}`}
-      subtitle={`Sumber: ${pedoman?.regulationLabel || "Panduan Resmi Kemendikdasmen 2025/2026"}`}
+      subtitle={`${classContextLabel} · ${pedoman?.regulationLabel || "Panduan Resmi Kemendikdasmen 2025/2026"}`}
     >
       <div className="space-y-3.5 text-xs">
         {/* Stepper */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           {[
-            { num: 1 as const, label: "1. Pilih" },
+            { num: 1 as const, label: "1. Kelas & Filter" },
             { num: 2 as const, label: "2. Cek & Pilih" },
             { num: 3 as const, label: "3. Selesai" },
           ].map((s) => (
@@ -233,42 +281,74 @@ export function PedomanPickerModal({
         ) : step === 1 ? (
           <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-semibold text-wan-ink mb-1">Fase Panduan Resmi:</label>
-                <div className="flex flex-wrap gap-2">
-                  {(["A", "B", "C"] as SdPhase[]).map((ph) => {
-                    const hasAtp = pedoman.availableAtpPhases.includes(ph);
-                    return (
-                      <button
-                        key={ph}
-                        type="button"
-                        disabled={!hasAtp}
-                        onClick={() => {
-                          setSelectedPhase(ph);
-                          setCheckedKeys(new Set());
-                        }}
-                        className={`h-10 sm:h-9 px-3.5 rounded-lg border font-bold text-xs ${
-                          selectedPhase === ph
-                            ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
-                            : hasAtp
-                            ? "bg-white border-wan-line text-wan-ink hover:border-[#0F766E]"
-                            : "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
-                        }`}
-                      >
-                        Fase {ph}
-                      </button>
-                    );
-                  })}
-                </div>
-                {!pedoman.availableAtpPhases.includes(defaultPhase) && pedoman.availableAtpPhases.length > 0 && (
-                  <p className="mt-1.5 text-[11px] text-amber-800">
-                    Contoh tabel ATP di PDF resmi tersedia untuk Fase {pedoman.availableAtpPhases.join(", ")}.
+              <div className="space-y-1.5">
+                <label className="block font-semibold text-wan-ink">Cakupan Kelas Aktif:</label>
+                {phaseLockedToActiveClass ? (
+                  <div className="h-10 sm:h-9 rounded-lg border border-[#0F766E]/40 bg-[#CCFBF1]/45 px-3 flex items-center justify-between font-bold text-[#0A0E16]">
+                    <span>{classContextLabel}</span>
+                    <span className="text-[11px] font-mono text-[#0F766E]">
+                      {filteredList.length} item
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {(["A", "B", "C"] as SdPhase[]).map((ph) => {
+                      const hasAtp = pedoman.availableAtpPhases.includes(ph);
+                      return (
+                        <button
+                          key={ph}
+                          type="button"
+                          disabled={!hasAtp}
+                          onClick={() => {
+                            setSelectedPhase(ph);
+                            setCheckedKeys(new Set());
+                          }}
+                          className={`h-10 sm:h-9 px-3.5 rounded-lg border font-bold text-xs ${
+                            selectedPhase === ph
+                              ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
+                              : hasAtp
+                              ? "bg-white border-wan-line text-wan-ink hover:border-[#0F766E]"
+                              : "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
+                          }`}
+                        >
+                          Fase {ph}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {!phaseLockedToActiveClass && pedoman.availableAtpPhases.length > 0 && (
+                  <p className="text-[11px] text-amber-800">
+                    Contoh tabel ATP di PDF resmi hanya tersedia untuk Fase{" "}
+                    {pedoman.availableAtpPhases.join(", ")}.
                   </p>
+                )}
+
+                {phaseLockedToActiveClass && activeGradeNumber && !hasExactGradeMatch && (
+                  <p className="text-[11px] text-amber-800">
+                    Buku panduan menyatukan contoh Fase {selectedPhase}; pilih item yang sesuai
+                    untuk Kelas {activeGradeNumber}.
+                  </p>
+                )}
+
+                {phaseLockedToActiveClass && activeGradeNumber && hasExactGradeMatch && hasOtherGradeItems && (
+                  <label className="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer pt-0.5">
+                    <input
+                      type="checkbox"
+                      checked={includeOtherGradeInPhase}
+                      onChange={() => {
+                        setIncludeOtherGradeInPhase((v) => !v);
+                        setCheckedKeys(new Set());
+                      }}
+                    />
+                    <span>Tampilkan juga kelas lain di Fase {selectedPhase}</span>
+                  </label>
                 )}
               </div>
 
-              <div>
-                <label className="block font-semibold text-wan-ink mb-1">Filter Semester:</label>
+              <div className="space-y-1.5">
+                <label className="block font-semibold text-wan-ink">Filter Semester:</label>
                 <select
                   value={String(semesterFilter)}
                   onChange={(e) => {
@@ -282,6 +362,12 @@ export function PedomanPickerModal({
                   <option value="1">Semester 1 (Ganjil)</option>
                   <option value="2">Semester 2 (Genap)</option>
                 </select>
+                {existingDescriptions.length > 0 && (
+                  <div className="text-[11px] text-slate-600">
+                    Sudah selaras dengan <strong>{matchingExistingCount}</strong> TP aktif Anda di{" "}
+                    {activeClass?.name || `Kelas ${activeGradeNumber ?? ""}`}.
+                  </div>
+                )}
               </div>
             </div>
 
@@ -289,7 +375,8 @@ export function PedomanPickerModal({
               <div className="rounded-lg border border-[#2DD4BF] bg-[#CCFBF1]/45 px-3 py-2 text-[11.5px] text-[#0A0E16]">
                 <strong>Acuan JP Resmi (Permendikdasmen 13/2025):</strong> {jpRec.jpPerWeek} JP/minggu ×{" "}
                 {jpRec.effectiveWeeksPerSemester} minggu efektif ={" "}
-                <strong className="font-mono">{jpRec.jpPerSemester} JP/semester</strong>. Data yang sudah ada tidak ditimpa.
+                <strong className="font-mono">{jpRec.jpPerSemester} JP/semester</strong>. TP yang
+                sudah ada tidak ditimpa.
               </div>
             )}
 
@@ -322,7 +409,8 @@ export function PedomanPickerModal({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-[11.5px] text-slate-700">
-                Terpilih: <strong>{selectedRows.length}</strong> / {filteredList.length} item
+                Terpilih: <strong>{selectedRows.length}</strong> / {filteredList.length} item (
+                {classContextLabel})
                 {overLimitCount > 0 && (
                   <span className="ml-2 text-rose-700 font-bold">
                     ({overLimitCount} item melebihi 100 huruf)
@@ -377,9 +465,13 @@ export function PedomanPickerModal({
                           <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
                             Kls {tp.gradeHint} · Smt {tp.semester}
                           </span>
-                          {isDup && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">
-                              Sudah ada
+                          {isDup ? (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-semibold">
+                              {mode === "atp" ? "Sesuai TP Anda" : "Sudah ada"}
+                            </span>
+                          ) : (
+                            <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 font-semibold">
+                              Baru
                             </span>
                           )}
                           <span
@@ -438,7 +530,7 @@ export function PedomanPickerModal({
               {savedCount} Item Berhasil Ditambahkan
             </div>
             <p className="text-xs text-slate-600 max-w-md mx-auto">
-              Data lama Anda tetap utuh. Item baru dari panduan resmi untuk Semester {activeYear?.semester ?? "-"} sudah siap digunakan.
+              Khusus {classContextLabel} · Semester {activeYear?.semester ?? "-"}. Data lama Anda tetap utuh.
             </p>
             <div className="flex flex-wrap justify-center gap-2 pt-2">
               <button
