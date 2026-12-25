@@ -463,11 +463,6 @@ export function AtpPage({
         title="Alur Tujuan Pembelajaran (ATP)"
         subtitle="Susun urutan Tujuan Pembelajaran (TP), alokasi JP, bulan/minggu target, dan KKTP. Data terintegrasi langsung dengan CP & TP serta Prota/Promes."
         icon={<ListChecks className="w-5 h-5" />}
-        badges={
-          <span className="px-2 py-0.5 rounded bg-[#CCFBF1] border border-[#2DD4BF] text-[#0F766E] text-[10px] font-bold font-mono">
-            {summary.totalJp} JP · {summary.totalTp} TP
-          </span>
-        }
         actions={
           <>
             <button
@@ -819,23 +814,30 @@ export function AtpPage({
                       <ArrowDown className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
                     <button
                       type="button"
                       onClick={() => setRubricItem(item)}
-                      className="h-10 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5"
+                      className="h-10 px-2.5 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1"
                     >
                       <ListChecks className="w-3.5 h-3.5 text-[#0F766E]" />
                       <span>Rubrik</span>
                     </button>
                     <button
                       type="button"
+                      onClick={() => setModulItem(item)}
+                      className="h-10 px-2.5 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1"
+                    >
+                      <span>Modul</span>
+                    </button>
+                    <button
+                      type="button"
                       disabled={readOnly}
                       onClick={() => openEdit(item)}
-                      className="h-10 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+                      className="h-10 px-3 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
-                      <span>Atur ATP</span>
+                      <span>Atur</span>
                     </button>
                   </div>
                 </div>
