@@ -712,9 +712,9 @@ export function PortalHomePage({
         {/* Left: Category Selector List */}
         <aside
           aria-label="Kategori Menu Portal"
-          className="lg:col-span-4 xl:col-span-3 rounded-xl border border-[#D6DCE5] bg-white p-2.5 flex flex-col gap-1.5"
+          className="lg:col-span-4 xl:col-span-3 rounded-xl border border-[#D6DCE5] bg-white p-2.5 flex flex-col justify-between gap-1"
         >
-          {groups.map((group) => {
+          {groups.map((group, idx) => {
             const isSelected = activeDesktopGroup.title === group.title;
             return (
               <button
@@ -736,26 +736,17 @@ export function PortalHomePage({
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`w-1.5 h-7 rounded-full shrink-0 ${
+                    className={`w-1.5 h-5 rounded-full shrink-0 ${
                       isSelected ? "bg-[#2DD4BF]" : group.accentClass
                     } ${isSelected ? "opacity-100" : "opacity-65"}`}
                   />
-                  <div className="min-w-0">
-                    <div
-                      className={`font-display font-bold text-xs uppercase tracking-wide truncate ${
-                        isSelected ? "text-white" : "text-[#0A0E16]"
-                      }`}
-                    >
-                      {group.title.replace("PRODUK AKHIR · ", "")}
-                    </div>
-                    <div
-                      className={`text-[11px] truncate ${
-                        isSelected ? "text-[#9FB0C4]" : "text-slate-500"
-                      }`}
-                    >
-                      {group.subtitle}
-                    </div>
-                  </div>
+                  <span
+                    className={`font-display font-bold text-xs uppercase tracking-wide truncate ${
+                      isSelected ? "text-white" : "text-[#0A0E16]"
+                    }`}
+                  >
+                    {idx + 1}. {group.title.replace("PRODUK AKHIR · ", "")}
+                  </span>
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums shrink-0 whitespace-nowrap ${
@@ -775,12 +766,11 @@ export function PortalHomePage({
           })}
         </aside>
 
-        {/* Right: Priority Card + Active Category Tiles + Quick Flow Strip */}
+        {/* Right: Priority Card + Active Category Tiles */}
         <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-4 min-w-0">
           {renderPriorityCard()}
 
-          <section className="flex-1 rounded-xl border border-[#D6DCE5] bg-slate-50/70 p-4 flex flex-col justify-between gap-4">
-            <div className="space-y-4">
+          <section className="flex-1 rounded-xl border border-[#D6DCE5] bg-slate-50/70 p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#D6DCE5]">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className={`w-1.5 h-6 rounded-full shrink-0 ${activeDesktopGroup.accentClass}`} />
@@ -827,50 +817,6 @@ export function PortalHomePage({
               </div>
 
               {renderGroupContent(activeDesktopGroup, true)}
-            </div>
-
-            {/* Bottom Quick Flow Strip — fills vertical balance naturally */}
-            <div className="pt-3 border-t border-[#D6DCE5] flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500 mr-1">
-                Urutan:
-              </span>
-              {groups.map((g, idx) => {
-                const active = g.title === activeDesktopGroup.title;
-                const shortTitle = g.title
-                  .replace("PRODUK AKHIR · ", "")
-                  .replace("PERENCANAAN KURIKULUM", "Perencanaan")
-                  .replace("PERANGKAT AJAR", "Perangkat Ajar")
-                  .replace("PROSES PEMBELAJARAN", "Pembelajaran")
-                  .replace("ADMINISTRASI KELAS", "Administrasi")
-                  .replace("PENILAIAN", "Penilaian")
-                  .replace("DATA", "Data");
-                return (
-                  <div key={g.title} className="inline-flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpenGroup(g.title);
-                        try {
-                          window.localStorage.setItem(PORTAL_OPEN_GROUP_KEY, g.title);
-                        } catch {
-                          // ignore storage errors
-                        }
-                      }}
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${
-                        active
-                          ? "bg-[#0F766E] text-white"
-                          : "text-slate-600 hover:bg-white hover:text-[#0F766E]"
-                      }`}
-                    >
-                      {idx + 1}. {shortTitle}
-                    </button>
-                    {idx < groups.length - 1 && (
-                      <span className="text-slate-300 text-xs">›</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
           </section>
         </div>
       </div>

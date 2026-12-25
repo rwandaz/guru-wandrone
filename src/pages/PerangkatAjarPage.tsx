@@ -75,6 +75,7 @@ export function PerangkatAjarPage({
 
   const [rubricItem, setRubricItem] = useState<AtpTpItem | null>(null);
   const [modulItem, setModulItem] = useState<AtpTpItem | null>(null);
+  const [modulMultiOpen, setModulMultiOpen] = useState(false);
   const [selectedTpIds, setSelectedTpIds] = useState<string[]>([]);
   const [soalPromptOpen, setSoalPromptOpen] = useState(false);
 
@@ -250,11 +251,12 @@ export function PerangkatAjarPage({
           </div>
         </div>
 
-        {tab === "kisi_soal" && items.length > 0 && (
+        {(tab === "kisi_soal" || tab === "modul_ajar") && items.length > 0 && (
           <div className="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="text-xs text-slate-600">
               Terpilih <strong className="text-[#0A0E16]">{selectedTpIds.length}</strong> dari{" "}
-              {items.length} TP untuk menyusun kisi-kisi &amp; soal.
+              {items.length} TP untuk menyusun{" "}
+              {tab === "modul_ajar" ? "paket Modul Ajar" : "kisi-kisi & soal"}.
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -271,11 +273,13 @@ export function PerangkatAjarPage({
               <button
                 type="button"
                 disabled={selectedTpItems.length === 0}
-                onClick={() => setSoalPromptOpen(true)}
+                onClick={() =>
+                  tab === "modul_ajar" ? setModulMultiOpen(true) : setSoalPromptOpen(true)
+                }
                 className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 text-white text-xs font-semibold"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Buat Prompt Soal</span>
+                <span>{tab === "modul_ajar" ? "Buat Prompt Mapel" : "Buat Prompt Soal"}</span>
               </button>
             </div>
           </div>
@@ -309,7 +313,7 @@ export function PerangkatAjarPage({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        {tab === "kisi_soal" && (
+                        {(tab === "kisi_soal" || tab === "modul_ajar") && (
                           <input
                             type="checkbox"
                             checked={checked}
@@ -366,7 +370,9 @@ export function PerangkatAjarPage({
             <table className="w-full text-xs text-left">
               <thead>
                 <tr className="bg-slate-50 border-b border-[#D6DCE5] text-slate-600">
-                  {tab === "kisi_soal" && <th className="px-3.5 py-2.5 w-10">Pilih</th>}
+                  {(tab === "kisi_soal" || tab === "modul_ajar") && (
+                    <th className="px-3.5 py-2.5 w-10">Pilih</th>
+                  )}
                   <th className="px-3.5 py-2.5 font-bold w-24">Kode TP</th>
                   <th className="px-3.5 py-2.5 font-bold">Tujuan Pembelajaran</th>
                   <th className="px-3.5 py-2.5 font-bold w-20 text-center">JP</th>
@@ -384,7 +390,7 @@ export function PerangkatAjarPage({
                   const checked = selectedTpIds.includes(item.id);
                   return (
                     <tr key={item.id} className="hover:bg-slate-50/70">
-                      {tab === "kisi_soal" && (
+                      {(tab === "kisi_soal" || tab === "modul_ajar") && (
                         <td className="px-3.5 py-3">
                           <input
                             type="checkbox"
@@ -453,6 +459,18 @@ export function PerangkatAjarPage({
         subject={selectedSubject}
         subjectName={subjectName}
         tpItem={modulItem}
+      />
+
+      <AiPromptModal
+        open={modulMultiOpen}
+        onClose={() => setModulMultiOpen(false)}
+        kind="modul_ajar"
+        school={school}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        subject={selectedSubject}
+        subjectName={subjectName}
+        tpItems={selectedTpItems}
       />
 
       <AiPromptModal

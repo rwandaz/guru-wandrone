@@ -299,21 +299,10 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
   const refs = buildOptionalReferenceBlock(params);
 
   if (kind === "modul_ajar") {
-    const tpCode = tpItem?.tp_code || "TP";
-    const tpDesc = tpItem?.description || "-";
-    const scope = tpItem?.material_scope || "-";
-    const tax = tpItem?.taxonomy_level || "C2 Memahami";
-    const jpCount = tpItem?.jp_allocation || 2;
-    const totalMinutes = jpCount * 35;
     const mc: AiModulAjarConfig = {
       ...DEFAULT_MODUL_AJAR_CONFIG,
       ...(params.modulConfig ?? {}),
     };
-    const meetings =
-      mc.meetings && mc.meetings > 0
-        ? mc.meetings
-        : Math.max(1, Math.ceil(jpCount / 2));
-    const minutesPerMeeting = Math.round(totalMinutes / meetings);
 
     const lampiranItems: string[] = [];
     if (mc.includeLkpd) {
@@ -357,6 +346,100 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
     const contextLine = mc.classroomContext.trim()
       ? `- **Konteks & Sarana Kelas:** ${mc.classroomContext.trim()}`
       : "- **Konteks & Sarana Kelas:** Sesuaikan dengan sarana standar SD (papan tulis, buku paket, alat peraga sederhana).";
+
+    const isMultiTp = !tpItem && tpItems.length > 0;
+    if (isMultiTp) {
+      const totalJp = tpItems.reduce((sum, t) => sum + (t.jp_allocation || 2), 0);
+      const totalMinutesAll = totalJp * 35;
+      const tpRows = tpItems.map(
+        (t, i) =>
+          `| ${i + 1} | ${t.tp_code} | ${t.material_scope || "-"} | ${t.description} | ${t.jp_allocation || 2} JP | ${t.taxonomy_level || "C2 Memahami"} |`
+      );
+      const meetingsNote =
+        mc.meetings && mc.meetings > 0
+          ? `${mc.meetings} pertemuan per TP`
+          : "otomatis proporsional dari JP masing-masing TP (1 pertemuan = ±2 JP / 70 menit)";
+
+      return [
+        `# PRD: Paket Modul Ajar Satu Mata Pelajaran — ${subjectName} (${tpItems.length} TP)`,
+        "",
+        "## 1. Peran & Konteks Resmi",
+        "Anda adalah **Guru SD Profesional** yang menguasai Kurikulum Nasional terbaru (Permendikbudristek No. 12/2024 jo. Permendikdasmen No. 13/2025) dan pendekatan **Pembelajaran Mendalam (*Deep Learning*: berkesadaran, bermakna, menggembirakan)**.",
+        "",
+        metaTable,
+        "",
+        "### Bahan Resmi Acuan",
+        refs,
+        `- **Cakupan:** Seluruh **${tpItems.length} TP** dalam 1 mata pelajaran (**${totalJp} JP = ${totalMinutesAll} menit total**)`,
+        `- **Model Pembelajaran Utama:** ${mc.learningModel}`,
+        `- **Rencana Pertemuan:** ${meetingsNote}`,
+        contextLine,
+        "",
+        "### Daftar Lengkap TP yang Wajib Dibuatkan Modul Ajarnya",
+        "| No | Kode TP | Lingkup Materi | Deskripsi TP | JP | Level |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+        ...tpRows,
+        "",
+        "## 2. Tujuan & Kriteria Keberhasilan",
+        `- Menghasilkan **paket Modul Ajar utuh** untuk **seluruh ${tpItems.length} TP** ${subjectName} secara lengkap, runtut, dan saling berkesinambungan.`,
+        "- Setiap TP memiliki modul ajar **sendiri yang lengkap** (dilarang menyingkat, menggabung sembarangan, atau menulis *\"lanjutkan dengan pola yang sama\"*).",
+        `- Total durasi seluruh modul tepat berjumlah **${totalMinutesAll} menit (${totalJp} JP)**.`,
+        `- Langkah kegiatan menerapkan sintaks **${mc.learningModel}** secara nyata dan realistis di SD.`,
+        "",
+        buildCommonGuardrails(true),
+        "",
+        buildWordSpecSection(params),
+        "",
+        "## 5. Kontrak Isi & Struktur Dokumen (WAJIB Persis)",
+        "Buat **Daftar Isi / Ringkasan Peta Modul** di awal, lalu **ulang struktur berikut secara lengkap untuk SETIAP TP** (dipisah halaman baru di `.docx`):",
+        "",
+        "```markdown",
+        `# Paket Modul Ajar ${subjectName} — Fase ${phase}`,
+        "## Peta Alokasi Waktu & Ringkasan Unit",
+        "| Unit | Kode TP | Lingkup Materi | JP | Jumlah Pertemuan |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+        "*(Isi semua TP sesuai tabel input)*",
+        "",
+        "---",
+        `# Modul Ajar Unit 1 — [Kode TP]`,
+        "## A. Identifikasi",
+        "- Kesiapan Murid, Karakteristik Materi, Dimensi Profil Lulusan (maks. 3)",
+        "## B. Desain Pembelajaran",
+        `- Tujuan Pembelajaran, Praktik Pedagogis (${mc.learningModel}), Kemitraan, Media/Alat`,
+        "## C. Pengalaman Belajar",
+        "| Tahap | Aktivitas Guru & Murid | Prinsip | Durasi |",
+        "| :--- | :--- | :--- | :--- |",
+        "| Pendahuluan | ... | Berkesadaran | ... menit |",
+        "| Inti — Memahami | ... | Bermakna | ... menit |",
+        "| Inti — Mengaplikasi | ... | Menggembirakan | ... menit |",
+        "| Inti — Merefleksi | ... | Berkesadaran | ... menit |",
+        "| Penutup | ... | Bermakna | ... menit |",
+        assessmentBlock,
+        lampiranBlock,
+        "*(Ulangi lengkap untuk Unit 2, Unit 3, ... sampai seluruh TP selesai)*",
+        "```",
+        "",
+        "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
+        "- [ ] File `.docx` telah dibuat sesuai spesifikasi Bagian 4 (atau cadangan Markdown bersih).",
+        `- [ ] Seluruh **${tpItems.length} TP** telah dibuatkan Modul Ajar lengkap (tidak ada yang dilewati/disingkat).`,
+        `- [ ] Total durasi seluruh unit tepat **${totalMinutesAll} menit (${totalJp} JP)**.`,
+        `- [ ] Aktivitas menerapkan sintaks **${mc.learningModel}**.`,
+        "- [ ] Tidak memakai istilah *P5 / 6 Dimensi* dan tidak ada data pribadi siswa.",
+        "- [ ] Output langsung berupa dokumen lengkap yang siap dipakai guru (tanpa pembuka basa-basi).",
+      ].join("\n");
+    }
+
+    const tpCode = tpItem?.tp_code || "TP";
+    const tpDesc = tpItem?.description || "-";
+    const scope = tpItem?.material_scope || "-";
+    const tax = tpItem?.taxonomy_level || "C2 Memahami";
+    const jpCount = tpItem?.jp_allocation || 2;
+    const totalMinutes = jpCount * 35;
+    const meetings =
+      mc.meetings && mc.meetings > 0
+        ? mc.meetings
+        : Math.max(1, Math.ceil(jpCount / 2));
+    const minutesPerMeeting = Math.round(totalMinutes / meetings);
 
     return [
       `# PRD: Modul Ajar Pembelajaran Mendalam — ${subjectName} (${tpCode})`,
