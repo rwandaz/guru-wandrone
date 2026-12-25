@@ -100,6 +100,9 @@ const ClassAdminPage = lazy(() =>
 const ProtaPromesPage = lazy(() =>
   import("./pages/ProtaPromesPage").then((m) => ({ default: m.ProtaPromesPage }))
 );
+const PerangkatAjarPage = lazy(() =>
+  import("./pages/PerangkatAjarPage").then((m) => ({ default: m.PerangkatAjarPage }))
+);
 const SchedulePage = lazy(() =>
   import("./pages/SchedulePage").then((m) => ({ default: m.SchedulePage }))
 );
@@ -127,6 +130,7 @@ const PORTAL_ONLY_PAGES = new Set<PageId>([
   "daily_attendance",
   "atp",
   "prota_promes",
+  "perangkat_ajar",
   "schedule",
   "teaching_journal",
   "student_notes",
@@ -704,6 +708,15 @@ export function App() {
             )}
             {activePage === "prota_promes" && (
               <ProtaPromesPage
+                session={session}
+                school={school}
+                activeYear={activeAcademicYear}
+                activeClass={syncedActiveClass}
+                onNavigate={requestNavigate}
+              />
+            )}
+            {activePage === "perangkat_ajar" && (
+              <PerangkatAjarPage
                 session={session}
                 school={school}
                 activeYear={activeAcademicYear}

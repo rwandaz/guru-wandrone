@@ -4,6 +4,7 @@
   | "daily_attendance"
   | "atp"
   | "prota_promes"
+  | "perangkat_ajar"
   | "schedule"
   | "teaching_journal"
   | "student_notes"

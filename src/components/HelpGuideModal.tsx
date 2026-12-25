@@ -257,6 +257,15 @@ export const PAGE_HELP_GUIDES: Record<
       "Gunakan menu 'Cetak / Excel' untuk Pratinjau & Cetak PDF resmi Kemendikdasmen (A4/F4) atau Ekspor Excel.",
     ],
   },
+  perangkat_ajar: {
+    title: "Panduan Perangkat Ajar (KKTP, Modul Ajar & Soal)",
+    summary: "Akses satu pintu untuk melihat/mengubah rubrik KKTP 4 tingkat, membuka Modul Ajar siap unduh Word, dan membuat prompt kisi-kisi serta soal berdasarkan TP kelas aktif.",
+    steps: [
+      "Pilih mata pelajaran di kanan atas untuk memuat TP pada kelas dan semester aktif.",
+      "Gunakan tab KKTP untuk meninjau atau mengubah kriteria 4 tingkat (Baru Berkembang, Layak, Cakap, Mahir).",
+      "Gunakan tab Modul Ajar / RPP untuk mengunduh file Word siap cetak, atau tab Kisi-kisi & Soal untuk memilih beberapa TP lalu membuat prompt AI.",
+    ],
+  },
   class_admin: {
     title: "Panduan Administrasi Wali Kelas SD",
     summary: "Kelola struktur organisasi kelas, jadwal piket otomatis sesuai pola 5/6 hari sekolah, denah tempat duduk seimbang L/P, dan inventaris kelas.",

@@ -5,6 +5,7 @@ import {
   BarChart3,
   BookOpen,
   Calendar,
+  ChevronLeft,
   ChevronRight,
   ClipboardCheck,
   DatabaseBackup,
@@ -53,7 +54,7 @@ interface LayoutProps {
   shellMode?: AppShellMode;
   onGoHome?: () => void;
   activePage: PageId;
-  onNavigate: (page: PageId) => void;
+  onNavigate: (page: PageId, targetShell?: AppShellMode) => void;
   academicYears: AcademicYear[];
   activeYearId: string;
   onYearChange: (yearId: string) => void;
@@ -160,12 +161,39 @@ const TEACHER_MENU_GROUPS: {
   },
 ];
 
+const PORTAL_WORKFLOW_STEPS: {
+  id: PageId;
+  label: string;
+  category: string;
+  shell?: AppShellMode;
+}[] = [
+  { id: "school", label: "Profil Guru & Kelas", category: "Data", shell: "portal" },
+  { id: "academic_years", label: "Tahun Ajaran", category: "Data", shell: "portal" },
+  { id: "calendar", label: "Kalender Pendidikan", category: "Data", shell: "portal" },
+  { id: "students", label: "Data Siswa", category: "Data", shell: "portal" },
+  { id: "subjects", label: "Mata Pelajaran", category: "Data", shell: "portal" },
+  { id: "schedule", label: "Jadwal Pelajaran", category: "Data", shell: "portal" },
+  { id: "cp_tp", label: "CP & TP", category: "Perencanaan", shell: "portal" },
+  { id: "atp", label: "ATP (Alur Tujuan)", category: "Perencanaan", shell: "portal" },
+  { id: "prota_promes", label: "Prota & Promes", category: "Perencanaan", shell: "portal" },
+  { id: "perangkat_ajar", label: "Perangkat Ajar", category: "Perangkat Ajar", shell: "portal" },
+  { id: "daily_attendance", label: "Absensi Harian", category: "Pembelajaran", shell: "portal" },
+  { id: "teaching_journal", label: "Jurnal Mengajar", category: "Pembelajaran", shell: "portal" },
+  { id: "student_notes", label: "Catatan Siswa", category: "Pembelajaran", shell: "portal" },
+  { id: "input_nilai", label: "Input & Olah Nilai", category: "Penilaian", shell: "portal" },
+  { id: "kokurikuler", label: "Kokurikuler SD", category: "Penilaian", shell: "portal" },
+  { id: "ekstrakurikuler", label: "Ekstrakurikuler", category: "Penilaian", shell: "portal" },
+  { id: "class_admin", label: "Perangkat Kelas", category: "Administrasi", shell: "portal" },
+  { id: "dashboard", label: "E-Rapor", category: "Produk Akhir", shell: "erapor" },
+];
+
 const PAGE_TITLES: Record<PageId, string> = {
   portal_home: "Beranda Manajemen Guru Kelas by WanDrone APP",
   calendar: "Kalender Pendidikan",
   daily_attendance: "Absensi Harian",
   atp: "ATP (Alur Tujuan)",
   prota_promes: "Prota & Promes",
+  perangkat_ajar: "Perangkat Ajar",
   schedule: "Jadwal Pelajaran",
   teaching_journal: "Jurnal Mengajar",
   student_notes: "Catatan Siswa",
@@ -738,6 +766,60 @@ export function Layout({
             }`}
           >
             {children}
+
+            {isPortalShell && (() => {
+              const stepIdx = PORTAL_WORKFLOW_STEPS.findIndex((s) => s.id === activePage);
+              if (stepIdx === -1) return null;
+              const prevStep = stepIdx > 0 ? PORTAL_WORKFLOW_STEPS[stepIdx - 1] : null;
+              const nextStep =
+                stepIdx < PORTAL_WORKFLOW_STEPS.length - 1
+                  ? PORTAL_WORKFLOW_STEPS[stepIdx + 1]
+                  : null;
+              const currentStep = PORTAL_WORKFLOW_STEPS[stepIdx];
+              const totalPortalSteps = PORTAL_WORKFLOW_STEPS.length - 1;
+
+              return (
+                <nav
+                  aria-label="Navigasi alur kerja"
+                  className="no-print mt-6 pt-4 border-t border-[#D6DCE5] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  {prevStep ? (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(prevStep.id, prevStep.shell)}
+                      className="inline-flex items-center justify-center sm:justify-start gap-1.5 h-10 sm:h-9 px-3 rounded-lg border border-[#D6DCE5] bg-white hover:border-[#0F766E] text-xs font-semibold text-[#0A0E16] transition-colors"
+                    >
+                      <ChevronLeft className="w-4 h-4 text-slate-500 shrink-0" />
+                      <span className="truncate">Sebelumnya: {prevStep.label}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => (onGoHome ? onGoHome() : onNavigate("portal_home", "portal"))}
+                      className="inline-flex items-center justify-center sm:justify-start gap-1.5 h-10 sm:h-9 px-3 rounded-lg border border-[#D6DCE5] bg-white hover:border-[#0F766E] text-xs font-semibold text-[#0A0E16] transition-colors"
+                    >
+                      <ChevronLeft className="w-4 h-4 text-slate-500 shrink-0" />
+                      <span>Kembali ke Beranda</span>
+                    </button>
+                  )}
+
+                  <span className="text-[11px] font-medium text-slate-500 text-center hidden md:inline">
+                    Langkah {stepIdx + 1} dari {totalPortalSteps} · {currentStep.category}
+                  </span>
+
+                  {nextStep && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(nextStep.id, nextStep.shell)}
+                      className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold transition-colors"
+                    >
+                      <span className="truncate">Langkah berikutnya: {nextStep.label}</span>
+                      <ChevronRight className="w-4 h-4 shrink-0" />
+                    </button>
+                  )}
+                </nav>
+              );
+            })()}
           </div>
         </main>
       </div>
