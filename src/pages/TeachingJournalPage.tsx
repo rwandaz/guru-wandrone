@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  CalendarDays,
+  Check,
   FileSpreadsheet,
   NotebookPen,
   Printer,
@@ -13,9 +15,22 @@ import {
   listTeachingJournals,
   saveTeachingJournal,
 } from "../api/fase3Api";
-import { listDailyAttendanceByDate } from "../api/learningPortalApi";
+import {
+  listAcademicCalendarEvents,
+  listDailyAttendanceByDate,
+} from "../api/learningPortalApi";
 import { webApi } from "../api/webApi";
 import { formatDateShortId } from "../utils/dateFormat";
+import {
+  getDayOfWeekLocal,
+  getTodayIsoLocal,
+  resolveCalendarDateStatus,
+} from "../utils/academicCalendar";
+import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
+import {
+  groupScheduleBlocksByDay,
+  type GroupedScheduleBlock,
+} from "../utils/teachingJournalGenerator";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -30,10 +45,12 @@ import {
 } from "../components/PortalPdfPreviewModal";
 import { TeachingJournalAutoModal } from "../components/TeachingJournalAutoModal";
 import type {
+  AcademicCalendarEvent,
   AcademicYear,
   AtpTpItem,
   ClassGroup,
   JournalAttendanceSnapshot,
+  LessonScheduleItem,
   PageId,
   PortalSchemaStatus,
   School,
@@ -41,7 +58,6 @@ import type {
   TeachingJournalItem,
   UserSession,
 } from "../types";
-import { getTodayIsoLocal } from "../utils/academicCalendar";
 import {
   buildJurnalMengajarExcelFileName,
   buildJurnalMengajarPdfFileName,
@@ -71,6 +87,9 @@ export function TeachingJournalPage({
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [tpOptions, setTpOptions] = useState<AtpTpItem[]>([]);
+  const [schedules, setSchedules] = useState<LessonScheduleItem[]>([]);
+  const [calendarEvents, setCalendarEvents] = useState<AcademicCalendarEvent[]>([]);
+  const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
   const [items, setItems] = useState<TeachingJournalItem[]>([]);
   const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
     ready: true,
@@ -168,54 +187,141 @@ export function TeachingJournalPage({
     void load();
   }, [load]);
 
-  async function handleFillFromSchedule() {
-    if (!academicYearId || !classGroupId) return;
+  // Muat jadwal pelajaran & kalender pendidikan sekali untuk integrasi form harian
+  useEffect(() => {
+    if (!academicYearId || !classGroupId) {
+      setSchedules([]);
+      setCalendarEvents([]);
+      return;
+    }
+    let cancelled = false;
+    Promise.all([
+      listLessonSchedules(academicYearId, classGroupId).catch(() => ({ items: [] })),
+      listAcademicCalendarEvents(academicYearId).catch(() => ({ events: [] })),
+    ]).then(([schedRes, calRes]) => {
+      if (cancelled) return;
+      setSchedules(schedRes.items ?? []);
+      setCalendarEvents(calRes.events ?? []);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [academicYearId, classGroupId]);
+
+  const scheduleBlocksByDay = useMemo(
+    () => groupScheduleBlocksByDay(schedules),
+    [schedules]
+  );
+
+  const todayBlocks = useMemo(() => {
+    const dow = getDayOfWeekLocal(journalDate);
+    return scheduleBlocksByDay.get(dow) ?? [];
+  }, [scheduleBlocksByDay, journalDate]);
+
+  const dateCalendarStatus = useMemo(
+    () => resolveCalendarDateStatus(journalDate, calendarEvents, schoolDaysPerWeek),
+    [journalDate, calendarEvents, schoolDaysPerWeek]
+  );
+
+  const loggedSubjectIdsOnDate = useMemo(() => {
+    const set = new Set<string>();
+    items.forEach((j) => {
+      if (j.journal_date === journalDate) set.add(j.subject_id);
+    });
+    return set;
+  }, [items, journalDate]);
+
+  function buildDraftTexts(params: {
+    tp: AtpTpItem | null;
+    subjectName?: string;
+    snap?: JournalAttendanceSnapshot | null;
+  }) {
+    const absent = params.snap ? params.snap.S + params.snap.I + params.snap.A : 0;
+    const followBase = "Pendampingan bagi murid yang masih memerlukan bimbingan.";
+    const followUpText =
+      absent > 0
+        ? `${followBase} Materi susulan untuk ${absent} murid tidak hadir (S/I/A).`
+        : followBase;
+
+    if (!params.tp) {
+      return {
+        topic: params.subjectName ? `Pembelajaran ${params.subjectName}` : "",
+        activities: params.subjectName
+          ? `Kegiatan pembelajaran ${params.subjectName} sesuai jadwal.`
+          : "",
+        reflection: "Kegiatan pembelajaran berlangsung aktif dan kondusif.",
+        followUp: followUpText,
+      };
+    }
+
+    return {
+      topic: (params.tp.material_scope || params.tp.tp_code).slice(0, 250),
+      activities: `Pembelajaran ${params.tp.tp_code}: ${params.tp.description} (Memahami, Mengaplikasikan, Merefleksi).`,
+      reflection: `Murid mengikuti pembelajaran ${params.tp.tp_code} dengan aktif dan mulai menguasai konsep inti.`,
+      followUp: followUpText,
+    };
+  }
+
+  function applyTpSelection(nextTpId: string, list: AtpTpItem[] = tpOptions) {
+    setTpId(nextTpId);
+    const chosen = list.find((t) => t.id === nextTpId) ?? null;
+    if (!chosen) return;
+    const draft = buildDraftTexts({ tp: chosen, snap: attSnap });
+    setTopic(draft.topic);
+    setActivities(draft.activities);
+    setReflection(draft.reflection);
+    setFollowUp(draft.followUp);
+  }
+
+  async function applyScheduleBlock(block: GroupedScheduleBlock) {
     setErr(null);
-    setMsg(null);
+    setErrAction(null);
+    setSubjectId(block.subject_id);
+    setLessonHours(block.lessonHours);
     try {
-      const { items: schedItems } = await listLessonSchedules(academicYearId, classGroupId);
-      const dt = new Date(`${journalDate}T00:00:00`);
-      const jsDow = dt.getDay(); // 1=Mon..6=Sat
-      const todaySessions = schedItems
-        .filter((s) => s.day_of_week === jsDow)
-        .sort((a, b) => a.lesson_slot - b.lesson_slot);
-      if (todaySessions.length === 0) {
-        setErr("Belum ada jadwal pelajaran pada hari tanggal yang dipilih.");
-        setErrAction({ label: "Atur Jadwal", page: "schedule" });
-        return;
-      }
-      setErrAction(null);
-      const first = todaySessions[0];
-      const last = todaySessions[todaySessions.length - 1];
-      setSubjectId(first.subject_id);
-      setLessonHours(
-        todaySessions.length > 1
-          ? `${first.lesson_slot}–${last.lesson_slot}`
-          : String(first.lesson_slot)
-      );
       const atpRes = await listAtpItems({
         academicYearId,
-        subjectId: first.subject_id,
+        subjectId: block.subject_id,
         gradeLevelId: activeClass?.grade_level_id ?? null,
       });
       const realAtps = atpRes.atpRows ?? [];
+      setTpOptions(realAtps);
       const nextTp =
         realAtps.find((t) => t.status === "IN_PROGRESS") ||
         realAtps.find((t) => t.status === "PLANNED") ||
-        realAtps[0];
-      if (nextTp) {
-        setTpId(nextTp.id);
-        setTopic(nextTp.material_scope || nextTp.tp_code);
-        setActivities(`Pembelajaran sesuai ${nextTp.tp_code}: ${nextTp.description}`);
-      }
+        realAtps[0] ||
+        null;
+      setTpId(nextTp?.id ?? "");
+      const draft = buildDraftTexts({
+        tp: nextTp,
+        subjectName: block.subject_name,
+        snap: attSnap,
+      });
+      setTopic(draft.topic);
+      setActivities(draft.activities);
+      setReflection(draft.reflection);
+      setFollowUp(draft.followUp);
       setMsg(
-        `Terisi otomatis dari jadwal hari ini (${first.subject_name || "Mapel"}${
-          nextTp ? ` · ${nextTp.tp_code}` : " · belum ada ATP untuk mapel ini"
+        `Terisi otomatis: ${block.subject_name} (Jam ${block.lessonHours}${
+          nextTp ? ` · ${nextTp.tp_code}` : " · belum ada ATP"
         }).`
       );
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Gagal memuat jadwal hari ini.");
+      setErr(e instanceof Error ? e.message : "Gagal memuat ATP mapel.");
     }
+  }
+
+  async function handleFillFromSchedule() {
+    if (!academicYearId || !classGroupId) return;
+    if (todayBlocks.length === 0) {
+      setErr("Belum ada jadwal pelajaran pada hari tanggal yang dipilih.");
+      setErrAction({ label: "Atur Jadwal", page: "schedule" });
+      return;
+    }
+    const nextUnlogged =
+      todayBlocks.find((b) => !loggedSubjectIdsOnDate.has(b.subject_id)) ??
+      todayBlocks[0];
+    await applyScheduleBlock(nextUnlogged);
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -244,6 +350,13 @@ export function TeachingJournalPage({
       setFollowUp("");
       setMsg("Jurnal mengajar berhasil disimpan. Status TP terkait ikut diperbarui bila masih Terjadwal.");
       await load();
+      // Otomatis siapkan mapel berikutnya hari ini yang belum dicatat (alur santai 1-klik simpan)
+      const nextUnlogged = todayBlocks.find(
+        (b) => b.subject_id !== subjectId && !loggedSubjectIdsOnDate.has(b.subject_id)
+      );
+      if (nextUnlogged) {
+        await applyScheduleBlock(nextUnlogged);
+      }
     } catch (error) {
       setErr(error instanceof Error ? error.message : "Gagal menyimpan jurnal.");
     } finally {
@@ -412,13 +525,93 @@ export function TeachingJournalPage({
               />
             </div>
           </div>
+
+          {/* Info Kalender Pendidikan & Chip Cepat Jadwal Hari Ini */}
+          {!dateCalendarStatus.isEffective && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] text-amber-900 flex items-center gap-1.5">
+              <CalendarDays className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {dateCalendarStatus.coveringEvents[0]?.title
+                  ? `Tercatat libur: ${dateCalendarStatus.coveringEvents[0].title}`
+                  : "Tanggal ini merupakan akhir pekan / hari non-efektif."}
+              </span>
+            </div>
+          )}
+
+          {dateCalendarStatus.isEffective &&
+            dateCalendarStatus.coveringEvents.some((ev) => ev.event_type === "UJIAN_ASESMEN") && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50/80 px-2.5 py-1.5 text-[11px] text-rose-900 flex items-center justify-between gap-2">
+                <span className="truncate">
+                  Agenda: {dateCalendarStatus.coveringEvents.find((ev) => ev.event_type === "UJIAN_ASESMEN")?.title}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ev = dateCalendarStatus.coveringEvents.find((e) => e.event_type === "UJIAN_ASESMEN");
+                    if (!ev) return;
+                    setTpId("");
+                    setTopic(ev.title);
+                    setActivities(`Pelaksanaan ${ev.title} berlangsung sesuai jadwal.`);
+                    setReflection("Pelaksanaan asesmen berlangsung tertib.");
+                    setFollowUp(
+                      attSnap && attSnap.S + attSnap.I + attSnap.A > 0
+                        ? `Asesmen susulan untuk ${attSnap.S + attSnap.I + attSnap.A} murid tidak hadir.`
+                        : "Koreksi dan analisis hasil asesmen."
+                    );
+                  }}
+                  className="shrink-0 font-bold text-rose-800 hover:underline"
+                >
+                  Pakai
+                </button>
+              </div>
+            )}
+
+          {todayBlocks.length > 0 && (
+            <div className="space-y-1 text-xs">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                <span className="inline-flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-[#0E3F82]" />
+                  Jadwal Hari Ini (klik untuk isi otomatis)
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {todayBlocks.map((b) => {
+                  const done = loggedSubjectIdsOnDate.has(b.subject_id);
+                  const active = subjectId === b.subject_id && lessonHours === b.lessonHours;
+                  return (
+                    <button
+                      key={`${b.subject_id}-${b.lessonHours}`}
+                      type="button"
+                      disabled={readOnly}
+                      onClick={() => void applyScheduleBlock(b)}
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-semibold transition-colors disabled:opacity-40 ${
+                        active
+                          ? "bg-[#0E3F82] border-[#0E3F82] text-white"
+                          : done
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100"
+                          : "bg-slate-50 border-wan-line text-wan-ink hover:bg-blue-50 hover:border-blue-300"
+                      }`}
+                    >
+                      {done && <Check className="w-3 h-3 shrink-0" />}
+                      <span className="font-mono text-[10px] opacity-80">{b.lessonHours}</span>
+                      <span>{b.subject_name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="text-xs">
             <label className="block font-semibold text-wan-ink mb-1">Mata Pelajaran</label>
             <select
               value={subjectId}
               onChange={(e) => {
-                setSubjectId(e.target.value);
+                const nextId = e.target.value;
+                setSubjectId(nextId);
                 setTpId("");
+                const matchBlock = todayBlocks.find((b) => b.subject_id === nextId);
+                if (matchBlock) setLessonHours(matchBlock.lessonHours);
               }}
               className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white font-semibold"
             >
@@ -433,7 +626,7 @@ export function TeachingJournalPage({
             <label className="block font-semibold text-wan-ink mb-1">Tautkan Unit ATP (Opsional)</label>
             <select
               value={tpId}
-              onChange={(e) => setTpId(e.target.value)}
+              onChange={(e) => applyTpSelection(e.target.value)}
               className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white"
             >
               <option value="">
@@ -485,8 +678,21 @@ export function TeachingJournalPage({
                 rows={2}
                 value={reflection}
                 onChange={(e) => setReflection(e.target.value)}
+                placeholder="Klik jadwal/ATP di atas untuk isi otomatis..."
                 className="w-full rounded-lg border border-wan-line p-2"
               />
+              <div className="flex flex-wrap gap-1 mt-1">
+                {["Siswa aktif & paham", "Perlu pengulangan contoh"].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setReflection(chip)}
+                    className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-blue-50 text-[10px] font-medium text-slate-600 hover:text-[#0E3F82]"
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
             </div>
             <div>
               <label className="block font-semibold text-wan-ink mb-1">Tindak Lanjut</label>
@@ -494,8 +700,21 @@ export function TeachingJournalPage({
                 rows={2}
                 value={followUp}
                 onChange={(e) => setFollowUp(e.target.value)}
+                placeholder="Saran tindak lanjut..."
                 className="w-full rounded-lg border border-wan-line p-2"
               />
+              <div className="flex flex-wrap gap-1 mt-1">
+                {["Lanjut TP berikutnya", "Remedial/pendampingan"].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setFollowUp(chip)}
+                    className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-blue-50 text-[10px] font-medium text-slate-600 hover:text-[#0E3F82]"
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           <LoadingButton
