@@ -396,10 +396,11 @@ export function AddAtpFromTpModal({
 
                     {focusedMatch ? (
                       <div className="rounded-lg bg-[#CCFBF1]/60 border border-[#2DD4BF] p-2.5 text-[11px] text-[#0A0E16] space-y-1">
-                        <div className="flex items-center gap-1.5 font-bold text-[#0F766E]">
+                        <div className="flex flex-wrap items-center gap-1.5 font-bold text-[#0F766E]">
                           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                           <span>
-                            Cocok Panduan Resmi · Urutan #{focusedMatch.sample.order}
+                            Cocok {Math.round(focusedMatch.score * 100)}% · Panduan Urutan #
+                            {focusedMatch.sample.order}
                           </span>
                         </div>
                         <div className="text-slate-700 leading-snug">
@@ -408,6 +409,9 @@ export function AddAtpFromTpModal({
                         <div className="text-[10px] text-slate-500">
                           {focusedMatch.regulationLabel} · Kelas {focusedMatch.sample.gradeHint}{" "}
                           Smt {focusedMatch.sample.semester}
+                        </div>
+                        <div className="text-[10px] font-mono text-slate-500 truncate">
+                          Sumber PDF: {focusedMatch.sourceFile}
                         </div>
                       </div>
                     ) : (
