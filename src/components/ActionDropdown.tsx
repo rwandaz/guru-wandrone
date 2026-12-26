@@ -102,17 +102,17 @@ export function ActionDropdown({
           role="menu"
           className={`absolute ${
             align === "left" ? "left-0" : "right-0"
-          } mt-1.5 ${menuWidthClass} rounded-xl border border-wan-line bg-white shadow-xl py-1.5 z-30 text-xs`}
+          } mt-1.5 ${menuWidthClass} rounded-2xl border border-slate-200 bg-white shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16),0_4px_10px_-4px_rgba(14,63,130,0.08)] p-1.5 z-30 text-xs`}
         >
           {items.map((entry, idx) => {
             if (entry.type === "divider") {
-              return <div key={entry.key ?? `div-${idx}`} className="my-1 border-t border-wan-line" />;
+              return <div key={entry.key ?? `div-${idx}`} className="my-1 border-t border-slate-100" />;
             }
             if (entry.type === "header") {
               return (
                 <div
                   key={entry.key ?? `hdr-${idx}`}
-                  className="px-3.5 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500"
+                  className="px-3 pt-1.5 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"
                 >
                   {entry.label}
                 </div>
@@ -123,7 +123,7 @@ export function ActionDropdown({
                 ? "text-rose-700 hover:bg-rose-50 font-semibold"
                 : entry.tone === "accent"
                 ? "text-[#0E3F82] hover:bg-blue-50 font-bold"
-                : "text-wan-ink hover:bg-slate-50 font-semibold";
+                : "text-wan-ink hover:bg-blue-50/70 hover:text-[#0E3F82] font-semibold";
             return (
               <button
                 key={entry.key}
@@ -134,7 +134,7 @@ export function ActionDropdown({
                   setOpen(false);
                   entry.onClick();
                 }}
-                className={`w-full px-3.5 py-2 text-left flex items-start gap-2.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${toneClass}`}
+                className={`w-full px-3 py-2 rounded-xl text-left flex items-start gap-2.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${toneClass}`}
               >
                 <span className="mt-0.5 shrink-0">
                   {entry.loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : entry.icon}

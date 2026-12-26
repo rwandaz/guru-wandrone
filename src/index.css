@@ -356,6 +356,92 @@ select[data-empty="true"]:not(:focus):not(:disabled) {
   border: 2px solid #ffffff;
 }
 
+/* Progressive enhancement: dropdown <select> selaras tema Kemendikdasmen SiMenulis */
+@media screen {
+  @supports (appearance: base-select) {
+    select:not([multiple]):not([size]),
+    select:not([multiple]):not([size])::picker(select) {
+      appearance: base-select;
+    }
+
+    select:not([multiple]):not([size]) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+
+    select:not([multiple]):not([size]):disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    select:not([multiple]):not([size]):focus-visible {
+      outline: none;
+      border-color: #0e3f82;
+      box-shadow: 0 0 0 3px rgba(14, 63, 130, 0.14);
+    }
+
+    select:not([multiple]):not([size])::picker-icon {
+      color: currentColor;
+      opacity: 0.6;
+      transition: transform 180ms ease, opacity 150ms ease;
+    }
+
+    select:not([multiple]):not([size]):open::picker-icon {
+      opacity: 1;
+      transform: rotate(180deg);
+    }
+
+    select:not([multiple]):not([size])::picker(select) {
+      margin-top: 0.35rem;
+      padding: 0.35rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.875rem;
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.16), 0 4px 10px -4px rgba(14, 63, 130, 0.08);
+      font-family: "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
+      font-size: 0.75rem;
+      max-height: 18rem;
+      overflow-y: auto;
+    }
+
+    select:not([multiple]):not([size]) option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.6rem;
+      color: #1e293b;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    select:not([multiple]):not([size]) option:hover,
+    select:not([multiple]):not([size]) option:focus-visible {
+      background-color: #eff6ff;
+      color: #0e3f82;
+    }
+
+    select:not([multiple]):not([size]) option:checked {
+      background-color: #eff6ff;
+      color: #0e3f82;
+      font-weight: 700;
+    }
+
+    select:not([multiple]):not([size]) option::checkmark {
+      color: #0e3f82;
+      font-weight: 800;
+      margin-inline-end: 0.25rem;
+    }
+  }
+}
+
 @media (forced-colors: active) {
   .bg-dot-pattern {
     background-image: none;

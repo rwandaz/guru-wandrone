@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { BookOpenCheck, CheckCircle2, Loader2, Lock, Mail, Phone, School, UserCheck, UserPlus } from "lucide-react";
+import { BookOpenCheck, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail, Phone, School, ShieldCheck, UserCheck, UserPlus } from "lucide-react";
 import { isOfflineMode } from "../api/supabaseClient";
 import { fetchOfflineStatus, setStoredOfflineAccount, type OfflineAccountEntry } from "../api/offlineSupabaseShim";
 import { api } from "../api/webApi";
@@ -24,6 +24,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
   const [mode, setMode] = useState<"LOGIN" | "SIGNUP">("LOGIN");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   // Sign-Up fields (SD-only Individual Teacher, compact grid)
   const [fullName, setFullName] = useState("");
@@ -100,7 +101,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] bg-dot-pattern p-3 sm:p-5">
-      <div className="w-full max-w-4xl bg-white rounded-3xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-[0_12px_40px_rgb(15,23,42,0.08)]">
+      <div className="w-full max-w-4xl bg-white rounded-3xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-[0_12px_40px_rgb(15,23,42,0.08)] lg:min-h-[510px]">
         {/* Left Kemendikdasmen Info Panel (Desktop) */}
         <div className="relative overflow-hidden hidden lg:flex lg:col-span-5 flex-col justify-between gap-6 p-7 bg-gradient-to-b from-[#0F4593] via-[#0E3F82] to-[#0A2F66] text-white">
           <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-sky-400/15 blur-2xl" />
@@ -162,8 +163,8 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
           </div>
         </div>
 
-        {/* Right Form Panel (Compact Zero-Scroll) */}
-        <div className="lg:col-span-7 p-5 sm:p-7 flex flex-col justify-center">
+        {/* Right Form Panel (Stable Height Across Tabs) */}
+        <div className="lg:col-span-7 p-5 sm:p-7 flex flex-col justify-start">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div className="flex items-center gap-2.5 lg:hidden">
               <img
@@ -188,6 +189,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                   onClick={() => {
                     setMode("LOGIN");
                     setPassword("");
+                    setShowPassword(false);
                     setError(null);
                   }}
                   className={`h-8 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
@@ -204,6 +206,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                   onClick={() => {
                     setMode("SIGNUP");
                     setPassword("");
+                    setShowPassword(false);
                     setError(null);
                   }}
                   className={`h-8 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
@@ -318,7 +321,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                       Kelola rapor kelas SD Anda secara mandiri.
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-bold text-[#0E3F82]">
+                  <span className="inline-flex lg:hidden items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-bold text-[#0E3F82]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#0E3F82]" />
                     Jenjang: SD
                   </span>
@@ -437,14 +440,23 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
               <div className="relative">
                 <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === "SIGNUP" ? "Minimal 6 karakter" : "Masukkan kata sandi"}
-                  className="w-full h-10 rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
+                  className="w-full h-10 rounded-xl border border-slate-300 bg-white pl-9 pr-10 text-xs focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
                   required
                   minLength={mode === "SIGNUP" ? 6 : undefined}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
+                  title={showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-[#0E3F82] hover:bg-blue-50 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -472,6 +484,18 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                   : "Daftar & Mulai Mengajar"}
               </span>
             </button>
+
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Data tiap kelas terisolasi &amp; aman</span>
+              </span>
+              {mode === "LOGIN" && (
+                <span className="font-semibold text-[#0E3F82]">
+                  Lupa sandi? Hubungi Admin
+                </span>
+              )}
+            </div>
           </form>
           )}
         </div>
