@@ -263,6 +263,7 @@ function buildWordSpecSection(params: BuildAiPromptParams): string {
     elements.push("Gaya polos hitam-putih bersih tanpa warna latar, tanpa emoji, border tipis 0.5 pt");
     elements.push("Native Word numbering (1. 2. 3.) ber-indentasi rapi di dalam sel tabel (DILARANG memakai tag <br>)");
     elements.push("Tabel Identitas WAJIB 3 kolom lebar tetap (Label 28% | ':' 3% rata tengah | Nilai 69%) tanpa garis vertikal di sisi titik dua, cantSplit pada tiap baris, dan indentasi gantung (hanging indent) agar teks panjang yang turun baris atau berlanjut ke halaman berikutnya tetap lurus sejajar tepat setelah titik dua (:)");
+    elements.push("Seluruh tanda titik dua (:) di bagian mana pun (Tabel Identitas, Kisi-Kisi, LKM, LKM Kelompok, Lembar Refleksi, Asesmen, Lampiran) WAJIB sejajar lurus vertikal dengan tabel 3 kolom lebar tetap atau tab stop — DILARANG memakai spasi biasa (spacebar)");
   }
   if (wc.includeBorderedTables) {
     elements.push("Tabel berbingkai rapi dengan header diulang (tblHeader) dan cantSplit bila pindah halaman");
@@ -424,9 +425,10 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "",
           "[PAGE BREAK]",
           "LKM (LEMBAR KERJA MURID)",
-          "NAMA        : ________________________________________",
-          "NOMOR ABSEN : ________________________________________",
-          "KELAS       : ________________________________________",
+          "Tabel Isian Identitas (3 kolom TANPA border: Label 24% | ':' 3% rata tengah | Garis Isian 73% — DILARANG spasi biasa):",
+          "- NAMA | : | ________________________________________",
+          "- NOMOR ABSEN | : | ________________________________________",
+          "- KELAS | : | ________________________________________",
           `Tuliskan ${qCount} soal Pilihan Ganda (A, B, C, D) yang sama persis dengan Kisi-Kisi Soal di atas.`,
           "",
           "[PAGE BREAK]",
@@ -439,7 +441,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "",
           "[PAGE BREAK]",
           "LKM KELOMPOK (LEMBAR KERJA MURID)",
-          "NAMA KELOMPOK : _________________________________",
+          "Tabel Isian Identitas (3 kolom TANPA border: Label 26% | ':' 3% rata tengah | Garis Isian 71% — DILARANG spasi biasa):",
+          "- NAMA KELOMPOK | : | _________________________________",
+          "- KELAS | : | _________________________________",
           "1. Instruksi praktik / eksplorasi kelompok langkah demi langkah sesuai materi.",
           "2. Tugas pengamatan dan penyimpulan kelompok pada buku catatan / lembar jawab."
         );
@@ -449,9 +453,10 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "",
           "[PAGE BREAK]",
           "LEMBAR REFLEKSI",
-          "NAMA        : ________________________________________",
-          "NOMOR ABSEN : ________________________________________",
-          "KELAS       : ________________________________________",
+          "Tabel Isian Identitas (3 kolom TANPA border: Label 24% | ':' 3% rata tengah | Garis Isian 73% — DILARANG spasi biasa):",
+          "- NAMA | : | ________________________________________",
+          "- NOMOR ABSEN | : | ________________________________________",
+          "- KELAS | : | ________________________________________",
           "Tulis 5 pertanyaan refleksi pemahaman, pengalaman praktik, & kerja kelompok dengan pilihan A, B, C, D.",
           "",
           "[PAGE BREAK]",
@@ -632,7 +637,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         "## 2. Aturan Format Dokumen Word (.docx)",
         "- Ukuran kertas, orientasi, font, margin, footer & blok tanda tangan WAJIB persis sesuai Bagian 4.",
         "- Gunakan **penomoran asli Word (native numbering)** di dalam sel tabel, **DILARANG** memakai tag `<br>`, emoji, shading warna berlebihan, atau baris header palsu.",
-        "- **Perataan titik dua (`:`) & teks panjang lintas halaman:** Gunakan **tabel 3 kolom lebar tetap** (`Label 28% | : 3% | Nilai 69%`) atau **hanging indent / tab stop** sehingga teks panjang yang turun baris maupun berpindah ke halaman berikutnya **tetap rapi lurus tepat di belakang titik dua (`:`)**. Aktifkan `cantSplit` pada tiap baris pendek dan `tblHeader` pada header tabel panjang.",
+        "- **Seluruh titik dua (`:`) WAJIB sejajar lurus vertikal di seluruh dokumen:** Setiap daftar `Label : Nilai` atau baris isian (**Tabel Identitas, Kisi-Kisi, LKM, LKM Kelompok, Lembar Refleksi, Asesmen, maupun Lampiran**) **WAJIB** menggunakan **tabel 3 kolom lebar tetap** (`Label | ':' | Nilai`, tanpa garis vertikal di sisi `:`) atau **tab stop / hanging indent** di Word — **DILARANG** memakai spasi biasa (*spacebar*) karena pada font proporsional titik dua tidak akan sejajar. Teks panjang yang turun baris maupun berpindah ke halaman berikutnya WAJIB tetap lurus tepat di belakang titik dua (`:`). Aktifkan `cantSplit` pada tiap baris pendek dan `tblHeader` pada header tabel panjang.",
         "- Setiap unit ATP wajib lengkap sendiri (dilarang menyingkat atau menulis *\"lanjutkan dengan pola yang sama\"*), dipisah **Page Break** baru.",
         "- Gunakan istilah resmi **8 Dimensi Profil Lulusan** (bukan *P5 / 6 Dimensi*).",
         "",
@@ -707,7 +712,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "## 2. Aturan Format Dokumen Word (.docx)",
       `- Total durasi pada C. Pengalaman Belajar WAJIB tepat **${totalMinutes} menit** dan dibagi jelas menjadi **${meetings} kali pertemuan** (±${minutesPerMeeting} menit/pertemuan).`,
       "- Gunakan **penomoran asli Word (native numbering)** di dalam sel tabel, **DILARANG** memakai tag `<br>`, emoji, shading warna berlebihan, atau baris header palsu.",
-      "- **Perataan titik dua (`:`) & teks panjang lintas halaman:** Gunakan **tabel 3 kolom lebar tetap** (`Label 28% | : 3% | Nilai 69%`) atau **hanging indent / tab stop** sehingga teks panjang yang turun baris maupun berpindah ke halaman berikutnya **tetap rapi lurus tepat di belakang titik dua (`:`)**. Aktifkan `cantSplit` pada tiap baris pendek dan `tblHeader` pada header tabel panjang.",
+      "- **Seluruh titik dua (`:`) WAJIB sejajar lurus vertikal di seluruh dokumen:** Setiap daftar `Label : Nilai` atau baris isian (**Tabel Identitas, Kisi-Kisi, LKM, LKM Kelompok, Lembar Refleksi, Asesmen, maupun Lampiran**) **WAJIB** menggunakan **tabel 3 kolom lebar tetap** (`Label | ':' | Nilai`, tanpa garis vertikal di sisi `:`) atau **tab stop / hanging indent** di Word — **DILARANG** memakai spasi biasa (*spacebar*) karena pada font proporsional titik dua tidak akan sejajar. Teks panjang yang turun baris maupun berpindah ke halaman berikutnya WAJIB tetap lurus tepat di belakang titik dua (`:`). Aktifkan `cantSplit` pada tiap baris pendek dan `tblHeader` pada header tabel panjang.",
       "- Gunakan istilah resmi **8 Dimensi Profil Lulusan** (bukan *P5 / 6 Dimensi*).",
       "",
       buildWordSpecSection(params),

@@ -7,6 +7,7 @@ import {
   Calendar,
   CalendarDays,
   CalendarRange,
+  CheckCircle2,
   CheckSquare,
   ChevronRight,
   ClipboardCheck,
@@ -571,8 +572,7 @@ export function PortalHomePage({
   ];
 
   const teacherInitial = (session.full_name || "G").trim().charAt(0).toUpperCase();
-  const nextActionLabel =
-    nextPriority.page === "rapor_semester" ? "Buka" : "Isi Sekarang";
+  const isAllRequiredDone = isLoaded && nextPriority.page === "rapor_semester";
 
   return (
     <div className="w-full max-w-[1380px] mx-auto space-y-4 pb-6">
@@ -601,27 +601,36 @@ export function PortalHomePage({
                   Selamat datang,{" "}
                   <strong className="text-wan-ink">{session.full_name}</strong>
                 </div>
-                <div
-                  className="font-display text-sm font-extrabold text-wan-ink truncate leading-tight mt-0.5"
-                  title={nextPriority.desc}
-                >
-                  <span className="text-emerald-700 font-bold text-[11px] uppercase tracking-[0.04em] mr-1.5">
-                    Berikutnya:
-                  </span>
-                  {nextPriority.title}
-                </div>
+                {isAllRequiredDone ? (
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 leading-tight mt-0.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>Data wajib sudah lengkap</span>
+                  </div>
+                ) : (
+                  <div
+                    className="font-display text-sm font-extrabold text-wan-ink truncate leading-tight mt-0.5"
+                    title={nextPriority.desc}
+                  >
+                    <span className="text-emerald-700 font-bold text-[11px] uppercase tracking-[0.04em] mr-1.5">
+                      Berikutnya:
+                    </span>
+                    {nextPriority.title}
+                  </div>
+                )}
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
-              title={nextPriority.desc}
-              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold w-full sm:w-auto shrink-0 whitespace-nowrap shadow-[0_6px_16px_-6px_rgba(14,63,130,0.45)] transition-colors"
-            >
-              <span>{nextActionLabel}</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-            </button>
+            {!isAllRequiredDone && (
+              <button
+                type="button"
+                onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
+                title={nextPriority.desc}
+                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold w-full sm:w-auto shrink-0 whitespace-nowrap shadow-[0_6px_16px_-6px_rgba(14,63,130,0.45)] transition-colors"
+              >
+                <span>Isi Sekarang</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            )}
           </div>
         </section>
 
