@@ -6,6 +6,7 @@ import {
   CheckCheck,
   CheckSquare,
   FileSpreadsheet,
+  Lock,
   Printer,
   Save,
 } from "lucide-react";
@@ -286,7 +287,11 @@ export function DailyAttendancePage({
     return c;
   }, [dailyRows]);
 
-  const canMutateDaily = !isLocked && schemaStatus.ready && dailyRows.length > 0;
+  const isNonSchoolDay = !dateStatus.isEffective;
+  const holidayTitle =
+    dateStatus.coveringEvents.find((e) => !e.is_effective_day)?.title || "Libur Kalender";
+  const canMutateDaily =
+    !isLocked && !isNonSchoolDay && schemaStatus.ready && dailyRows.length > 0;
 
   function handleDateChangeRequest(nextDate: string) {
     if (!nextDate || nextDate === selectedDate) return;
@@ -604,13 +609,13 @@ export function DailyAttendancePage({
 
               {dateStatus.isHoliday ? (
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-800">
-                  Hari Libur:{" "}
-                  {dateStatus.coveringEvents.find((e) => !e.is_effective_day)?.title ||
-                    "Libur Kalender"}
+                  <Lock className="w-3 h-3 shrink-0" />
+                  Hari Libur: {holidayTitle}
                 </span>
               ) : dateStatus.isWeekend ? (
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
-                  Akhir Pekan (Sabtu/Minggu)
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+                  <Lock className="w-3 h-3 shrink-0" />
+                  Akhir Pekan ({schoolDaysPerWeek === 5 ? "Sabtu/Minggu" : "Minggu"})
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
@@ -637,6 +642,47 @@ export function DailyAttendancePage({
             </div>
           </div>
 
+          {isNonSchoolDay && (
+            <div
+              role="status"
+              className={`rounded-xl border px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${
+                dateStatus.isHoliday
+                  ? "border-rose-200 bg-rose-50/90 text-rose-900"
+                  : "border-slate-300 bg-slate-100/90 text-slate-800"
+              }`}
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <Lock
+                  className={`w-4 h-4 shrink-0 mt-0.5 ${
+                    dateStatus.isHoliday ? "text-rose-600" : "text-slate-600"
+                  }`}
+                />
+                <p className="leading-relaxed">
+                  {dateStatus.isHoliday
+                    ? `Absensi dikunci karena tanggal ${formatDateId(selectedDate)} adalah hari libur (${holidayTitle}). Jika hari ini seharusnya masuk sekolah, ubah di Kalender Pendidikan.`
+                    : `Absensi dikunci karena tanggal ${formatDateId(selectedDate)} bukan hari sekolah (pola ${schoolDaysPerWeek} hari: ${
+                        schoolDaysPerWeek === 5 ? "Senin–Jumat" : "Senin–Sabtu"
+                      }). Pilih hari efektif sekolah untuk mengisi absensi.`}
+                </p>
+              </div>
+              {onNavigate && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate(dateStatus.isHoliday ? "calendar" : "school", "portal")
+                  }
+                  className={`h-9 px-3 rounded-lg border text-xs font-bold shrink-0 self-start sm:self-center whitespace-nowrap transition-colors ${
+                    dateStatus.isHoliday
+                      ? "border-rose-300 bg-white text-rose-800 hover:bg-rose-100"
+                      : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                  }`}
+                >
+                  {dateStatus.isHoliday ? "Atur Kalender" : "Ubah di Profil"}
+                </button>
+              )}
+            </div>
+          )}
+
           {isDirty && (
             <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs text-amber-950 font-medium flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -655,7 +701,7 @@ export function DailyAttendancePage({
           ) : (
             <>
               {/* Mobile Vertical Cards (md:hidden) */}
-              <div className="md:hidden space-y-2.5">
+              <div className={`md:hidden space-y-2.5 ${isNonSchoolDay ? "opacity-75" : ""}`}>
                 {dailyRows.map((row, idx) => (
                   <div
                     key={`m-att-${row.student_enrollment_id}`}
@@ -749,7 +795,7 @@ export function DailyAttendancePage({
               </div>
 
               {/* Desktop Table (hidden md:block) */}
-              <div className="hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto">
+              <div className={`hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto ${isNonSchoolDay ? "opacity-75" : ""}`}>
                 <table className="w-full text-xs">
                   <thead className="bg-[#0E3F82] text-white">
                     <tr>

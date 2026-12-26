@@ -212,14 +212,6 @@ export function PortalHomePage({
         shell: "portal",
         icon: ClipboardCheck,
       }
-    : hadirPct < 100
-    ? {
-        title: "Kehadiran E-Rapor",
-        desc: "Lengkapi rekap kehadiran semester (bisa ditarik dari Absensi Harian) sebelum cetak rapor.",
-        page: "kehadiran",
-        shell: "erapor",
-        icon: GraduationCap,
-      }
     : {
         title: "Rapor Semester",
         desc: "Seluruh data wajib sudah lengkap. Lanjutkan pratinjau dan cetak rapor akhir.",
@@ -449,7 +441,7 @@ export function PortalHomePage({
     {
       key: "kehadiran",
       label: `Kehadiran E-Rapor (${hadirPct}%)`,
-      status: requiredPctStatus(hadirPct),
+      status: "normal",
       icon: GraduationCap,
       iconColor: "text-emerald-600",
       iconBg: "bg-emerald-50 text-emerald-600",
@@ -467,7 +459,7 @@ export function PortalHomePage({
     },
   ];
 
-  // Hanya daftar DATA WAJIB yang belum diisi/belum lengkap (urut prioritas pengisian)
+  // Hanya daftar DATA WAJIB di Portal yang belum diisi/belum lengkap (tanpa aksen warna pada item E-Rapor)
   const mandatoryOrder = [
     "school",
     "academic_years",
@@ -476,7 +468,6 @@ export function PortalHomePage({
     "calendar",
     "cp_tp",
     "input_nilai",
-    "kehadiran",
   ];
   const statusByKey = new Map<string, { label: string; status: TileStatus; onClick: () => void }>();
   for (const a of apps) statusByKey.set(a.key, a);
@@ -535,7 +526,7 @@ export function PortalHomePage({
       num: 4,
       title: "Cetak & Arsip Rapor",
       desc: "Cek kelengkapan data, tarik absensi, pratinjau, lalu cetak rapor dan buku induk.",
-      status: stageStatus(["kehadiran"]),
+      status: "normal",
       badgeClass: "bg-amber-500 text-white",
       onClick: () => onNavigate("dashboard", "erapor"),
     },
