@@ -311,19 +311,6 @@ export function TeachingJournalPage({
     }
   }
 
-  async function handleFillFromSchedule() {
-    if (!academicYearId || !classGroupId) return;
-    if (todayBlocks.length === 0) {
-      setErr("Belum ada jadwal pelajaran pada hari tanggal yang dipilih.");
-      setErrAction({ label: "Atur Jadwal", page: "schedule" });
-      return;
-    }
-    const nextUnlogged =
-      todayBlocks.find((b) => !loggedSubjectIdsOnDate.has(b.subject_id)) ??
-      todayBlocks[0];
-    await applyScheduleBlock(nextUnlogged);
-  }
-
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!academicYearId || !classGroupId || !subjectId || readOnly) return;
@@ -431,15 +418,6 @@ export function TeachingJournalPage({
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={readOnly}
-              onClick={handleFillFromSchedule}
-              className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
-            >
-              <NotebookPen className="w-4 h-4 text-[#0E3F82]" />
-              <span>Isi dari Jadwal</span>
-            </button>
             <button
               type="button"
               disabled={readOnly}

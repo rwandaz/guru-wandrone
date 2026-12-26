@@ -426,7 +426,7 @@ export function PerangkatAjarPage({
                 className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] disabled:opacity-50 text-white text-xs font-semibold"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>{tab === "modul_ajar" ? "Buat Prompt Mapel" : "Buat Prompt Soal"}</span>
+                <span>{tab === "modul_ajar" ? "Buat Prompt Paket" : "Buat Prompt Soal"}</span>
               </button>
             </div>
           </div>
@@ -597,7 +597,7 @@ export function PerangkatAjarPage({
                             }
                             className="inline-flex items-center justify-center h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-semibold whitespace-nowrap transition-colors"
                           >
-                            {tab === "kktp" ? "Lihat Rubrik" : "Buat Prompt"}
+                            {tab === "kktp" ? "Lihat Rubrik" : "Buat Prompt Unit"}
                           </button>
                         </td>
                       )}

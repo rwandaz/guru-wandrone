@@ -548,7 +548,7 @@ export function DailyAttendancePage({
                 icon={<CheckCheck className="w-3.5 h-3.5" />}
                 disabled={!canMutateDaily || loadingDaily}
                 onClick={handleMarkAllPresent}
-                className="h-10 sm:h-9 flex-1 sm:flex-none"
+                className="hidden md:inline-flex h-9"
               >
                 Tandai Semua Hadir
               </ActionButton>
@@ -567,7 +567,7 @@ export function DailyAttendancePage({
                 loading={savingDaily}
                 loadingText="Menyimpan..."
                 onClick={handleSaveDaily}
-                className="h-10 sm:h-9 flex-1 sm:flex-none"
+                className="hidden md:inline-flex h-9"
               >
                 Simpan Absensi
               </ActionButton>

@@ -942,12 +942,29 @@ export function PusatDownloadPage({
               onClick={async () => {
                 if (!activeYear || !activeClass) return;
                 setZipBundleBusy(true);
+                setErr(null);
+                setMsg(null);
                 try {
-                  await downloadSupervisionZipBundle({
+                  const res = await downloadSupervisionZipBundle({
                     school: schoolProfile,
                     activeYear,
                     activeClass,
                   });
+                  if (res.warnings.length > 0) {
+                    setErr(
+                      `Paket Supervisi (${res.fileCount} file) diunduh, namun beberapa dokumen gagal disertakan: ${res.warnings.join(" | ")}`
+                    );
+                  } else {
+                    setMsg(
+                      `Paket Supervisi berhasil diunduh (${res.fileCount} file: ${res.fileName}).`
+                    );
+                  }
+                } catch (e) {
+                  setErr(
+                    e instanceof Error
+                      ? e.message
+                      : "Gagal membuat Paket Supervisi ZIP."
+                  );
                 } finally {
                   setZipBundleBusy(false);
                 }

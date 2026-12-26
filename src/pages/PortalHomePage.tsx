@@ -627,13 +627,15 @@ export function PortalHomePage({
             <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto shrink-0">
               {!isAllRequiredDone ? (
                 <>
-                  <button
-                    type="button"
-                    onClick={() => setSetupOpen(true)}
-                    className="inline-flex items-center justify-center h-10 sm:h-9 px-3 rounded-xl border border-wan-line bg-slate-50 hover:bg-blue-50 text-xs font-bold text-[#0E3F82] flex-1 sm:flex-none whitespace-nowrap transition-colors"
-                  >
-                    Siapkan Semester
-                  </button>
+                  {!(studentCount > 0 && effectiveWeeks > 0 && scheduleCount > 0 && tpCount > 0) && (
+                    <button
+                      type="button"
+                      onClick={() => setSetupOpen(true)}
+                      className="inline-flex items-center justify-center h-10 sm:h-9 px-3 rounded-xl border border-wan-line bg-slate-50 hover:bg-blue-50 text-xs font-bold text-[#0E3F82] flex-1 sm:flex-none whitespace-nowrap transition-colors"
+                    >
+                      Siapkan Semester
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
@@ -726,9 +728,6 @@ export function PortalHomePage({
                   </button>
                 )}
               </div>
-              <p className="text-[11px] text-amber-800/90 leading-snug">
-                Kotak berwarna kuning menandai <strong>data wajib</strong> yang belum diisi atau belum lengkap. Kotak putih berarti sudah lengkap atau bersifat opsional.
-              </p>
             </div>
           </div>
           <button

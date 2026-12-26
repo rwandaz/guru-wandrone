@@ -440,22 +440,12 @@ export function CalendarSettingsPage({
   const dropdownItems: ActionDropdownEntry[] = [
     { type: "header", label: "Cetak & Dokumen Resmi" },
     {
-      key: "print_a4",
-      label: "Pratinjau & Cetak PDF (A4)",
-      description: "Format resmi Kemendikdasmen ukuran A4",
+      key: "print_pdf",
+      label: "Pratinjau & Cetak PDF (A4/F4)",
+      description: "Format resmi Kemendikdasmen ukuran A4 atau F4/Folio",
       icon: <Printer className="w-3.5 h-3.5 text-[#0E3F82]" />,
       onClick: () => {
         setPdfPaperSize("A4");
-        setPdfModalOpen(true);
-      },
-    },
-    {
-      key: "print_f4",
-      label: "Pratinjau & Cetak PDF (F4 / Folio)",
-      description: "Format resmi Kemendikdasmen ukuran F4",
-      icon: <Printer className="w-3.5 h-3.5 text-[#0E3F82]" />,
-      onClick: () => {
-        setPdfPaperSize("F4");
         setPdfModalOpen(true);
       },
     },
@@ -589,8 +579,8 @@ export function CalendarSettingsPage({
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
       {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
 
-      {/* KPI Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      {/* KPI Summary Cards (3 kartu simetris — tanpa pengulangan badge 5/6 hari & total agenda) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
         <div className="bg-[#0E3F82] rounded-lg border border-blue-900/40 p-3.5 text-white">
           <div className="text-[11px] font-semibold text-blue-200">Hari Efektif</div>
           <div className="font-display font-bold text-2xl text-[#FBBF24] tabular-nums mt-0.5">
@@ -605,8 +595,8 @@ export function CalendarSettingsPage({
           <div className="font-display font-bold text-2xl text-wan-ink tabular-nums mt-0.5">
             {calendarSummary.effectiveWeeks}
           </div>
-          <div className="text-[11px] text-[#0E3F82] font-medium mt-0.5">
-            Pola {schoolDaysPerWeek} hari sekolah
+          <div className="text-[11px] text-wan-slate mt-0.5">
+            Dasar ATP, Prota &amp; Promes
           </div>
         </div>
         <div className="bg-white rounded-lg border border-wan-line p-3.5">
@@ -616,15 +606,6 @@ export function CalendarSettingsPage({
           </div>
           <div className="text-[11px] text-wan-slate mt-0.5">
             + {calendarSummary.weekendDays} akhir pekan
-          </div>
-        </div>
-        <div className="bg-white rounded-lg border border-wan-line p-3.5">
-          <div className="text-[11px] font-semibold text-wan-slate">Total Kegiatan</div>
-          <div className="font-display font-bold text-2xl text-wan-ink tabular-nums mt-0.5">
-            {events.length}
-          </div>
-          <div className="text-[11px] text-[#0E3F82] font-medium mt-0.5">
-            Agenda & libur tercatat
           </div>
         </div>
       </div>
@@ -660,48 +641,9 @@ export function CalendarSettingsPage({
         </span>
       </div>
 
-      {/* Tab 2: Rincian Hari Efektif, RME Semester, RME Mapel & Kokurikuler */}
+      {/* Tab 2: RME Semester, RME Mapel & Kokurikuler */}
       {activeTab === "rme" && (
         <div className="space-y-3.5">
-      {/* Mode Hari Sekolah & Ringkasan Bulanan */}
-      <div className="bg-white rounded-lg border border-wan-line p-3.5 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div>
-            <h4 className="font-display font-bold text-sm text-wan-ink">
-              Rincian Hari Efektif per Bulan
-            </h4>
-            <p className="text-[11px] text-wan-slate">
-              Mengikuti pengaturan pola hari sekolah tunggal di menu Profil Guru &amp; Kelas.
-            </p>
-          </div>
-          <span className="inline-flex items-center rounded-lg border border-[#0E3F82]/30 bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#0F172A] self-start sm:self-auto shrink-0">
-            {schoolDaysPerWeek === 5 ? "5 Hari (Sen–Jum)" : "6 Hari (Sen–Sab)"}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          {calendarSummary.monthlyBreakdown.map((m) => (
-            <div
-              key={`${m.year}-${m.month}`}
-              className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2"
-            >
-              <div className="text-xs font-bold text-wan-ink truncate">{m.label}</div>
-              <div className="mt-1 flex items-baseline justify-between gap-1">
-                <span className="font-display font-bold text-base text-[#0E3F82] tabular-nums">
-                  {m.effectiveDays} hr
-                </span>
-                <span className="text-[11px] font-mono text-slate-500 tabular-nums">
-                  {m.effectiveWeeks} mgg
-                </span>
-              </div>
-              <div className="text-[10px] text-slate-500 mt-0.5">
-                Libur khusus: {m.holidayDays} hr
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {rmeSummary && (
         <div className="bg-white rounded-lg border border-wan-line p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -759,7 +701,7 @@ export function CalendarSettingsPage({
                     {rmeSummary.totalEffectiveDays}
                   </td>
                   <td className="px-2.5 py-2 text-[11px] font-medium">
-                    Pola {schoolDaysPerWeek} hari sekolah
+                    -
                   </td>
                 </tr>
               </tbody>
@@ -883,7 +825,7 @@ export function CalendarSettingsPage({
             aria-label="Filter jenis agenda"
             className="h-10 sm:h-9 w-full sm:w-48 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-medium text-wan-ink focus:outline-none focus:border-[#0E3F82]"
           >
-            <option value="ALL">Semua Jenis ({events.length})</option>
+            <option value="ALL">Semua Jenis</option>
             {EVENT_TYPE_OPTIONS.map((t) => (
               <option key={t} value={t}>
                 {EVENT_TYPE_META[t].label}
@@ -925,12 +867,9 @@ export function CalendarSettingsPage({
           }
           description={
             events.length === 0
-              ? "Klik 'Isi Kalender Standar SD' untuk mengisi otomatis hari libur nasional, MPLS, STS, SAS, dan pembagian rapor semester ini, atau tambah agenda secara manual."
+              ? "Klik 'Isi Kalender Standar SD' di atas untuk mengisi otomatis libur nasional, Awal Ramadhan, Idul Fitri, MPLS, STS, SAS, dan rapor, atau tambah manual."
               : "Ubah kata kunci pencarian atau pilih filter jenis agenda lainnya."
           }
-          actionLabel={events.length === 0 && canMutate ? "Isi Kalender Standar SD" : undefined}
-          onAction={events.length === 0 && canMutate ? handleSeedDefaults : undefined}
-          actionDisabled={busyAction}
         />
       ) : (
         <>
