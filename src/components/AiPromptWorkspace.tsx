@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Copy, Download, ExternalLink, RotateCcw, Users } from "lucide-react";
 import type { AcademicYear, AtpTpItem, ClassGroup, School, Subject } from "../types";
 import { getTodayIsoLocal } from "../utils/academicCalendar";
@@ -9,6 +9,8 @@ import {
   DEFAULT_AI_PROMPT_OPTIONS,
   DEFAULT_MODUL_AJAR_CONFIG,
   DEFAULT_WORD_OUTPUT_CONFIG,
+  loadModulAjarPrefs,
+  saveModulAjarPrefs,
   type AiModulAjarConfig,
   type AiPromptContextOptions,
   type AiPromptKind,
@@ -72,11 +74,52 @@ export function AiPromptWorkspace({
   essayCount,
   examTitle,
 }: AiPromptWorkspaceProps) {
+  const modulPrefsScope = `${school?.id ?? "default"}.${activeClass?.id ?? "default"}`;
+  const loadedScopeRef = useRef<string>(modulPrefsScope);
   const [options] = useState<AiPromptContextOptions>(DEFAULT_AI_PROMPT_OPTIONS);
   const [modulConfig, setModulConfig] = useState<AiModulAjarConfig>(() => ({
     ...DEFAULT_MODUL_AJAR_CONFIG,
+    ...loadModulAjarPrefs(`${school?.id ?? "default"}.${activeClass?.id ?? "default"}`),
     rppDate: activeYear?.final_report_date?.slice(0, 10) || getTodayIsoLocal(),
   }));
+
+  useEffect(() => {
+    const saved = loadModulAjarPrefs(modulPrefsScope);
+    setModulConfig((prev) => ({
+      ...prev,
+      includeMaterial: DEFAULT_MODUL_AJAR_CONFIG.includeMaterial,
+      includeKisiKisiSoal: DEFAULT_MODUL_AJAR_CONFIG.includeKisiKisiSoal,
+      includeLkpd: DEFAULT_MODUL_AJAR_CONFIG.includeLkpd,
+      includeGroupLkm: DEFAULT_MODUL_AJAR_CONFIG.includeGroupLkm,
+      includeReflection: DEFAULT_MODUL_AJAR_CONFIG.includeReflection,
+      includeAssessmentRubric: DEFAULT_MODUL_AJAR_CONFIG.includeAssessmentRubric,
+      includeDifferentiation: DEFAULT_MODUL_AJAR_CONFIG.includeDifferentiation,
+      includeGlossary: DEFAULT_MODUL_AJAR_CONFIG.includeGlossary,
+      includeStudentNames: DEFAULT_MODUL_AJAR_CONFIG.includeStudentNames,
+      classroomContext: DEFAULT_MODUL_AJAR_CONFIG.classroomContext,
+      ...saved,
+    }));
+  }, [modulPrefsScope]);
+
+  useEffect(() => {
+    if (loadedScopeRef.current !== modulPrefsScope) {
+      loadedScopeRef.current = modulPrefsScope;
+      return;
+    }
+    saveModulAjarPrefs(modulPrefsScope, modulConfig);
+  }, [
+    modulPrefsScope,
+    modulConfig.includeMaterial,
+    modulConfig.includeKisiKisiSoal,
+    modulConfig.includeLkpd,
+    modulConfig.includeGroupLkm,
+    modulConfig.includeReflection,
+    modulConfig.includeAssessmentRubric,
+    modulConfig.includeDifferentiation,
+    modulConfig.includeGlossary,
+    modulConfig.includeStudentNames,
+    modulConfig.classroomContext,
+  ]);
   const [wordOutput, setWordOutput] = useState<AiWordOutputConfig>(() => ({
     ...DEFAULT_WORD_OUTPUT_CONFIG,
     includeKop: kind !== "modul_ajar",
@@ -381,13 +424,33 @@ export function AiPromptWorkspace({
               </label>
 
               {isBakuRpp && (
-                <div className="flex items-start gap-2 rounded-lg border border-blue-300/60 bg-blue-50/70 px-3 py-2 text-[11px] text-[#0F172A]">
+                <label className="flex items-start gap-2 rounded-lg border border-blue-300/60 bg-blue-50/70 px-3 py-2 text-[11px] text-[#0F172A] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={modulConfig.includeStudentNames}
+                    onChange={() => {
+                      setEdited(false);
+                      setModulConfig((m) => ({
+                        ...m,
+                        includeStudentNames: !m.includeStudentNames,
+                      }));
+                    }}
+                    className="mt-0.5 shrink-0"
+                  />
                   <Users className="w-4 h-4 text-[#0E3F82] shrink-0 mt-0.5" />
                   <span>
-                    <strong>{studentNames.length} nama murid</strong> kelas aktif otomatis diisi pada
-                    3 tabel asesmen (tanpa NISN/NIK).
+                    <strong className="block">
+                      Cantumkan nama murid pada 3 tabel penilaian
+                    </strong>
+                    <span className="text-slate-600">
+                      {modulConfig.includeStudentNames
+                        ? studentNames.length > 0
+                          ? `${studentNames.length} nama murid kelas aktif otomatis diisi.`
+                          : "Belum ada data murid di kelas aktif — akan dibuat 10 baris kosong bernomor."
+                        : "Tabel penilaian dibuat dengan 10 baris kosong bernomor."}
+                    </span>
                   </span>
-                </div>
+                </label>
               )}
             </>
           )}

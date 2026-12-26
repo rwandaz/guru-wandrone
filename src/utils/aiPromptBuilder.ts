@@ -31,6 +31,7 @@ export interface AiModulAjarConfig {
   includeDifferentiation: boolean;
   includeReflection: boolean;
   includeGlossary: boolean;
+  includeStudentNames: boolean;
   classroomContext: string;
 }
 
@@ -48,8 +49,75 @@ export const DEFAULT_MODUL_AJAR_CONFIG: AiModulAjarConfig = {
   includeDifferentiation: false,
   includeReflection: false,
   includeGlossary: false,
+  includeStudentNames: true,
   classroomContext: "",
 };
+
+export type PersistedModulAjarPrefs = Pick<
+  AiModulAjarConfig,
+  | "includeMaterial"
+  | "includeKisiKisiSoal"
+  | "includeLkpd"
+  | "includeGroupLkm"
+  | "includeReflection"
+  | "includeAssessmentRubric"
+  | "includeDifferentiation"
+  | "includeGlossary"
+  | "includeStudentNames"
+  | "classroomContext"
+>;
+
+const MODUL_PREFS_PREFIX = "wandrone.modul_ajar_prefs.";
+
+export function loadModulAjarPrefs(scopeKey: string): Partial<PersistedModulAjarPrefs> {
+  try {
+    const raw = window.localStorage.getItem(`${MODUL_PREFS_PREFIX}${scopeKey}`);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Partial<PersistedModulAjarPrefs>;
+    if (!parsed || typeof parsed !== "object") return {};
+    const out: Partial<PersistedModulAjarPrefs> = {};
+    const boolKeys = [
+      "includeMaterial",
+      "includeKisiKisiSoal",
+      "includeLkpd",
+      "includeGroupLkm",
+      "includeReflection",
+      "includeAssessmentRubric",
+      "includeDifferentiation",
+      "includeGlossary",
+      "includeStudentNames",
+    ] as const;
+    for (const k of boolKeys) {
+      if (typeof parsed[k] === "boolean") out[k] = parsed[k];
+    }
+    if (typeof parsed.classroomContext === "string") {
+      out.classroomContext = parsed.classroomContext;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function saveModulAjarPrefs(scopeKey: string, cfg: AiModulAjarConfig): void {
+  try {
+    const payload: PersistedModulAjarPrefs = {
+      includeMaterial: cfg.includeMaterial,
+      includeKisiKisiSoal: cfg.includeKisiKisiSoal,
+      includeLkpd: cfg.includeLkpd,
+      includeGroupLkm: cfg.includeGroupLkm,
+      includeReflection: cfg.includeReflection,
+      includeAssessmentRubric: cfg.includeAssessmentRubric,
+      includeDifferentiation: cfg.includeDifferentiation,
+      includeGlossary: cfg.includeGlossary,
+      includeStudentNames: cfg.includeStudentNames,
+      classroomContext: cfg.classroomContext,
+    };
+    window.localStorage.setItem(`${MODUL_PREFS_PREFIX}${scopeKey}`, JSON.stringify(payload));
+  } catch {
+    // ignore storage quota / privacy errors
+  }
+}
 
 export interface AiPromptContextOptions {
   includeCp: boolean;
@@ -383,10 +451,11 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
     );
     const qCount = Math.max(1, Math.min(30, Math.round(mc.lkmQuestionCount || 10)));
     const studentList = (params.studentNames ?? []).map((n) => n.trim()).filter(Boolean);
-    const studentListBlock =
-      studentList.length > 0
-        ? studentList.map((name, idx) => `${idx + 1}. ${name}`).join("\n")
-        : "(Belum ada data murid di kelas aktif — sediakan 10 baris nomor kosong 1–10.)";
+    const shouldIncludeStudents = mc.includeStudentNames && studentList.length > 0;
+    const studentListBlock = studentList.map((name, idx) => `${idx + 1}. ${name}`).join("\n");
+    const assessmentRowInstruction = shouldIncludeStudents
+      ? `isi langsung ${studentList.length} baris sesuai daftar murid kelas aktif di Bagian 1`
+      : "sediakan 10 baris kosong bernomor 1–10 (kolom Nama Murid dikosongkan)";
     const hasQuestionBank = mc.includeLkpd || mc.includeKisiKisiSoal;
     const questionPurposeLabel =
       mc.includeLkpd && mc.includeKisiKisiSoal
@@ -483,11 +552,11 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "",
           "[PAGE BREAK]",
           "FORMAT ASESMEN DIAGNOSTIK (AWAL)",
-          `Kolom: No. | Nama Murid | Pertanyaan lisan | Jawaban Benar | Jawaban Salah | Catatan Guru (isi langsung ${studentList.length || 10} baris sesuai daftar murid kelas aktif di Bagian 1, tanpa NISN).`,
+          `Kolom: No. | Nama Murid | Pertanyaan lisan | Jawaban Benar | Jawaban Salah | Catatan Guru (${assessmentRowInstruction}).`,
           "",
           "[PAGE BREAK]",
           "FORMAT ASESMEN FORMATIF (PROSES)",
-          `Kolom: No. | Nama Murid | Partisipasi Diskusi | Kolaborasi | Skor | Keterangan (isi langsung ${studentList.length || 10} baris sesuai daftar murid kelas aktif di Bagian 1, tanpa NISN).`,
+          `Kolom: No. | Nama Murid | Partisipasi Diskusi | Kolaborasi | Skor | Keterangan (${assessmentRowInstruction}).`,
           "",
           "RUBRIK ASESMEN FORMATIF (PROSES)",
           "Kolom: Aspek | Skor 4 (SB) | Skor 3 (B) | Skor 2 (C) | Skor 1 (K) — untuk aspek Partisipasi Diskusi & Kolaborasi.",
@@ -496,8 +565,8 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "[PAGE BREAK]",
           "FORMAT ASESMEN SUMATIF (AKHIR)",
           hasQuestionBank
-            ? `Header 2 tingkat: No. | Nama Murid | Skor (di-merge mencakup sub-kolom: ${sumatifHeaderCols}) | Skor | Nilai Akhir | Ket. Isi langsung ${studentList.length || 10} baris sesuai daftar murid kelas aktif di Bagian 1 (tanpa NISN).`
-            : `Kolom: No. | Nama Murid | Bentuk Penilaian | Nilai Akhir | Ket. Isi langsung ${studentList.length || 10} baris sesuai daftar murid kelas aktif di Bagian 1 (tanpa NISN).`
+            ? `Header 2 tingkat: No. | Nama Murid | Skor (di-merge mencakup sub-kolom: ${sumatifHeaderCols}) | Skor | Nilai Akhir | Ket. (${assessmentRowInstruction}).`
+            : `Kolom: No. | Nama Murid | Bentuk Penilaian | Nilai Akhir | Ket. (${assessmentRowInstruction}).`
         );
       }
       if (mc.includeDifferentiation) {
@@ -647,8 +716,8 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         "| No | Kode TP | Lingkup Materi | Deskripsi TP | JP | Level | KKTP |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
         ...tpRows,
-        ...(isBakuRpp
-          ? ["", `### Daftar Murid Kelas Aktif (${studentList.length} siswa — tanpa NISN, masukkan langsung ke 3 tabel asesmen)`, studentListBlock]
+        ...(isBakuRpp && shouldIncludeStudents
+          ? ["", `### Daftar Murid Kelas Aktif (${studentList.length} siswa — masukkan langsung ke 3 tabel asesmen)`, studentListBlock]
           : []),
         "",
         "## 2. Aturan Format Dokumen Word (.docx)",
@@ -724,8 +793,8 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         : []),
       contextLine,
       refs,
-      ...(isBakuRpp
-        ? ["", `### Daftar Murid Kelas Aktif (${studentList.length} siswa — tanpa NISN, masukkan langsung ke 3 tabel asesmen)`, studentListBlock]
+      ...(isBakuRpp && shouldIncludeStudents
+        ? ["", `### Daftar Murid Kelas Aktif (${studentList.length} siswa — masukkan langsung ke 3 tabel asesmen)`, studentListBlock]
         : []),
       "",
       "## 2. Aturan Format Dokumen Word (.docx)",
