@@ -83,6 +83,7 @@ export function ProtaPromesPage({
   const [yearItems, setYearItems] = useState<AtpTpItem[]>([]);
   const [yearSemesters, setYearSemesters] = useState<number[]>([]);
   const [lockedYearIds, setLockedYearIds] = useState<string[]>([]);
+  const [siblingYears, setSiblingYears] = useState<AcademicYear[]>([]);
   const [calendarEvents, setCalendarEvents] = useState<AcademicCalendarEvent[]>([]);
   const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
     ready: true,
@@ -172,14 +173,51 @@ export function ProtaPromesPage({
   }, [school?.id]);
 
   useEffect(() => {
-    if (!academicYearId) {
+    let cancelled = false;
+    const label = (activeYear?.year_label || "").trim().toLowerCase();
+    if (!label) {
+      setSiblingYears(activeYear ? [activeYear] : []);
+      return;
+    }
+    webApi
+      .listAcademicYears()
+      .then((all) => {
+        if (cancelled) return;
+        const matched = all.filter(
+          (y) => (y.year_label || "").trim().toLowerCase() === label
+        );
+        setSiblingYears(matched.length > 0 ? matched : activeYear ? [activeYear] : []);
+      })
+      .catch(() => {
+        if (!cancelled) setSiblingYears(activeYear ? [activeYear] : []);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeYear?.id, activeYear?.year_label]);
+
+  const promesCalendarYearId = useMemo(() => {
+    const match = siblingYears.find((y) => y.semester === promesSemester);
+    return match?.id || promesItems[0]?.academic_year_id || academicYearId;
+  }, [siblingYears, promesSemester, promesItems, academicYearId]);
+
+  useEffect(() => {
+    if (!promesCalendarYearId) {
       setCalendarEvents([]);
       return;
     }
-    listAcademicCalendarEvents(academicYearId)
-      .then((res) => setCalendarEvents(res.events))
-      .catch(() => setCalendarEvents([]));
-  }, [academicYearId]);
+    let cancelled = false;
+    listAcademicCalendarEvents(promesCalendarYearId)
+      .then((res) => {
+        if (!cancelled) setCalendarEvents(res.events);
+      })
+      .catch(() => {
+        if (!cancelled) setCalendarEvents([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [promesCalendarYearId]);
 
   const loadData = useCallback(async () => {
     if (!academicYearId || !selectedSubjectId) {
@@ -273,7 +311,7 @@ export function ProtaPromesPage({
 
   async function handleAutoMapFromCalendar() {
     if (readOnly || promesItems.length === 0) return;
-    if (promesSemester === activeSemester && !hasRealCalendar) return;
+    if (!hasRealCalendar) return;
     setAutoBusy(true);
     setErr(null);
     setMsg(null);
@@ -626,7 +664,7 @@ export function ProtaPromesPage({
               <ActionButton
                 variant="primary"
                 loading={autoBusy}
-                disabled={readOnly || (promesSemester === activeSemester && !hasRealCalendar)}
+                disabled={readOnly || !hasRealCalendar}
                 icon={<Sparkles className="w-3.5 h-3.5" />}
                 onClick={handleAutoMapFromCalendar}
                 className="h-10 sm:h-9"
@@ -639,7 +677,7 @@ export function ProtaPromesPage({
       </div>
 
       {/* Jujur melapor bila Kalender Pendidikan belum diisi (tanpa fallback paksa 18/16 minggu) */}
-      {tab === "promes" && promesItems.length > 0 && promesSemester === activeSemester && !hasRealCalendar && (
+      {tab === "promes" && promesItems.length > 0 && !hasRealCalendar && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
           <div className="flex items-center gap-2 min-w-0">
             <CalendarDays className="w-4 h-4 text-amber-700 shrink-0" />

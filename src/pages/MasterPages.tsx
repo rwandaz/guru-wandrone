@@ -3716,25 +3716,26 @@ export function CpTpPage({
                 <div className="text-xs font-bold text-wan-ink">
                   TP Aktif · {activeSubject.name}
                 </div>
-                <div className="h-8 flex max-w-full overflow-x-auto whitespace-nowrap items-center gap-0.5 rounded-lg border border-wan-line bg-white p-0.5 text-[11px]">
+                <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center rounded-xl border border-wan-line bg-slate-50 p-0.5">
                   {(
                     [
-                      { val: "ALL", label: "Semua" },
-                      { val: 1, label: "Smt 1" },
-                      { val: 2, label: "Smt 2" },
+                      { val: "ALL" as const, label: "Semua (Smt 1 & 2)", shortLabel: "Semua" },
+                      { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
+                      { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
                     ] as const
                   ).map((opt) => (
                     <button
                       key={String(opt.val)}
                       type="button"
                       onClick={() => setSemFilter(opt.val)}
-                      className={`h-full inline-flex items-center px-2.5 rounded-md font-semibold transition-colors ${
+                      className={`flex-1 sm:flex-none h-8 px-2.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap ${
                         semFilter === opt.val
                           ? "bg-[#0E3F82] text-white"
-                          : "text-wan-slate hover:text-wan-ink"
+                          : "text-slate-600 hover:text-[#0F172A]"
                       }`}
                     >
-                      {opt.label}
+                      <span className="hidden sm:inline">{opt.label}</span>
+                      <span className="sm:hidden">{opt.shortLabel}</span>
                     </button>
                   ))}
                 </div>

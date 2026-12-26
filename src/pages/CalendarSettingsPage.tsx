@@ -105,8 +105,13 @@ export function CalendarSettingsPage({
 }: CalendarSettingsPageProps) {
   const isLocked = Boolean(activeYear?.is_final_locked);
   const yearId = activeYear?.id ?? "";
+  const activeSemester: 1 | 2 = activeYear?.semester === 2 ? 2 : 1;
 
-  const [events, setEvents] = useState<AcademicCalendarEvent[]>([]);
+  const [siblingYears, setSiblingYears] = useState<AcademicYear[]>(
+    activeYear ? [activeYear] : []
+  );
+  const [semView, setSemView] = useState<"all" | 1 | 2>("all");
+  const [eventsByYear, setEventsByYear] = useState<Record<string, AcademicCalendarEvent[]>>({});
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [assessmentJp, setAssessmentJp] = useState<AssessmentJpOverride>(() =>
     loadAssessmentJpOverride(school?.id)
@@ -150,18 +155,101 @@ export function CalendarSettingsPage({
 
   const loadSeqRef = useRef(0);
 
+  useEffect(() => {
+    let cancelled = false;
+    if (!activeYear) {
+      setSiblingYears([]);
+      return;
+    }
+    const label = (activeYear.year_label || "").trim().toLowerCase();
+    webApi
+      .listAcademicYears()
+      .then((all) => {
+        if (cancelled) return;
+        const matched = all
+          .filter((y) => (y.year_label || "").trim().toLowerCase() === label)
+          .sort((a, b) => a.semester - b.semester);
+        setSiblingYears(matched.length > 0 ? matched : [activeYear]);
+      })
+      .catch(() => {
+        if (!cancelled) setSiblingYears([activeYear]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeYear?.id, activeYear?.year_label]);
+
+  const effectiveSiblingYears = useMemo(
+    () => (siblingYears.length > 0 ? siblingYears : activeYear ? [activeYear] : []),
+    [siblingYears, activeYear]
+  );
+
+  const selectedYear = useMemo<AcademicYear | null>(() => {
+    if (!activeYear) return null;
+    if (semView === "all") return activeYear;
+    return effectiveSiblingYears.find((y) => y.semester === semView) ?? null;
+  }, [activeYear, effectiveSiblingYears, semView]);
+
+  const isMissingSelectedSemester = semView !== "all" && !selectedYear;
+
+  const targetYearIds = useMemo(
+    () =>
+      semView === "all"
+        ? effectiveSiblingYears.map((y) => y.id)
+        : selectedYear
+        ? [selectedYear.id]
+        : [],
+    [semView, effectiveSiblingYears, selectedYear]
+  );
+
+  const yearSemesterMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const y of effectiveSiblingYears) map[y.id] = y.semester;
+    return map;
+  }, [effectiveSiblingYears]);
+
+  const isYearIdLocked = useCallback(
+    (yId?: string | null) => {
+      if (!yId) return isLocked;
+      return Boolean(effectiveSiblingYears.find((y) => y.id === yId)?.is_final_locked);
+    },
+    [effectiveSiblingYears, isLocked]
+  );
+
+  const handleTabChange = (nextTab: "agenda" | "rme") => {
+    setActiveTab(nextTab);
+    if (nextTab === "rme" && semView === "all") {
+      setSemView(activeSemester);
+    }
+  };
+
   const fetchEvents = useCallback(async () => {
-    if (!yearId) {
-      setEvents([]);
+    if (effectiveSiblingYears.length === 0) {
+      setEventsByYear({});
       return;
     }
     const seq = ++loadSeqRef.current;
     setLoading(true);
     try {
-      const res = await listAcademicCalendarEvents(yearId);
+      const results = await Promise.all(
+        effectiveSiblingYears.map(async (yr) => ({
+          id: yr.id,
+          res: await listAcademicCalendarEvents(yr.id),
+        }))
+      );
       if (seq !== loadSeqRef.current) return;
-      setEvents(res.events);
-      setSchemaStatus(res.schemaStatus);
+      const nextMap: Record<string, AcademicCalendarEvent[]> = {};
+      let nextSchema: PortalSchemaStatus = {
+        ready: true,
+        missingTables: [],
+        warningMessage: null,
+      };
+      for (const item of results) {
+        nextMap[item.id] = item.res.events;
+        if (!item.res.schemaStatus.ready) nextSchema = item.res.schemaStatus;
+      }
+      setEventsByYear(nextMap);
+      setSchemaStatus(nextSchema);
     } catch (e) {
       if (seq === loadSeqRef.current) {
         setErr(e instanceof Error ? e.message : String(e));
@@ -171,11 +259,33 @@ export function CalendarSettingsPage({
         setLoading(false);
       }
     }
-  }, [yearId]);
+  }, [effectiveSiblingYears]);
 
   useEffect(() => {
     fetchEvents();
   }, [fetchEvents]);
+
+  const events = useMemo(() => {
+    if (semView !== "all") {
+      return selectedYear ? eventsByYear[selectedYear.id] ?? [] : [];
+    }
+    const seen = new Set<string>();
+    const merged: AcademicCalendarEvent[] = [];
+    for (const yr of effectiveSiblingYears) {
+      for (const ev of eventsByYear[yr.id] ?? []) {
+        if (seen.has(ev.id)) continue;
+        seen.add(ev.id);
+        merged.push(ev);
+      }
+    }
+    return merged;
+  }, [semView, selectedYear, eventsByYear, effectiveSiblingYears]);
+
+  const docYear = selectedYear ?? activeYear;
+  const docEvents = useMemo(
+    () => (docYear ? eventsByYear[docYear.id] ?? [] : []),
+    [docYear, eventsByYear]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -193,12 +303,18 @@ export function CalendarSettingsPage({
   }, [school?.id]);
 
   const semesterRange = useMemo(() => {
-    if (!activeYear) return null;
-    return getDefaultSemesterDateRange(activeYear);
-  }, [activeYear]);
+    if (!docYear) return null;
+    return getDefaultSemesterDateRange(docYear);
+  }, [docYear]);
 
   const calendarSummary = useMemo(() => {
-    if (!semesterRange) {
+    const yearsToSum =
+      semView === "all"
+        ? effectiveSiblingYears
+        : selectedYear
+        ? [selectedYear]
+        : [];
+    if (yearsToSum.length === 0) {
       return {
         totalCalendarDays: 0,
         weekendDays: 0,
@@ -208,13 +324,44 @@ export function CalendarSettingsPage({
         monthlyBreakdown: [],
       };
     }
-    return computeCalendarDaySummary({
-      startDate: semesterRange.startDate,
-      endDate: semesterRange.endDate,
-      events,
-      schoolDaysPerWeek,
-    });
-  }, [semesterRange, events, schoolDaysPerWeek]);
+    if (yearsToSum.length === 1) {
+      const yr = yearsToSum[0];
+      const range = getDefaultSemesterDateRange(yr);
+      return computeCalendarDaySummary({
+        startDate: range.startDate,
+        endDate: range.endDate,
+        events: eventsByYear[yr.id] ?? [],
+        schoolDaysPerWeek,
+      });
+    }
+    let totalCalendarDays = 0;
+    let weekendDays = 0;
+    let holidayDays = 0;
+    let effectiveDays = 0;
+    let effectiveWeeks = 0;
+    for (const yr of yearsToSum) {
+      const range = getDefaultSemesterDateRange(yr);
+      const s = computeCalendarDaySummary({
+        startDate: range.startDate,
+        endDate: range.endDate,
+        events: eventsByYear[yr.id] ?? [],
+        schoolDaysPerWeek,
+      });
+      totalCalendarDays += s.totalCalendarDays;
+      weekendDays += s.weekendDays;
+      holidayDays += s.holidayDays;
+      effectiveDays += s.effectiveDays;
+      effectiveWeeks += s.effectiveWeeks;
+    }
+    return {
+      totalCalendarDays,
+      weekendDays,
+      holidayDays,
+      effectiveDays,
+      effectiveWeeks: Number(effectiveWeeks.toFixed(1)),
+      monthlyBreakdown: [],
+    };
+  }, [semView, effectiveSiblingYears, selectedYear, eventsByYear, schoolDaysPerWeek]);
 
   const sortedFilteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -233,11 +380,36 @@ export function CalendarSettingsPage({
       });
   }, [events, searchQuery, typeFilter]);
 
-  const canMutate = !isLocked && schemaStatus.ready && Boolean(activeYear);
+  const unlockedTargetYears = useMemo(
+    () =>
+      effectiveSiblingYears.filter(
+        (y) => targetYearIds.includes(y.id) && !y.is_final_locked
+      ),
+    [effectiveSiblingYears, targetYearIds]
+  );
+
+  const selectedViewLocked =
+    semView !== "all" && Boolean(selectedYear?.is_final_locked);
+  const canMutate = schemaStatus.ready && unlockedTargetYears.length > 0;
+  const [editingYearId, setEditingYearId] = useState<string | undefined>(undefined);
+
+  function resolveTargetYearIdForDate(dateStr: string): string {
+    if (semView !== "all" && selectedYear) return selectedYear.id;
+    const month = Number((dateStr || "").slice(5, 7));
+    if (month >= 1 && month <= 12) {
+      const inferredSem = month >= 7 ? 1 : 2;
+      const matched = effectiveSiblingYears.find(
+        (y) => y.semester === inferredSem && !y.is_final_locked
+      );
+      if (matched) return matched.id;
+    }
+    return unlockedTargetYears[0]?.id ?? yearId;
+  }
 
   function openCreateModal() {
     if (!canMutate) return;
     setEditingId(undefined);
+    setEditingYearId(selectedYear?.id ?? unlockedTargetYears[0]?.id ?? yearId);
     setFormEventDate(semesterRange?.startDate ?? "");
     setFormEndDate("");
     setFormTitle("");
@@ -248,8 +420,9 @@ export function CalendarSettingsPage({
   }
 
   function openEditModal(ev: AcademicCalendarEvent) {
-    if (!canMutate) return;
+    if (!schemaStatus.ready || isYearIdLocked(ev.academic_year_id)) return;
     setEditingId(ev.id);
+    setEditingYearId(ev.academic_year_id);
     setFormEventDate(ev.event_date);
     setFormEndDate(ev.end_date ?? "");
     setFormTitle(ev.title);
@@ -261,14 +434,21 @@ export function CalendarSettingsPage({
 
   async function handleSaveEvent(e: FormEvent) {
     e.preventDefault();
-    if (!activeYear || !canMutate) return;
+    if (!canMutate) return;
+    const targetYrId = editingId
+      ? editingYearId ?? yearId
+      : resolveTargetYearIdForDate(formEventDate);
+    if (!targetYrId || isYearIdLocked(targetYrId)) {
+      setErr("Semester tujuan sedang terkunci.");
+      return;
+    }
     setBusyAction(true);
     setErr(null);
     setMsg(null);
     try {
       await upsertAcademicCalendarEvent({
         id: editingId,
-        academic_year_id: activeYear.id,
+        academic_year_id: targetYrId,
         event_date: formEventDate,
         end_date: formEndDate.trim() || null,
         title: formTitle,
@@ -287,12 +467,12 @@ export function CalendarSettingsPage({
   }
 
   async function handleConfirmDelete() {
-    if (!deleteTarget || !activeYear || !canMutate) return;
+    if (!deleteTarget || !schemaStatus.ready || isYearIdLocked(deleteTarget.academic_year_id)) return;
     setBusyAction(true);
     setErr(null);
     setMsg(null);
     try {
-      await deleteAcademicCalendarEvent(deleteTarget.id, activeYear.id);
+      await deleteAcademicCalendarEvent(deleteTarget.id, deleteTarget.academic_year_id);
       setDeleteTarget(null);
       setMsg("Agenda kalender berhasil dihapus.");
       await fetchEvents();
@@ -304,18 +484,26 @@ export function CalendarSettingsPage({
   }
 
   async function handleSeedDefaults() {
-    if (!activeYear || !canMutate) return;
+    if (!canMutate || unlockedTargetYears.length === 0) return;
     setBusyAction(true);
     setErr(null);
     setMsg(null);
     try {
-      const res = await seedDefaultAcademicCalendar(activeYear);
-      if (res.addedCount > 0) {
+      let totalAdded = 0;
+      for (const yr of unlockedTargetYears) {
+        const res = await seedDefaultAcademicCalendar(yr);
+        totalAdded += res.addedCount;
+      }
+      if (totalAdded > 0) {
+        const scopeLabel =
+          unlockedTargetYears.length > 1
+            ? "Semester 1 & 2"
+            : `Semester ${unlockedTargetYears[0].semester}`;
         setMsg(
-          `Berhasil mengisi ${res.addedCount} agenda standar SD (MPLS, STS, SAS, Pembagian Rapor, Libur Semester & Hari Libur Nasional).`
+          `Berhasil mengisi ${totalAdded} agenda standar SD (${scopeLabel}) termasuk MPLS, STS, SAS, Pembagian Rapor, Libur Semester & Hari Libur Nasional.`
         );
       } else {
-        setMsg("Semua agenda standar SD untuk semester ini sudah tersedia di kalender.");
+        setMsg("Semua agenda standar SD untuk semester yang dipilih sudah tersedia di kalender.");
       }
       await fetchEvents();
     } catch (error) {
@@ -326,22 +514,22 @@ export function CalendarSettingsPage({
   }
 
   async function handleExportExcel() {
-    if (!activeYear) return;
+    if (!docYear) return;
     setBusyAction(true);
     setErr(null);
     try {
       const buffer = await buildKalenderPendidikanExcelBuffer({
         school,
-        activeYear,
+        activeYear: docYear,
         activeClass,
         session,
-        events,
+        events: docEvents,
         subjects,
         schoolDaysPerWeek,
       });
       const fileName = buildKalenderPendidikanExcelFileName({
         className: activeClass?.name ?? null,
-        academicYear: activeYear,
+        academicYear: docYear,
       });
       triggerBlobDownload(new Blob([buffer], { type: XLSX_MIME }), fileName);
       setMsg(`File Excel "${fileName}" berhasil diunduh.`);
@@ -372,7 +560,7 @@ export function CalendarSettingsPage({
     setBusyAction(true);
     setErr(null);
     try {
-      const parsed = await parseKalenderImportExcel(file, events);
+      const parsed = await parseKalenderImportExcel(file, docEvents);
       if (parsed.rows.length === 0) {
         setErr("File Excel tidak memiliki baris agenda kalender yang dapat dibaca.");
         return;
@@ -390,13 +578,16 @@ export function CalendarSettingsPage({
   }
 
   async function handleConfirmImport(selectedRows: CalendarImportPreviewRow[]) {
-    if (!activeYear || !canMutate || selectedRows.length === 0) return;
+    if (!docYear || !canMutate || selectedRows.length === 0) return;
+    const importYearId = isYearIdLocked(docYear.id)
+      ? unlockedTargetYears[0]?.id ?? docYear.id
+      : docYear.id;
     setBusyAction(true);
     setErr(null);
     setMsg(null);
     try {
       const inputs: AcademicCalendarEventInput[] = selectedRows.map((r) => ({
-        academic_year_id: activeYear.id,
+        academic_year_id: importYearId,
         event_date: r.eventDate,
         end_date: r.endDate,
         title: r.title,
@@ -404,7 +595,7 @@ export function CalendarSettingsPage({
         is_effective_day: r.isEffectiveDay,
         notes: r.notes || null,
       }));
-      const res = await bulkImportAcademicCalendarEvents(activeYear.id, inputs);
+      const res = await bulkImportAcademicCalendarEvents(importYearId, inputs);
       setImportModalOpen(false);
       setImportPreview(null);
       setMsg(
@@ -419,23 +610,23 @@ export function CalendarSettingsPage({
   }
 
   const pdfSpec: PortalPdfDocumentSpec | null = useMemo(() => {
-    if (!activeYear) return null;
+    if (!docYear) return null;
     return {
       kind: "calendar",
       title: "Kalender Pendidikan & Perhitungan Hari Efektif",
       fileName: buildKalenderPendidikanPdfFileName({
         className: activeClass?.name ?? null,
-        academicYear: activeYear,
+        academicYear: docYear,
       }),
       school,
-      activeYear,
+      activeYear: docYear,
       activeClass,
       session,
-      events,
+      events: docEvents,
       subjects,
       schoolDaysPerWeek,
     };
-  }, [activeYear, activeClass, school, session, events, schoolDaysPerWeek]);
+  }, [docYear, activeClass, school, session, docEvents, subjects, schoolDaysPerWeek]);
 
   const dropdownItems: ActionDropdownEntry[] = [
     { type: "header", label: "Cetak & Dokumen Resmi" },
@@ -476,9 +667,9 @@ export function CalendarSettingsPage({
   ];
 
   const rmeSummary = useMemo(() => {
-    if (!activeYear) return null;
-    return computeRmeBreakdown({ activeYear, events, schoolDaysPerWeek });
-  }, [activeYear, events, schoolDaysPerWeek]);
+    if (!docYear || isMissingSelectedSemester) return null;
+    return computeRmeBreakdown({ activeYear: docYear, events: docEvents, schoolDaysPerWeek });
+  }, [docYear, docEvents, schoolDaysPerWeek, isMissingSelectedSemester]);
 
   useEffect(() => {
     setAssessmentJp(loadAssessmentJpOverride(school?.id));
@@ -494,16 +685,16 @@ export function CalendarSettingsPage({
   };
 
   const subjectRme = useMemo(() => {
-    if (!rmeSummary) return null;
+    if (!rmeSummary || !docYear) return null;
     return buildSubjectRmeBreakdown({
       subjects,
       effectiveWeeks: rmeSummary.effectiveWeeks,
-      activeYear,
+      activeYear: docYear,
       activeClass,
-      calendarEvents: events,
+      calendarEvents: docEvents,
       jpOverride: assessmentJp,
     });
-  }, [rmeSummary, subjects, activeYear, activeClass, events, assessmentJp]);
+  }, [rmeSummary, subjects, docYear, activeClass, docEvents, assessmentJp]);
 
   if (!activeYear) {
     return (
@@ -527,11 +718,13 @@ export function CalendarSettingsPage({
       <PageHeaderCard
         title="Kalender Pendidikan & Hari Efektif"
         subtitle={
-          semesterRange
-            ? `Semester ${activeYear.semester} (${activeYear.year_label}) · ${formatDateId(
+          semView === "all"
+            ? `TA ${activeYear.year_label} · Semua Semester (${effectiveSiblingYears.length >= 2 ? "Smt 1 & 2" : `Smt ${activeYear.semester}`})`
+            : docYear && semesterRange && !isMissingSelectedSemester
+            ? `Semester ${docYear.semester} (${docYear.year_label}) · ${formatDateId(
                 semesterRange.startDate
               )} – ${formatDateId(semesterRange.endDate)}`
-            : `TA ${activeYear.year_label} Semester ${activeYear.semester}`
+            : `TA ${activeYear.year_label} · Semester ${semView}`
         }
         icon={<CalendarDays className="w-4 h-4" />}
         badges={
@@ -553,7 +746,14 @@ export function CalendarSettingsPage({
         }
       />
 
-      {isLocked && (
+      {selectedViewLocked && selectedYear && (
+        <LockBanner
+          activeYear={selectedYear}
+          subjectLabel="Pengaturan Kalender Pendidikan dan hari efektif"
+          onNavigate={onNavigate}
+        />
+      )}
+      {semView === "all" && isLocked && (
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Pengaturan Kalender Pendidikan dan hari efektif"
@@ -610,12 +810,40 @@ export function CalendarSettingsPage({
         </div>
       </div>
 
-      {/* Tab Switcher: Agenda & Libur (Default) | RME & Jam Efektif */}
+      {/* Tab Switcher + Filter Semester: Agenda & Libur (Semua | Smt 1 | Smt 2) | RME & Jam Efektif (Smt 1 | Smt 2) */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white rounded-lg border border-wan-line p-2.5">
+        <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center rounded-xl border border-wan-line bg-slate-50 p-0.5">
+          {(activeTab === "rme"
+            ? ([
+                { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
+                { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
+              ] as const)
+            : ([
+                { val: "all" as const, label: "Semua (Smt 1 & 2)", shortLabel: "Semua" },
+                { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
+                { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
+              ] as const)
+          ).map((opt) => (
+            <button
+              key={String(opt.val)}
+              type="button"
+              onClick={() => setSemView(opt.val)}
+              className={`flex-1 sm:flex-none h-8 px-2.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap ${
+                semView === opt.val
+                  ? "bg-[#0E3F82] text-white"
+                  : "text-slate-600 hover:text-[#0F172A]"
+              }`}
+            >
+              <span className="hidden sm:inline">{opt.label}</span>
+              <span className="sm:hidden">{opt.shortLabel}</span>
+            </button>
+          ))}
+        </div>
+
         <div className="inline-flex w-full sm:w-auto rounded-xl bg-slate-100 border border-wan-line p-0.5 text-xs">
           <button
             type="button"
-            onClick={() => setActiveTab("agenda")}
+            onClick={() => handleTabChange("agenda")}
             className={`flex-1 sm:flex-none h-9 px-3.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
               activeTab === "agenda"
                 ? "bg-[#0E3F82] text-white shadow-sm"
@@ -626,7 +854,7 @@ export function CalendarSettingsPage({
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab("rme")}
+            onClick={() => handleTabChange("rme")}
             className={`flex-1 sm:flex-none h-9 px-3.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
               activeTab === "rme"
                 ? "bg-[#0E3F82] text-white shadow-sm"
@@ -636,13 +864,21 @@ export function CalendarSettingsPage({
             RME &amp; Jam Efektif
           </button>
         </div>
-        <span className="text-[11px] font-medium text-wan-slate hidden sm:inline">
-          Termasuk Libur Nasional, Cuti Bersama, Awal Ramadhan &amp; Idul Fitri
-        </span>
       </div>
 
+      {isMissingSelectedSemester && (
+        <EmptyStateBanner
+          tone="warning"
+          title={`Paket Semester ${semView} Belum Dibuat`}
+          description={`TA ${activeYear.year_label} belum memiliki data Semester ${semView}. Lengkapi paket tahun ajaran di menu Tahun Ajaran terlebih dahulu.`}
+          actionLabel="Buka Tahun Ajaran"
+          targetPage="academic_years"
+          onNavigate={onNavigate}
+        />
+      )}
+
       {/* Tab 2: RME Semester, RME Mapel & Kokurikuler */}
-      {activeTab === "rme" && (
+      {activeTab === "rme" && !isMissingSelectedSemester && (
         <div className="space-y-3.5">
       {rmeSummary && (
         <div className="bg-white rounded-lg border border-wan-line p-3.5 space-y-2.5">
@@ -805,7 +1041,7 @@ export function CalendarSettingsPage({
       )}
 
       {/* Tab 1: Bar Filter + Aksi + Daftar Agenda Langsung Berdampingan */}
-      {activeTab === "agenda" && (
+      {activeTab === "agenda" && !isMissingSelectedSemester && (
         <div className="space-y-3">
       <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0">
@@ -904,6 +1140,11 @@ export function CalendarSettingsPage({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    {semView === "all" && yearSemesterMap[ev.academic_year_id] && (
+                      <span className="px-2 py-0.5 rounded font-bold bg-blue-50 text-[#0E3F82] border border-blue-200">
+                        Smt {yearSemesterMap[ev.academic_year_id]}
+                      </span>
+                    )}
                     <span
                       className={`px-2 py-0.5 rounded font-semibold ${
                         ev.is_effective_day
@@ -919,7 +1160,7 @@ export function CalendarSettingsPage({
                     <p className="text-xs text-wan-slate leading-relaxed">{ev.notes}</p>
                   )}
 
-                  {canMutate && (
+                  {schemaStatus.ready && !isYearIdLocked(ev.academic_year_id) && (
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
                       <button
                         type="button"
@@ -972,7 +1213,16 @@ export function CalendarSettingsPage({
                       <td className="px-3 py-2.5 font-mono font-semibold text-wan-ink whitespace-nowrap">
                         {dateLabel}
                       </td>
-                      <td className="px-3 py-2.5 font-semibold text-wan-ink">{ev.title}</td>
+                      <td className="px-3 py-2.5 font-semibold text-wan-ink">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span>{ev.title}</span>
+                          {semView === "all" && yearSemesterMap[ev.academic_year_id] && (
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-[#0E3F82] border border-blue-200 whitespace-nowrap">
+                              Smt {yearSemesterMap[ev.academic_year_id]}
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td className="px-3 py-2.5">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-bold whitespace-nowrap ${meta.badgeClass}`}
@@ -996,7 +1246,7 @@ export function CalendarSettingsPage({
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
-                            disabled={!canMutate}
+                            disabled={!schemaStatus.ready || isYearIdLocked(ev.academic_year_id)}
                             onClick={() => openEditModal(ev)}
                             title="Edit agenda"
                             className="p-1.5 rounded-md border border-wan-line bg-white hover:bg-wan-mist text-wan-ink disabled:opacity-40 disabled:cursor-not-allowed"
@@ -1005,7 +1255,7 @@ export function CalendarSettingsPage({
                           </button>
                           <button
                             type="button"
-                            disabled={!canMutate}
+                            disabled={!schemaStatus.ready || isYearIdLocked(ev.academic_year_id)}
                             onClick={() => setDeleteTarget(ev)}
                             title="Hapus agenda"
                             className="p-1.5 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 disabled:opacity-40 disabled:cursor-not-allowed"
@@ -1032,7 +1282,11 @@ export function CalendarSettingsPage({
         busy={busyAction}
         maxWidthClass="max-w-lg"
         title={editingId ? "Edit Agenda Kalender" : "Tambah Agenda Kalender"}
-        subtitle={`TA ${activeYear.year_label} · Semester ${activeYear.semester}`}
+        subtitle={`TA ${activeYear.year_label} · Semester ${
+          yearSemesterMap[editingYearId ?? resolveTargetYearIdForDate(formEventDate)] ??
+          docYear?.semester ??
+          activeYear.semester
+        }`}
       >
         <form onSubmit={handleSaveEvent} className="space-y-3.5 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1173,7 +1427,7 @@ export function CalendarSettingsPage({
       <CalendarImportPreviewModal
         open={importModalOpen}
         preview={importPreview}
-        isLocked={isLocked}
+        isLocked={selectedViewLocked || unlockedTargetYears.length === 0}
         busy={busyAction}
         onClose={() => {
           if (!busyAction) {
