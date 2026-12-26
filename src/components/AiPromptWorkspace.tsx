@@ -330,17 +330,17 @@ export function AiPromptWorkspace({
               </div>
 
               <div className="space-y-1.5">
-                <div className="font-semibold text-slate-700">Lampiran Halaman Baru (.docx)</div>
+                <div className="font-semibold text-slate-700">Lampiran Tambahan</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
                   {[
-                    { key: "includeMaterial" as const, label: "Bahan Ajar & Media" },
+                    { key: "includeMaterial" as const, label: "Materi & Media Ajar" },
                     { key: "includeKisiKisiSoal" as const, label: "Kisi-Kisi Soal" },
-                    { key: "includeLkpd" as const, label: "LKM Mandiri & Kunci" },
-                    { key: "includeGroupLkm" as const, label: "LKM Kelompok" },
-                    { key: "includeReflection" as const, label: "Refleksi + Rumus Skor" },
-                    { key: "includeAssessmentRubric" as const, label: "Format & Rubrik Asesmen" },
-                    { key: "includeDifferentiation" as const, label: "Diferensiasi" },
-                    { key: "includeGlossary" as const, label: "Glosarium & Pustaka" },
+                    { key: "includeLkpd" as const, label: "Lembar Kerja Siswa & Kunci" },
+                    { key: "includeGroupLkm" as const, label: "Lembar Kerja Kelompok" },
+                    { key: "includeReflection" as const, label: "Lembar Refleksi & Skor" },
+                    { key: "includeAssessmentRubric" as const, label: "Tabel & Rubrik Penilaian" },
+                    { key: "includeDifferentiation" as const, label: "Pendampingan & Pengayaan" },
+                    { key: "includeGlossary" as const, label: "Glosarium & Daftar Pustaka" },
                   ].map((it) => (
                     <label
                       key={it.key}

@@ -41,12 +41,12 @@ export const DEFAULT_MODUL_AJAR_CONFIG: AiModulAjarConfig = {
   lkmQuestionCount: 10,
   rppDate: "",
   includeLkpd: true,
-  includeGroupLkm: true,
+  includeGroupLkm: false,
   includeMaterial: true,
   includeKisiKisiSoal: true,
   includeAssessmentRubric: true,
   includeDifferentiation: false,
-  includeReflection: true,
+  includeReflection: false,
   includeGlossary: false,
   classroomContext: "",
 };
@@ -745,6 +745,22 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
 
   if (kind === "kisi_soal") {
     const tpList = tpItems.length > 0 ? tpItems : tpItem ? [tpItem] : [];
+    const totalQuestions = pgCount + essayCount;
+    const kisiPrincipal = params.school?.principal_name?.trim() || "[Nama Kepala Sekolah]";
+    const kisiPrincipalNip = params.school?.principal_nip?.trim() || "-";
+    const kisiTeacher =
+      activeClass?.homeroom_teacher_name?.trim() ||
+      params.teacherFallbackName?.trim() ||
+      "[Nama Guru Kelas]";
+    const kisiTeacherNip =
+      activeClass?.homeroom_teacher_nip?.trim() ||
+      params.teacherFallbackNip?.trim() ||
+      "-";
+    const kisiPlace = resolveSchoolReportPlace(params.school, "Tempat");
+    const kisiDateLabel = formatDateId(
+      params.activeYear?.final_report_date || new Date(),
+      formatDateId(new Date())
+    );
     const tpLines = tpList.map(
       (t, i) => `| ${i + 1} | ${t.tp_code} | ${t.description} | ${t.taxonomy_level || "C2 Memahami"} |`
     );
@@ -760,7 +776,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "### Bahan Resmi Acuan",
       refs,
       `- **Jenis Asesmen:** ${examTitle}`,
-      `- **Komposisi Soal Wajib:** **${pgCount} Pilihan Ganda** (A–D) dan **${essayCount} Uraian / Isian**`,
+      `- **Komposisi Soal Wajib:** **Total ${totalQuestions} soal** — terdiri dari **${pgCount} Pilihan Ganda** (A–D) dan **${essayCount} Uraian / Isian**`,
       "",
       "### Daftar Tujuan Pembelajaran (TP)",
       tpLines.length > 0
@@ -768,9 +784,12 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         : `- (Sesuaikan dengan Fase ${phase} ${subjectName}.)`,
       "",
       "## 2. Tujuan & Kriteria Keberhasilan",
-      `- Jumlah soal **tepat ${pgCount} PG + ${essayCount} Uraian**, terbagi proporsional ke seluruh TP.`,
+      `- Jumlah soal **tepat ${totalQuestions} soal** (${pgCount} PG + ${essayCount} Uraian), terbagi proporsional ke seluruh TP.`,
+      `- Sebaran tingkat kesukaran seimbang: **Mudah (C1–C2) ±30%**, **Sedang (C3) ±50%**, **Sulit/Penalaran ringan (C4) ±20%**.`,
       `- Bahasa sederhana, kontekstual kehidupan sehari-hari siswa ${activeClass?.grade_label || `Fase ${phase}`}.`,
       "- Setiap PG memiliki tepat **1 jawaban benar pasti** dan 3 pengecoh logis.",
+      "- **Perataan titik dua (`:`) WAJIB sejajar lurus vertikal di seluruh dokumen:** setiap baris `Label : Nilai` maupun isian identitas (`Nama`, `No. Absen`, `Kelas`, `Hari/Tanggal`, `Nilai`) **WAJIB** menggunakan **tabel 3 kolom lebar tetap** (`Label | ':' | Nilai`, tanpa garis vertikal di sisi `:`) atau **tab stop / hanging indent** — **DILARANG** memakai spasi biasa (*spacebar*).",
+      "- Gunakan **`[PAGE BREAK]`** agar guru dapat memfotokopi **Naskah Soal** tanpa ikut mencetak Kisi-Kisi maupun Kunci Jawaban.",
       "",
       buildCommonGuardrails(false),
       "",
@@ -778,34 +797,71 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "",
       "## 5. Kontrak Isi & Struktur Dokumen (WAJIB Persis)",
       "```markdown",
-      `# Naskah Asesmen ${examTitle} — ${subjectName}`,
-      "## A. Tabel Kisi-Kisi Soal",
+      `# Kisi-Kisi, Naskah Soal & Kunci Jawaban — ${examTitle} (${subjectName})`,
+      "## A. Ringkasan Sebaran Soal & Level Kognitif",
+      `- Total Soal: ${totalQuestions} soal (${pgCount} PG + ${essayCount} Uraian)`,
+      "| Level Kognitif | Kategori | Jumlah Soal | Nomor Soal |",
+      "| :--- | :--- | :--- | :--- |",
+      "| C1–C2 | Mudah | ... | ... |",
+      "| C3 | Sedang | ... | ... |",
+      "| C4 | Sulit | ... | ... |",
+      "",
+      "## B. Tabel Kisi-Kisi Soal",
       "| No Soal | Kode TP | Indikator Soal | Level Kognitif | Bentuk |",
       "| :--- | :--- | :--- | :--- | :--- |",
       "| 1 | ... | ... | C2 | PG |",
-      "## B. Soal Pilihan Ganda",
+      "",
+      `Blok Tanda Tangan (2 kolom TANPA border, tepat di bawah Tabel Kisi-Kisi):`,
+      `- Kiri: Mengetahui, / Kepala Sekolah, / [ruang tanda tangan] / ${kisiPrincipal} / NIP ${kisiPrincipalNip}`,
+      `- Kanan: ${kisiPlace}, ${kisiDateLabel} / Guru Kelas, / [ruang tanda tangan] / ${kisiTeacher} / NIP ${kisiTeacherNip}`,
+      "",
+      "[PAGE BREAK]",
+      `# NASKAH SOAL ${examTitle.toUpperCase()} — ${subjectName.toUpperCase()}`,
+      "Tabel Identitas Peserta Didik (3 kolom TANPA border: Label 24% | ':' 3% rata tengah | Isian 73% — DILARANG spasi biasa):",
+      "- Nama | : | ________________________________________",
+      "- No. Absen | : | ________________________________________",
+      "- Kelas | : | ________________________________________",
+      "- Hari / Tanggal | : | ________________________________________",
+      "- Nilai | : | ____________________",
+      "",
+      "**Petunjuk Pengerjaan:**",
+      "1. Berdoalah sebelum mengerjakan soal.",
+      "2. Tulis nama lengkap, nomor absen, dan kelas dengan rapi.",
+      "3. Kerjakan soal yang paling mudah terlebih dahulu.",
+      "4. Periksa kembali jawaban sebelum dikumpulkan.",
+      "",
+      "### I. Soal Pilihan Ganda",
       "1. [Pertanyaan jelas tanpa gambar rumit]",
       "   - A. ...",
       "   - B. ...",
       "   - C. ...",
       "   - D. ...",
-      "## C. Soal Uraian / Isian",
+      "### II. Soal Uraian / Isian",
       "1. [Pertanyaan uraian]",
-      "## D. Kunci Jawaban Pilihan Ganda",
+      "",
+      "[PAGE BREAK]",
+      `# KUNCI JAWABAN & PEDOMAN PENSKORAN — ${examTitle.toUpperCase()}`,
+      "### I. Kunci Jawaban Pilihan Ganda",
       "| No | Kunci |",
       "| :--- | :--- |",
       "| 1 | A |",
       isFull
-        ? "## E. Kunci & Rubrik Penskoran Uraian\n| No | Kunci Jawaban | Skor Maks | Kriteria Penskoran (0–4) |\n| :--- | :--- | :--- | :--- |\n| 1 | ... | 4 | ... |\n## F. Rumus Nilai Akhir & Tindak Lanjut\n- Rumus skor 0–100 + ringkasan tindak lanjut (<66 Remedial, 66–85 Tuntas, 86–100 Pengayaan)."
-        : "## E. Kunci Jawaban Singkat Uraian\n| No | Kunci Jawaban | Skor Maks |\n| :--- | :--- | :--- |\n| 1 | ... | 4 |",
+        ? "### II. Kunci & Rubrik Penskoran Uraian\n| No | Kunci Jawaban | Skor Maks | Kriteria Penskoran (0–4) |\n| :--- | :--- | :--- | :--- |\n| 1 | ... | 4 | ... |\n### III. Rumus Nilai Akhir & Tindak Lanjut\n- Rumus skor 0–100 + ringkasan tindak lanjut (<66 Remedial, 66–85 Tuntas, 86–100 Pengayaan)."
+        : "### II. Kunci Jawaban Singkat Uraian\n| No | Kunci Jawaban | Skor Maks |\n| :--- | :--- | :--- |\n| 1 | ... | 4 |",
+      "",
+      `Blok Tanda Tangan (2 kolom TANPA border, tepat di bawah Kunci & Penskoran):`,
+      `- Kiri: Mengetahui, / Kepala Sekolah, / [ruang tanda tangan] / ${kisiPrincipal} / NIP ${kisiPrincipalNip}`,
+      `- Kanan: ${kisiPlace}, ${kisiDateLabel} / Guru Kelas, / [ruang tanda tangan] / ${kisiTeacher} / NIP ${kisiTeacherNip}`,
       "```",
       "",
       "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
       "- [ ] File `.docx` telah dibuat sesuai kertas, orientasi, font, margin & nama file di Bagian 4 (atau cadangan Markdown bersih).",
-      `- [ ] Jumlah nomor PG tepat **${pgCount}** dan Uraian tepat **${essayCount}**.`,
-      "- [ ] Setiap nomor di Kisi-Kisi cocok 100% dengan nomor di Naskah Soal dan Kunci Jawaban.",
+      `- [ ] Jumlah nomor PG tepat **${pgCount}**, Uraian tepat **${essayCount}**, dan total tepat **${totalQuestions}**.`,
+      "- [ ] Setiap nomor di Ringkasan Sebaran & Kisi-Kisi cocok 100% dengan nomor di Naskah Soal dan Kunci Jawaban.",
+      "- [ ] Seluruh titik dua (`:`) sejajar lurus vertikal tanpa spasi biasa (*spacebar*).",
+      "- [ ] `Kisi-Kisi`, `Naskah Soal`, dan `Kunci Jawaban` sudah dipisah **`[PAGE BREAK]`** dan blok TTD Kepala Sekolah/Guru lengkap.",
       "- [ ] Tidak ada jawaban ganda, tidak ada soal ambigu, tidak ada nama siswa nyata.",
-      "- [ ] Output langsung berupa dokumen Markdown bersih (tanpa pembuka basa-basi).",
+      "- [ ] Output langsung berupa dokumen bersih (tanpa pembuka basa-basi).",
     ].join("\n");
   }
 
