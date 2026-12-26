@@ -45,14 +45,12 @@ import type {
   UserSession,
 } from "../types";
 import { buildProtaPromesExcelBuffer } from "../utils/atpExport";
-import { generateAtpPlan } from "../utils/atpGenerator";
 import {
   buildProtaPromesExcelFileName,
   buildProtaPromesPdfFileName,
 } from "../utils/downloadFilename";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
 import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
-import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 
 const XLSX_MIME =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -72,15 +70,13 @@ export function ProtaPromesPage({
 }) {
   const academicYearId = activeYear?.id ?? "";
   const isLocked = Boolean(activeYear?.is_final_locked);
-  const semester = activeYear?.semester === 2 ? 2 : 1;
-  const months = useMemo(() => getSemesterMonthsList(semester), [semester]);
-  const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
+  const activeSemester: 1 | 2 = activeYear?.semester === 2 ? 2 : 1;
 
   const [tab, setTab] = useState<"promes" | "prota">("promes");
+  const [promesSemester, setPromesSemester] = useState<1 | 2>(activeSemester);
   const [protaSemFilter, setProtaSemFilter] = useState<"all" | 1 | 2>("all");
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState("");
-  const [items, setItems] = useState<AtpTpItem[]>([]);
   const [yearItems, setYearItems] = useState<AtpTpItem[]>([]);
   const [yearSemesters, setYearSemesters] = useState<number[]>([]);
   const [lockedYearIds, setLockedYearIds] = useState<string[]>([]);
@@ -99,9 +95,20 @@ export function ProtaPromesPage({
   const [err, setErr] = useState<string | null>(null);
   const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
 
+  useEffect(() => {
+    setPromesSemester(activeSemester);
+  }, [activeYear?.id, activeSemester]);
+
+  const months = useMemo(() => getSemesterMonthsList(promesSemester), [promesSemester]);
+
   const selectedSubject = useMemo(
     () => subjects.find((s) => s.id === selectedSubjectId) ?? null,
     [subjects, selectedSubjectId]
+  );
+
+  const promesItems = useMemo(
+    () => yearItems.filter((it) => it.target_semester === promesSemester),
+    [yearItems, promesSemester]
   );
 
   const visibleProtaItems = useMemo(
@@ -112,9 +119,20 @@ export function ProtaPromesPage({
     [yearItems, protaSemFilter]
   );
 
-  const summary = useMemo(() => computeProtaPromesSummary(items), [items]);
+  const summary = useMemo(() => computeProtaPromesSummary(promesItems), [promesItems]);
   const hasRealCalendar = calendarEvents.length > 0;
-  const readOnly = isLocked || !schemaStatus.ready;
+  const promesTargetYearId = useMemo(
+    () => promesItems[0]?.academic_year_id || academicYearId,
+    [promesItems, academicYearId]
+  );
+  const promesLocked = useMemo(
+    () =>
+      promesItems.length > 0
+        ? promesItems.every((it) => lockedYearIds.includes(it.academic_year_id))
+        : isLocked,
+    [promesItems, lockedYearIds, isLocked]
+  );
+  const readOnly = promesLocked || !schemaStatus.ready;
 
   useEffect(() => {
     let cancelled = false;
@@ -150,7 +168,6 @@ export function ProtaPromesPage({
 
   const loadData = useCallback(async () => {
     if (!academicYearId || !selectedSubjectId) {
-      setItems([]);
       setYearItems([]);
       setYearSemesters([]);
       setLockedYearIds([]);
@@ -174,7 +191,6 @@ export function ProtaPromesPage({
         }),
       ]);
       // Murni baca baris ATP nyata dari alur_tujuan_pembelajaran — tanpa fallback paksa ke TP mentah!
-      setItems(semRes.atpRows ?? []);
       setYearItems(yrRes.atpRows);
       setYearSemesters(yrRes.semestersFound);
       setLockedYearIds(yrRes.lockedYearIds);
@@ -205,8 +221,8 @@ export function ProtaPromesPage({
     [visibleProtaItems]
   );
   const semesterTotalJp = useMemo(
-    () => items.reduce((s, it) => s + (it.jp_allocation ?? 0), 0),
-    [items]
+    () => promesItems.reduce((s, it) => s + (it.jp_allocation ?? 0), 0),
+    [promesItems]
   );
 
   async function handleSetMonthWeek(
@@ -214,7 +230,7 @@ export function ProtaPromesPage({
     nextMonth: number | null,
     nextWeek: number | null
   ) {
-    if (readOnly) return;
+    if (!schemaStatus.ready || lockedYearIds.includes(item.academic_year_id)) return;
     const rowKey = item.atp_id ?? item.id;
     setSavingKey(rowKey);
     setErr(null);
@@ -226,13 +242,6 @@ export function ProtaPromesPage({
         planned_month: nextMonth,
         planned_week: nextMonth ? nextWeek ?? 1 : null,
       });
-      setItems((prev) =>
-        prev.map((x) =>
-          (x.atp_id ?? x.id) === rowKey
-            ? { ...x, planned_month: nextMonth, planned_week: nextMonth ? nextWeek ?? 1 : null }
-            : x
-        )
-      );
       setYearItems((prev) =>
         prev.map((x) =>
           (x.atp_id ?? x.id) === rowKey
@@ -248,29 +257,51 @@ export function ProtaPromesPage({
   }
 
   async function handleAutoMapFromCalendar() {
-    if (readOnly || items.length === 0 || !hasRealCalendar) return;
+    if (readOnly || promesItems.length === 0) return;
+    if (promesSemester === activeSemester && !hasRealCalendar) return;
     setAutoBusy(true);
     setErr(null);
     setMsg(null);
     try {
-      const plan = generateAtpPlan({
-        items,
-        subject: selectedSubject,
-        activeYear,
-        activeClass,
-        calendarEvents,
-        schoolDaysPerWeek,
-        mode: "overwrite_all",
+      const mCount = months.length; // 6 bulan per semester
+      const nCount = promesItems.length;
+      const bucketCounts = new Array<number>(mCount).fill(0);
+
+      // Sebarkan merata ke seluruh 6 bulan semester tanpa menumpuk/menyisakan bulan kosong
+      // (dan tidak menimpa jp_allocation maupun bentrok saat 1 TP memiliki beberapa ATP)
+      const groupedByYear = new Map<
+        string,
+        Array<{ id: string; atp_id: string | null; planned_month: number; planned_week: number }>
+      >();
+
+      promesItems.forEach((item, idx) => {
+        const monthIdx =
+          nCount >= mCount
+            ? Math.min(mCount - 1, Math.floor((idx * mCount) / nCount))
+            : nCount === 1
+            ? 0
+            : Math.round((idx * (mCount - 1)) / (nCount - 1));
+        const plannedMonth = months[monthIdx].month;
+        bucketCounts[monthIdx] += 1;
+        const plannedWeek = Math.min(4, bucketCounts[monthIdx]);
+
+        const yId = item.academic_year_id || academicYearId;
+        const list = groupedByYear.get(yId) ?? [];
+        list.push({
+          id: item.id,
+          atp_id: item.atp_id ?? null,
+          planned_month: plannedMonth,
+          planned_week: plannedWeek,
+        });
+        groupedByYear.set(yId, list);
       });
-      const updates = plan.rows.map((r) => ({
-        id: r.tp.id,
-        atp_id: r.tp.atp_id ?? null,
-        planned_month: r.after.planned_month,
-        planned_week: r.after.planned_week,
-      }));
-      await bulkUpdateAtpItems(academicYearId, updates);
+
+      for (const [yId, updates] of groupedByYear.entries()) {
+        await bulkUpdateAtpItems(yId, updates);
+      }
+
       setMsg(
-        `Berhasil memetakan bulan & minggu untuk ${updates.length} unit ATP berdasarkan Kalender Pendidikan.`
+        `Berhasil memetakan ${nCount} unit ATP secara merata ke seluruh bulan Promes Semester ${promesSemester}.`
       );
       await loadData();
     } catch (e) {
@@ -286,12 +317,12 @@ export function ProtaPromesPage({
     setErr(null);
     try {
       await clearProtaPromesSchedule({
-        academicYearId,
+        academicYearId: promesTargetYearId,
         subjectId: selectedSubjectId,
         gradeLevelId: activeClass?.grade_level_id ?? null,
       });
       setConfirmClearOpen(false);
-      setMsg("Jadwal bulan & minggu Promes berhasil dikosongkan. Unit ATP tetap utuh.");
+      setMsg(`Jadwal Promes Semester ${promesSemester} dikosongkan.`);
       await loadData();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Gagal mengosongkan jadwal.");
@@ -320,13 +351,6 @@ export function ProtaPromesPage({
           (x.atp_id ?? x.id) === rowKey ? { ...x, jp_allocation: num } : x
         )
       );
-      if (item.academic_year_id === academicYearId) {
-        setItems((prev) =>
-          prev.map((x) =>
-            (x.atp_id ?? x.id) === rowKey ? { ...x, jp_allocation: num } : x
-          )
-        );
-      }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Gagal memperbarui JP.");
     } finally {
@@ -353,13 +377,6 @@ export function ProtaPromesPage({
           (x.atp_id ?? x.id) === rowKey ? { ...x, status: nextStatus } : x
         )
       );
-      if (item.academic_year_id === academicYearId) {
-        setItems((prev) =>
-          prev.map((x) =>
-            (x.atp_id ?? x.id) === rowKey ? { ...x, status: nextStatus } : x
-          )
-        );
-      }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Gagal memperbarui status.");
     } finally {
@@ -368,12 +385,12 @@ export function ProtaPromesPage({
   }
 
   async function handleExportExcel() {
-    const targetItems = tab === "prota" ? visibleProtaItems : items;
+    const targetItems = tab === "prota" ? visibleProtaItems : promesItems;
     if (!selectedSubject || targetItems.length === 0) return;
     try {
       const buf = await buildProtaPromesExcelBuffer({
         school,
-        activeYear,
+        activeYear: activeYear ? { ...activeYear, semester: promesSemester } : null,
         activeClass,
         subjectName: selectedSubject.name,
         items: targetItems,
@@ -381,7 +398,7 @@ export function ProtaPromesPage({
       const fileName = buildProtaPromesExcelFileName({
         subjectName: selectedSubject.name,
         className: activeClass?.name ?? null,
-        academicYear: activeYear,
+        academicYear: activeYear ? { ...activeYear, semester: promesSemester } : null,
       });
       triggerBlobDownload(new Blob([buf], { type: XLSX_MIME }), fileName);
       setMsg(`Berhasil mengekspor Prota & Promes: ${fileName}`);
@@ -392,23 +409,27 @@ export function ProtaPromesPage({
 
   function openPdf(mode: "prota" | "promes") {
     if (!selectedSubject) return;
-    const target = mode === "prota" ? visibleProtaItems : items;
+    const target = mode === "prota" ? visibleProtaItems : promesItems;
     if (target.length === 0) return;
+    const pdfYear =
+      mode === "promes" && activeYear
+        ? { ...activeYear, semester: promesSemester }
+        : activeYear;
     const fileName = buildProtaPromesPdfFileName({
       mode,
       subjectName: selectedSubject.name,
       className: activeClass?.name ?? null,
-      academicYear: activeYear,
+      academicYear: pdfYear,
     });
     setPdfSpec({
       kind: "prota_promes",
       mode,
-      title: `${mode === "prota" ? "Program Tahunan (Prota)" : "Program Semester (Promes)"} — ${
+      title: `${mode === "prota" ? "Program Tahunan (Prota)" : `Program Semester (Promes) Smt ${promesSemester}`} — ${
         selectedSubject.name
       }`,
       fileName,
       school,
-      activeYear,
+      activeYear: pdfYear,
       activeClass,
       session,
       subjectName: selectedSubject.name,
@@ -428,7 +449,7 @@ export function ProtaPromesPage({
     );
   }
 
-  const activeList = tab === "prota" ? visibleProtaItems : items;
+  const activeList = tab === "prota" ? visibleProtaItems : promesItems;
 
   return (
     <div className="w-full space-y-3.5 pb-6">
@@ -438,7 +459,7 @@ export function ProtaPromesPage({
         icon={<CalendarRange className="w-5 h-5" />}
         badges={
           <span className="px-2 py-0.5 rounded bg-[#CCFBF1] border border-[#2DD4BF] text-[#0F766E] text-[10px] font-bold font-mono">
-            {tab === "prota" ? `${yearTotalJp} JP · ${visibleProtaItems.length} Unit` : `${summary.totalJp} JP · ${items.length} Unit`}
+            {tab === "prota" ? `${yearTotalJp} JP · ${visibleProtaItems.length} Unit` : `${summary.totalJp} JP · ${promesItems.length} Unit`}
           </span>
         }
         actions={
@@ -458,7 +479,7 @@ export function ProtaPromesPage({
                   key: "pdf_promes",
                   label: "Pratinjau & Cetak Promes (A4/F4 Landscape)",
                   icon: <Printer className="w-4 h-4" />,
-                  disabled: !selectedSubject || items.length === 0,
+                  disabled: !selectedSubject || promesItems.length === 0,
                   onClick: () => openPdf("promes"),
                 },
                 {
@@ -522,7 +543,24 @@ export function ProtaPromesPage({
             </button>
           </div>
 
-          {tab === "prota" && (
+          {tab === "promes" ? (
+            <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5">
+              {([1, 2] as const).map((sem) => (
+                <button
+                  key={sem}
+                  type="button"
+                  onClick={() => setPromesSemester(sem)}
+                  className={`h-8 px-3 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                    promesSemester === sem
+                      ? "bg-[#0F766E] text-white"
+                      : "text-slate-600 hover:text-[#0A0E16]"
+                  }`}
+                >
+                  Smt {sem}
+                </button>
+              ))}
+            </div>
+          ) : (
             <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5">
               {(
                 [
@@ -566,12 +604,12 @@ export function ProtaPromesPage({
             )}
           </select>
 
-          {tab === "promes" && items.length > 0 && (
+          {tab === "promes" && promesItems.length > 0 && (
             <>
               <LoadingButton
                 type="button"
                 loading={autoBusy}
-                disabled={readOnly || !hasRealCalendar}
+                disabled={readOnly || (promesSemester === activeSemester && !hasRealCalendar)}
                 onClick={handleAutoMapFromCalendar}
                 className="h-10 sm:h-9 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
               >
@@ -593,7 +631,7 @@ export function ProtaPromesPage({
       </div>
 
       {/* Jujur melapor bila Kalender Pendidikan belum diisi (tanpa fallback paksa 18/16 minggu) */}
-      {tab === "promes" && items.length > 0 && !hasRealCalendar && (
+      {tab === "promes" && promesItems.length > 0 && promesSemester === activeSemester && !hasRealCalendar && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
           <div className="flex items-center gap-2 min-w-0">
             <CalendarDays className="w-4 h-4 text-amber-700 shrink-0" />
@@ -613,7 +651,7 @@ export function ProtaPromesPage({
         </div>
       )}
 
-      {tab === "promes" && items.length > 0 && (() => {
+      {tab === "promes" && promesItems.length > 0 && (() => {
         const diff = semesterTotalJp - recommendedJp.jpPerSemester;
         const badgeCls =
           diff === 0
@@ -630,7 +668,7 @@ export function ProtaPromesPage({
         return (
           <div className="rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1]/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="text-slate-800">
-              <strong>Promes Semester {semester}</strong> — Klik sel bulan di matriks untuk mengubah jadwal.
+              <strong>Promes Semester {promesSemester}</strong> — Klik sel bulan di matriks untuk mengubah jadwal.
               Total: <strong className="font-mono text-[#0F766E]">{semesterTotalJp} JP</strong> vs target{" "}
               <strong className="font-mono">{recommendedJp.jpPerSemester} JP</strong>.
             </div>
@@ -665,7 +703,7 @@ export function ProtaPromesPage({
                 {protaSemFilter === "all"
                   ? yearSemesters.length >= 2
                     ? "Semester 1 & 2"
-                    : `Semester ${yearSemesters[0] ?? semester}`
+                    : `Semester ${yearSemesters[0] ?? activeSemester}`
                   : `Semester ${protaSemFilter}`}
               </strong>{" "}
               — Total: <strong className="font-mono text-[#0F766E]">{yearTotalJp} JP</strong> vs target{" "}
@@ -713,7 +751,7 @@ export function ProtaPromesPage({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {items.map((item, idx) => {
+                {promesItems.map((item, idx) => {
                   const rowKey = item.atp_id ?? item.id;
                   const busyRow = savingKey === rowKey;
                   return (
@@ -807,7 +845,7 @@ export function ProtaPromesPage({
 
           {/* Mobile Interactive Promes Cards */}
           <div className="md:hidden space-y-2.5">
-            {items.map((item, idx) => {
+            {promesItems.map((item, idx) => {
               const rowKey = item.atp_id ?? item.id;
               const busyRow = savingKey === rowKey;
               return (
@@ -947,12 +985,8 @@ export function ProtaPromesPage({
 
       <ConfirmDialog
         open={confirmClearOpen}
-        title="Kosongkan Jadwal Bulan & Minggu Promes?"
-        message={`Seluruh jadwal bulan & minggu pada Promes ${selectedSubject?.name ?? ""} Semester ${semester} akan dikosongkan.`}
-        details={[
-          "Hanya pemetaan Bulan Target & Minggu Ke- yang dikosongkan.",
-          "Unit ATP di menu ATP serta TP di CP & TP tetap utuh.",
-        ]}
+        title={`Kosongkan jadwal Promes Smt ${promesSemester}?`}
+        message={`${selectedSubject?.name ?? ""} · ${promesItems.length} unit ATP`}
         confirmLabel="Kosongkan"
         tone="danger"
         busy={clearing}
