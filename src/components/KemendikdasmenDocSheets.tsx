@@ -7,11 +7,12 @@ import type {
   P5Dimension,
   P5Project,
   School,
+  Student,
   StudentExtracurricularRow,
   TujuanPembelajaran,
   UserSession,
 } from "../types";
-import { formatDateId } from "../utils/dateFormat";
+import { formatDateId, formatDateShortId } from "../utils/dateFormat";
 import {
   KOKURIKULER_SAMPLE_RUBRIC,
   KOKURIKULER_SEVEN_HABITS_WEEKLY,
@@ -1156,5 +1157,184 @@ export function ClassAdminDocumentBody({
         activeYear={activeYear}
       />
     </SheetPage>
+  );
+}
+
+/**
+ * Dokumen cetak fisik resmi Daftar Peserta Didik Kelas (A4/F4 Landscape).
+ * Multi-halaman bersih dengan Kop Sekolah, rekap L/P/Total, dan TTD Kepsek & Wali Kelas.
+ */
+export function StudentListDocumentBody({
+  school,
+  activeYear,
+  activeClass,
+  session,
+  students,
+  paperSize = "A4",
+  printDate,
+}: {
+  school: School | null;
+  activeYear?: AcademicYear | null;
+  activeClass?: ClassGroup | null;
+  session?: Pick<UserSession, "full_name" | "nip"> | null;
+  students: Student[];
+  paperSize?: PaperSize;
+  printDate?: string | Date | null;
+}) {
+  const sorted = [...students].sort(
+    (a, b) =>
+      (a.attendance_number ?? 999) - (b.attendance_number ?? 999) ||
+      a.full_name.localeCompare(b.full_name, "id")
+  );
+  const maleCount = sorted.filter((s) => s.gender === "L").length;
+  const femaleCount = sorted.filter((s) => s.gender === "P").length;
+  const activeCount = sorted.filter((s) => !s.status || s.status === "AKTIF").length;
+
+  const firstPageLimit = paperSize === "F4" ? 20 : 16;
+  const nextPageLimit = paperSize === "F4" ? 26 : 22;
+  const pages: Student[][] = [];
+  if (sorted.length === 0) {
+    pages.push([]);
+  } else {
+    let cursor = 0;
+    while (cursor < sorted.length) {
+      const limit = pages.length === 0 ? firstPageLimit : nextPageLimit;
+      pages.push(sorted.slice(cursor, cursor + limit));
+      cursor += limit;
+    }
+  }
+  const totalPages = pages.length;
+
+  let runningNo = 0;
+  return (
+    <>
+      {pages.map((chunk, pIdx) => {
+        const isFirst = pIdx === 0;
+        const isLast = pIdx === totalPages - 1;
+        return (
+          <SheetPage
+            key={`student-list-p-${pIdx}`}
+            orientation="landscape"
+            paperSize={paperSize}
+            pageIdx={pIdx}
+            totalPages={totalPages}
+          >
+            {isFirst ? (
+              <>
+                <DocumentSchoolKop
+                  school={school}
+                  documentTitle="DAFTAR PESERTA DIDIK"
+                  documentSubtitle={`Kelas ${activeClass?.name || "-"} · ${formatSemesterLabel(activeYear)}`}
+                />
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded border border-slate-400 bg-slate-50 px-2.5 py-1 text-[8px]">
+                  <div>
+                    <span className="font-semibold">Total:</span> {sorted.length} siswa ·{" "}
+                    <span className="font-semibold">L:</span> {maleCount} ·{" "}
+                    <span className="font-semibold">P:</span> {femaleCount} ·{" "}
+                    <span className="font-semibold">Aktif:</span> {activeCount}
+                  </div>
+                  <div>
+                    <span className="font-semibold">Wali Kelas:</span>{" "}
+                    {resolveTeacherInfo(activeClass, session).name}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="mb-2 flex items-baseline justify-between border-b-2 border-slate-800 pb-1">
+                <div className="text-[9.5px] font-bold uppercase tracking-wide text-slate-900">
+                  Lanjutan Daftar Peserta Didik — Kelas {activeClass?.name || "-"}
+                </div>
+                <span className="font-mono text-[7.5px] text-slate-500">
+                  Hal. {pIdx + 1}/{totalPages}
+                </span>
+              </div>
+            )}
+
+            <table className="w-full border-collapse border border-slate-700 text-[7.6px] leading-snug">
+              <thead>
+                <tr className="bg-slate-200 text-slate-900">
+                  <th className="w-8 border border-slate-700 px-1 py-1 text-center">No</th>
+                  <th className="w-24 border border-slate-700 px-1 py-1 text-center">NIS / NISN</th>
+                  <th className="border border-slate-700 px-1.5 py-1 text-left">Nama Lengkap</th>
+                  <th className="w-9 border border-slate-700 px-1 py-1 text-center">L/P</th>
+                  <th className="w-36 border border-slate-700 px-1.5 py-1 text-left">
+                    Tempat, Tanggal Lahir
+                  </th>
+                  <th className="w-16 border border-slate-700 px-1 py-1 text-center">Agama</th>
+                  <th className="w-36 border border-slate-700 px-1.5 py-1 text-left">
+                    Nama Orang Tua
+                  </th>
+                  <th className="w-24 border border-slate-700 px-1 py-1 text-center">
+                    No. HP / Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {chunk.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={8}
+                      className="border border-slate-700 px-2 py-4 text-center text-slate-500"
+                    >
+                      Belum ada data peserta didik pada kelas ini.
+                    </td>
+                  </tr>
+                ) : (
+                  chunk.map((s) => {
+                    runningNo += 1;
+                    const birthDateText = s.birth_date ? formatDateShortId(s.birth_date) : "";
+                    const ttl = [s.birth_place?.trim(), birthDateText].filter(Boolean).join(", ");
+                    const parents = [
+                      s.father_name?.trim() ? `A: ${s.father_name.trim()}` : "",
+                      s.mother_name?.trim() ? `I: ${s.mother_name.trim()}` : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" / ");
+                    return (
+                      <tr key={s.id} className="print-avoid-break">
+                        <td className="border border-slate-700 px-1 py-1 text-center font-mono">
+                          {s.attendance_number ?? runningNo}
+                        </td>
+                        <td className="border border-slate-700 px-1 py-1 text-center font-mono text-[7px]">
+                          <div>{s.nis || "-"}</div>
+                          <div className="text-slate-600">{s.nisn || "-"}</div>
+                        </td>
+                        <td className="border border-slate-700 px-1.5 py-1 font-medium text-slate-900">
+                          {s.full_name}
+                        </td>
+                        <td className="border border-slate-700 px-1 py-1 text-center font-bold">
+                          {s.gender || "-"}
+                        </td>
+                        <td className="border border-slate-700 px-1.5 py-1">{ttl || "-"}</td>
+                        <td className="border border-slate-700 px-1 py-1 text-center">
+                          {s.religion || "-"}
+                        </td>
+                        <td className="border border-slate-700 px-1.5 py-1 text-[7.1px]">
+                          {parents || "-"}
+                        </td>
+                        <td className="border border-slate-700 px-1 py-1 text-center text-[7px]">
+                          <div>{s.guardian_phone || "-"}</div>
+                          <div className="font-semibold text-slate-600">{s.status || "AKTIF"}</div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+
+            {isLast && (
+              <OfficialSignatures
+                school={school}
+                activeClass={activeClass}
+                session={session}
+                printDate={printDate}
+                activeYear={activeYear}
+              />
+            )}
+          </SheetPage>
+        );
+      })}
+    </>
   );
 }

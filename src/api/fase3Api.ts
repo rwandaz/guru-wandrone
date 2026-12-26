@@ -307,6 +307,67 @@ export async function saveTeachingJournal(input: TeachingJournalInput): Promise<
   }
 }
 
+export async function bulkSaveTeachingJournals(
+  inputs: TeachingJournalInput[]
+): Promise<{ savedCount: number }> {
+  if (inputs.length === 0) return { savedCount: 0 };
+  const { schoolId, userId } = await requireCtx();
+  const academicYearId = inputs[0].academic_year_id;
+  await assertUnlocked(academicYearId, schoolId);
+
+  const sb = getSupabase();
+  const now = new Date().toISOString();
+  const rows = inputs
+    .map((input) => {
+      const topic = input.topic.trim();
+      if (!topic) return null;
+      return {
+        school_id: schoolId,
+        academic_year_id: input.academic_year_id,
+        class_group_id: input.class_group_id,
+        subject_id: input.subject_id,
+        tp_id: input.tp_id || null,
+        journal_date: input.journal_date,
+        lesson_hours: input.lesson_hours?.trim() || null,
+        topic: topic.slice(0, 250),
+        activities_summary: input.activities_summary?.trim() || null,
+        learning_media: input.learning_media?.trim() || null,
+        reflection: input.reflection?.trim() || null,
+        follow_up: input.follow_up?.trim() || null,
+        attendance_snapshot: input.attendance_snapshot ?? null,
+        teacher_user_id: userId,
+        updated_at: now,
+      };
+    })
+    .filter((r): r is NonNullable<typeof r> => r !== null);
+
+  if (rows.length === 0) return { savedCount: 0 };
+
+  const CHUNK_SIZE = 50;
+  for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
+    const chunk = rows.slice(i, i + CHUNK_SIZE);
+    const { error } = await sb.from("teaching_journals").insert(chunk);
+    if (error) {
+      if (isMissingPortalSchemaError(error)) throw new Error(FASE3_WRITE_MISSING_ERROR);
+      throw new Error(error.message);
+    }
+  }
+
+  const tpIds = Array.from(
+    new Set(rows.map((r) => r.tp_id).filter((id): id is string => Boolean(id)))
+  );
+  if (tpIds.length > 0) {
+    await sb
+      .from("tujuan_pembelajaran")
+      .update({ status: "IN_PROGRESS", updated_at: now })
+      .in("id", tpIds)
+      .eq("school_id", schoolId)
+      .eq("status", "PLANNED");
+  }
+
+  return { savedCount: rows.length };
+}
+
 export async function deleteTeachingJournal(
   academicYearId: string,
   id: string,

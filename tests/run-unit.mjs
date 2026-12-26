@@ -61,6 +61,7 @@ const tmpDir = mkdtempSync(path.join(os.tmpdir(), "wandrone-unit-"));
 try {
   const unitOut = path.join(tmpDir, "portal-fase1.unit.mjs");
   const missingOut = path.join(tmpDir, "portal-fase1.missing-schema.unit.mjs");
+  const calJournalOut = path.join(tmpDir, "calendar-journal.unit.mjs");
 
   const commonOpts = {
     bundle: true,
@@ -68,6 +69,12 @@ try {
     format: "esm",
     plugins: [testStubPlugin],
   };
+
+  await esbuild.build({
+    ...commonOpts,
+    entryPoints: ["tests/calendar-journal.unit.ts"],
+    outfile: calJournalOut,
+  });
 
   await esbuild.build({
     ...commonOpts,
@@ -97,7 +104,7 @@ try {
 
   execFileSync(
     process.execPath,
-    ["--test", "tests/portal-fase1.invariants.mjs", unitOut, missingOut],
+    ["--test", "tests/portal-fase1.invariants.mjs", unitOut, missingOut, calJournalOut],
     { stdio: "inherit" }
   );
 } finally {

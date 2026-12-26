@@ -46,7 +46,7 @@ import { StudentImportPreviewModal } from "../components/StudentImportPreviewMod
 import { TpGeneratorPanel } from "../components/TpGeneratorPanel";
 import { TpImportPreviewModal } from "../components/TpImportPreviewModal";
 import { CopyYearSetupModal } from "../components/CopyYearSetupModal";
-import { buildCpTpPdfFileName } from "../utils/downloadFilename";
+import { buildCpTpPdfFileName, buildDaftarSiswaPdfFileName } from "../utils/downloadFilename";
 import {
   formatSchoolDaysRangeLabel,
   useSchoolDaysPerWeek,
@@ -1365,17 +1365,22 @@ export function StudentsPage({
   academicYearId,
   activeClass,
   activeYear,
+  school,
+  session,
   onNavigate,
   onRefresh,
 }: {
   academicYearId: string;
   activeClass: ClassGroup | null;
   activeYear?: AcademicYear | null;
+  school?: School | null;
+  session?: Pick<UserSession, "full_name" | "nip"> | null;
   onNavigate: (page: PageId) => void;
   onRefresh: () => void;
 }) {
   const [students, setStudents] = useState<Student[]>([]);
   const [search, setSearch] = useState("");
+  const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
 
   // Modal Form Identitas Lengkap sesuai data Peserta Didik e-Rapor Dapodik
   const [studentModalOpen, setStudentModalOpen] = useState(false);
@@ -1730,6 +1735,26 @@ export function StudentsPage({
               },
               { type: "divider" },
               { type: "header", label: "Ekspor & Template" },
+              {
+                key: "print-pdf",
+                label: "Cetak / PDF Daftar Siswa (A4/F4)",
+                icon: <Printer className="w-3.5 h-3.5 text-[#0E3F82]" />,
+                disabled: students.length === 0,
+                onClick: () =>
+                  setPdfSpec({
+                    kind: "student_list",
+                    title: `Daftar Peserta Didik — ${activeClass?.name ?? "Kelas"}`,
+                    fileName: buildDaftarSiswaPdfFileName({
+                      className: activeClass?.name ?? null,
+                      academicYear: activeYear,
+                    }),
+                    school: school ?? null,
+                    activeYear,
+                    activeClass,
+                    session: session ?? null,
+                    students,
+                  }),
+              },
               {
                 key: "export-data",
                 label: "Ekspor Data Siswa (.xlsx)",
@@ -2240,6 +2265,12 @@ export function StudentsPage({
         busy={deleting}
         onConfirm={confirmDeleteStudent}
         onCancel={() => setConfirmDelete(null)}
+      />
+
+      <PortalPdfPreviewModal
+        open={Boolean(pdfSpec)}
+        spec={pdfSpec}
+        onClose={() => setPdfSpec(null)}
       />
     </div>
   );

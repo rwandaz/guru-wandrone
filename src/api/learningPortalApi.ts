@@ -733,6 +733,52 @@ export async function seedDefaultAcademicCalendar(
   return { addedCount: toInsert.length };
 }
 
+export async function listDailyAttendanceRangeSummary(params: {
+  academicYearId: string;
+  classGroupId: string;
+  startDate: string;
+  endDate: string;
+}): Promise<Map<string, { H: number; S: number; I: number; A: number; T: number }>> {
+  const map = new Map<string, { H: number; S: number; I: number; A: number; T: number }>();
+  if (
+    !params.academicYearId ||
+    !params.classGroupId ||
+    !params.startDate ||
+    !params.endDate
+  ) {
+    return map;
+  }
+
+  const session = await requirePortalSession();
+  const sb = getSupabase();
+  const { data, error } = await sb
+    .from("daily_attendance_entries")
+    .select("attendance_date, status")
+    .eq("school_id", session.school_id)
+    .eq("academic_year_id", params.academicYearId)
+    .eq("class_group_id", params.classGroupId)
+    .gte("attendance_date", params.startDate)
+    .lte("attendance_date", params.endDate);
+
+  if (error) {
+    if (isMissingPortalSchemaError(error)) return map;
+    throw new Error(error.message);
+  }
+
+  for (const row of data ?? []) {
+    const dt = String(row.attendance_date ?? "");
+    const st = String(row.status ?? "") as "H" | "S" | "I" | "A" | "T";
+    if (!dt || !["H", "S", "I", "A", "T"].includes(st)) continue;
+    let bucket = map.get(dt);
+    if (!bucket) {
+      bucket = { H: 0, S: 0, I: 0, A: 0, T: 0 };
+      map.set(dt, bucket);
+    }
+    bucket[st] += 1;
+  }
+  return map;
+}
+
 export async function listDailyAttendanceByDate(params: {
   academicYearId: string;
   classGroupId: string;

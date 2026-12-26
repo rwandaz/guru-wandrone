@@ -40,6 +40,7 @@ import {
   buildCatatanSiswaPdfFileName,
   buildCpTpPdfFileName,
   buildDaftarNilaiPdfFileName,
+  buildDaftarSiswaPdfFileName,
   buildDataSiswaExcelFileName,
   buildEkstrakurikulerPdfFileName,
   buildEraporTpExcelFileName,
@@ -50,6 +51,7 @@ import {
   buildKalenderPendidikanExcelFileName,
   buildKalenderPendidikanPdfFileName,
   buildKehadiranNotesPdfFileName,
+  buildKktpPdfFileName,
   buildKokurikulerPdfFileName,
   buildLegerExcelFileName,
   buildLegerPdfFileName,
@@ -369,6 +371,21 @@ export function PusatDownloadPage({
         }),
         disabled: !hasClass || students.length === 0,
         disabledHint: "Memerlukan kelas aktif dan minimal 1 peserta didik",
+        previewInNewTab: true,
+      },
+      {
+        id: "pdf_daftar_siswa",
+        group: "kelas",
+        title: "Daftar Peserta Didik Kelas (A4/F4 Landscape)",
+        description:
+          "Biodata ringkas siswa kelas aktif lengkap kop sekolah, rekap L/P, dan TTD resmi siap cetak.",
+        format: "PDF",
+        fileName: buildDaftarSiswaPdfFileName({
+          className,
+          academicYear: activeYear,
+        }),
+        disabled: !hasClass || students.length === 0,
+        disabledHint: "Belum ada data siswa di kelas aktif",
         previewInNewTab: true,
       },
       {
@@ -786,6 +803,22 @@ export function PusatDownloadPage({
         format: "PDF",
         fileName: buildProtaPromesPdfFileName({
           mode: "prota",
+          subjectName,
+          className,
+          academicYear: activeYear,
+        }),
+        disabled: !hasClass || !selectedSubject,
+        disabledHint: "Atur kelas aktif dan pilih mata pelajaran",
+        previewInNewTab: true,
+      },
+      {
+        id: "pdf_kktp",
+        group: "mapel",
+        title: `Rubrik & Kriteria KKTP — ${subjectName}`,
+        description:
+          "Dokumen cetak fisik mandiri KKTP (interval ketuntasan, rubrik 4 tingkat, kop & TTD resmi).",
+        format: "PDF",
+        fileName: buildKktpPdfFileName({
           subjectName,
           className,
           academicYear: activeYear,

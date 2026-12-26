@@ -3,6 +3,7 @@ import {
   FileSpreadsheet,
   NotebookPen,
   Printer,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { listAtpItems } from "../api/atpApi";
@@ -27,6 +28,7 @@ import {
   PortalPdfPreviewModal,
   type PortalPdfDocumentSpec,
 } from "../components/PortalPdfPreviewModal";
+import { TeachingJournalAutoModal } from "../components/TeachingJournalAutoModal";
 import type {
   AcademicYear,
   AtpTpItem,
@@ -94,6 +96,7 @@ export function TeachingJournalPage({
 
   const [confirmDelete, setConfirmDelete] = useState<TeachingJournalItem | null>(null);
   const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
+  const [autoOpen, setAutoOpen] = useState(false);
 
   const readOnly = isLocked || !schemaStatus.ready;
 
@@ -319,10 +322,19 @@ export function TeachingJournalPage({
               type="button"
               disabled={readOnly}
               onClick={handleFillFromSchedule}
+              className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            >
+              <NotebookPen className="w-4 h-4 text-[#0E3F82]" />
+              <span>Isi dari Jadwal</span>
+            </button>
+            <button
+              type="button"
+              disabled={readOnly}
+              onClick={() => setAutoOpen(true)}
               className="h-10 sm:h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
             >
-              <NotebookPen className="w-4 h-4" />
-              <span>Isi dari Jadwal</span>
+              <Sparkles className="w-4 h-4" />
+              <span>Generate Otomatis</span>
             </button>
             <ActionDropdown
             label="Cetak / Excel"
@@ -572,6 +584,22 @@ export function TeachingJournalPage({
         onConfirm={handleDelete}
         onCancel={() => setConfirmDelete(null)}
       />
+
+      {activeYear && activeClass && (
+        <TeachingJournalAutoModal
+          open={autoOpen}
+          onClose={() => setAutoOpen(false)}
+          schoolId={school?.id}
+          activeYear={activeYear}
+          activeClass={activeClass}
+          existingJournals={items}
+          onSaved={async (savedCount) => {
+            setMsg(`Berhasil membuat ${savedCount} entri jurnal mengajar secara otomatis.`);
+            await load();
+          }}
+          onNavigate={onNavigate}
+        />
+      )}
 
       <PortalPdfPreviewModal
         open={Boolean(pdfSpec)}

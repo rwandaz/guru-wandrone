@@ -12,6 +12,7 @@ import type {
   P5Dimension,
   P5Project,
   School,
+  Student,
   StudentAnecdoteNote,
   StudentExtracurricularRow,
   TeachingJournalItem,
@@ -42,6 +43,7 @@ import {
   EkstrakurikulerDocumentBody,
   KehadiranNotesDocumentBody,
   KokurikulerDocumentBody,
+  StudentListDocumentBody,
 } from "./KemendikdasmenDocSheets";
 import {
   CalendarDocumentBody,
@@ -207,6 +209,16 @@ export type PortalPdfDocumentSpec =
       piket: Record<number, string[]>;
       denah: string[];
       inventaris: Array<{ id: string; name: string; qty: string; condition: string }>;
+    }
+  | {
+      kind: "student_list";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      students: Student[];
     };
 
 function resolveInitialPrintDate(year?: AcademicYear | null): string {
@@ -262,6 +274,7 @@ export function PortalPdfPreviewModal({
     spec?.kind === "cp_tp" ||
     spec?.kind === "kehadiran_notes" ||
     spec?.kind === "class_admin" ||
+    spec?.kind === "student_list" ||
     (spec?.kind === "prota_promes" && spec.mode === "promes")
       ? "landscape"
       : "portrait";
@@ -421,7 +434,8 @@ export function PortalPdfPreviewModal({
       currentSpec.kind === "kokurikuler" ||
       currentSpec.kind === "ekstrakurikuler" ||
       currentSpec.kind === "kehadiran_notes" ||
-      currentSpec.kind === "class_admin"
+      currentSpec.kind === "class_admin" ||
+      currentSpec.kind === "student_list"
     ) {
       return (
         <A4PreviewCanvas
@@ -496,6 +510,17 @@ export function PortalPdfPreviewModal({
               piket={currentSpec.piket}
               denah={currentSpec.denah}
               inventaris={currentSpec.inventaris}
+              paperSize={paperSize}
+              printDate={currentPrintDate}
+            />
+          )}
+          {currentSpec.kind === "student_list" && (
+            <StudentListDocumentBody
+              school={currentSpec.school}
+              activeYear={currentSpec.activeYear}
+              activeClass={currentSpec.activeClass}
+              session={currentSpec.session}
+              students={currentSpec.students}
               paperSize={paperSize}
               printDate={currentPrintDate}
             />

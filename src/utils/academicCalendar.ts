@@ -4,6 +4,7 @@ import type {
   AcademicYear,
   CalendarEventType,
 } from "../types";
+import { getIndonesianHolidaysInRange } from "./indonesianHolidays";
 
 export const MONTH_NAMES_ID = [
   "Januari",
@@ -274,6 +275,29 @@ export function generateSensibleDefaultCalendarEvents(
     return iso;
   };
 
+  const mergeWithIndonesianHolidays = (
+    schoolEvents: AcademicCalendarEventInput[]
+  ): AcademicCalendarEventInput[] => {
+    const holidays = getIndonesianHolidaysInRange({
+      academicYearId: year.id,
+      startDate,
+      endDate,
+    });
+    const seen = new Set<string>();
+    const combined: AcademicCalendarEventInput[] = [];
+    for (const ev of [...schoolEvents, ...holidays]) {
+      const key = `${ev.event_date}::${ev.title.trim().toLowerCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      combined.push(ev);
+    }
+    return combined.sort(
+      (a, b) =>
+        a.event_date.localeCompare(b.event_date) ||
+        a.title.localeCompare(b.title, "id")
+    );
+  };
+
   if (isOdd) {
     const mplsStart = nextMondayOnOrAfter(`${startYear}-07-13`);
     const mplsEnd = addDaysIso(mplsStart, 2);
@@ -360,7 +384,7 @@ export function generateSensibleDefaultCalendarEvents(
       });
     }
 
-    return items;
+    return mergeWithIndonesianHolidays(items);
   }
 
   // Semester 2 (Genap)
@@ -466,7 +490,7 @@ export function generateSensibleDefaultCalendarEvents(
     });
   }
 
-  return items;
+  return mergeWithIndonesianHolidays(items);
 }
 
 export const buildDefaultIndonesianCalendarEvents = generateSensibleDefaultCalendarEvents;

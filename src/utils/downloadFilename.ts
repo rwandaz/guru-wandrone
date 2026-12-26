@@ -457,3 +457,24 @@ export function buildAdministrasiKelasPdfFileName(params: {
   const yr = formatYearSegment(params.academicYear);
   return ensureFileExtension(joinParts([labelMap[params.tab], cls || null, yr]), ".pdf");
 }
+
+export function buildDaftarSiswaPdfFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["Daftar_Peserta_Didik", cls || null, smt, yr]), ".pdf");
+}
+
+export function buildKktpPdfFileName(params: {
+  subjectName: string;
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const subj = sanitizeFileSegment(params.subjectName, "Mapel");
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["KKTP", subj, cls || null, yr]), ".pdf");
+}

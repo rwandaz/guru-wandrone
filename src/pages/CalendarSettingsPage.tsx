@@ -113,6 +113,7 @@ export function CalendarSettingsPage({
   const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"ALL" | CalendarEventType>("ALL");
+  const [activeTab, setActiveTab] = useState<"agenda" | "rme">("agenda");
 
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -534,25 +535,6 @@ export function CalendarSettingsPage({
               busy={busyAction}
               className="h-10 sm:h-9"
             />
-            <ActionButton
-              variant="soft"
-              icon={<Sparkles className="w-3.5 h-3.5" />}
-              disabled={!canMutate || loading}
-              loading={busyAction}
-              onClick={handleSeedDefaults}
-              className="h-10 sm:h-9 flex-1 sm:flex-none"
-            >
-              Isi Kalender Standar SD
-            </ActionButton>
-            <ActionButton
-              variant="primary"
-              icon={<CalendarPlus className="w-3.5 h-3.5" />}
-              disabled={!canMutate}
-              onClick={openCreateModal}
-              className="h-10 sm:h-9 flex-1 sm:flex-none"
-            >
-              Tambah Agenda
-            </ActionButton>
           </div>
         }
       />
@@ -623,6 +605,40 @@ export function CalendarSettingsPage({
         </div>
       </div>
 
+      {/* Tab Switcher: Agenda & Libur (Default) | RME & Jam Efektif */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white rounded-lg border border-wan-line p-2.5">
+        <div className="inline-flex w-full sm:w-auto rounded-xl bg-slate-100 border border-wan-line p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setActiveTab("agenda")}
+            className={`flex-1 sm:flex-none h-9 px-3.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
+              activeTab === "agenda"
+                ? "bg-[#0E3F82] text-white shadow-sm"
+                : "text-wan-slate hover:text-wan-ink"
+            }`}
+          >
+            Agenda &amp; Libur ({events.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("rme")}
+            className={`flex-1 sm:flex-none h-9 px-3.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
+              activeTab === "rme"
+                ? "bg-[#0E3F82] text-white shadow-sm"
+                : "text-wan-slate hover:text-wan-ink"
+            }`}
+          >
+            RME &amp; Jam Efektif
+          </button>
+        </div>
+        <span className="text-[11px] font-medium text-wan-slate hidden sm:inline">
+          Termasuk Libur Nasional, Cuti Bersama, Awal Ramadhan &amp; Idul Fitri
+        </span>
+      </div>
+
+      {/* Tab 2: Rincian Hari Efektif, RME Semester, RME Mapel & Kokurikuler */}
+      {activeTab === "rme" && (
+        <div className="space-y-3.5">
       {/* Mode Hari Sekolah & Ringkasan Bulanan */}
       <div className="bg-white rounded-lg border border-wan-line p-3.5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -662,8 +678,6 @@ export function CalendarSettingsPage({
         </div>
       </div>
 
-      {/* Filter & Pencarian Agenda */}
-      {/* Rincian Minggu Efektif (RME) Resmi */}
       {rmeSummary && (
         <div className="bg-white rounded-lg border border-wan-line p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -800,31 +814,59 @@ export function CalendarSettingsPage({
           )}
         </div>
       )}
-
-      <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari nama kegiatan, tanggal, atau catatan..."
-            className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-wan-line bg-white text-xs focus:outline-none focus:border-[#0E3F82]"
-          />
         </div>
-        <select
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value as "ALL" | CalendarEventType)}
-          aria-label="Filter jenis agenda"
-          className="h-10 sm:h-9 w-full sm:w-56 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-medium text-wan-ink focus:outline-none focus:border-[#0E3F82]"
-        >
-          <option value="ALL">Semua Jenis Agenda ({events.length})</option>
-          {EVENT_TYPE_OPTIONS.map((t) => (
-            <option key={t} value={t}>
-              {EVENT_TYPE_META[t].label}
-            </option>
-          ))}
-        </select>
+      )}
+
+      {/* Tab 1: Bar Filter + Aksi + Daftar Agenda Langsung Berdampingan */}
+      {activeTab === "agenda" && (
+        <div className="space-y-3">
+      <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari nama kegiatan, tanggal, atau catatan..."
+              className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-wan-line bg-white text-xs focus:outline-none focus:border-[#0E3F82]"
+            />
+          </div>
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value as "ALL" | CalendarEventType)}
+            aria-label="Filter jenis agenda"
+            className="h-10 sm:h-9 w-full sm:w-48 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-medium text-wan-ink focus:outline-none focus:border-[#0E3F82]"
+          >
+            <option value="ALL">Semua Jenis ({events.length})</option>
+            {EVENT_TYPE_OPTIONS.map((t) => (
+              <option key={t} value={t}>
+                {EVENT_TYPE_META[t].label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <ActionButton
+            variant="soft"
+            icon={<Sparkles className="w-3.5 h-3.5" />}
+            disabled={!canMutate || loading}
+            loading={busyAction}
+            onClick={handleSeedDefaults}
+            className="h-10 sm:h-9 flex-1 sm:flex-none"
+          >
+            Isi Kalender Standar SD
+          </ActionButton>
+          <ActionButton
+            variant="primary"
+            icon={<CalendarPlus className="w-3.5 h-3.5" />}
+            disabled={!canMutate}
+            onClick={openCreateModal}
+            className="h-10 sm:h-9 flex-1 sm:flex-none"
+          >
+            Tambah Agenda
+          </ActionButton>
+        </div>
       </div>
 
       {/* Daftar Agenda: Empty / Mobile Cards / Desktop Table */}
@@ -995,6 +1037,8 @@ export function CalendarSettingsPage({
             </table>
           </div>
         </>
+      )}
+        </div>
       )}
 
       {/* Modal Tambah / Edit Agenda */}

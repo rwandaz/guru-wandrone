@@ -14,6 +14,7 @@ import { api, triggerExcelDownload } from "../api/webApi";
 import { A4PreviewCanvas } from "../components/A4DocumentShell";
 import {
   AtpDocumentBody,
+  KktpDocumentBody,
   ProtaPromesDocumentBody,
   splitAtpItemsIntoPages,
 } from "../components/AtpDocumentSheets";
@@ -37,6 +38,7 @@ import {
   EkstrakurikulerDocumentBody,
   KehadiranNotesDocumentBody,
   KokurikulerDocumentBody,
+  StudentListDocumentBody,
 } from "../components/KemendikdasmenDocSheets";
 import { RaporCoverBiodataPages } from "../components/RaporCoverBiodataPrint";
 import {
@@ -84,6 +86,7 @@ import {
   buildCatatanSiswaPdfFileName,
   buildCpTpPdfFileName,
   buildDaftarNilaiPdfFileName,
+  buildDaftarSiswaPdfFileName,
   buildEkstrakurikulerPdfFileName,
   buildJadwalPelajaranExcelFileName,
   buildJadwalPelajaranPdfFileName,
@@ -92,6 +95,7 @@ import {
   buildKalenderPendidikanExcelFileName,
   buildKalenderPendidikanPdfFileName,
   buildKehadiranNotesPdfFileName,
+  buildKktpPdfFileName,
   buildKokurikulerPdfFileName,
   buildLegerPdfFileName,
   buildProtaPromesExcelFileName,
@@ -224,6 +228,31 @@ export type PdfRenderJob =
       session: UserSession;
       subjectName: string;
       items: AtpTpItem[];
+      printDate: string;
+    }
+  | {
+      kind: "kktp";
+      title: string;
+      fileName: string;
+      orientation: "landscape";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      subjectName: string;
+      items: AtpTpItem[];
+      printDate: string;
+    }
+  | {
+      kind: "student_list";
+      title: string;
+      fileName: string;
+      orientation: "landscape";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      students: Student[];
       printDate: string;
     }
   | {
@@ -557,6 +586,82 @@ export function renderPdfJobCanvas(
         </A4PreviewCanvas>
       );
     }
+    case "kktp": {
+      const { rubricPages } = splitAtpItemsIntoPages(job.items, {
+        firstRubricLimit: 5,
+        nextRubricLimit: 7,
+      });
+      const totalPages = rubricPages.length;
+      const { heightMm: paperMmH } = getPaperDimensionsMm(paperSize, "landscape");
+      return (
+        <A4PreviewCanvas
+          orientation="landscape"
+          portraitMargin="1cm"
+          multiPage
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`KKTP · ${job.subjectName}${totalPages > 1 ? ` · ${totalPages} Halaman` : ""}`}
+        >
+          {rubricPages.map((chunk, idx) => {
+            const pageNum = idx + 1;
+            return (
+              <div key={`sp-kktp-${idx}`} className="space-y-1.5 print:space-y-0">
+                {totalPages > 1 && (
+                  <div className="no-print flex items-center justify-between px-1 text-[11px] font-bold text-slate-700">
+                    <span>
+                      Halaman {pageNum} dari {totalPages}
+                    </span>
+                    <span className="text-[10px] font-medium text-slate-500">
+                      {paperSize} Landscape · Margin 1 cm
+                    </span>
+                  </div>
+                )}
+                <div
+                  data-a4-sheet="true"
+                  className="print-a4-paper a4-doc-font bg-white shadow-md ring-1 ring-slate-300 a4-paper-landscape"
+                  style={{ minHeight: `${paperMmH}mm` }}
+                >
+                  <KktpDocumentBody
+                    school={job.school}
+                    activeYear={job.activeYear}
+                    activeClass={job.activeClass}
+                    session={job.session}
+                    subjectName={job.subjectName}
+                    items={chunk.items}
+                    isFirstPage={chunk.isFirstPage}
+                    isLastPage={chunk.isLastPage}
+                    pageLabel={`Hal. ${pageNum}/${totalPages}`}
+                    printDate={job.printDate}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </A4PreviewCanvas>
+      );
+    }
+    case "student_list":
+      return (
+        <A4PreviewCanvas
+          orientation="landscape"
+          multiPage
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`Daftar Siswa · ${job.activeClass?.name ?? ""}`}
+        >
+          <StudentListDocumentBody
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            students={job.students}
+            paperSize={paperSize}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
     case "prota_promes":
       return (
         <A4PreviewCanvas
@@ -741,6 +846,7 @@ const SUBJECT_SCOPED_DOCS = new Set([
   "pdf_cp_tp",
   "xlsx_tp_dapodik",
   "pdf_atp",
+  "pdf_kktp",
   "xlsx_atp",
   "xlsx_template_atp",
   "pdf_promes",
@@ -761,6 +867,7 @@ const YEAR_SCOPED_DOCS = new Set([
   "pdf_cover_batch",
   "pdf_leger",
   "xlsx_leger",
+  "pdf_daftar_siswa",
   "xlsx_data_siswa",
   "pdf_kehadiran_notes",
   "xlsx_kehadiran",
@@ -778,6 +885,7 @@ const YEAR_SCOPED_DOCS = new Set([
   "pdf_rekap_absensi_bulanan",
   "xlsx_rekap_absensi_bulanan",
   "pdf_atp",
+  "pdf_kktp",
   "xlsx_atp",
   "pdf_promes",
   "pdf_prota",
@@ -794,6 +902,7 @@ const MONTH_SCOPED_DOCS = new Set([
   "pdf_rekap_absensi_bulanan",
   "xlsx_rekap_absensi_bulanan",
   "pdf_atp",
+  "pdf_kktp",
   "xlsx_atp",
   "pdf_promes",
   "pdf_prota",
@@ -814,6 +923,8 @@ const PORTAL_PRINT_DATE_DOCS = new Set([
   "pdf_ekstrakurikuler",
   "pdf_kehadiran_notes",
   "pdf_atp",
+  "pdf_kktp",
+  "pdf_daftar_siswa",
   "pdf_promes",
   "pdf_prota",
   "pdf_jadwal_pelajaran",
@@ -1375,6 +1486,60 @@ export function StandalonePreviewPage({
             dimensions,
             activeProject,
             studentRows,
+            printDate,
+          });
+          break;
+        }
+        case "pdf_daftar_siswa": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum dipilih.");
+          const list = await api.listStudents(yearId, activeClass.id);
+          nextPreview = await makePdfPreview({
+            kind: "student_list",
+            title: `Daftar Peserta Didik — ${activeClass.name}`,
+            fileName: buildDaftarSiswaPdfFileName({
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: "landscape",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            students: list,
+            printDate,
+          });
+          break;
+        }
+        case "pdf_kktp": {
+          if (!activeClass || !yearId || !selectedSubject) {
+            throw new Error("Kelas aktif dan mata pelajaran wajib dipilih.");
+          }
+          const kktpRes = await listAtpItems({
+            academicYearId: yearId,
+            subjectId: selectedSubject.id,
+            gradeLevelId: activeClass.grade_level_id,
+          });
+          const tpItems = kktpRes.items ?? [];
+          if (tpItems.length === 0) {
+            throw new Error(
+              `Belum ada TP aktif untuk ${selectedSubject.name}. Tambahkan TP terlebih dahulu di menu CP & TP.`
+            );
+          }
+          nextPreview = await makePdfPreview({
+            kind: "kktp",
+            title: `KKTP — ${selectedSubject.name}`,
+            fileName: buildKktpPdfFileName({
+              subjectName: selectedSubject.name,
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: "landscape",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            subjectName: selectedSubject.name,
+            items: tpItems,
             printDate,
           });
           break;
