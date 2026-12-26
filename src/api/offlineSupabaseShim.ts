@@ -125,6 +125,15 @@ function findRelationRow(
     p5_dimensions: { local: "p5_dimension_id", remote: "id" },
     p5_project_targets: { local: "id", remote: "p5_project_id", many: true },
     academic_years: { local: "academic_year_id", remote: "id" },
+    // Portal Pembelajaran Terpadu tables
+    academic_calendar_events: { local: "academic_calendar_event_id", remote: "id" },
+    daily_attendance_entries: { local: "daily_attendance_entry_id", remote: "id" },
+    lesson_schedules: { local: "lesson_schedule_id", remote: "id" },
+    teaching_journals: { local: "teaching_journal_id", remote: "id" },
+    student_anecdote_notes: { local: "student_anecdote_note_id", remote: "id" },
+    alur_tujuan_pembelajaran: { local: "atp_id", remote: "id" },
+    classroom_admin_records: { local: "classroom_admin_record_id", remote: "id" },
+    remedial_enrichment_records: { local: "remedial_record_id", remote: "id" },
   };
   const cfg = fkMap[relTable];
   if (!cfg) return null;

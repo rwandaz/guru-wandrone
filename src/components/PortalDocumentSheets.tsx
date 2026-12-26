@@ -4,8 +4,10 @@ import type {
   ClassGroup,
   MonthlyAttendanceStudentRecap,
   School,
+  Subject,
   UserSession,
 } from "../types";
+import { buildSubjectRmeBreakdown } from "../utils/effectiveWeeks";
 import {
   EVENT_TYPE_META,
   computeCalendarDaySummary,
@@ -26,6 +28,7 @@ export interface CalendarDocumentBodyProps {
   activeClass?: ClassGroup | null;
   session?: Pick<UserSession, "full_name" | "nip"> | null;
   events: AcademicCalendarEvent[];
+  subjects?: Subject[];
   schoolDaysPerWeek?: 5 | 6;
   printDate?: string | Date | null;
 }
@@ -137,6 +140,7 @@ export function CalendarDocumentBody({
   activeClass,
   session,
   events,
+  subjects = [],
   schoolDaysPerWeek = 5,
   printDate,
 }: CalendarDocumentBodyProps) {
@@ -159,6 +163,17 @@ export function CalendarDocumentBody({
   const sortedEvents = [...events].sort(
     (a, b) => a.event_date.localeCompare(b.event_date) || a.title.localeCompare(b.title, "id")
   );
+
+  const subjectRme =
+    subjects.length > 0
+      ? buildSubjectRmeBreakdown({
+          subjects,
+          effectiveWeeks: summary.effectiveWeeks,
+          activeYear,
+          activeClass,
+          calendarEvents: events,
+        })
+      : null;
   const homeroom = resolveHomeroomTeacher(activeClass, session);
 
   const yearSubtitle = activeYear
@@ -362,6 +377,57 @@ export function CalendarDocumentBody({
           </tbody>
         </table>
       </div>
+
+      {/* RME per Mapel (SLS/UH, STS, SAS, TKA) & Kokurikuler */}
+      {subjectRme && subjectRme.rows.length > 0 && (
+        <div className="print-avoid-break space-y-1 pt-1">
+          <div className="text-[8.5px] font-bold uppercase tracking-wide text-slate-900">
+            Rincian Minggu Efektif &amp; JP per Mata Pelajaran (Termasuk SLS/UH, STS, SAS
+            {subjectRme.assessmentPlan.tkaMonth ? ", TKA" : ""})
+          </div>
+          <table className="w-full border-collapse border border-slate-800 text-[7.3px]">
+            <thead>
+              <tr className="bg-slate-200 text-slate-900">
+                <th className="border border-slate-800 px-1.5 py-0.5 text-left">Mata Pelajaran</th>
+                <th className="border border-slate-800 px-1 py-0.5 text-center w-12">JP/Mgg</th>
+                <th className="border border-slate-800 px-1 py-0.5 text-center w-12">JP Total</th>
+                <th className="border border-slate-800 px-1 py-0.5 text-center w-14">SLS/UH</th>
+                <th className="border border-slate-800 px-1 py-0.5 text-center w-10">STS</th>
+                <th className="border border-slate-800 px-1 py-0.5 text-center w-10">SAS</th>
+                {subjectRme.assessmentPlan.tkaMonth && (
+                  <th className="border border-slate-800 px-1 py-0.5 text-center w-10">TKA</th>
+                )}
+                <th className="border border-slate-800 px-1 py-0.5 text-center w-16">JP Materi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {subjectRme.rows.map((r) => (
+                <tr key={`cal-pdf-rme-${r.subjectId}`} className="even:bg-slate-50/70">
+                  <td className="border border-slate-800 px-1.5 py-0.5 font-medium">{r.subjectName}</td>
+                  <td className="border border-slate-800 px-1 py-0.5 text-center font-mono">{r.jpPerWeek}</td>
+                  <td className="border border-slate-800 px-1 py-0.5 text-center font-mono font-semibold">{r.grossJp}</td>
+                  <td className="border border-slate-800 px-1 py-0.5 text-center font-mono">
+                    {r.slsJp} ({r.slsCount}×)
+                  </td>
+                  <td className="border border-slate-800 px-1 py-0.5 text-center font-mono">{r.stsJp}</td>
+                  <td className="border border-slate-800 px-1 py-0.5 text-center font-mono">{r.sasJp}</td>
+                  {subjectRme.assessmentPlan.tkaMonth && (
+                    <td className="border border-slate-800 px-1 py-0.5 text-center font-mono">{r.tkaJp}</td>
+                  )}
+                  <td className="border border-slate-800 px-1 py-0.5 text-center font-mono font-bold">
+                    {r.netMaterialJp}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="rounded border border-slate-400 bg-slate-50 px-2 py-1 text-[7.3px] text-slate-800">
+            <strong>Kokurikuler (Jam Khusus):</strong> {subjectRme.kokurikuler.jpPerWeek} JP/mgg ·{" "}
+            {subjectRme.kokurikuler.effectiveWeeks} mgg efektif ·{" "}
+            <strong>{subjectRme.kokurikuler.jpPerSemester} JP/smt</strong> ({subjectRme.kokurikuler.jpPerYear} JP/th).
+          </div>
+        </div>
+      )}
 
       {/* Legenda & Tanda Tangan Resmi */}
       <div className="print-avoid-break grid grid-cols-12 gap-4 pt-1.5 items-start">

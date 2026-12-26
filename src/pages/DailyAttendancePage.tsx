@@ -339,6 +339,65 @@ export function DailyAttendancePage({
     setDailyRows((prev) => prev.map((r) => ({ ...r, status: "H" })));
   }
 
+  async function handleMarkWeekPresent() {
+    if (!activeYear || !activeClass || isLocked || !schemaStatus.ready || dailyRows.length === 0) {
+      return;
+    }
+    setSavingDaily(true);
+    setMsg(null);
+    setErr(null);
+    try {
+      const dt = new Date(`${selectedDate}T00:00:00`);
+      const dow = dt.getDay();
+      const diffToMon = dow === 0 ? -6 : 1 - dow;
+      const monday = addDaysIso(selectedDate, diffToMon);
+      const daysCount = schoolDaysPerWeek === 6 ? 6 : 5;
+      let filledDays = 0;
+      let skippedDays = 0;
+
+      for (let i = 0; i < daysCount; i += 1) {
+        const iso = addDaysIso(monday, i);
+        const st = resolveCalendarDateStatus(iso, calendarEvents, schoolDaysPerWeek);
+        if (!st.isEffective) continue;
+        const existing = await listDailyAttendanceByDate({
+          academicYearId: activeYear.id,
+          classGroupId: activeClass.id,
+          date: iso,
+        });
+        const anySaved = existing.rows.some((r) => r.has_saved_record);
+        if (anySaved) {
+          skippedDays += 1;
+          continue;
+        }
+        await saveDailyAttendanceBatch({
+          academicYearId: activeYear.id,
+          classGroupId: activeClass.id,
+          date: iso,
+          entries: existing.rows.map((r) => ({
+            student_enrollment_id: r.student_enrollment_id,
+            status: "H",
+            note: "",
+          })),
+        });
+        filledDays += 1;
+      }
+
+      setIsDirty(false);
+      await loadDailyAttendance();
+      setMsg(
+        filledDays > 0
+          ? `Berhasil mengisi Hadir otomatis untuk ${filledDays} hari efektif minggu ini${
+              skippedDays > 0 ? ` (${skippedDays} hari yang sudah terisi dilewati)` : ""
+            }.`
+          : "Seluruh hari efektif pada minggu ini sudah memiliki data absensi."
+      );
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal mengisi absensi mingguan.");
+    } finally {
+      setSavingDaily(false);
+    }
+  }
+
   async function handleSaveDaily() {
     if (!activeYear || !activeClass || !canMutateDaily) return;
     setSavingDaily(true);
@@ -492,6 +551,14 @@ export function DailyAttendancePage({
                 className="h-10 sm:h-9 flex-1 sm:flex-none"
               >
                 Tandai Semua Hadir
+              </ActionButton>
+              <ActionButton
+                variant="secondary-white"
+                disabled={isLocked || !schemaStatus.ready || loadingDaily || savingDaily || dailyRows.length === 0}
+                onClick={() => void handleMarkWeekPresent()}
+                className="h-10 sm:h-9 flex-1 sm:flex-none"
+              >
+                Hadir Minggu Ini
               </ActionButton>
               <ActionButton
                 variant="primary"

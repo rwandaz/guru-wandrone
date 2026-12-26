@@ -7,8 +7,10 @@ import type {
   ClassGroup,
   MonthlyAttendanceStudentRecap,
   School,
+  Subject,
   UserSession,
 } from "../types";
+import { buildSubjectRmeBreakdown } from "./effectiveWeeks";
 import {
   EVENT_TYPE_META,
   computeCalendarDaySummary,
@@ -63,6 +65,7 @@ export async function buildKalenderPendidikanExcelBuffer(params: {
   activeClass?: ClassGroup | null;
   session?: Pick<UserSession, "full_name" | "nip"> | null;
   events: AcademicCalendarEvent[];
+  subjects?: Subject[];
   schoolDaysPerWeek?: 5 | 6;
   printDate?: string | Date | null;
 }): Promise<ArrayBuffer> {
@@ -349,6 +352,87 @@ export async function buildKalenderPendidikanExcelBuffer(params: {
   ws2.getColumn(4).width = 18;
   ws2.getColumn(5).width = 16;
   ws2.getColumn(6).width = 18;
+
+  // Sheet 3: RME per Mapel (SLS/UH, STS, SAS, TKA) & Kokurikuler
+  if (params.subjects && params.subjects.length > 0) {
+    const subjectRme = buildSubjectRmeBreakdown({
+      subjects: params.subjects,
+      effectiveWeeks: summary.effectiveWeeks,
+      activeYear: params.activeYear,
+      activeClass: params.activeClass,
+      calendarEvents: params.events,
+    });
+    const ws3 = wb.addWorksheet("RME_Mapel_Kokurikuler", {
+      pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1 },
+    });
+    const hasTka = Boolean(subjectRme.assessmentPlan.tkaMonth);
+    const headers = [
+      "Mata Pelajaran",
+      "JP/Minggu",
+      "JP Total",
+      "SLS/UH (2 JP/bln)",
+      "STS",
+      "SAS",
+      ...(hasTka ? ["TKA"] : []),
+      "JP Materi Bersih",
+    ];
+    ws3.mergeCells(1, 1, 1, headers.length);
+    ws3.getCell(1, 1).value = "RINCIAN MINGGU EFEKTIF & JP PER MATA PELAJARAN";
+    ws3.getCell(1, 1).font = { bold: true, size: 12, color: { argb: "FF0E3F82" } };
+    ws3.getCell(1, 1).alignment = { horizontal: "center", vertical: "middle" };
+
+    const hRow = ws3.getRow(3);
+    hRow.values = headers;
+    hRow.height = 24;
+    hRow.eachCell((cell) => {
+      cell.font = { bold: true, size: 9.5, color: { argb: "FFFFFFFF" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0E3F82" } };
+      cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      cell.border = EXCEL_THIN_BORDER;
+    });
+
+    subjectRme.rows.forEach((r) => {
+      const vals = [
+        r.subjectName,
+        r.jpPerWeek,
+        r.grossJp,
+        `${r.slsJp} (${r.slsCount}x)`,
+        r.stsJp,
+        r.sasJp,
+        ...(hasTka ? [r.tkaJp] : []),
+        r.netMaterialJp,
+      ];
+      const row = ws3.addRow(vals);
+      row.eachCell((cell, colIdx) => {
+        cell.border = EXCEL_THIN_BORDER;
+        cell.alignment = { horizontal: colIdx === 1 ? "left" : "center", vertical: "middle" };
+        if (colIdx === headers.length) cell.font = { bold: true, color: { argb: "FF0E3F82" } };
+      });
+    });
+
+    ws3.addRow([]);
+    const kokuRow = ws3.addRow([
+      "Kokurikuler (Jam Khusus)",
+      subjectRme.kokurikuler.jpPerWeek,
+      `${subjectRme.kokurikuler.jpPerSemester} JP/smt`,
+      `${subjectRme.kokurikuler.effectiveWeeks} mgg efektif`,
+      `${subjectRme.kokurikuler.jpPerYear} JP/th`,
+      subjectRme.kokurikuler.note,
+    ]);
+    kokuRow.getCell(1).font = { bold: true };
+    ws3.getColumn(1).width = 30;
+    ws3.getColumn(2).width = 12;
+    ws3.getColumn(3).width = 14;
+    ws3.getColumn(4).width = 18;
+    ws3.getColumn(5).width = 12;
+    ws3.getColumn(6).width = 24;
+    if (hasTka) {
+      ws3.getColumn(7).width = 10;
+      ws3.getColumn(8).width = 16;
+    } else {
+      ws3.getColumn(7).width = 16;
+    }
+  }
 
   return (await wb.xlsx.writeBuffer()) as ArrayBuffer;
 }

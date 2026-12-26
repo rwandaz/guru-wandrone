@@ -31,7 +31,12 @@ import { LockBanner } from "../components/LockBanner";
 import { ModalDialog } from "../components/ModalDialog";
 import { PageHeaderCard } from "../components/PageHeaderCard";
 import { computeRmeBreakdown } from "../utils/calendarImpact";
-import { buildSubjectRmeBreakdown } from "../utils/effectiveWeeks";
+import {
+  buildSubjectRmeBreakdown,
+  loadAssessmentJpOverride,
+  saveAssessmentJpOverride,
+  type AssessmentJpOverride,
+} from "../utils/effectiveWeeks";
 import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 import {
   PortalPdfPreviewModal,
@@ -103,6 +108,9 @@ export function CalendarSettingsPage({
 
   const [events, setEvents] = useState<AcademicCalendarEvent[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [assessmentJp, setAssessmentJp] = useState<AssessmentJpOverride>(() =>
+    loadAssessmentJpOverride(school?.id)
+  );
   const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
     ready: true,
     missingTables: [],
@@ -328,6 +336,7 @@ export function CalendarSettingsPage({
         activeClass,
         session,
         events,
+        subjects,
         schoolDaysPerWeek,
       });
       const fileName = buildKalenderPendidikanExcelFileName({
@@ -423,6 +432,7 @@ export function CalendarSettingsPage({
       activeClass,
       session,
       events,
+      subjects,
       schoolDaysPerWeek,
     };
   }, [activeYear, activeClass, school, session, events, schoolDaysPerWeek]);
@@ -480,6 +490,19 @@ export function CalendarSettingsPage({
     return computeRmeBreakdown({ activeYear, events, schoolDaysPerWeek });
   }, [activeYear, events, schoolDaysPerWeek]);
 
+  useEffect(() => {
+    setAssessmentJp(loadAssessmentJpOverride(school?.id));
+  }, [school?.id]);
+
+  const handleUpdateAssessmentJp = (key: keyof AssessmentJpOverride, raw: string) => {
+    const val = Math.max(0, Math.min(20, Math.round(Number(raw) || 0)));
+    setAssessmentJp((prev) => {
+      const next = { ...prev, [key]: val };
+      saveAssessmentJpOverride(school?.id, next);
+      return next;
+    });
+  };
+
   const subjectRme = useMemo(() => {
     if (!rmeSummary) return null;
     return buildSubjectRmeBreakdown({
@@ -488,8 +511,9 @@ export function CalendarSettingsPage({
       activeYear,
       activeClass,
       calendarEvents: events,
+      jpOverride: assessmentJp,
     });
-  }, [rmeSummary, subjects, activeYear, activeClass, events]);
+  }, [rmeSummary, subjects, activeYear, activeClass, events, assessmentJp]);
 
   if (!activeYear) {
     return (
@@ -758,6 +782,27 @@ export function CalendarSettingsPage({
                 <span className="px-2 py-0.5 rounded bg-slate-100 border border-wan-line text-[10.5px] font-semibold text-slate-700">
                   {subjectRme.assessmentPlan.counts.slsCount}× SLS · STS · SAS
                   {subjectRme.assessmentPlan.tkaMonth ? " · TKA" : ""}
+                </span>
+              </div>
+
+              {/* Pengaturan Opsional Override JP Asesmen */}
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[11px]">
+                <span className="font-semibold text-slate-700 mr-1">Alokasi JP Asesmen:</span>
+                {(["SLS", "STS", "SAS", "TKA"] as const).map((k) => (
+                  <label key={k} className="inline-flex items-center gap-1">
+                    <span className="text-slate-600 font-semibold">{k}</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={20}
+                      value={assessmentJp[k]}
+                      onChange={(e) => handleUpdateAssessmentJp(k, e.target.value)}
+                      className="w-12 h-7 rounded border border-wan-line bg-white px-1.5 text-center font-mono font-bold text-wan-ink"
+                    />
+                  </label>
+                ))}
+                <span className="text-[10.5px] text-slate-500 ml-auto">
+                  JP per pelaksanaan (tersimpan otomatis)
                 </span>
               </div>
 

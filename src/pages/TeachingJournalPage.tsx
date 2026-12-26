@@ -474,7 +474,7 @@ export function TeachingJournalPage({
       {!schemaStatus.ready && schemaStatus.warningMessage && (
         <EmptyStateBanner
           tone="info"
-          title="Menunggu Migrasi Database 027"
+          title="Fitur Belum Aktif di Server"
           description={schemaStatus.warningMessage}
         />
       )}

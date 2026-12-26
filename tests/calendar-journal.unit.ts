@@ -5,8 +5,11 @@ import { getIndonesianHolidaysInRange } from "../src/utils/indonesianHolidays";
 import {
   generateTeachingJournalDrafts,
   groupScheduleBlocksByDay,
+  parseLessonHoursToJp,
 } from "../src/utils/teachingJournalGenerator";
-import type { AcademicCalendarEvent, AcademicYear, AtpTpItem, LessonScheduleItem } from "../src/types";
+import { buildSemesterAssessmentPlan, buildSubjectRmeBreakdown } from "../src/utils/effectiveWeeks";
+import { buildAiPromptText, DEFAULT_AI_PROMPT_OPTIONS } from "../src/utils/aiPromptBuilder";
+import type { AcademicCalendarEvent, AcademicYear, AtpTpItem, ClassGroup, LessonScheduleItem, Subject } from "../src/types";
 
 test("indonesianHolidays: includes Ramadhan, pre/post Idul Fitri, and national holidays for 2025-2028", () => {
   for (const year of [2025, 2026, 2027, 2028]) {
@@ -131,4 +134,89 @@ test("teachingJournalGenerator: merges slots, skips holidays/weekends, advances 
   assert.equal(res.drafts[1].isDuplicate, false);
   assert.equal(res.drafts[1].selected, true);
   assert.equal(res.drafts[1].tp_code, "TP 5.2");
+});
+
+test("teachingJournalGenerator: parseLessonHoursToJp reads single & range hours accurately", () => {
+  assert.equal(parseLessonHoursToJp("1"), 1);
+  assert.equal(parseLessonHoursToJp("1–2"), 2);
+  assert.equal(parseLessonHoursToJp("3-5"), 3);
+  assert.equal(parseLessonHoursToJp("  "), 2);
+});
+
+test("effectiveWeeks: SLS skips STS/SAS months, Grade 6 Smt 2 includes TKA, override JP works", () => {
+  const smt1 = buildSemesterAssessmentPlan({
+    semester: 1,
+    gradeLabel: "Kelas 5",
+    gradeLevelId: 5,
+  });
+  // Jul-Dec: STS Sep (9), SAS Dec (12) -> SLS in Jul, Agu, Okt, Nov = 4x (8 JP)
+  assert.equal(smt1.counts.slsCount, 4);
+  assert.equal(smt1.counts.slsJp, 8);
+  assert.equal(smt1.tkaMonth, null);
+  assert.ok(!smt1.slsMonths.includes(smt1.stsMonth));
+  assert.ok(!smt1.slsMonths.includes(smt1.sasMonth));
+
+  const smt2Grade6 = buildSemesterAssessmentPlan({
+    semester: 2,
+    gradeLabel: "Kelas 6",
+    gradeLevelId: 6,
+    jpOverride: { SLS: 3, STS: 4, SAS: 4, TKA: 3 },
+  });
+  assert.ok(smt2Grade6.tkaMonth !== null, "Kelas 6 Smt 2 must include TKA");
+  assert.equal(smt2Grade6.counts.slsJp, 12);
+  assert.equal(smt2Grade6.counts.stsJp, 4);
+  assert.equal(smt2Grade6.counts.sasJp, 4);
+  assert.equal(smt2Grade6.counts.tkaJp, 3);
+
+  const rme = buildSubjectRmeBreakdown({
+    subjects: [
+      { id: "mtk", code: "MTK", name: "Matematika", is_active: true } as Subject,
+    ],
+    effectiveWeeks: 18,
+    activeYear: { id: "ay1", semester: 1, year_label: "2026/2027" } as AcademicYear,
+    activeClass: { id: "c1", name: "5A", grade_label: "Kelas 5", grade_level_id: 5 } as ClassGroup,
+  });
+  assert.equal(rme.rows[0].grossJp, 18 * 5);
+  assert.equal(rme.rows[0].netMaterialJp, 90 - 8 - 2 - 2);
+  assert.equal(rme.kokurikuler.jpPerWeek, 7);
+});
+
+test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, PG+Isian, blank rows & glossary per scope", () => {
+  const prompt = buildAiPromptText({
+    kind: "modul_ajar",
+    style: "lengkap",
+    subjectName: "IPAS",
+    phase: "C",
+    options: DEFAULT_AI_PROMPT_OPTIONS,
+    modulConfig: {
+      templateFormat: "pembelajaran_mendalam_baku",
+      lkmQuestionCount: 10,
+      questionType: "pg_dan_isian",
+      includeMaterial: true,
+      includeMaterialImages: true,
+      includeKisiKisiSoal: true,
+      includeLkpd: true,
+      includeAssessmentRubric: true,
+      includeGlossary: true,
+      includeStudentNames: false,
+      blankAssessmentRows: 15,
+    },
+    tpItem: {
+      id: "tp1",
+      tp_code: "TP 5.1",
+      material_scope: "Rangkaian Listrik",
+      description: "Membedakan rangkaian seri dan paralel.",
+      jp_allocation: 2,
+      target_semester: 1,
+    } as AtpTpItem,
+  });
+
+  assert.ok(prompt.includes("Standar Format Deterministik Lintas AI"));
+  assert.ok(prompt.includes("Pilihan Ganda (7 soal) & Isian Singkat (3 soal)"));
+  assert.ok(prompt.includes("15 baris kosong bernomor 1–15"));
+  assert.ok(/prompt gambar ai/i.test(prompt));
+  assert.ok(prompt.includes("GLOSARIUM & DAFTAR PUSTAKA — RANGKAIAN LISTRIK"));
+  assert.ok(prompt.includes("BAHAN AJAR — RANGKAIAN LISTRIK"));
+  assert.ok(prompt.includes("MEDIA PEMBELAJARAN — RANGKAIAN LISTRIK"));
+  assert.ok(prompt.includes("Cek Verifikasi Mandiri"));
 });

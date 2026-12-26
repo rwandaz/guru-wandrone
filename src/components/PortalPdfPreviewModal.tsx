@@ -15,6 +15,7 @@ import type {
   Student,
   StudentAnecdoteNote,
   StudentExtracurricularRow,
+  Subject,
   TeachingJournalItem,
   TujuanPembelajaran,
   UserSession,
@@ -60,6 +61,7 @@ export type PortalPdfDocumentSpec =
       activeClass?: ClassGroup | null;
       session?: Pick<UserSession, "full_name" | "nip"> | null;
       events: AcademicCalendarEvent[];
+      subjects?: Subject[];
       schoolDaysPerWeek?: 5 | 6;
     }
   | {
@@ -552,6 +554,7 @@ export function PortalPdfPreviewModal({
           activeClass={currentSpec.activeClass}
           session={currentSpec.session}
           events={currentSpec.events}
+          subjects={currentSpec.subjects}
           schoolDaysPerWeek={currentSpec.schoolDaysPerWeek}
           printDate={currentPrintDate}
         />

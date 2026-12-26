@@ -35,6 +35,7 @@ import {
 import { getPortalHomeSummary } from "../api/learningPortalApi";
 import { AlertBanner } from "../components/AlertBanner";
 import { ReportReadinessModal } from "../components/ReportReadinessModal";
+import { QuickSemesterSetupModal } from "../components/QuickSemesterSetupModal";
 import { PERANGKAT_AJAR_TAB_KEY, type PerangkatAjarTab } from "./PerangkatAjarPage";
 import type {
   AcademicYear,
@@ -95,6 +96,8 @@ export function PortalHomePage({
   const [schemaNoticeDismissed, setSchemaNoticeDismissed] = useState(false);
   const [incompleteNoticeDismissed, setIncompleteNoticeDismissed] = useState(false);
   const [readinessOpen, setReadinessOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
   const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
 
   useEffect(() => {
@@ -107,14 +110,15 @@ export function PortalHomePage({
       .then((res) => {
         if (!cancelled) setSummary(res);
       })
-      .catch(() => {
+      .catch((e) => {
+        console.warn("[PortalHomePage] Gagal memuat ringkasan beranda:", e);
         if (!cancelled) setSummary(null);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [activeYear?.id, activeClass?.id, activeClass?.student_count]);
+  }, [activeYear?.id, activeClass?.id, activeClass?.student_count, reloadTick]);
 
   const openPerangkatAjar = (tab: PerangkatAjarTab) => {
     try {
@@ -620,17 +624,37 @@ export function PortalHomePage({
               </div>
             </div>
 
-            {!isAllRequiredDone && (
-              <button
-                type="button"
-                onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
-                title={nextPriority.desc}
-                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold w-full sm:w-auto shrink-0 whitespace-nowrap shadow-[0_6px_16px_-6px_rgba(14,63,130,0.45)] transition-colors"
-              >
-                <span>Isi Sekarang</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto shrink-0">
+              {!isAllRequiredDone ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setSetupOpen(true)}
+                    className="inline-flex items-center justify-center h-10 sm:h-9 px-3 rounded-xl border border-wan-line bg-slate-50 hover:bg-blue-50 text-xs font-bold text-[#0E3F82] flex-1 sm:flex-none whitespace-nowrap transition-colors"
+                  >
+                    Siapkan Semester
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
+                    title={nextPriority.desc}
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold flex-1 sm:flex-none whitespace-nowrap shadow-[0_6px_16px_-6px_rgba(14,63,130,0.45)] transition-colors"
+                  >
+                    <span>Isi Sekarang</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onNavigate("teaching_journal", "portal")}
+                  className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold w-full sm:w-auto whitespace-nowrap transition-colors"
+                >
+                  <span>Catat Jurnal Hari Ini</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </button>
+              )}
+            </div>
           </div>
         </section>
 
@@ -871,6 +895,20 @@ export function PortalHomePage({
           })}
         </div>
       </section>
+
+      <QuickSemesterSetupModal
+        open={setupOpen}
+        onClose={() => setSetupOpen(false)}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        studentCount={studentCount}
+        effectiveWeeks={effectiveWeeks}
+        scheduleCount={scheduleCount}
+        tpCount={tpCount}
+        atpCount={atpCount}
+        onSeeded={() => setReloadTick((t) => t + 1)}
+        onNavigate={onNavigate}
+      />
 
       <ReportReadinessModal
         open={readinessOpen}

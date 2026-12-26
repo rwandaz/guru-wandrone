@@ -13,10 +13,10 @@ import { getSupabase } from "./supabaseClient";
 import { webApi } from "./webApi";
 
 const ATP_COLUMNS_MISSING_WARNING =
-  "Kolom ATP pada tabel tujuan_pembelajaran (migrasi 026) belum diterapkan di database live. Daftar TP tetap bisa dilihat, namun penyimpanan urutan/JP/Prota/Promes memerlukan migrasi 026.";
+  "Fitur alur tujuan pembelajaran (ATP) sedang dalam mode baca terbatas sementara. Daftar TP tetap dapat dilihat dengan aman.";
 
 const ATP_WRITE_MISSING_ERROR =
-  "Kolom ATP pada tabel tujuan_pembelajaran belum tersedia di database (migrasi 026 belum diterapkan). Perubahan belum dapat disimpan ke server.";
+  "Penyimpanan alur tujuan pembelajaran (ATP) sedang belum aktif di server. Silakan coba beberapa saat lagi atau hubungi administrator sekolah.";
 
 const VALID_STATUSES = new Set<AtpStatus>(["PLANNED", "IN_PROGRESS", "COMPLETED"]);
 

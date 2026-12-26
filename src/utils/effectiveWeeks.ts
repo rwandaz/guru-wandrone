@@ -67,6 +67,50 @@ export const DEFAULT_ASSESSMENT_JP = {
   TKA: 2,
 } as const;
 
+export interface AssessmentJpOverride {
+  SLS: number;
+  STS: number;
+  SAS: number;
+  TKA: number;
+}
+
+const ASSESSMENT_JP_KEY_PREFIX = "wandrone.assessment_jp.";
+
+export function loadAssessmentJpOverride(schoolId?: string | null): AssessmentJpOverride {
+  const fallback: AssessmentJpOverride = { ...DEFAULT_ASSESSMENT_JP };
+  try {
+    if (typeof window === "undefined") return fallback;
+    const raw = window.localStorage.getItem(`${ASSESSMENT_JP_KEY_PREFIX}${schoolId || "default"}`);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<AssessmentJpOverride>;
+    const clamp = (v: unknown, def: number) =>
+      typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(20, Math.round(v))) : def;
+    return {
+      SLS: clamp(parsed.SLS, DEFAULT_ASSESSMENT_JP.SLS),
+      STS: clamp(parsed.STS, DEFAULT_ASSESSMENT_JP.STS),
+      SAS: clamp(parsed.SAS, DEFAULT_ASSESSMENT_JP.SAS),
+      TKA: clamp(parsed.TKA, DEFAULT_ASSESSMENT_JP.TKA),
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveAssessmentJpOverride(
+  schoolId: string | null | undefined,
+  value: AssessmentJpOverride
+): void {
+  try {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(
+      `${ASSESSMENT_JP_KEY_PREFIX}${schoolId || "default"}`,
+      JSON.stringify(value)
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 export function getSemesterMonthNumbers(semester: 1 | 2): number[] {
   return semester === 2 ? [1, 2, 3, 4, 5, 6] : [7, 8, 9, 10, 11, 12];
 }
@@ -100,8 +144,22 @@ export function buildSemesterAssessmentPlan(params: {
   gradeLabel?: string | null;
   gradeLevelId?: number | null;
   includeTkaOverride?: boolean;
+  jpOverride?: Partial<AssessmentJpOverride>;
 }): SemesterAssessmentPlan {
-  const { semester, calendarEvents = [], gradeLabel, gradeLevelId, includeTkaOverride } = params;
+  const {
+    semester,
+    calendarEvents = [],
+    gradeLabel,
+    gradeLevelId,
+    includeTkaOverride,
+    jpOverride,
+  } = params;
+  const jpCfg: AssessmentJpOverride = {
+    SLS: jpOverride?.SLS ?? DEFAULT_ASSESSMENT_JP.SLS,
+    STS: jpOverride?.STS ?? DEFAULT_ASSESSMENT_JP.STS,
+    SAS: jpOverride?.SAS ?? DEFAULT_ASSESSMENT_JP.SAS,
+    TKA: jpOverride?.TKA ?? DEFAULT_ASSESSMENT_JP.TKA,
+  };
   const months = getSemesterMonthNumbers(semester);
   const grade = resolveSdGradeNumber(gradeLabel, gradeLevelId);
 
@@ -147,7 +205,7 @@ export function buildSemesterAssessmentPlan(params: {
         month: m,
         monthName,
         week: 2,
-        jp: DEFAULT_ASSESSMENT_JP.STS,
+        jp: jpCfg.STS,
         note: "Tanpa SLS/UH pada bulan ini",
         source: calStsMonth ? "calendar" : "default",
       });
@@ -160,7 +218,7 @@ export function buildSemesterAssessmentPlan(params: {
         month: m,
         monthName,
         week: 2,
-        jp: DEFAULT_ASSESSMENT_JP.SAS,
+        jp: jpCfg.SAS,
         note: "Tanpa SLS/UH pada bulan ini",
         source: calSasMonth ? "calendar" : "default",
       });
@@ -173,8 +231,8 @@ export function buildSemesterAssessmentPlan(params: {
         month: m,
         monthName,
         week: 4,
-        jp: DEFAULT_ASSESSMENT_JP.SLS,
-        note: "1× sebulan (2 JP)",
+        jp: jpCfg.SLS,
+        note: `1× sebulan (${jpCfg.SLS} JP)`,
         source: "default",
       });
     }
@@ -188,7 +246,7 @@ export function buildSemesterAssessmentPlan(params: {
         month: m,
         monthName,
         week: 3,
-        jp: DEFAULT_ASSESSMENT_JP.TKA,
+        jp: jpCfg.TKA,
         note: grade === 6 ? "Khusus Kelas VI" : "Asesmen tambahan",
         source: calTkaMonth ? "calendar" : "default",
       });
@@ -196,10 +254,10 @@ export function buildSemesterAssessmentPlan(params: {
   }
 
   const slsCount = slsMonths.length;
-  const slsJp = slsCount * DEFAULT_ASSESSMENT_JP.SLS;
-  const stsJp = DEFAULT_ASSESSMENT_JP.STS;
-  const sasJp = DEFAULT_ASSESSMENT_JP.SAS;
-  const tkaJp = tkaMonth ? DEFAULT_ASSESSMENT_JP.TKA : 0;
+  const slsJp = slsCount * jpCfg.SLS;
+  const stsJp = jpCfg.STS;
+  const sasJp = jpCfg.SAS;
+  const tkaJp = tkaMonth ? jpCfg.TKA : 0;
 
   return {
     semester,
@@ -230,12 +288,20 @@ export function buildSubjectRmeBreakdown(params: {
   activeYear?: AcademicYear | null;
   activeClass?: ClassGroup | null;
   calendarEvents?: AcademicCalendarEvent[];
+  jpOverride?: Partial<AssessmentJpOverride>;
 }): {
   assessmentPlan: SemesterAssessmentPlan;
   rows: SubjectRmeBreakdownRow[];
   kokurikuler: KokurikulerRmeSummary;
 } {
-  const { subjects, effectiveWeeks, activeYear, activeClass, calendarEvents = [] } = params;
+  const {
+    subjects,
+    effectiveWeeks,
+    activeYear,
+    activeClass,
+    calendarEvents = [],
+    jpOverride,
+  } = params;
   const semester: 1 | 2 = activeYear?.semester === 2 ? 2 : 1;
   const safeWeeks = Math.max(0, Math.round(effectiveWeeks));
   const grade = resolveSdGradeNumber(activeClass?.grade_label, activeClass?.grade_level_id);
@@ -245,6 +311,7 @@ export function buildSubjectRmeBreakdown(params: {
     calendarEvents,
     gradeLabel: activeClass?.grade_label,
     gradeLevelId: activeClass?.grade_level_id,
+    jpOverride,
   });
 
   const rows: SubjectRmeBreakdownRow[] = subjects

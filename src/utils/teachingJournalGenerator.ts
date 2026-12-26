@@ -64,6 +64,27 @@ function makeDedupKey(date: string, subjectId: string, lessonHours?: string | nu
   return hrs ? `${date}|${subjectId}|${hrs}` : `${date}|${subjectId}`;
 }
 
+export function parseLessonHoursToJp(raw?: string | null): number {
+  const clean = String(raw ?? "")
+    .trim()
+    .replace(/\s+/g, "")
+    .replace(/[–—]+/g, "-");
+  if (!clean) return 2;
+  const rangeMatch = clean.match(/^(\d+)-(\d+)$/);
+  if (rangeMatch) {
+    const start = Number(rangeMatch[1]);
+    const end = Number(rangeMatch[2]);
+    if (Number.isFinite(start) && Number.isFinite(end) && end >= start) {
+      return Math.max(1, end - start + 1);
+    }
+  }
+  const singleMatch = clean.match(/^(\d+)$/);
+  if (singleMatch) {
+    return 1;
+  }
+  return 2;
+}
+
 /**
  * Mengelompokkan baris jadwal berturut-turut untuk mapel yang sama (slot_kind = PELAJARAN)
  * menjadi 1 blok pertemuan (mis. slot 1 & slot 2 Matematika → "1–2", 2 JP).
@@ -196,17 +217,17 @@ export function generateTeachingJournalDrafts(params: {
   // Kumpulan kunci anti-duplikat (tanggal + mapel + jam / tanpa jam)
   const existingExact = new Set<string>();
   const existingDateSubject = new Set<string>();
-  const existingTpCount = new Map<string, number>();
+  const existingTpJp = new Map<string, number>();
 
   for (const j of existingJournals) {
     existingExact.add(makeDedupKey(j.journal_date, j.subject_id, j.lesson_hours));
     existingDateSubject.add(`${j.journal_date}|${j.subject_id}`);
     if (j.tp_id) {
-      existingTpCount.set(j.tp_id, (existingTpCount.get(j.tp_id) ?? 0) + 1);
+      existingTpJp.set(j.tp_id, (existingTpJp.get(j.tp_id) ?? 0) + parseLessonHoursToJp(j.lesson_hours));
     }
   }
 
-  // Pelacak progres JP per mapel agar TP maju otomatis sesuai alokasi JP
+  // Pelacak progres JP per mapel agar TP maju otomatis sesuai alokasi JP nyata
   const subjectCursor = new Map<string, { idx: number; usedJp: number }>();
   const initCursorForSubject = (subjectId: string) => {
     if (subjectCursor.has(subjectId)) return subjectCursor.get(subjectId)!;
@@ -217,9 +238,9 @@ export function generateTeachingJournalDrafts(params: {
     while (idx < list.length - 1 && list[idx].status === "COMPLETED") {
       idx += 1;
     }
-    const existingHits = existingTpCount.get(list[idx]?.id ?? "") ?? 0;
-    if (existingHits > 0 && list[idx]) {
-      usedJp = existingHits * 2;
+    const existingJp = existingTpJp.get(list[idx]?.id ?? "") ?? 0;
+    if (existingJp > 0 && list[idx]) {
+      usedJp = existingJp;
       while (idx < list.length - 1 && usedJp >= Math.max(1, list[idx].jp_allocation || 2)) {
         usedJp -= Math.max(1, list[idx].jp_allocation || 2);
         idx += 1;

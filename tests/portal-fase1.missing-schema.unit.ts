@@ -148,7 +148,7 @@ test("learningPortalApi: graceful PGRST205 fallback when migration 026 is not ye
     "academic_calendar_events",
     "daily_attendance_entries",
   ]);
-  assert.match(status.warningMessage ?? "", /migrasi 026/i);
+  assert.match(status.warningMessage ?? "", /mode baca terbatas/i);
 
   const calRes = await portalApi.listAcademicCalendarEvents("year-1");
   assert.deepEqual(calRes.events, []);
@@ -203,7 +203,7 @@ test("learningPortalApi: graceful PGRST205 fallback when migration 026 is not ye
         event_type: "LIBUR_NASIONAL",
         is_effective_day: false,
       }),
-    /migrasi 026 belum diterapkan/i
+    /belum aktif di server/i
   );
 
   await assert.rejects(
@@ -214,6 +214,6 @@ test("learningPortalApi: graceful PGRST205 fallback when migration 026 is not ye
         date: "2026-08-10",
         entries: [{ student_enrollment_id: "enr-1", status: "H" }],
       }),
-    /migrasi 026 belum diterapkan/i
+    /belum aktif di server/i
   );
 });

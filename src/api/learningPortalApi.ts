@@ -24,10 +24,10 @@ import { getSupabase } from "./supabaseClient";
 import { webApi } from "./webApi";
 
 const PORTAL_MISSING_SCHEMA_WARNING =
-  "Skema Portal Fase 1 (migrasi 026) belum diterapkan di database. Halaman berjalan dalam mode pratinjau/baca terbatas.";
+  "Fitur kalender dan absensi harian sedang dalam mode baca terbatas sementara. Hubungi administrator sekolah bila kendala berlanjut.";
 
 const PORTAL_WRITE_MISSING_SCHEMA_ERROR =
-  "Tabel Portal Fase 1 belum tersedia di database (migrasi 026 belum diterapkan). Perubahan belum dapat disimpan ke server.";
+  "Penyimpanan kalender dan absensi harian sedang belum aktif di server. Silakan coba beberapa saat lagi atau hubungi administrator sekolah.";
 
 function buildMissingSchemaStatus(missingTables: string[]): PortalSchemaStatus {
   return {

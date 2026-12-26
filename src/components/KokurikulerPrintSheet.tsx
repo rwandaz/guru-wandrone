@@ -31,7 +31,13 @@ export function openKokurikulerOfficialPrint(params: {
   const dimNameMap = new Map(dimensions.map((d) => [d.id, d.dimension_name]));
   const win = window.open("", "_blank", "width=980,height=720");
   if (!win) {
-    alert("Popup diblokir browser. Izinkan popup untuk mencetak dokumen.");
+    const toast = document.createElement("div");
+    toast.textContent =
+      "Jendela cetak diblokir browser. Izinkan popup untuk mencetak dokumen.";
+    toast.style.cssText =
+      "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font:600 12px/1.4 sans-serif;z-index:99999;box-shadow:0 8px 24px rgba(15,23,42,.28);";
+    document.body.appendChild(toast);
+    window.setTimeout(() => toast.remove(), 4500);
     return;
   }
 

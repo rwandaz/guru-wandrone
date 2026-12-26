@@ -15,10 +15,10 @@ import { getSupabase } from "./supabaseClient";
 import { webApi } from "./webApi";
 
 const FASE3_MISSING_WARNING =
-  "Skema Portal Fase 3 (migrasi 027) belum diterapkan di database live. Halaman tetap aman dibuka dalam mode pratinjau/baca terbatas.";
+  "Fitur jadwal, jurnal, dan catatan siswa sedang dalam mode baca terbatas sementara. Hubungi administrator sekolah bila kendala berlanjut.";
 
 const FASE3_WRITE_MISSING_ERROR =
-  "Tabel Portal Fase 3 belum tersedia di database (migrasi 027 belum diterapkan). Perubahan belum dapat disimpan ke server.";
+  "Penyimpanan jadwal, jurnal, dan catatan siswa sedang belum aktif di server. Silakan coba beberapa saat lagi atau hubungi administrator sekolah.";
 
 export const DAY_LABELS: Record<number, string> = {
   1: "Senin",

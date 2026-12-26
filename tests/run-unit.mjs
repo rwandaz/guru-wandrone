@@ -74,6 +74,13 @@ try {
     ...commonOpts,
     entryPoints: ["tests/calendar-journal.unit.ts"],
     outfile: calJournalOut,
+    define: {
+      "import.meta.env": JSON.stringify({
+        BASE_URL: "/",
+        VITE_SUPABASE_URL: "",
+        VITE_SUPABASE_ANON_KEY: "",
+      }),
+    },
   });
 
   await esbuild.build({
@@ -104,7 +111,14 @@ try {
 
   execFileSync(
     process.execPath,
-    ["--test", "tests/portal-fase1.invariants.mjs", unitOut, missingOut, calJournalOut],
+    [
+      "--test",
+      "tests/portal-fase1.invariants.mjs",
+      "tests/portal-fase23.invariants.mjs",
+      unitOut,
+      missingOut,
+      calJournalOut,
+    ],
     { stdio: "inherit" }
   );
 } finally {

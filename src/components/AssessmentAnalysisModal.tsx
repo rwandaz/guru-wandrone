@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, CheckCircle2, FileSpreadsheet, Save } from "lucide-react";
-import ExcelJS from "exceljs";
+import { BarChart3, CheckCircle2, FileSpreadsheet, Printer, Save } from "lucide-react";
 import {
   loadRemedialRecords,
   saveRemedialRecord,
@@ -103,6 +102,7 @@ export function AssessmentAnalysisModal({
   }
 
   async function handleExportExcel() {
+    const ExcelJS = (await import("exceljs")).default;
     const wb = new ExcelJS.Workbook();
     wb.creator = "Manajemen Guru Kelas by WanDrone APP";
     const ws = wb.addWorksheet("Analisis_Ketuntasan");
@@ -188,15 +188,59 @@ export function AssessmentAnalysisModal({
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            disabled={analysis.rows.length === 0}
-            onClick={handleExportExcel}
-            className="h-8 px-3 rounded-lg bg-[#0E3F82] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5" />
-            <span>Ekspor Excel</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={visibleRows.length === 0}
+              onClick={() => {
+                const win = window.open("", "_blank", "width=920,height=700");
+                if (!win) {
+                  setMsg("Jendela cetak diblokir browser. Izinkan popup untuk mencetak Berita Acara.");
+                  return;
+                }
+                const esc = (s: string) =>
+                  String(s || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+                const rowsHtml = visibleRows
+                  .map((r, i) => {
+                    const rec = records[r.enrollmentId];
+                    return `<tr>
+                      <td style="text-align:center">${i + 1}</td>
+                      <td>${esc(r.studentName)}</td>
+                      <td style="text-align:center">${r.score ?? "-"}</td>
+                      <td style="text-align:center">${esc(r.bandLabel)}</td>
+                      <td style="text-align:center">${esc(r.status)}</td>
+                      <td style="text-align:center">${rec?.follow_up_score ?? "-"}</td>
+                      <td>${esc(rec?.activity_note || r.followUpAction || "-")}</td>
+                    </tr>`;
+                  })
+                  .join("");
+                win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Berita Acara Remedial & Pengayaan</title>
+                  <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h2{margin:0;text-align:center;font-size:15px}p{text-align:center;font-size:11px;color:#475569;margin:4px 0 14px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #334155;padding:6px 8px}th{background:#e2e8f0}.sig{display:flex;justify-content:space-between;margin-top:36px;font-size:11px;text-align:center}.sp{height:48px}</style></head>
+                  <body><h2>BERITA ACARA PROGRAM REMEDIAL & PENGAYAAN</h2>
+                  <p>${esc(subjectName)} · Kelas ${esc(className || "-")} · Ketuntasan Klasikal: ${analysis.masteryPercent}%</p>
+                  <table><thead><tr><th>No</th><th>Nama Peserta Didik</th><th>Nilai Awal</th><th>Kategori KKTP</th><th>Status</th><th>Nilai Perbaikan</th><th>Catatan Tindak Lanjut</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+                  <div class="sig"><div>Mengetahui,<br>Kepala Sekolah<div class="sp"></div><strong>............................</strong><br>NIP -</div><div>Guru Kelas,<div class="sp"></div><strong>............................</strong><br>NIP -</div></div>
+                  <script>window.onload=function(){window.print();}</script></body></html>`);
+                win.document.close();
+              }}
+              className="h-8 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            >
+              <Printer className="w-3.5 h-3.5 text-[#0E3F82]" />
+              <span>Cetak Berita Acara</span>
+            </button>
+            <button
+              type="button"
+              disabled={analysis.rows.length === 0}
+              onClick={handleExportExcel}
+              className="h-8 px-3 rounded-lg bg-[#0E3F82] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span>Ekspor Excel</span>
+            </button>
+          </div>
         </div>
 
         <div className="overflow-x-auto rounded-lg border border-wan-line max-h-[45vh]">

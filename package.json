@@ -9,6 +9,7 @@
     "version:bump": "node scripts/bump-version.mjs",
     "prebuild": "node scripts/pack-extension.mjs",
     "build": "tsc && vite build",
+    "test": "node tests/run-unit.mjs",
     "preview": "vite preview",
     "backup:server": "node backup-server/server.mjs",
     "backup:startup": "node backup-server/cli.mjs --startup",

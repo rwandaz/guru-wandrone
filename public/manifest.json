@@ -1,0 +1,21 @@
+{
+  "name": "Manajemen Guru Kelas by WanDrone APP",
+  "short_name": "Guru WanDrone",
+  "description": "Portal Pembelajaran Terpadu & E-Rapor SD",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0E3F82",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
