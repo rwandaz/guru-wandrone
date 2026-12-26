@@ -215,7 +215,9 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
   assert.ok(prompt.includes("5 soal Pilihan Ganda & 5 soal Isian Singkat"));
   assert.ok(!/\bPG\b/.test(prompt), "Prompt tidak boleh memakai singkatan PG");
   assert.ok(prompt.includes("15 baris kosong bernomor 1–15"));
-  assert.ok(/prompt gambar ai/i.test(prompt));
+  assert.ok(prompt.includes("Ilustrasi & Visual Pembelajaran"));
+  assert.ok(prompt.includes("Catatan khusus di luar file `.docx`"));
+  assert.ok(prompt.includes("bebas 100%"));
   assert.ok(prompt.includes("GLOSARIUM & DAFTAR PUSTAKA — RANGKAIAN LISTRIK"));
   assert.ok(prompt.includes("BAHAN AJAR — RANGKAIAN LISTRIK"));
   assert.ok(prompt.includes("MEDIA PEMBELAJARAN — RANGKAIAN LISTRIK"));

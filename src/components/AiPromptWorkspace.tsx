@@ -522,7 +522,7 @@ export function AiPromptWorkspace({
                     { key: "includeLkpd" as const, label: "Lembar Kerja Siswa & Kunci", required: true },
                     { key: "includeAssessmentRubric" as const, label: "Tabel & Rubrik Penilaian", required: true },
                     { key: "includeGlossary" as const, label: "Glosarium & Daftar Pustaka", required: true },
-                    { key: "includeMaterialImages" as const, label: "Prompt Gambar Materi & Media", required: false },
+                    { key: "includeMaterialImages" as const, label: "Ilustrasi & Gambar Materi", required: false },
                     { key: "includeGroupLkm" as const, label: "Lembar Kerja Kelompok", required: false },
                     { key: "includeReflection" as const, label: "Lembar Refleksi & Skor", required: false },
                     { key: "includeDifferentiation" as const, label: "Pendampingan & Pengayaan", required: false },

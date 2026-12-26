@@ -561,7 +561,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "B. Rancangan Rinci Slide / Kartu Alur Pembelajaran — Tabel 3 kolom (12% | 26% | 62%, border 0.5 pt, tblHeader): `Slide/Kartu` | `Bagian Alur` | `Isi Teks, Contoh & Instruksi yang Ditampilkan` (wajib mencakup: Slide 1 Apersepsi & Pertanyaan Pemantik, Slide 2 Tujuan Belajar, Slide 3–5 Konsep Inti & Contoh, Slide 6 Panduan Aktivitas/Praktik, Slide 7 Ice Breaking, Slide 8 Refleksi & Evaluasi).",
           ...(mc.includeMaterialImages
             ? [
-                "C. Prompt Gambar AI Pendukung Materi & Media Ajar — Tabel 4 kolom (6% | 20% | 26% | 48%, border 0.5 pt, tblHeader): `No.` | `Judul Gambar & Letak` | `Fungsi dalam Langkah Tabel C` | `Prompt Siap Salin` (minimal 3 gambar ilustratif ramah anak SD: gaya ilustrasi edukatif cerah, latar putih bersih, komposisi jelas, TANPA teks kecil/acak di dalam gambar).",
+                "C. Ilustrasi & Visual Pembelajaran (WAJIB BERSIH & SIAP CETAK — DILARANG menulis teks \"Prompt Gambar AI\" atau istilah teknis AI di dalam file `.docx`):",
+                "   - Jika platform mendukung pembuatan gambar: langsung buat & sematkan minimal 3 gambar ilustrasi edukatif ramah anak SD (cerah, latar putih bersih, komposisi jelas, tanpa teks kecil/acak) tepat di posisi relevan pada **Bahan Ajar**, **Media Pembelajaran**, atau **LKM**, lengkap keterangan singkat resmi di bawahnya (`Gambar 1. ...`, `Gambar 2. ...`, `Gambar 3. ...`).",
+                "   - Jika platform belum mendukung pembuatan gambar: buat diagram sederhana rapi atau kotak bingkai tipis (`0.5 pt`, `cantSplit`, tinggi ±5 cm, ruang putih bersih siap tempel) dengan keterangan resmi singkat di bawahnya (`Gambar 1. [Judul gambar]`). JANGAN menulis perintah/prompt AI di dalam kotak maupun di tabel file `.docx`.",
               ]
             : [])
         );
@@ -759,15 +761,27 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
             `5. Jumlah soal **Kisi-Kisi = LKM = Kunci Jawaban = sub-kolom Asesmen Sumatif = tepat ${qCount} soal** (${questionTypeLabel}) dengan total skor tepat **100**.`,
           ]
         : []),
+      ...(mc.includeMaterial && mc.includeMaterialImages
+        ? [
+            "6. File `.docx` **bebas 100%** dari teks/tabel *\"Prompt Gambar AI\"* atau istilah teknis AI; posisi gambar memakai ilustrasi asli yang langsung disematkan (bila didukung) atau kotak bingkai tipis rapi berketerangan `Gambar 1. ...`.",
+          ]
+        : []),
       "",
       "Langsung hasilkan file `.docx` siap cetak (atau Markdown identik bila platform tidak mendukung pembuatan file) tanpa pembuka atau penutup basa-basi.",
+      ...(mc.includeMaterial && mc.includeMaterialImages
+        ? [
+            "",
+            "**Catatan khusus di luar file `.docx` (hanya ditulis di pesan chat, JANGAN dimasukkan ke Word):**",
+            "Jika Anda tidak dapat menyematkan gambar ilustrasi asli langsung ke `.docx`, tuliskan daftar ringkas **3+ prompt gambar siap salin** di akhir balasan chat ini (terpisah dari file `.docx`) agar guru bisa membuat gambarnya dan menempelkan langsung ke kotak `Gambar 1`, `Gambar 2`, `Gambar 3`.",
+          ]
+        : []),
     ];
 
     const lampiranItems: string[] = [];
     if (mc.includeMaterial) {
       lampiranItems.push(
         `Bahan Ajar Detail (Peta Alur, Uraian Lengkap Siap Baca SD, Contoh Konkret Step-by-Step, Tabel Pelurusan Miskonsepsi, Rangkuman) & Media Pembelajaran (Tabel Daftar Media 5 Kolom, Rancangan Slide/Kartu${
-          mc.includeMaterialImages ? ", & Tabel Prompt Gambar AI" : ""
+          mc.includeMaterialImages ? ", & Ilustrasi/Gambar Pembelajaran Resmi" : ""
         }) — sinkron 100% dengan Pengalaman Belajar`
       );
     }
