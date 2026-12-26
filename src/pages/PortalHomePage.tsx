@@ -415,17 +415,17 @@ export function PortalHomePage({
       )}
 
       {/* 2 Balanced Hero Bento Cards (SiMenulis Welcome + Featured Banner Style) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
         {/* Left: Welcome & Contextual Next Step */}
-        <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-sky-50/45 to-indigo-50/55 shadow-[0_8px_40px_rgb(0,0,0,0.05)] p-4 sm:p-6 flex flex-col justify-between gap-3.5 sm:gap-4">
+        <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-sky-50/45 to-indigo-50/55 shadow-[0_8px_40px_rgb(0,0,0,0.05)] p-4 sm:p-5 flex flex-col justify-between gap-3">
           <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-sky-200/35 blur-2xl" />
 
           <div className="relative flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0F4593] to-[#0E3F82] text-white font-display font-extrabold text-base shadow-sm flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-[#0F4593] to-[#0E3F82] text-white font-display font-extrabold text-base shadow-sm flex items-center justify-center shrink-0">
               {teacherInitial}
             </div>
-            <div className="min-w-0">
-              <div className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-slate-400">
+            <div className="min-w-0 flex-1">
+              <div className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-slate-400">
                 Selamat Datang
               </div>
               <h3 className="font-display font-extrabold text-base sm:text-lg text-wan-ink leading-tight truncate">
@@ -434,41 +434,31 @@ export function PortalHomePage({
             </div>
           </div>
 
-          <div className="relative space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] font-semibold">
-              <span className="text-slate-600">Kesiapan Data Inti</span>
-              <span
-                className={`inline-flex items-center gap-1.5 font-bold tabular-nums ${
-                  isSetupReady ? "text-emerald-700" : "text-[#0E3F82]"
-                }`}
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    isSetupReady ? "bg-emerald-500" : "bg-amber-500"
-                  }`}
-                />
-                {coreReadyCount} / 4 Siap
-              </span>
-            </div>
-            <div className="h-2 w-full rounded-full bg-slate-200/80 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-300 ${
-                  isSetupReady
-                    ? "bg-emerald-500"
-                    : "bg-gradient-to-r from-[#0E3F82] to-emerald-500"
-                }`}
-                style={{ width: `${coreReadyPercent}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="relative rounded-2xl border border-emerald-200/80 bg-white/90 p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
-                <PriorityIcon className="w-5 h-5" />
+          {!isSetupReady && (
+            <div className="relative space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-semibold">
+                <span className="text-slate-600">Kesiapan Data Inti</span>
+                <span className="inline-flex items-center gap-1.5 font-bold tabular-nums text-[#0E3F82]">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  {coreReadyCount} / 4 Siap
+                </span>
               </div>
-              <div className="min-w-0 space-y-0.5">
-                <div className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-emerald-700">
+              <div className="h-2 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-[#0E3F82] to-emerald-500"
+                  style={{ width: `${coreReadyPercent}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="relative rounded-2xl border border-emerald-200/80 bg-white/90 p-3 sm:p-3.5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+                <PriorityIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+              </div>
+              <div className="min-w-0 space-y-0.5 flex-1">
+                <div className="text-[10px] sm:text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-emerald-700">
                   Langkah Berikutnya
                 </div>
                 <div className="font-display font-extrabold text-sm sm:text-base text-wan-ink leading-tight truncate">
@@ -483,7 +473,7 @@ export function PortalHomePage({
             <button
               type="button"
               onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
-              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold shrink-0 self-start sm:self-center shadow-[0_6px_16px_-6px_rgba(14,63,130,0.45)] transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold w-full lg:w-auto shrink-0 shadow-[0_6px_16px_-6px_rgba(14,63,130,0.45)] transition-colors"
             >
               <span>Buka</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -492,58 +482,56 @@ export function PortalHomePage({
         </section>
 
         {/* Right: E-Rapor Entry Card (SiMenulis Deep Blue Banner Style) */}
-        <section className="relative overflow-hidden rounded-3xl border border-blue-900/30 bg-gradient-to-br from-[#0E3F82] via-[#1D4ED8] to-[#3730A3] text-white shadow-[0_12px_40px_-12px_rgba(14,63,130,0.55)] p-4 sm:p-6 flex flex-col justify-between gap-3.5 sm:gap-4">
+        <section className="relative overflow-hidden rounded-3xl border border-blue-900/30 bg-gradient-to-br from-[#0E3F82] via-[#1D4ED8] to-[#3730A3] text-white shadow-[0_12px_40px_-12px_rgba(14,63,130,0.55)] p-4 sm:p-5 flex flex-col justify-between gap-3">
           <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-sky-300/20 blur-2xl" />
           <div className="pointer-events-none absolute -left-8 -bottom-10 h-32 w-32 rounded-full bg-indigo-400/20 blur-2xl" />
 
-          <div className="relative flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div className="flex items-start gap-3.5 min-w-0 flex-1">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/15 border border-white/25 text-[#FBBF24] flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5" />
-              </div>
-              <div className="min-w-0 space-y-1">
-                <span className="inline-flex items-center rounded-full bg-amber-400/20 border border-amber-300/35 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#FDE68A]">
-                  Produk Akhir
-                </span>
-                <h3 className="font-display font-extrabold text-lg sm:text-xl text-white leading-tight truncate">
-                  E-Rapor Semester
-                </h3>
-                <p className="text-xs text-blue-100 leading-relaxed">
-                  Olah nilai akhir, tarik rekap kehadiran, cetak dokumen resmi, dan sinkronisasi ke Dapodik.
-                </p>
-              </div>
+          <div className="relative flex items-start gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/15 border border-white/25 text-[#FBBF24] flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5" />
             </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0 self-start">
-              <button
-                type="button"
-                onClick={() => setReadinessOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition-colors"
-              >
-                <CheckSquare className="w-3.5 h-3.5" />
-                <span>Cek Kesiapan</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate("dashboard", "erapor")}
-                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-white hover:bg-blue-50 text-[#0E3F82] text-xs font-bold shadow-sm transition-colors"
-              >
-                <span>Masuk E-Rapor</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+            <div className="min-w-0 flex-1 space-y-1">
+              <span className="inline-flex items-center rounded-full bg-amber-400/20 border border-amber-300/35 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#FDE68A]">
+                Produk Akhir
+              </span>
+              <h3 className="font-display font-extrabold text-base sm:text-xl text-white leading-tight">
+                E-Rapor Semester
+              </h3>
+              <p className="text-xs text-blue-100 leading-relaxed">
+                Olah nilai akhir, tarik rekap kehadiran, cetak dokumen resmi, dan sinkronisasi ke Dapodik.
+              </p>
             </div>
           </div>
 
-          <div className="relative hidden sm:grid sm:grid-cols-3 gap-2">
-            <div className="rounded-2xl bg-white/10 border border-white/15 px-3 py-2 text-left">
+          <div className="relative grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setReadinessOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition-colors whitespace-nowrap"
+            >
+              <CheckSquare className="w-3.5 h-3.5 shrink-0" />
+              <span>Cek Kesiapan</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("dashboard", "erapor")}
+              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-white hover:bg-blue-50 text-[#0E3F82] text-xs font-bold shadow-sm transition-colors whitespace-nowrap"
+            >
+              <span>Masuk E-Rapor</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </button>
+          </div>
+
+          <div className="relative hidden lg:grid lg:grid-cols-3 gap-2">
+            <div className="rounded-xl bg-white/10 border border-white/15 px-3 py-1.5 text-left">
               <div className="text-[11px] font-bold text-white truncate">Rapor A4/F4</div>
               <div className="text-[10px] text-blue-100/90 truncate">Siap cetak resmi</div>
             </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 px-3 py-2 text-left">
+            <div className="rounded-xl bg-white/10 border border-white/15 px-3 py-1.5 text-left">
               <div className="text-[11px] font-bold text-white truncate">Buku Induk</div>
               <div className="text-[10px] text-blue-100/90 truncate">Rekap &amp; arsip</div>
             </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 px-3 py-2 text-left">
+            <div className="rounded-xl bg-white/10 border border-white/15 px-3 py-1.5 text-left">
               <div className="text-[11px] font-bold text-white truncate">Dapodik</div>
               <div className="text-[10px] text-blue-100/90 truncate">
                 {canLiveSync ? "Live Sync & Excel" : "Export Excel"}
@@ -554,20 +542,20 @@ export function PortalHomePage({
       </div>
 
       {/* Grouped Bento App Grid (3×6 Mobile, 6×3 Desktop — Zero Nested Boxes) */}
-      <section className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_24px_rgb(0,0,0,0.04)] p-4 sm:p-6 space-y-4">
+      <section className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_24px_rgb(0,0,0,0.04)] p-3.5 sm:p-6 space-y-4">
         {appGroups.map((group, gIdx) => (
           <div
             key={group.key}
             className={gIdx > 0 ? "pt-4 border-t border-slate-100 space-y-2.5" : "space-y-2.5"}
           >
             <div className="flex items-center gap-2.5 px-1">
-              <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400 shrink-0">
+              <span className="text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400 shrink-0">
                 {group.label}
               </span>
               <span className="h-px flex-1 bg-slate-100" />
             </div>
 
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-3">
               {group.items.map((app) => {
                 const Icon = app.icon;
                 return (
@@ -575,18 +563,18 @@ export function PortalHomePage({
                     key={app.key}
                     type="button"
                     onClick={app.onClick}
-                    className="group rounded-2xl border border-transparent p-2.5 sm:p-3.5 hover:bg-blue-50/45 hover:border-blue-100 hover:shadow-[0_6px_18px_-10px_rgba(14,63,130,0.22)] active:bg-blue-50 flex flex-col items-center text-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E3F82]"
+                    className="group rounded-2xl border border-transparent p-2 sm:p-3.5 hover:bg-blue-50/45 hover:border-blue-100 hover:shadow-[0_6px_18px_-10px_rgba(14,63,130,0.22)] active:bg-blue-50 flex flex-col items-center text-center gap-1.5 sm:gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E3F82]"
                   >
                     <div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${app.iconStyle}`}
+                      className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${app.iconStyle}`}
                     >
-                      <Icon className="w-[22px] h-[22px]" strokeWidth={2} />
+                      <Icon className="w-5 h-5 sm:w-[22px] sm:h-[22px]" strokeWidth={2} />
                     </div>
                     <div className="min-w-0 w-full space-y-0.5">
-                      <div className="font-display font-bold text-xs sm:text-[13px] text-wan-ink leading-tight truncate">
+                      <div className="font-display font-bold text-[11.5px] sm:text-[13px] text-wan-ink leading-tight truncate">
                         {app.label}
                       </div>
-                      <div className="text-[11px] font-medium text-slate-500 truncate tabular-nums">
+                      <div className="text-[10.5px] sm:text-[11px] font-medium text-slate-500 truncate tabular-nums">
                         {app.stat}
                       </div>
                     </div>
