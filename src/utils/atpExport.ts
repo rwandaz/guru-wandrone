@@ -592,7 +592,7 @@ export async function buildProtaPromesExcelBuffer(params: {
   wsProta.getCell(1, 1).alignment = { horizontal: "center", vertical: "middle" };
 
   const protaHeader = wsProta.getRow(3);
-  protaHeader.values = ["No", "Smt", "Kode TP", "Tujuan Pembelajaran", "Alokasi JP", "Bulan / Status"];
+  protaHeader.values = ["No", "Semester", "Kode TP", "Tujuan Pembelajaran", "Alokasi JP", "Bulan / Status"];
   protaHeader.height = 24;
   protaHeader.eachCell((cell) => {
     cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };

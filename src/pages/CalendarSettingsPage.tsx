@@ -719,7 +719,7 @@ export function CalendarSettingsPage({
         title="Kalender Pendidikan & Hari Efektif"
         subtitle={
           semView === "all"
-            ? `TA ${activeYear.year_label} · Semua Semester (${effectiveSiblingYears.length >= 2 ? "Smt 1 & 2" : `Smt ${activeYear.semester}`})`
+            ? `TA ${activeYear.year_label} · Semua Semester (${effectiveSiblingYears.length >= 2 ? "Semester 1 & 2" : `Semester ${activeYear.semester}`})`
             : docYear && semesterRange && !isMissingSelectedSemester
             ? `Semester ${docYear.semester} (${docYear.year_label}) · ${formatDateId(
                 semesterRange.startDate
@@ -810,18 +810,18 @@ export function CalendarSettingsPage({
         </div>
       </div>
 
-      {/* Tab Switcher + Filter Semester: Agenda & Libur (Semua | Smt 1 | Smt 2) | RME & Jam Efektif (Smt 1 | Smt 2) */}
+      {/* Tab Switcher + Filter Semester: Agenda & Libur (Semua | Semester 1 | Semester 2) | RME & Jam Efektif (Semester 1 | Semester 2) */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white rounded-lg border border-wan-line p-2.5">
         <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center rounded-xl border border-wan-line bg-slate-50 p-0.5">
           {(activeTab === "rme"
             ? ([
-                { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
-                { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
+                { val: 1 as const, label: "Semester 1", shortLabel: "Semester 1" },
+                { val: 2 as const, label: "Semester 2", shortLabel: "Semester 2" },
               ] as const)
             : ([
-                { val: "all" as const, label: "Semua (Smt 1 & 2)", shortLabel: "Semua" },
-                { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
-                { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
+                { val: "all" as const, label: "Semua (Semester 1 & 2)", shortLabel: "Semua" },
+                { val: 1 as const, label: "Semester 1", shortLabel: "Semester 1" },
+                { val: 2 as const, label: "Semester 2", shortLabel: "Semester 2" },
               ] as const)
           ).map((opt) => (
             <button
@@ -892,7 +892,7 @@ export function CalendarSettingsPage({
               </p>
             </div>
             <span className="px-2.5 py-1 rounded-md bg-[#0E3F82] text-white text-[11px] font-bold font-mono">
-              {rmeSummary.effectiveWeeks} Mgg Efektif ({rmeSummary.totalEffectiveDays} Hari)
+              {rmeSummary.effectiveWeeks} Minggu Efektif ({rmeSummary.totalEffectiveDays} Hari)
             </span>
           </div>
           <div className="overflow-x-auto rounded-lg border border-wan-line">
@@ -900,8 +900,8 @@ export function CalendarSettingsPage({
               <thead className="bg-[#0E3F82] text-white">
                 <tr>
                   <th className="px-2.5 py-2 text-left">Bulan</th>
-                  <th className="px-2 py-2 text-center">Jml Minggu</th>
-                  <th className="px-2 py-2 text-center">Tdk Efektif</th>
+                  <th className="px-2 py-2 text-center">Jumlah Minggu</th>
+                  <th className="px-2 py-2 text-center">Tidak Efektif</th>
                   <th className="px-2 py-2 text-center">Efektif</th>
                   <th className="px-2 py-2 text-center">Hari Efektif</th>
                   <th className="px-2.5 py-2 text-left">Keterangan Libur/Agenda</th>
@@ -989,7 +989,7 @@ export function CalendarSettingsPage({
                   <thead className="bg-slate-100 text-slate-700">
                     <tr>
                       <th className="px-2.5 py-1.5 text-left">Mata Pelajaran</th>
-                      <th className="px-2 py-1.5 text-center">JP/Mgg</th>
+                      <th className="px-2 py-1.5 text-center">JP/Minggu</th>
                       <th className="px-2 py-1.5 text-center">JP Total</th>
                       <th className="px-2 py-1.5 text-center">SLS/UH</th>
                       <th className="px-2 py-1.5 text-center">STS</th>
@@ -1029,8 +1029,8 @@ export function CalendarSettingsPage({
                   <span className="text-emerald-900">{subjectRme.kokurikuler.note}</span>
                 </div>
                 <div className="font-mono font-bold text-emerald-900 tabular-nums">
-                  {subjectRme.kokurikuler.jpPerWeek} JP/mgg · {subjectRme.kokurikuler.effectiveWeeks} mgg efektif ·{" "}
-                  {subjectRme.kokurikuler.jpPerSemester} JP/smt ({subjectRme.kokurikuler.jpPerYear} JP/th)
+                  {subjectRme.kokurikuler.jpPerWeek} JP/minggu · {subjectRme.kokurikuler.effectiveWeeks} minggu efektif ·{" "}
+                  {subjectRme.kokurikuler.jpPerSemester} JP/semester ({subjectRme.kokurikuler.jpPerYear} JP/tahun)
                 </div>
               </div>
             </div>
@@ -1142,7 +1142,7 @@ export function CalendarSettingsPage({
                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
                     {semView === "all" && yearSemesterMap[ev.academic_year_id] && (
                       <span className="px-2 py-0.5 rounded font-bold bg-blue-50 text-[#0E3F82] border border-blue-200">
-                        Smt {yearSemesterMap[ev.academic_year_id]}
+                        Semester {yearSemesterMap[ev.academic_year_id]}
                       </span>
                     )}
                     <span
@@ -1218,7 +1218,7 @@ export function CalendarSettingsPage({
                           <span>{ev.title}</span>
                           {semView === "all" && yearSemesterMap[ev.academic_year_id] && (
                             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-[#0E3F82] border border-blue-200 whitespace-nowrap">
-                              Smt {yearSemesterMap[ev.academic_year_id]}
+                              Semester {yearSemesterMap[ev.academic_year_id]}
                             </span>
                           )}
                         </div>

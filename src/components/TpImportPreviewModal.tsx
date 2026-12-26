@@ -316,7 +316,7 @@ export function TpImportPreviewModal({
                         {row.tpCode}
                       </td>
                       <td className="px-3 py-2 text-center text-slate-600">
-                        {row.tingkat ? `Kls ${row.tingkat}` : "-"}
+                        {row.tingkat ? `Kelas ${row.tingkat}` : "-"}
                         {row.fase ? ` (${row.fase})` : ""}
                       </td>
                       <td className="px-3 py-2 text-center font-medium text-slate-700">

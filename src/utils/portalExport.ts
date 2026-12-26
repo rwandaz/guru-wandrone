@@ -113,7 +113,7 @@ export async function buildKalenderPendidikanExcelBuffer(params: {
   );
   ws.mergeCells("E2:G2");
   ws.getCell("E2").value = sanitizeExcelText(
-    `Periode: ${formatDateId(range.startDate)} – ${formatDateId(range.endDate)} (${schoolDaysPerWeek} Hari/Mgg)`
+    `Periode: ${formatDateId(range.startDate)} – ${formatDateId(range.endDate)} (${schoolDaysPerWeek} Hari/Minggu)`
   );
 
   ws.mergeCells("A3:D3");
@@ -371,7 +371,7 @@ export async function buildKalenderPendidikanExcelBuffer(params: {
       "Mata Pelajaran",
       "JP/Minggu",
       "JP Total",
-      "SLS/UH (2 JP/bln)",
+      "SLS/UH (2 JP/bulan)",
       "STS",
       "SAS",
       ...(hasTka ? ["TKA"] : []),
@@ -415,9 +415,9 @@ export async function buildKalenderPendidikanExcelBuffer(params: {
     const kokuRow = ws3.addRow([
       "Kokurikuler (Jam Khusus)",
       subjectRme.kokurikuler.jpPerWeek,
-      `${subjectRme.kokurikuler.jpPerSemester} JP/smt`,
-      `${subjectRme.kokurikuler.effectiveWeeks} mgg efektif`,
-      `${subjectRme.kokurikuler.jpPerYear} JP/th`,
+      `${subjectRme.kokurikuler.jpPerSemester} JP/semester`,
+      `${subjectRme.kokurikuler.effectiveWeeks} minggu efektif`,
+      `${subjectRme.kokurikuler.jpPerYear} JP/tahun`,
       subjectRme.kokurikuler.note,
     ]);
     kokuRow.getCell(1).font = { bold: true };

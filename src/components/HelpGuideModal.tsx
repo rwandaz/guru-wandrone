@@ -242,7 +242,7 @@ export const PAGE_HELP_GUIDES: Record<
     title: "Panduan Alur Tujuan Pembelajaran (ATP)",
     summary: "Turunkan Tujuan Pembelajaran (TP) menjadi urutan unit ATP (1 TP dapat menghasilkan beberapa unit ATP), lingkup materi, level kognitif, dan alokasi JP lintas semester.",
     steps: [
-      "Pilih mata pelajaran dan gunakan filter Semua (Smt 1 & 2), Smt 1, atau Smt 2 sesuai kebutuhan.",
+      "Pilih mata pelajaran dan gunakan filter Semua (Semester 1 & 2), Semester 1, atau Semester 2 sesuai kebutuhan.",
       "Klik 'Susun ATP dari TP' untuk memilih TP asal, melihat kecocokan contoh resmi PDF Kemendikdasmen, meninjau hasil, dan menyimpan unit ATP ke tabel terpisah.",
       "Gunakan panah Naik/Turun untuk mengatur urutan, klik 'Atur' untuk edit materi/JP, atau 'Hapus ATP' (TP induk di CP & TP tetap aman).",
       "Untuk mengatur jadwal Bulan & Minggu, lanjutkan ke menu Prota & Promes. Untuk Rubrik KKTP 4 tingkat, Modul Ajar, & Ujian, gunakan menu Perangkat Ajar.",
@@ -253,7 +253,7 @@ export const PAGE_HELP_GUIDES: Record<
     summary: "Atur langsung pemetaan Bulan Target & Minggu Ke- pada Promes (berdasarkan Kalender Pendidikan) serta alokasi JP lintas semester pada Prota.",
     steps: [
       "Pada tab '1. Program Semester (Promes)', klik langsung sel bulan pada matriks (atau dropdown di HP) untuk menjadwalkan unit ATP, atau klik 'Petakan Otomatis' bila Kalender Pendidikan sudah diisi.",
-      "Pada tab '2. Program Tahunan (Prota)', tampil lintas semester (Smt 1 & 2) dengan filter 1 semester dan edit langsung JP maupun status.",
+      "Pada tab '2. Program Tahunan (Prota)', tampil lintas semester (Semester 1 & 2) dengan filter 1 semester dan edit langsung JP maupun status.",
       "Gunakan menu 'Cetak / Excel' untuk Pratinjau & Cetak PDF resmi Kemendikdasmen (A4/F4) atau Ekspor Excel.",
     ],
   },
@@ -261,7 +261,7 @@ export const PAGE_HELP_GUIDES: Record<
     title: "Panduan Perangkat Ajar (KKTP, Modul Ajar, Soal & Ujian)",
     summary: "Satu rumah untuk rubrik KKTP 4 tingkat (dari TP), Prompt AI Modul Ajar (dari unit ATP), serta Kisi-kisi, Prompt Soal & Administrasi Ujian.",
     steps: [
-      "Pilih mata pelajaran dan filter semester (default lintas semester Smt 1 & 2).",
+      "Pilih mata pelajaran dan filter semester (default lintas semester Semester 1 & 2).",
       "Tab KKTP: tinjau & ubah kriteria 4 tingkat per TP (Baru Berkembang, Layak, Cakap, Mahir).",
       "Tab Modul Ajar / RPP: buat Prompt AI lengkap (per 1 unit ATP atau 1 mata pelajaran penuh) lengkap pengaturan pertemuan, model belajar, LKPD, & target file Word (.docx).",
       "Tab Kisi-kisi, Soal & Ujian: centang multi-TP untuk membuat Prompt AI Soal atau klik 'Administrasi Ujian' (Excel Kisi-kisi, Daftar Hadir Ujian, Berita Acara).",

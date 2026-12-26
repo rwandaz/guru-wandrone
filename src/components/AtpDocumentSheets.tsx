@@ -818,7 +818,7 @@ export function ProtaPromesDocumentBody({
           <thead>
             <tr className="bg-slate-200">
               <th className="border border-slate-700 px-1 py-1 w-8 text-center">No</th>
-              <th className="border border-slate-700 px-1 py-1 w-10 text-center">Smt</th>
+              <th className="border border-slate-700 px-1 py-1 w-16 text-center">Semester</th>
               <th className="border border-slate-700 px-1 py-1 w-16 text-center">Kode TP</th>
               <th className="border border-slate-700 px-1.5 py-1 text-left">
                 Tujuan Pembelajaran / Lingkup Materi

@@ -105,7 +105,7 @@ export function AtpImportPreviewModal({
                       </span>
                     ) : r.matchStatus === "missing_tp" ? (
                       <span className="inline-flex items-center gap-1 text-amber-800 font-semibold text-[11px]">
-                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> Dilewati (TP tdk ada)
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> Dilewati (TP tidak ada)
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-rose-800 font-semibold text-[11px]">

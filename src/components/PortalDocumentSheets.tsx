@@ -392,7 +392,7 @@ export function CalendarDocumentBody({
             <thead>
               <tr className="bg-slate-200 text-slate-900">
                 <th className="border border-slate-800 px-1.5 py-0.5 text-left">Mata Pelajaran</th>
-                <th className="border border-slate-800 px-1 py-0.5 text-center w-12">JP/Mgg</th>
+                <th className="border border-slate-800 px-1 py-0.5 text-center w-16">JP/Minggu</th>
                 <th className="border border-slate-800 px-1 py-0.5 text-center w-12">JP Total</th>
                 <th className="border border-slate-800 px-1 py-0.5 text-center w-14">SLS/UH</th>
                 <th className="border border-slate-800 px-1 py-0.5 text-center w-10">STS</th>
@@ -425,9 +425,9 @@ export function CalendarDocumentBody({
             </tbody>
           </table>
           <div className="rounded border border-slate-400 bg-slate-50 px-2 py-1 text-[7.3px] text-slate-800">
-            <strong>Kokurikuler (Jam Khusus):</strong> {subjectRme.kokurikuler.jpPerWeek} JP/mgg ·{" "}
-            {subjectRme.kokurikuler.effectiveWeeks} mgg efektif ·{" "}
-            <strong>{subjectRme.kokurikuler.jpPerSemester} JP/smt</strong> ({subjectRme.kokurikuler.jpPerYear} JP/th).
+            <strong>Kokurikuler (Jam Khusus):</strong> {subjectRme.kokurikuler.jpPerWeek} JP/minggu ·{" "}
+            {subjectRme.kokurikuler.effectiveWeeks} minggu efektif ·{" "}
+            <strong>{subjectRme.kokurikuler.jpPerSemester} JP/semester</strong> ({subjectRme.kokurikuler.jpPerYear} JP/tahun).
           </div>
         </div>
       )}
@@ -516,7 +516,7 @@ export function CalendarRmeAppendixBody({
           </div>
           <div className="text-[8px] text-slate-600">
             {school?.name || "-"} · {activeClass ? `Kelas ${activeClass.name}` : "-"} · TA{" "}
-            {yearForRange.year_label} Semester {yearForRange.semester} · {summary.effectiveWeeks} mgg efektif ({summary.effectiveDays} hari)
+            {yearForRange.year_label} Semester {yearForRange.semester} · {summary.effectiveWeeks} minggu efektif ({summary.effectiveDays} hari)
           </div>
         </div>
         <span className="text-[7.5px] font-mono text-slate-500 shrink-0">Hal. 2/2</span>
@@ -526,7 +526,7 @@ export function CalendarRmeAppendixBody({
         <thead>
           <tr className="bg-slate-200 text-slate-900">
             <th className="border border-slate-800 px-1.5 py-1 text-left">Mata Pelajaran</th>
-            <th className="border border-slate-800 px-1 py-1 text-center w-14">JP/Mgg</th>
+            <th className="border border-slate-800 px-1 py-1 text-center w-16">JP/Minggu</th>
             <th className="border border-slate-800 px-1 py-1 text-center w-14">JP Total</th>
             <th className="border border-slate-800 px-1 py-1 text-center w-18">SLS/UH</th>
             <th className="border border-slate-800 px-1 py-1 text-center w-12">STS</th>
@@ -560,9 +560,9 @@ export function CalendarRmeAppendixBody({
       </table>
 
       <div className="rounded border border-slate-400 bg-slate-50 px-2.5 py-1.5 text-[8px] text-slate-800">
-        <strong>Kokurikuler (Jam Khusus):</strong> {subjectRme.kokurikuler.jpPerWeek} JP/mgg ·{" "}
-        {subjectRme.kokurikuler.effectiveWeeks} mgg efektif ·{" "}
-        <strong>{subjectRme.kokurikuler.jpPerSemester} JP/smt</strong> ({subjectRme.kokurikuler.jpPerYear} JP/th).{" "}
+        <strong>Kokurikuler (Jam Khusus):</strong> {subjectRme.kokurikuler.jpPerWeek} JP/minggu ·{" "}
+        {subjectRme.kokurikuler.effectiveWeeks} minggu efektif ·{" "}
+        <strong>{subjectRme.kokurikuler.jpPerSemester} JP/semester</strong> ({subjectRme.kokurikuler.jpPerYear} JP/tahun).{" "}
         {subjectRme.kokurikuler.note}
       </div>
 

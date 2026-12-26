@@ -99,6 +99,8 @@ export function AiPromptWorkspace({
       includeGlossary: DEFAULT_MODUL_AJAR_CONFIG.includeGlossary,
       includeStudentNames: DEFAULT_MODUL_AJAR_CONFIG.includeStudentNames,
       questionType: DEFAULT_MODUL_AJAR_CONFIG.questionType,
+      pgQuestionCount: DEFAULT_MODUL_AJAR_CONFIG.pgQuestionCount,
+      isianQuestionCount: DEFAULT_MODUL_AJAR_CONFIG.isianQuestionCount,
       blankAssessmentRows: DEFAULT_MODUL_AJAR_CONFIG.blankAssessmentRows,
       classroomContext: DEFAULT_MODUL_AJAR_CONFIG.classroomContext,
       ...saved,
@@ -124,6 +126,8 @@ export function AiPromptWorkspace({
     modulConfig.includeGlossary,
     modulConfig.includeStudentNames,
     modulConfig.questionType,
+    modulConfig.pgQuestionCount,
+    modulConfig.isianQuestionCount,
     modulConfig.blankAssessmentRows,
     modulConfig.classroomContext,
   ]);
@@ -350,45 +354,151 @@ export function AiPromptWorkspace({
                   </select>
                 </label>
 
-                <label className="block space-y-1">
-                  <span className="font-semibold text-slate-700">Jumlah &amp; Bentuk Soal</span>
-                  <div className="flex gap-1.5">
-                    <input
-                      type="number"
-                      min={1}
-                      max={30}
-                      disabled={!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal}
-                      value={modulConfig.lkmQuestionCount}
-                      onChange={(e) => {
-                        setEdited(false);
-                        const v = Math.max(1, Math.min(30, Number(e.target.value) || 10));
-                        setModulConfig((m) => ({ ...m, lkmQuestionCount: v }));
-                      }}
-                      className="w-16 h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2 text-xs font-mono font-bold disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
-                    />
+                <div className="block space-y-1.5 sm:col-span-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="font-semibold text-slate-700">Jumlah &amp; Bentuk Soal</span>
+                    {(modulConfig.includeLkpd || modulConfig.includeKisiKisiSoal) && (
+                      <span className="text-[11px] font-mono font-bold text-[#0E3F82]">
+                        Total:{" "}
+                        {modulConfig.questionType === "pg"
+                          ? modulConfig.pgQuestionCount || modulConfig.lkmQuestionCount || 10
+                          : modulConfig.questionType === "isian_singkat"
+                          ? modulConfig.isianQuestionCount || modulConfig.lkmQuestionCount || 10
+                          : (modulConfig.pgQuestionCount ?? 5) + (modulConfig.isianQuestionCount ?? 5)}{" "}
+                        soal
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                     <select
                       disabled={!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal}
                       value={modulConfig.questionType}
                       onChange={(e) => {
+                        const nextType = e.target.value as ModulQuestionType;
                         setEdited(false);
-                        setModulConfig((m) => ({
-                          ...m,
-                          questionType: e.target.value as ModulQuestionType,
-                        }));
+                        setModulConfig((m) => {
+                          const pgVal = Math.max(1, m.pgQuestionCount || 5);
+                          const isianVal = Math.max(1, m.isianQuestionCount || 5);
+                          return {
+                            ...m,
+                            questionType: nextType,
+                            pgQuestionCount: nextType === "isian_singkat" ? 0 : pgVal,
+                            isianQuestionCount: nextType === "pg" ? 0 : isianVal,
+                            lkmQuestionCount:
+                              nextType === "pg"
+                                ? pgVal
+                                : nextType === "isian_singkat"
+                                ? isianVal
+                                : pgVal + isianVal,
+                          };
+                        });
                       }}
-                      className="flex-1 min-w-0 h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2 text-[11px] font-semibold disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                      className="h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2 text-[11px] font-semibold disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed sm:col-span-1"
                     >
-                      <option value="pg_dan_isian">PG &amp; Isian Singkat</option>
+                      <option value="pg_dan_isian">Pilihan Ganda &amp; Isian Singkat</option>
                       <option value="pg">Pilihan Ganda</option>
                       <option value="isian_singkat">Isian Singkat</option>
                     </select>
+
+                    {modulConfig.questionType !== "isian_singkat" && (
+                      <label className="flex items-center gap-1.5 rounded-lg border border-wan-line bg-white px-2 h-10 sm:h-9">
+                        <span className="text-[11px] font-semibold text-slate-600 whitespace-nowrap shrink-0">
+                          Pilihan Ganda
+                        </span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={50}
+                          disabled={!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal}
+                          value={modulConfig.pgQuestionCount ?? 5}
+                          onChange={(e) => {
+                            setEdited(false);
+                            const v = Math.max(1, Math.min(50, Number(e.target.value) || 1));
+                            setModulConfig((m) => ({
+                              ...m,
+                              pgQuestionCount: v,
+                              lkmQuestionCount:
+                                m.questionType === "pg" ? v : v + (m.isianQuestionCount ?? 5),
+                            }));
+                          }}
+                          className="w-full min-w-0 bg-transparent text-right text-xs font-mono font-bold text-[#0F172A] focus:outline-none disabled:text-slate-400"
+                        />
+                      </label>
+                    )}
+
+                    {modulConfig.questionType !== "pg" && (
+                      <label className="flex items-center gap-1.5 rounded-lg border border-wan-line bg-white px-2 h-10 sm:h-9">
+                        <span className="text-[11px] font-semibold text-slate-600 whitespace-nowrap shrink-0">
+                          Isian Singkat
+                        </span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={50}
+                          disabled={!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal}
+                          value={modulConfig.isianQuestionCount ?? 5}
+                          onChange={(e) => {
+                            setEdited(false);
+                            const v = Math.max(1, Math.min(50, Number(e.target.value) || 1));
+                            setModulConfig((m) => ({
+                              ...m,
+                              isianQuestionCount: v,
+                              lkmQuestionCount:
+                                m.questionType === "isian_singkat"
+                                  ? v
+                                  : (m.pgQuestionCount ?? 5) + v,
+                            }));
+                          }}
+                          className="w-full min-w-0 bg-transparent text-right text-xs font-mono font-bold text-[#0F172A] focus:outline-none disabled:text-slate-400"
+                        />
+                      </label>
+                    )}
                   </div>
+                  {modulConfig.questionType === "pg_dan_isian" &&
+                    (modulConfig.includeLkpd || modulConfig.includeKisiKisiSoal) && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                        <span className="text-slate-500">Pilih cepat:</span>
+                        {(
+                          [
+                            { pg: 5, isian: 5 },
+                            { pg: 10, isian: 5 },
+                            { pg: 10, isian: 10 },
+                          ] as const
+                        ).map((preset) => {
+                          const active =
+                            (modulConfig.pgQuestionCount ?? 5) === preset.pg &&
+                            (modulConfig.isianQuestionCount ?? 5) === preset.isian;
+                          return (
+                            <button
+                              key={`${preset.pg}-${preset.isian}`}
+                              type="button"
+                              onClick={() => {
+                                setEdited(false);
+                                setModulConfig((m) => ({
+                                  ...m,
+                                  pgQuestionCount: preset.pg,
+                                  isianQuestionCount: preset.isian,
+                                  lkmQuestionCount: preset.pg + preset.isian,
+                                }));
+                              }}
+                              className={`px-2 py-0.5 rounded-md border font-semibold whitespace-nowrap transition-colors ${
+                                active
+                                  ? "border-[#0E3F82] bg-[#0E3F82] text-white"
+                                  : "border-wan-line bg-slate-50 hover:bg-blue-50 text-slate-700"
+                              }`}
+                            >
+                              {preset.pg} Pilihan Ganda + {preset.isian} Isian Singkat
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   {!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal && (
                     <span className="block text-[10.5px] text-slate-500 leading-snug">
                       Centang Kisi-Kisi Soal atau LKM untuk mengatur soal.
                     </span>
                   )}
-                </label>
+                </div>
 
                 <div className="block space-y-1">
                   <span className="font-semibold text-slate-700 block">Tanggal RPP</span>

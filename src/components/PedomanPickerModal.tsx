@@ -463,7 +463,7 @@ export function PedomanPickerModal({
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
                           <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
-                            Kls {tp.gradeHint} · Smt {tp.semester}
+                            Kelas {tp.gradeHint} · Semester {tp.semester}
                           </span>
                           {isDup ? (
                             <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-semibold">

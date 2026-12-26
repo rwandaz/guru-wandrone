@@ -23,6 +23,8 @@ export interface AiModulAjarConfig {
   meetings: number;
   learningModel: ModulLearningModel;
   lkmQuestionCount: number;
+  pgQuestionCount?: number;
+  isianQuestionCount?: number;
   questionType: ModulQuestionType;
   rppDate: string;
   includeLkpd: boolean;
@@ -44,6 +46,8 @@ export const DEFAULT_MODUL_AJAR_CONFIG: AiModulAjarConfig = {
   meetings: 0, // 0 = otomatis hitung dari JP
   learningModel: "Problem Based Learning (Berbasis Masalah)",
   lkmQuestionCount: 10,
+  pgQuestionCount: 5,
+  isianQuestionCount: 5,
   questionType: "pg_dan_isian",
   rppDate: "",
   includeLkpd: true,
@@ -73,6 +77,8 @@ export type PersistedModulAjarPrefs = Pick<
   | "includeGlossary"
   | "includeStudentNames"
   | "questionType"
+  | "pgQuestionCount"
+  | "isianQuestionCount"
   | "blankAssessmentRows"
   | "classroomContext"
 >;
@@ -108,6 +114,12 @@ export function loadModulAjarPrefs(scopeKey: string): Partial<PersistedModulAjar
     ) {
       out.questionType = parsed.questionType;
     }
+    if (typeof parsed.pgQuestionCount === "number" && Number.isFinite(parsed.pgQuestionCount)) {
+      out.pgQuestionCount = Math.max(0, Math.min(50, Math.round(parsed.pgQuestionCount)));
+    }
+    if (typeof parsed.isianQuestionCount === "number" && Number.isFinite(parsed.isianQuestionCount)) {
+      out.isianQuestionCount = Math.max(0, Math.min(50, Math.round(parsed.isianQuestionCount)));
+    }
     if (typeof parsed.blankAssessmentRows === "number" && Number.isFinite(parsed.blankAssessmentRows)) {
       out.blankAssessmentRows = Math.max(1, Math.min(60, Math.round(parsed.blankAssessmentRows)));
     }
@@ -134,6 +146,8 @@ export function saveModulAjarPrefs(scopeKey: string, cfg: AiModulAjarConfig): vo
       includeGlossary: cfg.includeGlossary,
       includeStudentNames: cfg.includeStudentNames,
       questionType: cfg.questionType,
+      pgQuestionCount: cfg.pgQuestionCount,
+      isianQuestionCount: cfg.isianQuestionCount,
       blankAssessmentRows: cfg.blankAssessmentRows,
       classroomContext: cfg.classroomContext,
     };
@@ -275,7 +289,7 @@ function buildMetadataTable(params: BuildAiPromptParams): string {
     const tpJpText = tpItem?.jp_allocation ? `${tpItem.jp_allocation} JP (${tpItem.jp_allocation * 35} menit) · ` : "";
     rows.push([
       "Alokasi JP Resmi",
-      `${tpJpText}${jpRec.jpPerWeek} JP/mgg × ${jpRec.effectiveWeeksPerSemester} mgg = ${jpRec.jpPerSemester} JP/smt (Permendikdasmen 13/2025)`,
+      `${tpJpText}${jpRec.jpPerWeek} JP/minggu × ${jpRec.effectiveWeeksPerSemester} minggu = ${jpRec.jpPerSemester} JP/semester (Permendikdasmen 13/2025)`,
     ]);
   }
 
@@ -473,17 +487,41 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       mc.rppDate || params.activeYear?.final_report_date || new Date(),
       formatDateId(new Date())
     );
-    const qCount = Math.max(1, Math.min(30, Math.round(mc.lkmQuestionCount || 10)));
-    const blankRows = Math.max(1, Math.min(60, Math.round(mc.blankAssessmentRows || 10)));
     const qType = mc.questionType || "pg_dan_isian";
-    const pgSplit = qType === "pg" ? qCount : qType === "isian_singkat" ? 0 : Math.ceil(qCount * 0.7);
-    const isianSplit = qCount - pgSplit;
+    const clampQ = (n: number, min = 1, max = 50) => Math.max(min, Math.min(max, Math.round(n)));
+    const fallbackTotal = clampQ(mc.lkmQuestionCount || 10, 1, 50);
+    const hasExplicitPg =
+      typeof params.modulConfig?.pgQuestionCount === "number" &&
+      Number.isFinite(params.modulConfig.pgQuestionCount) &&
+      params.modulConfig.pgQuestionCount > 0;
+    const hasExplicitIsian =
+      typeof params.modulConfig?.isianQuestionCount === "number" &&
+      Number.isFinite(params.modulConfig.isianQuestionCount) &&
+      params.modulConfig.isianQuestionCount > 0;
+    const pgSplit =
+      qType === "isian_singkat"
+        ? 0
+        : qType === "pg"
+        ? clampQ(hasExplicitPg ? Number(params.modulConfig?.pgQuestionCount) : fallbackTotal)
+        : hasExplicitPg && hasExplicitIsian
+        ? clampQ(Number(params.modulConfig?.pgQuestionCount))
+        : Math.ceil(fallbackTotal / 2);
+    const isianSplit =
+      qType === "pg"
+        ? 0
+        : qType === "isian_singkat"
+        ? clampQ(hasExplicitIsian ? Number(params.modulConfig?.isianQuestionCount) : fallbackTotal)
+        : hasExplicitPg && hasExplicitIsian
+        ? clampQ(Number(params.modulConfig?.isianQuestionCount))
+        : Math.max(1, fallbackTotal - pgSplit);
+    const qCount = pgSplit + isianSplit;
+    const blankRows = Math.max(1, Math.min(60, Math.round(mc.blankAssessmentRows || 10)));
     const questionTypeLabel =
       qType === "pg"
-        ? "Pilihan Ganda"
+        ? `${pgSplit} soal Pilihan Ganda`
         : qType === "isian_singkat"
-        ? "Isian Singkat"
-        : `Pilihan Ganda (${pgSplit} soal) & Isian Singkat (${isianSplit} soal)`;
+        ? `${isianSplit} soal Isian Singkat`
+        : `${pgSplit} soal Pilihan Ganda & ${isianSplit} soal Isian Singkat`;
     const studentList = (params.studentNames ?? []).map((n) => n.trim()).filter(Boolean);
     const shouldIncludeStudents = mc.includeStudentNames && studentList.length > 0;
     const studentListBlock = studentList.map((name, idx) => `${idx + 1}. ${name}`).join("\n");
@@ -543,7 +581,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
             : qType === "pg"
             ? "- Soal (pertanyaan + pilihan A, B, C, D lengkap)"
             : "- Soal (Pilihan Ganda lengkap A, B, C, D; Isian Singkat berupa pertanyaan dengan ruang jawaban singkat)",
-          "- Kunci Jawaban (huruf & teks jawaban benar untuk PG; kata/angka/frasa singkat pasti untuk Isian Singkat)",
+          "- Kunci Jawaban (huruf & teks jawaban benar untuk Pilihan Ganda; kata/angka/frasa singkat pasti untuk Isian Singkat)",
           `- Skor (sesuaikan bobot hingga total seluruh ${qCount} soal tepat 100)`
         );
       }
@@ -569,7 +607,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "",
           "[PAGE BREAK]",
           `KUNCI JAWABAN — ${materiLabel.toUpperCase()}`,
-          `Tabel 3 kolom (8% | 74% | 18%, border 0.5 pt, tblHeader): \`No.\` | \`Kunci Jawaban\` | \`Skor\` untuk nomor 1 sampai ${qCount} (PG: "B. Teks jawaban benar"; Isian Singkat: "Jawaban singkat pasti"), ditutup 1 baris TOTAL SKOR = 100.`
+          `Tabel 3 kolom (8% | 74% | 18%, border 0.5 pt, tblHeader): \`No.\` | \`Kunci Jawaban\` | \`Skor\` untuk nomor 1 sampai ${qCount} (Pilihan Ganda: "B. Teks jawaban benar"; Isian Singkat: "Jawaban singkat pasti"), ditutup 1 baris TOTAL SKOR = 100.`
         );
       }
       if (mc.includeGroupLkm) {
@@ -963,10 +1001,10 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         : `- (Sesuaikan dengan Fase ${phase} ${subjectName}.)`,
       "",
       "## 2. Tujuan & Kriteria Keberhasilan",
-      `- Jumlah soal **tepat ${totalQuestions} soal** (${pgCount} PG + ${essayCount} Uraian), terbagi proporsional ke seluruh TP.`,
+      `- Jumlah soal **tepat ${totalQuestions} soal** (${pgCount} Pilihan Ganda + ${essayCount} Uraian), terbagi proporsional ke seluruh TP.`,
       `- Sebaran tingkat kesukaran seimbang: **Mudah (C1–C2) ±30%**, **Sedang (C3) ±50%**, **Sulit/Penalaran ringan (C4) ±20%**.`,
       `- Bahasa sederhana, kontekstual kehidupan sehari-hari siswa ${activeClass?.grade_label || `Fase ${phase}`}.`,
-      "- Setiap PG memiliki tepat **1 jawaban benar pasti** dan 3 pengecoh logis.",
+      "- Setiap soal Pilihan Ganda memiliki tepat **1 jawaban benar pasti** dan 3 pengecoh logis.",
       "- **Perataan titik dua (`:`) WAJIB sejajar lurus vertikal di seluruh dokumen:** setiap baris `Label : Nilai` maupun isian identitas (`Nama`, `No. Absen`, `Kelas`, `Hari/Tanggal`, `Nilai`) **WAJIB** menggunakan **tabel 3 kolom lebar tetap** (`Label | ':' | Nilai`, tanpa garis vertikal di sisi `:`) atau **tab stop / hanging indent** — **DILARANG** memakai spasi biasa (*spacebar*).",
       "- Gunakan **`[PAGE BREAK]`** agar guru dapat memfotokopi **Naskah Soal** tanpa ikut mencetak Kisi-Kisi maupun Kunci Jawaban.",
       "",
@@ -978,7 +1016,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "```markdown",
       `# Kisi-Kisi, Naskah Soal & Kunci Jawaban — ${examTitle} (${subjectName})`,
       "## A. Ringkasan Sebaran Soal & Level Kognitif",
-      `- Total Soal: ${totalQuestions} soal (${pgCount} PG + ${essayCount} Uraian)`,
+      `- Total Soal: ${totalQuestions} soal (${pgCount} Pilihan Ganda + ${essayCount} Uraian)`,
       "| Level Kognitif | Kategori | Jumlah Soal | Nomor Soal |",
       "| :--- | :--- | :--- | :--- |",
       "| C1–C2 | Mudah | ... | ... |",
@@ -988,7 +1026,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "## B. Tabel Kisi-Kisi Soal",
       "| No Soal | Kode TP | Indikator Soal | Level Kognitif | Bentuk |",
       "| :--- | :--- | :--- | :--- | :--- |",
-      "| 1 | ... | ... | C2 | PG |",
+      "| 1 | ... | ... | C2 | Pilihan Ganda |",
       "",
       `Blok Tanda Tangan (2 kolom TANPA border, tepat di bawah Tabel Kisi-Kisi):`,
       `- Kiri: Mengetahui, / Kepala Sekolah, / [ruang tanda tangan] / ${kisiPrincipal} / NIP ${kisiPrincipalNip}`,
@@ -1035,7 +1073,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "",
       "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
       "- [ ] File `.docx` telah dibuat sesuai kertas, orientasi, font, margin & nama file di Bagian 4 (atau cadangan Markdown bersih).",
-      `- [ ] Jumlah nomor PG tepat **${pgCount}**, Uraian tepat **${essayCount}**, dan total tepat **${totalQuestions}**.`,
+      `- [ ] Jumlah nomor Pilihan Ganda tepat **${pgCount}**, Uraian tepat **${essayCount}**, dan total tepat **${totalQuestions}**.`,
       "- [ ] Setiap nomor di Ringkasan Sebaran & Kisi-Kisi cocok 100% dengan nomor di Naskah Soal dan Kunci Jawaban.",
       "- [ ] Seluruh titik dua (`:`) sejajar lurus vertikal tanpa spasi biasa (*spacebar*).",
       "- [ ] `Kisi-Kisi`, `Naskah Soal`, dan `Kunci Jawaban` sudah dipisah **`[PAGE BREAK]`** dan blok TTD Kepala Sekolah/Guru lengkap.",

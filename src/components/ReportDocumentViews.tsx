@@ -1337,7 +1337,7 @@ export function BukuIndukDocumentBody({ record }: { record: BukuIndukRecord }) {
                     {h.year_label}
                   </td>
                   <td className="border border-slate-800 px-1.5 py-[2.5px] text-center align-middle">
-                    Smt {h.semester}
+                    Semester {h.semester}
                   </td>
                   <td className="border border-slate-800 px-2 py-[2.5px] align-middle leading-snug">
                     {h.class_name} ({h.grade_label})

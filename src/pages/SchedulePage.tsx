@@ -607,7 +607,7 @@ export function SchedulePage({
               />
             </div>
             <div>
-              <label className="block font-semibold text-wan-ink mb-1">Jml JP</label>
+              <label className="block font-semibold text-wan-ink mb-1">Jumlah JP</label>
               <input
                 type="number"
                 min={1}

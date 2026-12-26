@@ -305,13 +305,13 @@ export function PerangkatAjarPage({
             <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center rounded-xl border border-wan-line bg-slate-50 p-0.5">
               {(tab === "modul_ajar"
                 ? ([
-                    { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
-                    { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
+                    { val: 1 as const, label: "Semester 1", shortLabel: "Semester 1" },
+                    { val: 2 as const, label: "Semester 2", shortLabel: "Semester 2" },
                   ] as const)
                 : ([
-                    { val: "all" as const, label: "Semua (Smt 1 & 2)", shortLabel: "Semua" },
-                    { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
-                    { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
+                    { val: "all" as const, label: "Semua (Semester 1 & 2)", shortLabel: "Semua" },
+                    { val: 1 as const, label: "Semester 1", shortLabel: "Semester 1" },
+                    { val: 2 as const, label: "Semester 2", shortLabel: "Semester 2" },
                   ] as const)
               ).map((opt) => (
                 <button
@@ -538,7 +538,7 @@ export function PerangkatAjarPage({
                   {(tab === "kisi_soal" || tab === "modul_ajar") && (
                     <th className="px-3.5 py-2.5 w-10">Pilih</th>
                   )}
-                  <th className="px-2.5 py-2.5 font-bold w-14 text-center">Smt</th>
+                  <th className="px-2.5 py-2.5 font-bold w-20 text-center">Semester</th>
                   <th className="px-3.5 py-2.5 font-bold w-24">Kode TP</th>
                   <th className="px-3.5 py-2.5 font-bold">
                     {tab === "modul_ajar" ? "Unit ATP & Tujuan Pembelajaran" : "Tujuan Pembelajaran"}

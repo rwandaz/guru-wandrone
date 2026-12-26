@@ -181,7 +181,7 @@ test("effectiveWeeks: SLS skips STS/SAS months, Grade 6 Smt 2 includes TKA, over
   assert.equal(rme.kokurikuler.jpPerWeek, 7);
 });
 
-test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, PG+Isian, blank rows & glossary per scope", () => {
+test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Pilihan Ganda + Isian Singkat, blank rows & glossary per scope", () => {
   const prompt = buildAiPromptText({
     kind: "modul_ajar",
     style: "lengkap",
@@ -212,13 +212,41 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, PG+Isian, blank
   });
 
   assert.ok(prompt.includes("Standar Format Deterministik Lintas AI"));
-  assert.ok(prompt.includes("Pilihan Ganda (7 soal) & Isian Singkat (3 soal)"));
+  assert.ok(prompt.includes("5 soal Pilihan Ganda & 5 soal Isian Singkat"));
+  assert.ok(!/\bPG\b/.test(prompt), "Prompt tidak boleh memakai singkatan PG");
   assert.ok(prompt.includes("15 baris kosong bernomor 1–15"));
   assert.ok(/prompt gambar ai/i.test(prompt));
   assert.ok(prompt.includes("GLOSARIUM & DAFTAR PUSTAKA — RANGKAIAN LISTRIK"));
   assert.ok(prompt.includes("BAHAN AJAR — RANGKAIAN LISTRIK"));
   assert.ok(prompt.includes("MEDIA PEMBELAJARAN — RANGKAIAN LISTRIK"));
   assert.ok(prompt.includes("Cek Verifikasi Mandiri"));
+
+  const customSplitPrompt = buildAiPromptText({
+    kind: "modul_ajar",
+    style: "lengkap",
+    subjectName: "Matematika",
+    phase: "C",
+    options: DEFAULT_AI_PROMPT_OPTIONS,
+    modulConfig: {
+      templateFormat: "pembelajaran_mendalam_baku",
+      lkmQuestionCount: 15,
+      pgQuestionCount: 10,
+      isianQuestionCount: 5,
+      questionType: "pg_dan_isian",
+      includeKisiKisiSoal: true,
+      includeLkpd: true,
+    },
+    tpItem: {
+      id: "tp2",
+      tp_code: "TP 5.2",
+      material_scope: "Pecahan",
+      description: "Menjumlahkan pecahan berpenyebut berbeda.",
+      jp_allocation: 2,
+      target_semester: 1,
+    } as AtpTpItem,
+  });
+  assert.ok(customSplitPrompt.includes("10 soal Pilihan Ganda & 5 soal Isian Singkat"));
+  assert.ok(customSplitPrompt.includes("No. 1–10 Pilihan Ganda, No. 11–15 Isian Singkat"));
 });
 
 test("effectiveWeeks: loads schoolId-scoped JP overrides from storage when omitted", () => {

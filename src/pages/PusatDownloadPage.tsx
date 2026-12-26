@@ -434,7 +434,7 @@ export function PusatDownloadPage({
         group: "kelas",
         title: "Rekap Kehadiran, Catatan & Keputusan Akhir",
         description:
-          "Dokumen resmi A4/F4 Landscape berisi Sakit/Izin/Alpa, catatan wali kelas, keputusan akhir (Smt 2), serta TTD Kepala Sekolah & Wali Kelas.",
+          "Dokumen resmi A4/F4 Landscape berisi Sakit/Izin/Alpa, catatan wali kelas, keputusan akhir (Semester 2), serta TTD Kepala Sekolah & Wali Kelas.",
         format: "PDF",
         fileName: buildKehadiranNotesPdfFileName({
           className,
@@ -937,7 +937,7 @@ export function PusatDownloadPage({
             )}
             {activeYear && (
               <span className="rounded-md bg-slate-100 border border-slate-300 px-2 py-0.5 text-[11px] font-semibold text-slate-800">
-                {activeYear.year_label} · Smt {activeYear.semester}
+                {activeYear.year_label} · Semester {activeYear.semester}
               </span>
             )}
           </>

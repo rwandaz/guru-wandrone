@@ -3719,9 +3719,9 @@ export function CpTpPage({
                 <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center rounded-xl border border-wan-line bg-slate-50 p-0.5">
                   {(
                     [
-                      { val: "ALL" as const, label: "Semua (Smt 1 & 2)", shortLabel: "Semua" },
-                      { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
-                      { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
+                      { val: "ALL" as const, label: "Semua (Semester 1 & 2)", shortLabel: "Semua" },
+                      { val: 1 as const, label: "Semester 1", shortLabel: "Semester 1" },
+                      { val: 2 as const, label: "Semester 2", shortLabel: "Semester 2" },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -3886,7 +3886,7 @@ export function CpTpPage({
                     <table className="w-full text-xs border-collapse">
                       <thead className="bg-[#0E3F82] text-white">
                         <tr>
-                          <th className="px-2.5 py-2.5 text-center w-14">Smt</th>
+                          <th className="px-2.5 py-2.5 text-center w-20">Semester</th>
                           <th className="px-2.5 py-2.5 text-center w-24">Kode TP</th>
                           <th className="px-3 py-2.5 text-left">Rumusan TP</th>
                           <th className="px-2.5 py-2.5 text-center w-12"></th>

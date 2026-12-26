@@ -53,9 +53,9 @@ export function ExamAdminModal({
       // Sheet 1: Kisi-kisi Soal dengan distribusi nomor soal nyata
       const wsKisi = wb.addWorksheet("Kisi_Kisi_Soal");
       wsKisi.addRow([`KISI-KISI SOAL — ${examTitle.toUpperCase()}`]);
-      wsKisi.addRow([`${school?.name || "-"} | Kelas ${activeClass?.name || "-"} | ${subjectName} | PG: ${safePg}, Uraian: ${safeEssay}`]);
+      wsKisi.addRow([`${school?.name || "-"} | Kelas ${activeClass?.name || "-"} | ${subjectName} | Pilihan Ganda: ${safePg}, Uraian: ${safeEssay}`]);
       wsKisi.addRow([]);
-      wsKisi.addRow(["No", "Elemen CP", "Kode TP", "Indikator / Tujuan Pembelajaran", "Level Kognitif", "Nomor PG", "Nomor Uraian"]);
+      wsKisi.addRow(["No", "Elemen CP", "Kode TP", "Indikator / Tujuan Pembelajaran", "Level Kognitif", "Nomor Pilihan Ganda", "Nomor Uraian"]);
 
       let pgCursor = 1;
       let essayCursor = safePg + 1;
@@ -96,7 +96,7 @@ export function ExamAdminModal({
       // Sheet 2: Daftar Hadir Ujian
       const wsHadir = wb.addWorksheet("Daftar_Hadir_Ujian");
       wsHadir.addRow([`DAFTAR HADIR — ${examTitle.toUpperCase()}`]);
-      wsHadir.addRow([`${school?.name || "-"} | Kelas ${activeClass?.name || "-"} | TA ${activeYear?.year_label || "-"} Smt ${activeYear?.semester || "-"}`]);
+      wsHadir.addRow([`${school?.name || "-"} | Kelas ${activeClass?.name || "-"} | TA ${activeYear?.year_label || "-"} Semester ${activeYear?.semester || "-"}`]);
       wsHadir.addRow([]);
       wsHadir.addRow(["No", "NISN", "Nama Peserta Didik", "L/P", "Tanda Tangan", "Keterangan"]);
       students.forEach((st, idx) => {
@@ -122,7 +122,7 @@ export function ExamAdminModal({
       wsBa.addRow([`Tahun Ajaran / Semester: ${activeYear?.year_label || "-"} / Semester ${activeYear?.semester || "-"}`]);
       wsBa.addRow([`Kelas / Fase: ${activeClass?.name || "-"} / ${activeClass?.phase_code || "-"}`]);
       wsBa.addRow([`Mata Pelajaran: ${subjectName}`]);
-      wsBa.addRow([`Jumlah Soal: ${safePg} PG, ${safeEssay} Uraian`]);
+      wsBa.addRow([`Jumlah Soal: ${safePg} Pilihan Ganda, ${safeEssay} Uraian`]);
       wsBa.addRow([`Jumlah Peserta Terdaftar: ${students.length} siswa`]);
       wsBa.addRow([`Jumlah Hadir: ...... siswa | Tidak Hadir: ...... siswa`]);
       wsBa.addRow([`Catatan Pelaksanaan: ................................................................`]);
@@ -202,7 +202,7 @@ export function ExamAdminModal({
         <div className="rounded-lg bg-wan-mist border border-wan-line p-3 space-y-1 text-[11.5px] text-slate-700">
           <div><strong>Isi file Excel (3 sheet):</strong></div>
           <ul className="list-disc pl-4 space-y-0.5">
-            <li><strong>Kisi_Kisi_Soal:</strong> {items.length} TP · distribusi {pgCount || 0} PG &amp; {essayCount || 0} Uraian</li>
+            <li><strong>Kisi_Kisi_Soal:</strong> {items.length} TP · distribusi {pgCount || 0} Pilihan Ganda &amp; {essayCount || 0} Uraian</li>
             <li><strong>Daftar_Hadir_Ujian:</strong> {students.length} siswa aktif kelas {activeClass?.name || "-"}</li>
             <li><strong>Berita_Acara:</strong> Format siap cetak &amp; tanda tangan pengawas</li>
           </ul>

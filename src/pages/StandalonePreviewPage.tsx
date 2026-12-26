@@ -2310,7 +2310,7 @@ export function StandalonePreviewPage({
           >
             {academicYears.map((y) => (
               <option key={y.id} value={y.id}>
-                {y.year_label} · Smt {y.semester}
+                {y.year_label} · Semester {y.semester}
               </option>
             ))}
           </select>

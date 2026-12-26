@@ -220,7 +220,7 @@ export function CpTpDocumentBody({
               <thead className="bg-slate-200 text-slate-900">
                 <tr>
                   <th className="border border-slate-800 px-1.5 py-1.5 text-center w-8">No</th>
-                  <th className="border border-slate-800 px-1.5 py-1.5 text-center w-12">Smt</th>
+                  <th className="border border-slate-800 px-1.5 py-1.5 text-center w-16">Semester</th>
                   <th className="border border-slate-800 px-2 py-1.5 text-center w-20">Kode TP</th>
                   <th className="border border-slate-800 px-2 py-1.5 text-left w-52">
                     Dasar CP &amp; Elemen
@@ -252,7 +252,7 @@ export function CpTpDocumentBody({
                           {startNo + i + 1}
                         </td>
                         <td className="border border-slate-800 px-1.5 py-1 text-center font-mono">
-                          Smt {tp.target_semester}
+                          Semester {tp.target_semester}
                         </td>
                         <td className="border border-slate-800 px-2 py-1 text-center font-mono font-bold">
                           {tp.tp_code}
@@ -875,7 +875,7 @@ export function KehadiranNotesDocumentBody({
                   <th className="border border-slate-800 px-1.5 py-1.5 text-center w-10">S</th>
                   <th className="border border-slate-800 px-1.5 py-1.5 text-center w-10">I</th>
                   <th className="border border-slate-800 px-1.5 py-1.5 text-center w-10">A</th>
-                  <th className="border border-slate-800 px-1.5 py-1.5 text-center w-12">Jml</th>
+                  <th className="border border-slate-800 px-1.5 py-1.5 text-center w-14">Jumlah</th>
                   <th className="border border-slate-800 px-2 py-1.5 text-left">
                     Catatan Wali Kelas
                   </th>

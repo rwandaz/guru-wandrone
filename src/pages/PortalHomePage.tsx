@@ -384,7 +384,7 @@ export function PortalHomePage({
     {
       key: "calendar",
       label: "Kalender",
-      stat: effectiveWeeks > 0 ? `${effectiveWeeks} mgg` : "Belum diisi",
+      stat: effectiveWeeks > 0 ? `${effectiveWeeks} minggu` : "Belum diisi",
       status: requiredCountStatus(effectiveWeeks),
       icon: CalendarDays,
       iconStyle:

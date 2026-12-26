@@ -465,7 +465,7 @@ export function AddAtpFromTpModal({
                               className="rounded-lg bg-blue-50/50 border border-blue-300/80 p-2 text-[11px] text-[#0F172A] space-y-0.5"
                             >
                               <div className="flex items-center justify-between gap-2 font-bold text-[#0E3F82]">
-                                <span>Urutan #{m.sample.order} · Kelas {m.sample.gradeHint} Smt {m.sample.semester}</span>
+                                <span>Urutan #{m.sample.order} · Kelas {m.sample.gradeHint} Semester {m.sample.semester}</span>
                                 <span>{Math.round(m.score * 100)}%</span>
                               </div>
                               <div className="text-slate-700 leading-snug">{m.sample.text}</div>

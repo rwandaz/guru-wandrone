@@ -478,7 +478,7 @@ export function ProtaPromesPage({
     setPdfSpec({
       kind: "prota_promes",
       mode,
-      title: `${mode === "prota" ? "Program Tahunan (Prota)" : `Program Semester (Promes) Smt ${promesSemester}`} — ${
+      title: `${mode === "prota" ? "Program Tahunan (Prota)" : `Program Semester (Promes) Semester ${promesSemester}`} — ${
         selectedSubject.name
       }`,
       fileName,
@@ -564,7 +564,7 @@ export function ProtaPromesPage({
                         : "text-slate-600 hover:text-[#0F172A]"
                     }`}
                   >
-                    Smt {sem}
+                    Semester {sem}
                   </button>
                 ))}
               </div>
@@ -572,9 +572,9 @@ export function ProtaPromesPage({
               <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center rounded-xl border border-wan-line bg-slate-50 p-0.5">
                 {(
                   [
-                    { val: "all" as const, label: "Semua (Smt 1 & 2)", shortLabel: "Semua" },
-                    { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
-                    { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
+                    { val: "all" as const, label: "Semua (Semester 1 & 2)", shortLabel: "Semua" },
+                    { val: 1 as const, label: "Semester 1", shortLabel: "Semester 1" },
+                    { val: 2 as const, label: "Semester 2", shortLabel: "Semester 2" },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -1079,7 +1079,7 @@ export function ProtaPromesPage({
             <thead className="bg-[#0E3F82] text-white">
               <tr>
                 <th className="px-2.5 py-2.5 text-center w-12">No</th>
-                <th className="px-2.5 py-2.5 text-center w-14">Smt</th>
+                <th className="px-2.5 py-2.5 text-center w-20">Semester</th>
                 <th className="px-2.5 py-2.5 text-center w-24">Kode TP</th>
                 <th className="px-3 py-2.5 text-left">Unit ATP &amp; Tujuan Pembelajaran</th>
                 <th className="px-2.5 py-2.5 text-center w-24">Alokasi JP</th>
@@ -1143,7 +1143,7 @@ export function ProtaPromesPage({
 
       <ConfirmDialog
         open={confirmClearOpen}
-        title={`Kosongkan jadwal Promes Smt ${promesSemester}?`}
+        title={`Kosongkan jadwal Promes Semester ${promesSemester}?`}
         message={`${selectedSubject?.name ?? ""} · ${promesItems.length} unit ATP`}
         confirmLabel="Kosongkan"
         tone="danger"
