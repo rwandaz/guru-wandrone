@@ -695,6 +695,7 @@ export function App() {
                 activeYear={activeAcademicYear}
                 activeClass={syncedActiveClass}
                 onDirtyChange={setHasUnsavedChanges}
+                onNavigate={requestNavigate}
               />
             )}
             {activePage === "atp" && (

@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
   CalendarCheck2,
   CheckCheck,
   CheckSquare,
   FileSpreadsheet,
   Printer,
-  RefreshCw,
   Save,
 } from "lucide-react";
 import {
-  applyAttendanceSyncToErapor,
-  computeAttendanceSyncDiff,
   getMonthlyAttendanceRecap,
   listAcademicCalendarEvents,
   listDailyAttendanceByDate,
@@ -31,11 +29,12 @@ import {
 import type {
   AcademicCalendarEvent,
   AcademicYear,
-  AttendanceSyncDiffRow,
+  AppShellMode,
   ClassGroup,
   DailyAttendanceStatus,
   DailyAttendanceStudentRow,
   MonthlyAttendanceStudentRecap,
+  PageId,
   PortalSchemaStatus,
   School,
   UserSession,
@@ -65,9 +64,10 @@ interface DailyAttendancePageProps {
   activeYear: AcademicYear | null;
   activeClass: ClassGroup | null;
   onDirtyChange?: (dirty: boolean) => void;
+  onNavigate?: (page: PageId, targetShell?: AppShellMode) => void;
 }
 
-type AttendanceTab = "input" | "recap" | "sync";
+type AttendanceTab = "input" | "recap";
 
 const STATUS_OPTIONS: Array<{
   code: DailyAttendanceStatus;
@@ -116,6 +116,7 @@ export function DailyAttendancePage({
   activeYear,
   activeClass,
   onDirtyChange,
+  onNavigate,
 }: DailyAttendancePageProps) {
   const isLocked = Boolean(activeYear?.is_final_locked);
   const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
@@ -156,17 +157,6 @@ export function DailyAttendancePage({
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const [pdfPaperSize, setPdfPaperSize] = useState<PaperSize>("A4");
   const recapSeqRef = useRef(0);
-
-  // Tab 3: Sinkron ke E-Rapor
-  const [syncDateFrom, setSyncDateFrom] = useState("");
-  const [syncDateTo, setSyncDateTo] = useState("");
-  const [syncDiffs, setSyncDiffs] = useState<AttendanceSyncDiffRow[]>([]);
-  const [totalDailyEntries, setTotalDailyEntries] = useState(0);
-  const [selectedSyncIds, setSelectedSyncIds] = useState<Set<string>>(new Set());
-  const [loadingSync, setLoadingSync] = useState(false);
-  const [applyingSync, setApplyingSync] = useState(false);
-  const [confirmSyncOpen, setConfirmSyncOpen] = useState(false);
-  const syncSeqRef = useRef(0);
 
   useEffect(() => {
     setRecapYear(defaultYM.year);
@@ -281,52 +271,6 @@ export function DailyAttendancePage({
       loadMonthlyRecap();
     }
   }, [activeTab, loadMonthlyRecap]);
-
-  const loadSyncDiff = useCallback(async () => {
-    if (!yearId || !classId) {
-      setSyncDiffs([]);
-      setTotalDailyEntries(0);
-      setSelectedSyncIds(new Set());
-      return;
-    }
-    const seq = ++syncSeqRef.current;
-    setLoadingSync(true);
-    setErr(null);
-    try {
-      const res = await computeAttendanceSyncDiff({
-        academicYearId: yearId,
-        classGroupId: classId,
-        dateFrom: syncDateFrom || undefined,
-        dateTo: syncDateTo || undefined,
-      });
-      if (seq !== syncSeqRef.current) return;
-      setSyncDiffs(res.diffs);
-      setTotalDailyEntries(res.totalDailyEntries);
-      setSchemaStatus(res.schemaStatus);
-      // Opt-in rule: rows with recorded_days_count === 0 are NEVER checked by default
-      const defaults = new Set<string>();
-      for (const d of res.diffs) {
-        if (d.recorded_days_count > 0 && d.has_diff) {
-          defaults.add(d.student_enrollment_id);
-        }
-      }
-      setSelectedSyncIds(defaults);
-    } catch (e) {
-      if (seq === syncSeqRef.current) {
-        setErr(e instanceof Error ? e.message : String(e));
-      }
-    } finally {
-      if (seq === syncSeqRef.current) {
-        setLoadingSync(false);
-      }
-    }
-  }, [yearId, classId, syncDateFrom, syncDateTo]);
-
-  useEffect(() => {
-    if (activeTab === "sync") {
-      loadSyncDiff();
-    }
-  }, [activeTab, loadSyncDiff]);
 
   const dateStatus = useMemo(
     () => resolveCalendarDateStatus(selectedDate, calendarEvents, schoolDaysPerWeek),
@@ -485,36 +429,6 @@ export function DailyAttendancePage({
     };
   }, [activeClass, activeYear, school, session, recapYear, recapMonth, monthLabel, recapRows, calendarEvents, schoolDaysPerWeek]);
 
-  const canApplySync =
-    !isLocked &&
-    schemaStatus.ready &&
-    totalDailyEntries > 0 &&
-    selectedSyncIds.size > 0;
-
-  async function handleApplySync() {
-    if (!activeYear || !activeClass || !canApplySync) return;
-    setApplyingSync(true);
-    setErr(null);
-    setMsg(null);
-    try {
-      const res = await applyAttendanceSyncToErapor({
-        academicYearId: activeYear.id,
-        classGroupId: activeClass.id,
-        diffs: syncDiffs,
-        selectedEnrollmentIds: Array.from(selectedSyncIds),
-      });
-      setConfirmSyncOpen(false);
-      setMsg(
-        `Berhasil menyinkronkan ${res.updatedCount} data ketidakhadiran (S/I/A) ke menu Kehadiran & Catatan E-Rapor.`
-      );
-      await loadSyncDiff();
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e));
-    } finally {
-      setApplyingSync(false);
-    }
-  }
-
   if (!activeYear) {
     return (
       <EmptyStateBanner
@@ -574,7 +488,7 @@ export function DailyAttendancePage({
                 Simpan Absensi
               </ActionButton>
             </div>
-          ) : activeTab === "recap" ? (
+          ) : (
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <ActionButton
                 variant="secondary-white"
@@ -600,16 +514,6 @@ export function DailyAttendancePage({
                 Export Excel
               </ActionButton>
             </div>
-          ) : (
-            <ActionButton
-              variant="secondary-white"
-              icon={<RefreshCw className="w-3.5 h-3.5" />}
-              loading={loadingSync}
-              onClick={loadSyncDiff}
-              className="h-10 sm:h-9 w-full sm:w-auto"
-            >
-              Muat Ulang Selisih
-            </ActionButton>
           )
         }
       />
@@ -617,7 +521,7 @@ export function DailyAttendancePage({
       {isLocked && (
         <LockBanner
           activeYear={activeYear}
-          subjectLabel="Absensi harian dan sinkronisasi ke E-Rapor"
+          subjectLabel="Absensi harian"
         />
       )}
 
@@ -631,43 +535,49 @@ export function DailyAttendancePage({
         />
       )}
 
-      {/* 3 Tab Navigation */}
-      <div className="grid grid-cols-3 sm:flex gap-1.5 whitespace-nowrap pb-0.5">
-        {(
-          [
-            { id: "input", label: "1. Input Harian", shortLabel: "Input" },
-            { id: "recap", label: "2. Rekap Bulanan", shortLabel: "Rekap" },
-            { id: "sync", label: "3. Sinkron ke E-Rapor", shortLabel: "Sync Rapor" },
-          ] as const
-        ).map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`h-10 sm:h-9 px-2 sm:px-3.5 rounded-lg text-[11.5px] sm:text-xs font-bold border transition-colors shrink-0 text-center ${
-                active
-                  ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF] shadow-sm"
-                  : "bg-white border-wan-line text-wan-slate hover:text-wan-ink hover:bg-slate-50"
-              }`}
-            >
-              <span className="sm:hidden">{tab.shortLabel}</span>
-              <span className="hidden sm:inline">{tab.label}</span>
-            </button>
-          );
-        })}
+      {/* 2 Tab Navigation + 1-Way Pull Shortcut to E-Rapor */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-0.5">
+        <div className="grid grid-cols-2 sm:flex gap-1.5 whitespace-nowrap">
+          {(
+            [
+              { id: "input", label: "1. Input Harian", shortLabel: "Input Harian" },
+              { id: "recap", label: "2. Rekap Bulanan", shortLabel: "Rekap Bulanan" },
+            ] as const
+          ).map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-bold border transition-colors shrink-0 text-center ${
+                  active
+                    ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                    : "bg-white border-wan-line text-wan-slate hover:text-wan-ink hover:bg-slate-50"
+                }`}
+              >
+                <span className="sm:hidden">{tab.shortLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {onNavigate && (
+          <button
+            type="button"
+            onClick={() => onNavigate("kehadiran", "erapor")}
+            className="h-9 px-3 rounded-lg border border-[#0F766E]/40 bg-[#F0FDFA] hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+          >
+            <span>Tarik di Kehadiran E-Rapor</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
 
       <ActionLoadingBar
-        active={loadingDaily || savingDaily || loadingRecap || loadingSync || applyingSync}
-        label={
-          savingDaily
-            ? "Menyimpan absensi harian..."
-            : applyingSync
-            ? "Menyinkronkan absensi ke E-Rapor..."
-            : "Memuat data absensi..."
-        }
+        active={loadingDaily || savingDaily || loadingRecap}
+        label={savingDaily ? "Menyimpan absensi harian..." : "Memuat data absensi..."}
       />
 
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
@@ -1108,206 +1018,6 @@ export function DailyAttendancePage({
         </div>
       )}
 
-      {/* ================= TAB 3: SINKRON KE E-RAPOR ================= */}
-      {activeTab === "sync" && (
-        <div className="space-y-3">
-          <div className="bg-white rounded-lg border border-wan-line p-3.5 space-y-3">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1 max-w-lg">
-                <div>
-                  <label className="block text-[11px] font-semibold text-wan-slate mb-1">
-                    Dari Tanggal (Opsional)
-                  </label>
-                  <input
-                    type="date"
-                    value={syncDateFrom}
-                    onChange={(e) => setSyncDateFrom(e.target.value)}
-                    className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 font-mono text-xs focus:outline-none focus:border-[#0F766E]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-wan-slate mb-1">
-                    Sampai Tanggal (Opsional)
-                  </label>
-                  <input
-                    type="date"
-                    value={syncDateTo}
-                    onChange={(e) => setSyncDateTo(e.target.value)}
-                    className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 font-mono text-xs focus:outline-none focus:border-[#0F766E]"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {(syncDateFrom || syncDateTo) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSyncDateFrom("");
-                      setSyncDateTo("");
-                    }}
-                    className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-wan-mist hover:bg-slate-200 text-xs font-semibold text-wan-ink"
-                  >
-                    Reset Rentang
-                  </button>
-                )}
-                <ActionButton
-                  variant="primary"
-                  icon={<RefreshCw className="w-3.5 h-3.5" />}
-                  disabled={!canApplySync}
-                  loading={applyingSync}
-                  onClick={() => setConfirmSyncOpen(true)}
-                  className="h-10 sm:h-9 w-full sm:w-auto"
-                >
-                  Terapkan ke Kehadiran E-Rapor ({selectedSyncIds.size})
-                </ActionButton>
-              </div>
-            </div>
-
-            <div className="rounded-lg bg-[#CCFBF1]/60 border border-[#2DD4BF] px-3 py-2 text-[11px] text-[#0A0E16]">
-              <strong>Aturan Sinkronisasi Aman:</strong> Status <strong>H (Hadir)</strong> &{" "}
-              <strong>T (Terlambat)</strong> dihitung hadir dan tidak menambah S/I/A. Siswa yang{" "}
-              <strong>belum memiliki catatan absensi harian</strong> tidak dicentang secara default
-              agar data manual di E-Rapor tidak tertimpa angka nol.
-            </div>
-          </div>
-
-          {!schemaStatus.ready ? (
-            <AlertBanner
-              tone="error"
-              message="Tabel Absensi Harian (migrasi 026) belum diterapkan di database, sehingga sinkronisasi ke Kehadiran E-Rapor belum dapat dijalankan."
-              onClose={() => {}}
-            />
-          ) : totalDailyEntries === 0 && !loadingSync ? (
-            <EmptyStateBanner
-              tone="info"
-              title="Belum Ada Catatan Absensi Harian"
-              description="Isi absensi harian pada tab '1. Input Harian' terlebih dahulu sebelum menyinkronkan jumlah Sakit, Izin, dan Alpa ke menu Kehadiran & Catatan E-Rapor."
-              actionLabel="Buka Input Harian"
-              onAction={() => setActiveTab("input")}
-            />
-          ) : (
-            <div className="bg-white rounded-lg border border-wan-line overflow-x-auto">
-              <div className="px-3.5 py-2.5 border-b border-wan-line bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-wan-ink">
-                  Total entri harian terdeteksi: <strong>{totalDailyEntries}</strong> · Dipilih:{" "}
-                  <strong className="text-[#0F766E]">{selectedSyncIds.size}</strong> siswa
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={isLocked}
-                    onClick={() =>
-                      setSelectedSyncIds(
-                        new Set(
-                          syncDiffs
-                            .filter((d) => d.recorded_days_count > 0)
-                            .map((d) => d.student_enrollment_id)
-                        )
-                      )
-                    }
-                    className="text-xs font-bold text-[#0F766E] hover:underline disabled:opacity-40"
-                  >
-                    Pilih Semua yang Ada Data
-                  </button>
-                  <span className="text-slate-300">|</span>
-                  <button
-                    type="button"
-                    disabled={isLocked}
-                    onClick={() => setSelectedSyncIds(new Set())}
-                    className="text-xs font-semibold text-slate-600 hover:underline disabled:opacity-40"
-                  >
-                    Kosongkan Pilihan
-                  </button>
-                </div>
-              </div>
-
-              <table className="w-full text-xs">
-                <thead className="bg-[#0A0E16] text-white">
-                  <tr>
-                    <th className="px-3 py-2.5 text-center w-12">Pilih</th>
-                    <th className="px-3 py-2.5 text-left min-w-[180px]">Siswa</th>
-                    <th className="px-3 py-2.5 text-center">Tercatat</th>
-                    <th className="px-3 py-2.5 text-center">Saat Ini di E-Rapor (S/I/A)</th>
-                    <th className="px-3 py-2.5 text-center">Hasil Absensi Harian (S/I/A)</th>
-                    <th className="px-3 py-2.5 text-center">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-wan-line">
-                  {syncDiffs.map((d, idx) => {
-                    const checked = selectedSyncIds.has(d.student_enrollment_id);
-                    const noData = d.recorded_days_count === 0;
-                    return (
-                      <tr
-                        key={d.student_enrollment_id}
-                        className={
-                          noData
-                            ? "bg-slate-50/70 text-slate-500"
-                            : d.has_diff
-                            ? "bg-amber-50/40"
-                            : ""
-                        }
-                      >
-                        <td className="px-3 py-2.5 text-center">
-                          <input
-                            type="checkbox"
-                            disabled={isLocked}
-                            checked={checked}
-                            onChange={(e) => {
-                              setSelectedSyncIds((prev) => {
-                                const next = new Set(prev);
-                                if (e.target.checked) next.add(d.student_enrollment_id);
-                                else next.delete(d.student_enrollment_id);
-                                return next;
-                              });
-                            }}
-                            aria-label={`Pilih ${d.student_name}`}
-                            className="w-4 h-4 accent-[#0F766E] rounded cursor-pointer"
-                          />
-                        </td>
-                        <td className="px-3 py-2.5 font-semibold text-wan-ink">
-                          {d.attendance_number ?? idx + 1}. {d.student_name}
-                        </td>
-                        <td className="px-3 py-2.5 text-center font-mono">
-                          {noData ? (
-                            <span className="inline-block rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                              Belum ada absen harian
-                            </span>
-                          ) : (
-                            <span>{d.recorded_days_count} hr</span>
-                          )}
-                        </td>
-                        <td className="px-3 py-2.5 text-center font-mono">
-                          {d.current_s} / {d.current_i} / {d.current_a}
-                        </td>
-                        <td className="px-3 py-2.5 text-center font-mono font-bold text-[#0F766E]">
-                          {d.daily_s} / {d.daily_i} / {d.daily_a}
-                        </td>
-                        <td className="px-3 py-2.5 text-center">
-                          {noData ? (
-                            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-semibold">
-                              Lewati (Kosong)
-                            </span>
-                          ) : d.has_diff ? (
-                            <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">
-                              Berubah
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
-                              Sama
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Konfirmasi pindah tanggal saat ada perubahan belum disimpan */}
       <ConfirmDialog
         open={Boolean(pendingDate)}
@@ -1328,22 +1038,6 @@ export function DailyAttendancePage({
           }
         }}
         onCancel={() => setPendingDate(null)}
-      />
-
-      {/* Konfirmasi terapkan ke Kehadiran E-Rapor */}
-      <ConfirmDialog
-        open={confirmSyncOpen}
-        title="Sinkronkan Absensi Harian ke E-Rapor"
-        message={`Terapkan hasil rekap Sakit, Izin, dan Alpa untuk ${selectedSyncIds.size} siswa terpilih ke menu Kehadiran & Catatan E-Rapor?`}
-        details={[
-          "Hanya kolom Sakit, Izin, dan Alpa pada siswa yang dicentang yang akan diperbarui.",
-          "Catatan wali kelas dan status kenaikan kelas tetap dipertahankan.",
-        ]}
-        confirmLabel="Ya, Terapkan"
-        tone="primary"
-        busy={applyingSync}
-        onConfirm={handleApplySync}
-        onCancel={() => !applyingSync && setConfirmSyncOpen(false)}
       />
 
       {/* Modal Pratinjau Cetak & PDF Rekap Bulanan */}

@@ -1,23 +1,31 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  CalendarDays,
   CalendarRange,
   FileSpreadsheet,
   ListChecks,
   Printer,
+  RotateCcw,
+  Sparkles,
 } from "lucide-react";
 import {
+  bulkUpdateAtpItems,
+  clearProtaPromesSchedule,
   computeProtaPromesSummary,
   formatAtpStatusLabel,
   getMonthFullLabel,
   getSemesterMonthsList,
   listAtpItems,
   listYearAtpItemsForProta,
+  updateAtpItem,
 } from "../api/atpApi";
-import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
+import { listAcademicCalendarEvents } from "../api/learningPortalApi";
 import { webApi } from "../api/webApi";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
+import { LoadingButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
 import { PageHeaderCard } from "../components/PageHeaderCard";
 import {
@@ -25,7 +33,9 @@ import {
   type PortalPdfDocumentSpec,
 } from "../components/PortalPdfPreviewModal";
 import type {
+  AcademicCalendarEvent,
   AcademicYear,
+  AtpStatus,
   AtpTpItem,
   ClassGroup,
   PageId,
@@ -35,11 +45,14 @@ import type {
   UserSession,
 } from "../types";
 import { buildProtaPromesExcelBuffer } from "../utils/atpExport";
+import { generateAtpPlan } from "../utils/atpGenerator";
 import {
   buildProtaPromesExcelFileName,
   buildProtaPromesPdfFileName,
 } from "../utils/downloadFilename";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
+import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
+import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 
 const XLSX_MIME =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -61,19 +74,27 @@ export function ProtaPromesPage({
   const isLocked = Boolean(activeYear?.is_final_locked);
   const semester = activeYear?.semester === 2 ? 2 : 1;
   const months = useMemo(() => getSemesterMonthsList(semester), [semester]);
+  const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
 
   const [tab, setTab] = useState<"promes" | "prota">("promes");
+  const [protaSemFilter, setProtaSemFilter] = useState<"all" | 1 | 2>("all");
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState("");
   const [items, setItems] = useState<AtpTpItem[]>([]);
   const [yearItems, setYearItems] = useState<AtpTpItem[]>([]);
   const [yearSemesters, setYearSemesters] = useState<number[]>([]);
+  const [lockedYearIds, setLockedYearIds] = useState<string[]>([]);
+  const [calendarEvents, setCalendarEvents] = useState<AcademicCalendarEvent[]>([]);
   const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
     ready: true,
     missingTables: [],
     warningMessage: null,
   });
   const [loading, setLoading] = useState(true);
+  const [savingKey, setSavingKey] = useState<string | null>(null);
+  const [autoBusy, setAutoBusy] = useState(false);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
@@ -83,7 +104,17 @@ export function ProtaPromesPage({
     [subjects, selectedSubjectId]
   );
 
+  const visibleProtaItems = useMemo(
+    () =>
+      protaSemFilter === "all"
+        ? yearItems
+        : yearItems.filter((it) => it.target_semester === protaSemFilter),
+    [yearItems, protaSemFilter]
+  );
+
   const summary = useMemo(() => computeProtaPromesSummary(items), [items]);
+  const hasRealCalendar = calendarEvents.length > 0;
+  const readOnly = isLocked || !schemaStatus.ready;
 
   useEffect(() => {
     let cancelled = false;
@@ -107,11 +138,22 @@ export function ProtaPromesPage({
     };
   }, []);
 
+  useEffect(() => {
+    if (!academicYearId) {
+      setCalendarEvents([]);
+      return;
+    }
+    listAcademicCalendarEvents(academicYearId)
+      .then((res) => setCalendarEvents(res.events))
+      .catch(() => setCalendarEvents([]));
+  }, [academicYearId]);
+
   const loadData = useCallback(async () => {
     if (!academicYearId || !selectedSubjectId) {
       setItems([]);
       setYearItems([]);
       setYearSemesters([]);
+      setLockedYearIds([]);
       setLoading(false);
       return;
     }
@@ -131,9 +173,11 @@ export function ProtaPromesPage({
           fallbackAcademicYearId: academicYearId,
         }),
       ]);
-      setItems(semRes.items);
-      setYearItems(yrRes.items.length > 0 ? yrRes.items : semRes.items);
+      // Murni baca baris ATP nyata dari alur_tujuan_pembelajaran — tanpa fallback paksa ke TP mentah!
+      setItems(semRes.atpRows ?? []);
+      setYearItems(yrRes.atpRows);
       setYearSemesters(yrRes.semestersFound);
+      setLockedYearIds(yrRes.lockedYearIds);
       setSchemaStatus(semRes.schemaStatus);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Gagal memuat data Prota & Promes.");
@@ -142,7 +186,10 @@ export function ProtaPromesPage({
     }
   }, [academicYearId, selectedSubjectId, activeClass?.grade_level_id, activeYear?.year_label]);
 
-  const activeItems = tab === "prota" ? yearItems : items;
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
   const recommendedJp = useMemo(
     () =>
       getRecommendedWeeklyJp({
@@ -152,21 +199,176 @@ export function ProtaPromesPage({
       }),
     [selectedSubject, activeClass?.grade_label, activeClass?.grade_level_id]
   );
+
   const yearTotalJp = useMemo(
-    () => yearItems.reduce((s, it) => s + (it.jp_allocation ?? 0), 0),
-    [yearItems]
+    () => visibleProtaItems.reduce((s, it) => s + (it.jp_allocation ?? 0), 0),
+    [visibleProtaItems]
   );
   const semesterTotalJp = useMemo(
     () => items.reduce((s, it) => s + (it.jp_allocation ?? 0), 0),
     [items]
   );
 
-  useEffect(() => {
-    void loadData();
-  }, [loadData]);
+  async function handleSetMonthWeek(
+    item: AtpTpItem,
+    nextMonth: number | null,
+    nextWeek: number | null
+  ) {
+    if (readOnly) return;
+    const rowKey = item.atp_id ?? item.id;
+    setSavingKey(rowKey);
+    setErr(null);
+    try {
+      await updateAtpItem(item.academic_year_id || academicYearId, {
+        id: item.id,
+        atp_id: item.atp_id ?? null,
+        source_type: item.source_type ?? "pedoman",
+        planned_month: nextMonth,
+        planned_week: nextMonth ? nextWeek ?? 1 : null,
+      });
+      setItems((prev) =>
+        prev.map((x) =>
+          (x.atp_id ?? x.id) === rowKey
+            ? { ...x, planned_month: nextMonth, planned_week: nextMonth ? nextWeek ?? 1 : null }
+            : x
+        )
+      );
+      setYearItems((prev) =>
+        prev.map((x) =>
+          (x.atp_id ?? x.id) === rowKey
+            ? { ...x, planned_month: nextMonth, planned_week: nextMonth ? nextWeek ?? 1 : null }
+            : x
+        )
+      );
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal menyimpan jadwal Promes.");
+    } finally {
+      setSavingKey(null);
+    }
+  }
+
+  async function handleAutoMapFromCalendar() {
+    if (readOnly || items.length === 0 || !hasRealCalendar) return;
+    setAutoBusy(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      const plan = generateAtpPlan({
+        items,
+        subject: selectedSubject,
+        activeYear,
+        activeClass,
+        calendarEvents,
+        schoolDaysPerWeek,
+        mode: "overwrite_all",
+      });
+      const updates = plan.rows.map((r) => ({
+        id: r.tp.id,
+        atp_id: r.tp.atp_id ?? null,
+        planned_month: r.after.planned_month,
+        planned_week: r.after.planned_week,
+      }));
+      await bulkUpdateAtpItems(academicYearId, updates);
+      setMsg(
+        `Berhasil memetakan bulan & minggu untuk ${updates.length} unit ATP berdasarkan Kalender Pendidikan.`
+      );
+      await loadData();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal memetakan jadwal otomatis.");
+    } finally {
+      setAutoBusy(false);
+    }
+  }
+
+  async function handleClearSchedule() {
+    if (readOnly || !selectedSubjectId) return;
+    setClearing(true);
+    setErr(null);
+    try {
+      await clearProtaPromesSchedule({
+        academicYearId,
+        subjectId: selectedSubjectId,
+        gradeLevelId: activeClass?.grade_level_id ?? null,
+      });
+      setConfirmClearOpen(false);
+      setMsg("Jadwal bulan & minggu Promes berhasil dikosongkan. Unit ATP tetap utuh.");
+      await loadData();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal mengosongkan jadwal.");
+      setConfirmClearOpen(false);
+    } finally {
+      setClearing(false);
+    }
+  }
+
+  async function handleProtaUpdateJp(item: AtpTpItem, rawVal: string) {
+    if (lockedYearIds.includes(item.academic_year_id)) return;
+    const num = rawVal.trim() ? Number(rawVal) : null;
+    if (num !== null && (!Number.isFinite(num) || num < 1 || num > 200)) return;
+    const rowKey = item.atp_id ?? item.id;
+    setSavingKey(rowKey);
+    setErr(null);
+    try {
+      await updateAtpItem(item.academic_year_id || academicYearId, {
+        id: item.id,
+        atp_id: item.atp_id ?? null,
+        source_type: item.source_type ?? "pedoman",
+        jp_allocation: num,
+      });
+      setYearItems((prev) =>
+        prev.map((x) =>
+          (x.atp_id ?? x.id) === rowKey ? { ...x, jp_allocation: num } : x
+        )
+      );
+      if (item.academic_year_id === academicYearId) {
+        setItems((prev) =>
+          prev.map((x) =>
+            (x.atp_id ?? x.id) === rowKey ? { ...x, jp_allocation: num } : x
+          )
+        );
+      }
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal memperbarui JP.");
+    } finally {
+      setSavingKey(null);
+    }
+  }
+
+  async function handleProtaCycleStatus(item: AtpTpItem) {
+    if (lockedYearIds.includes(item.academic_year_id)) return;
+    const order: AtpStatus[] = ["PLANNED", "IN_PROGRESS", "COMPLETED"];
+    const nextStatus = order[(order.indexOf(item.status) + 1) % order.length];
+    const rowKey = item.atp_id ?? item.id;
+    setSavingKey(rowKey);
+    setErr(null);
+    try {
+      await updateAtpItem(item.academic_year_id || academicYearId, {
+        id: item.id,
+        atp_id: item.atp_id ?? null,
+        source_type: item.source_type ?? "pedoman",
+        status: nextStatus,
+      });
+      setYearItems((prev) =>
+        prev.map((x) =>
+          (x.atp_id ?? x.id) === rowKey ? { ...x, status: nextStatus } : x
+        )
+      );
+      if (item.academic_year_id === academicYearId) {
+        setItems((prev) =>
+          prev.map((x) =>
+            (x.atp_id ?? x.id) === rowKey ? { ...x, status: nextStatus } : x
+          )
+        );
+      }
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal memperbarui status.");
+    } finally {
+      setSavingKey(null);
+    }
+  }
 
   async function handleExportExcel() {
-    const targetItems = tab === "prota" ? yearItems : items;
+    const targetItems = tab === "prota" ? visibleProtaItems : items;
     if (!selectedSubject || targetItems.length === 0) return;
     try {
       const buf = await buildProtaPromesExcelBuffer({
@@ -190,6 +392,8 @@ export function ProtaPromesPage({
 
   function openPdf(mode: "prota" | "promes") {
     if (!selectedSubject) return;
+    const target = mode === "prota" ? visibleProtaItems : items;
+    if (target.length === 0) return;
     const fileName = buildProtaPromesPdfFileName({
       mode,
       subjectName: selectedSubject.name,
@@ -208,7 +412,7 @@ export function ProtaPromesPage({
       activeClass,
       session,
       subjectName: selectedSubject.name,
-      items: mode === "prota" ? yearItems : items,
+      items: target,
     });
   }
 
@@ -216,7 +420,7 @@ export function ProtaPromesPage({
     return (
       <EmptyStateBanner
         title="Belum Ada Tahun Ajaran Aktif"
-        description="Pilih Tahun Ajaran terlebih dahulu untuk menampilkan matriks Prota & Promes."
+        description="Pilih Tahun Ajaran terlebih dahulu untuk mengelola Prota & Promes."
         actionLabel="Buka Tahun Ajaran"
         targetPage="academic_years"
         onNavigate={onNavigate}
@@ -224,15 +428,17 @@ export function ProtaPromesPage({
     );
   }
 
+  const activeList = tab === "prota" ? visibleProtaItems : items;
+
   return (
     <div className="w-full space-y-3.5 pb-6">
       <PageHeaderCard
-        title="Prota & Promes Otomatis"
-        subtitle="Program Semester dan Program Tahunan tersusun otomatis dari urutan ATP, alokasi JP, dan bulan target yang Anda atur."
+        title="Prota & Promes"
+        subtitle="Atur langsung pemetaan Bulan Target & Minggu Ke- untuk setiap unit ATP berdasarkan Kalender Pendidikan sekolah."
         icon={<CalendarRange className="w-5 h-5" />}
         badges={
           <span className="px-2 py-0.5 rounded bg-[#CCFBF1] border border-[#2DD4BF] text-[#0F766E] text-[10px] font-bold font-mono">
-            {summary.totalJp} JP · {summary.mappedTp}/{summary.totalTp} TP
+            {tab === "prota" ? `${yearTotalJp} JP · ${visibleProtaItems.length} Unit` : `${summary.totalJp} JP · ${items.length} Unit`}
           </span>
         }
         actions={
@@ -240,10 +446,10 @@ export function ProtaPromesPage({
             <button
               type="button"
               onClick={() => onNavigate("atp")}
-              className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5"
+              className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-[#0A0E16] text-xs font-semibold inline-flex items-center gap-1.5"
             >
-              <ListChecks className="w-4 h-4" />
-              <span>Atur di ATP</span>
+              <ListChecks className="w-4 h-4 text-[#0F766E]" />
+              <span>Buka ATP</span>
             </button>
             <ActionDropdown
               label="Cetak / Excel"
@@ -259,14 +465,14 @@ export function ProtaPromesPage({
                   key: "pdf_prota",
                   label: "Pratinjau & Cetak Prota (A4/F4 Portrait)",
                   icon: <Printer className="w-4 h-4" />,
-                  disabled: !selectedSubject || items.length === 0,
+                  disabled: !selectedSubject || visibleProtaItems.length === 0,
                   onClick: () => openPdf("prota"),
                 },
                 {
                   key: "xlsx_prota_promes",
                   label: "Ekspor Excel Prota & Promes (.xlsx)",
                   icon: <FileSpreadsheet className="w-4 h-4" />,
-                  disabled: !selectedSubject || items.length === 0,
+                  disabled: !selectedSubject || activeList.length === 0,
                   onClick: handleExportExcel,
                 },
               ]}
@@ -275,11 +481,11 @@ export function ProtaPromesPage({
         }
       />
 
-      {isLocked && <LockBanner />}
+      {isLocked && <LockBanner activeYear={activeYear} subjectLabel="Perubahan jadwal Prota & Promes" />}
       {!schemaStatus.ready && schemaStatus.warningMessage && (
         <EmptyStateBanner
           tone="info"
-          title="Menunggu Migrasi Database 026"
+          title="Menunggu Migrasi Database"
           description={schemaStatus.warningMessage}
         />
       )}
@@ -287,50 +493,125 @@ export function ProtaPromesPage({
       {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
 
       {/* Filter & Tab Strip */}
-      <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="grid grid-cols-2 sm:flex items-center gap-1.5 whitespace-nowrap w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => setTab("promes")}
-            className={`h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-bold border transition-colors ${
-              tab === "promes"
-                ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
-                : "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]"
-            }`}
-          >
-            <span className="sm:hidden">Promes</span>
-            <span className="hidden sm:inline">1. Program Semester (Promes)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("prota")}
-            className={`h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-bold border transition-colors ${
-              tab === "prota"
-                ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
-                : "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]"
-            }`}
-          >
-            <span className="sm:hidden">Prota</span>
-            <span className="hidden sm:inline">2. Program Tahunan (Prota)</span>
-          </button>
+      <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex items-center gap-1.5 whitespace-nowrap w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => setTab("promes")}
+              className={`h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-bold border transition-colors ${
+                tab === "promes"
+                  ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
+                  : "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]"
+              }`}
+            >
+              <span className="sm:hidden">Promes</span>
+              <span className="hidden sm:inline">1. Program Semester (Promes)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("prota")}
+              className={`h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-bold border transition-colors ${
+                tab === "prota"
+                  ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
+                  : "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]"
+              }`}
+            >
+              <span className="sm:hidden">Prota</span>
+              <span className="hidden sm:inline">2. Program Tahunan (Prota)</span>
+            </button>
+          </div>
+
+          {tab === "prota" && (
+            <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5">
+              {(
+                [
+                  { val: "all" as const, label: "Semua (Smt 1 & 2)" },
+                  { val: 1 as const, label: "Smt 1" },
+                  { val: 2 as const, label: "Smt 2" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={String(opt.val)}
+                  type="button"
+                  onClick={() => setProtaSemFilter(opt.val)}
+                  className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                    protaSemFilter === opt.val
+                      ? "bg-[#0F766E] text-white"
+                      : "text-slate-600 hover:text-[#0A0E16]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        <select
-          value={selectedSubjectId}
-          onChange={(e) => setSelectedSubjectId(e.target.value)}
-          className="h-10 sm:h-9 w-full sm:w-64 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink"
-        >
-          {subjects.length === 0 ? (
-            <option value="">-- Belum Ada Mapel --</option>
-          ) : (
-            subjects.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          <select
+            value={selectedSubjectId}
+            onChange={(e) => setSelectedSubjectId(e.target.value)}
+            aria-label="Pilih Mata Pelajaran"
+            className="h-10 sm:h-9 flex-1 sm:flex-none sm:w-60 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink"
+          >
+            {subjects.length === 0 ? (
+              <option value="">-- Belum Ada Mapel --</option>
+            ) : (
+              subjects.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))
+            )}
+          </select>
+
+          {tab === "promes" && items.length > 0 && (
+            <>
+              <LoadingButton
+                type="button"
+                loading={autoBusy}
+                disabled={readOnly || !hasRealCalendar}
+                onClick={handleAutoMapFromCalendar}
+                className="h-10 sm:h-9 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Petakan Otomatis</span>
+              </LoadingButton>
+              <button
+                type="button"
+                disabled={readOnly}
+                onClick={() => setConfirmClearOpen(true)}
+                className="h-10 sm:h-9 px-3 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Kosongkan Jadwal</span>
+              </button>
+            </>
           )}
-        </select>
+        </div>
       </div>
+
+      {/* Jujur melapor bila Kalender Pendidikan belum diisi (tanpa fallback paksa 18/16 minggu) */}
+      {tab === "promes" && items.length > 0 && !hasRealCalendar && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+          <div className="flex items-center gap-2 min-w-0">
+            <CalendarDays className="w-4 h-4 text-amber-700 shrink-0" />
+            <span>
+              <strong>Kalender Pendidikan semester ini belum diatur.</strong> Atur agenda &amp; hari libur
+              terlebih dahulu agar tombol <strong>Petakan Otomatis</strong> menghitung minggu efektif nyata
+              (Anda tetap bisa klik sel bulan secara manual).
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate("calendar")}
+            className="h-8 px-3 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-bold shrink-0"
+          >
+            Buka Kalender
+          </button>
+        </div>
+      )}
 
       {tab === "promes" && items.length > 0 && (() => {
         const diff = semesterTotalJp - recommendedJp.jpPerSemester;
@@ -349,10 +630,9 @@ export function ProtaPromesPage({
         return (
           <div className="rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1]/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="text-slate-800">
-              <strong>Promes Semester {semester}</strong> — Total terencana:{" "}
-              <strong className="font-mono text-[#0F766E]">{semesterTotalJp} JP</strong> vs target resmi{" "}
-              <strong className="font-mono">{recommendedJp.jpPerSemester} JP</strong> (
-              {recommendedJp.jpPerWeek} JP/mgg × {recommendedJp.effectiveWeeksPerSemester} mgg).
+              <strong>Promes Semester {semester}</strong> — Klik sel bulan di matriks untuk mengubah jadwal.
+              Total: <strong className="font-mono text-[#0F766E]">{semesterTotalJp} JP</strong> vs target{" "}
+              <strong className="font-mono">{recommendedJp.jpPerSemester} JP</strong>.
             </div>
             <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}`}>
               {badgeText}
@@ -361,8 +641,10 @@ export function ProtaPromesPage({
         );
       })()}
 
-      {tab === "prota" && activeItems.length > 0 && (() => {
-        const diff = yearTotalJp - recommendedJp.jpPerYear;
+      {tab === "prota" && visibleProtaItems.length > 0 && (() => {
+        const target =
+          protaSemFilter === "all" ? recommendedJp.jpPerYear : recommendedJp.jpPerSemester;
+        const diff = yearTotalJp - target;
         const badgeCls =
           diff === 0
             ? "bg-emerald-100 text-emerald-800"
@@ -378,14 +660,16 @@ export function ProtaPromesPage({
         return (
           <div className="rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1]/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="text-slate-800">
-              <strong>Prota 1 Tahun ({activeYear?.year_label || "-"})</strong> — menggabungkan{" "}
-              {yearSemesters.length >= 2
-                ? "Semester 1 (Ganjil) & Semester 2 (Genap)"
-                : `Semester ${yearSemesters[0] ?? semester}`}
-              . Total terencana:{" "}
-              <strong className="font-mono text-[#0F766E]">{yearTotalJp} JP</strong> vs target resmi{" "}
-              <strong className="font-mono">{recommendedJp.jpPerYear} JP</strong> (
-              {recommendedJp.jpPerWeek} JP/mgg × {recommendedJp.effectiveWeeksPerYear} mgg).
+              <strong>
+                Prota ({activeYear?.year_label || "-"}) ·{" "}
+                {protaSemFilter === "all"
+                  ? yearSemesters.length >= 2
+                    ? "Semester 1 & 2"
+                    : `Semester ${yearSemesters[0] ?? semester}`
+                  : `Semester ${protaSemFilter}`}
+              </strong>{" "}
+              — Total: <strong className="font-mono text-[#0F766E]">{yearTotalJp} JP</strong> vs target{" "}
+              <strong className="font-mono">{target} JP</strong>.
             </div>
             <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}`}>
               {badgeText}
@@ -398,129 +682,283 @@ export function ProtaPromesPage({
         <div className="bg-white rounded-lg border border-wan-line p-8 text-center text-xs text-wan-slate">
           Memuat matriks Prota &amp; Promes...
         </div>
-      ) : items.length === 0 ? (
+      ) : activeList.length === 0 ? (
         <EmptyStateBanner
           tone="info"
-          title="Belum Ada Data ATP untuk Dipetakan"
-          description="Tambahkan Tujuan Pembelajaran di CP & TP lalu atur alokasi JP dan bulan target di menu ATP."
+          title="Belum Ada ATP untuk Dipetakan"
+          description={`Belum ada baris ATP tersusun untuk ${
+            selectedSubject?.name ?? "mata pelajaran ini"
+          }. Susun ATP terlebih dahulu di menu ATP, lalu atur jadwal bulan & minggu Promes di sini.`}
           actionLabel="Buka ATP"
           targetPage="atp"
           onNavigate={onNavigate}
         />
       ) : tab === "promes" ? (
-        <div className="bg-white rounded-lg border border-wan-line overflow-x-auto">
-          <table className="w-full text-xs border-collapse min-w-[700px]">
-            <thead className="bg-[#0A0E16] text-white">
-              <tr>
-                <th className="px-2.5 py-2.5 text-center w-10">No</th>
-                <th className="px-2.5 py-2.5 text-center w-20">Kode TP</th>
-                <th className="px-3 py-2.5 text-left">Lingkup Materi / TP</th>
-                <th className="px-2 py-2.5 text-center w-12">JP</th>
-                {months.map((m) => (
-                  <th key={m.month} className="px-2 py-2.5 text-center w-16">
-                    {m.shortLabel}
-                  </th>
-                ))}
-                <th className="px-2.5 py-2.5 text-center w-24">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {items.map((item, idx) => (
-                <tr key={item.id} className="hover:bg-slate-50">
-                  <td className="px-2.5 py-2 text-center font-mono">{idx + 1}</td>
-                  <td className="px-2.5 py-2 text-center font-mono font-bold text-[#0A0E16]">
-                    {item.tp_code}
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="font-semibold text-wan-ink">
-                      {item.material_scope || item.description}
-                    </div>
-                  </td>
-                  <td className="px-2 py-2 text-center font-mono font-bold tabular-nums">
-                    {item.jp_allocation ?? "-"}
-                  </td>
-                  {months.map((m) => {
-                    const hit = item.planned_month === m.month;
-                    return (
-                      <td key={m.month} className="px-1.5 py-2 text-center">
-                        {hit ? (
-                          <span
-                            className={`inline-flex items-center justify-center rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${
-                              item.status === "COMPLETED"
-                                ? "bg-[#0F766E] text-white"
-                                : item.status === "IN_PROGRESS"
-                                ? "bg-amber-300 text-[#0A0E16]"
-                                : "bg-[#2DD4BF] text-[#0A0E16]"
-                            }`}
-                          >
-                            {item.jp_allocation ?? "✓"}
-                            {item.planned_week ? `·M${item.planned_week}` : ""}
-                          </span>
-                        ) : (
-                          <span className="text-slate-300">-</span>
-                        )}
-                      </td>
-                    );
-                  })}
-                  <td className="px-2.5 py-2 text-center">
-                    <span className="text-[11px] font-semibold">
-                      {formatAtpStatusLabel(item.status)}
-                    </span>
-                  </td>
+        <>
+          {/* Desktop Interactive Promes Matrix */}
+          <div className="hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto">
+            <table className="w-full text-xs border-collapse min-w-[760px]">
+              <thead className="bg-[#0A0E16] text-white">
+                <tr>
+                  <th className="px-2.5 py-2.5 text-center w-10">No</th>
+                  <th className="px-2.5 py-2.5 text-center w-20">Kode TP</th>
+                  <th className="px-3 py-2.5 text-left">Lingkup Materi / Unit ATP</th>
+                  <th className="px-2 py-2.5 text-center w-12">JP</th>
+                  {months.map((m) => (
+                    <th key={m.month} className="px-1.5 py-2.5 text-center w-16">
+                      {m.shortLabel}
+                    </th>
+                  ))}
+                  <th className="px-2 py-2.5 text-center w-24">Minggu</th>
                 </tr>
-              ))}
-              <tr className="bg-[#CCFBF1] font-bold text-[#0A0E16]">
-                <td colSpan={3} className="px-3 py-2 text-right">
-                  TOTAL JP PER BULAN
-                </td>
-                <td className="px-2 py-2 text-center font-mono tabular-nums">{summary.totalJp}</td>
-                {months.map((m) => (
-                  <td key={m.month} className="px-2 py-2 text-center font-mono tabular-nums">
-                    {summary.monthlyJp[m.month] || "-"}
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {items.map((item, idx) => {
+                  const rowKey = item.atp_id ?? item.id;
+                  const busyRow = savingKey === rowKey;
+                  return (
+                    <tr key={rowKey} className="hover:bg-slate-50">
+                      <td className="px-2.5 py-2 text-center font-mono">{idx + 1}</td>
+                      <td className="px-2.5 py-2 text-center font-mono font-bold text-[#0A0E16]">
+                        {item.tp_code}
+                      </td>
+                      <td className="px-3 py-2">
+                        <div className="font-semibold text-wan-ink">
+                          {item.material_scope || item.description}
+                        </div>
+                      </td>
+                      <td className="px-2 py-2 text-center font-mono font-bold tabular-nums">
+                        {item.jp_allocation ?? "-"}
+                      </td>
+                      {months.map((m) => {
+                        const hit = item.planned_month === m.month;
+                        return (
+                          <td key={m.month} className="px-1 py-1.5 text-center">
+                            <button
+                              type="button"
+                              disabled={readOnly || busyRow}
+                              onClick={() =>
+                                void handleSetMonthWeek(
+                                  item,
+                                  hit ? null : m.month,
+                                  hit ? null : item.planned_week || 1
+                                )
+                              }
+                              title={
+                                hit
+                                  ? "Klik untuk batal jadwalkan bulan ini"
+                                  : `Jadwalkan di ${m.label}`
+                              }
+                              className={`w-full h-7 rounded font-mono text-[11px] font-bold transition-colors disabled:opacity-50 ${
+                                hit
+                                  ? item.status === "COMPLETED"
+                                    ? "bg-[#0F766E] text-white"
+                                    : item.status === "IN_PROGRESS"
+                                    ? "bg-amber-300 text-[#0A0E16]"
+                                    : "bg-[#2DD4BF] text-[#0A0E16]"
+                                  : "bg-slate-50 hover:bg-[#CCFBF1] text-slate-300 hover:text-[#0F766E] border border-transparent hover:border-[#2DD4BF]"
+                              }`}
+                            >
+                              {hit ? `${item.jp_allocation ?? "✓"}` : "+"}
+                            </button>
+                          </td>
+                        );
+                      })}
+                      <td className="px-2 py-1.5 text-center">
+                        <select
+                          disabled={readOnly || busyRow || !item.planned_month}
+                          value={item.planned_week ?? ""}
+                          onChange={(e) =>
+                            void handleSetMonthWeek(
+                              item,
+                              item.planned_month ?? null,
+                              e.target.value ? Number(e.target.value) : null
+                            )
+                          }
+                          aria-label="Pilih Minggu Ke"
+                          className="h-7 w-full rounded border border-wan-line bg-white px-1 text-[11px] font-semibold disabled:bg-slate-100 disabled:text-slate-400"
+                        >
+                          <option value="">-</option>
+                          {[1, 2, 3, 4, 5].map((w) => (
+                            <option key={w} value={w}>
+                              M{w}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                    </tr>
+                  );
+                })}
+                <tr className="bg-[#CCFBF1] font-bold text-[#0A0E16]">
+                  <td colSpan={3} className="px-3 py-2 text-right">
+                    TOTAL JP PER BULAN
                   </td>
-                ))}
-                <td className="px-2.5 py-2 text-center">-</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                  <td className="px-2 py-2 text-center font-mono tabular-nums">{summary.totalJp}</td>
+                  {months.map((m) => (
+                    <td key={m.month} className="px-2 py-2 text-center font-mono tabular-nums">
+                      {summary.monthlyJp[m.month] || "-"}
+                    </td>
+                  ))}
+                  <td className="px-2 py-2 text-center">-</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Interactive Promes Cards */}
+          <div className="md:hidden space-y-2.5">
+            {items.map((item, idx) => {
+              const rowKey = item.atp_id ?? item.id;
+              const busyRow = savingKey === rowKey;
+              return (
+                <div
+                  key={rowKey}
+                  className="bg-white rounded-lg border border-wan-line p-3 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="w-6 h-6 rounded bg-slate-100 font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                        #{idx + 1}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono text-[11px] font-bold shrink-0">
+                        {item.tp_code}
+                      </span>
+                    </div>
+                    <span className="text-xs font-mono font-bold text-[#0F766E]">
+                      {item.jp_allocation ?? "-"} JP
+                    </span>
+                  </div>
+                  <div className="text-xs font-semibold text-wan-ink">
+                    {item.material_scope || item.description}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      disabled={readOnly || busyRow}
+                      value={item.planned_month ?? ""}
+                      onChange={(e) =>
+                        void handleSetMonthWeek(
+                          item,
+                          e.target.value ? Number(e.target.value) : null,
+                          item.planned_week || 1
+                        )
+                      }
+                      className="h-10 rounded-lg border border-wan-line bg-white px-2 text-xs font-semibold"
+                    >
+                      <option value="">-- Bulan --</option>
+                      {months.map((m) => (
+                        <option key={m.month} value={m.month}>
+                          {m.label}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      disabled={readOnly || busyRow || !item.planned_month}
+                      value={item.planned_week ?? ""}
+                      onChange={(e) =>
+                        void handleSetMonthWeek(
+                          item,
+                          item.planned_month ?? null,
+                          e.target.value ? Number(e.target.value) : null
+                        )
+                      }
+                      className="h-10 rounded-lg border border-wan-line bg-white px-2 text-xs font-semibold disabled:bg-slate-100"
+                    >
+                      <option value="">-- Minggu --</option>
+                      {[1, 2, 3, 4, 5].map((w) => (
+                        <option key={w} value={w}>
+                          Minggu ke-{w}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
       ) : (
+        /* Interactive Prota Table (Default Cross-Semester + Inline JP & Status) */
         <div className="bg-white rounded-lg border border-wan-line overflow-x-auto">
-          <table className="w-full text-xs border-collapse min-w-[600px]">
+          <table className="w-full text-xs border-collapse min-w-[640px]">
             <thead className="bg-[#0A0E16] text-white">
               <tr>
                 <th className="px-2.5 py-2.5 text-center w-12">No</th>
                 <th className="px-2.5 py-2.5 text-center w-14">Smt</th>
-                <th className="px-2.5 py-2.5 text-center w-20">Kode TP</th>
-                <th className="px-3 py-2.5 text-left">Tujuan Pembelajaran</th>
-                <th className="px-2.5 py-2.5 text-center w-20">Alokasi JP</th>
-                <th className="px-3 py-2.5 text-center w-36">Bulan &amp; Status</th>
+                <th className="px-2.5 py-2.5 text-center w-24">Kode TP</th>
+                <th className="px-3 py-2.5 text-left">Unit ATP &amp; Tujuan Pembelajaran</th>
+                <th className="px-2.5 py-2.5 text-center w-24">Alokasi JP</th>
+                <th className="px-3 py-2.5 text-center w-40">Jadwal &amp; Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
-              {yearItems.map((item, idx) => (
-                <tr key={item.id} className="hover:bg-slate-50">
-                  <td className="px-2.5 py-2 text-center font-mono">{idx + 1}</td>
-                  <td className="px-2.5 py-2 text-center">{item.target_semester}</td>
-                  <td className="px-2.5 py-2 text-center font-mono font-bold">{item.tp_code}</td>
-                  <td className="px-3 py-2">
-                    {item.material_scope && (
-                      <div className="font-bold text-wan-ink">{item.material_scope}</div>
-                    )}
-                    <div className="text-wan-slate">{item.description}</div>
-                  </td>
-                  <td className="px-2.5 py-2 text-center font-mono font-bold tabular-nums">
-                    {item.jp_allocation ?? "-"}
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    {getMonthFullLabel(item.planned_month)} · {formatAtpStatusLabel(item.status)}
-                  </td>
-                </tr>
-              ))}
+              {visibleProtaItems.map((item, idx) => {
+                const rowKey = item.atp_id ?? item.id;
+                const rowLocked =
+                  !schemaStatus.ready || lockedYearIds.includes(item.academic_year_id);
+                return (
+                  <tr key={rowKey} className="hover:bg-slate-50">
+                    <td className="px-2.5 py-2 text-center font-mono">{idx + 1}</td>
+                    <td className="px-2.5 py-2 text-center">
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono font-bold text-[11px]">
+                        S{item.target_semester}
+                      </span>
+                    </td>
+                    <td className="px-2.5 py-2 text-center font-mono font-bold">{item.tp_code}</td>
+                    <td className="px-3 py-2">
+                      {item.material_scope && (
+                        <div className="font-bold text-wan-ink">{item.material_scope}</div>
+                      )}
+                      <div className="text-wan-slate">{item.description}</div>
+                    </td>
+                    <td className="px-2.5 py-2 text-center">
+                      <input
+                        type="number"
+                        min={1}
+                        max={200}
+                        disabled={rowLocked || savingKey === rowKey}
+                        defaultValue={item.jp_allocation ?? ""}
+                        onBlur={(e) => void handleProtaUpdateJp(item, e.target.value)}
+                        aria-label={`JP ${item.tp_code}`}
+                        className="h-8 w-16 rounded border border-wan-line px-1.5 text-center font-mono font-bold disabled:bg-slate-100"
+                      />
+                    </td>
+                    <td className="px-3 py-2 text-center">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <span className="text-[11px] text-slate-600">
+                          {getMonthFullLabel(item.planned_month)}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={rowLocked || savingKey === rowKey}
+                          onClick={() => void handleProtaCycleStatus(item)}
+                          className="px-2 py-0.5 rounded-full border border-[#0F766E]/40 bg-[#CCFBF1]/60 hover:bg-[#CCFBF1] text-[#0F766E] text-[10px] font-bold disabled:opacity-50"
+                        >
+                          {formatAtpStatusLabel(item.status)}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="Kosongkan Jadwal Bulan & Minggu Promes?"
+        message={`Seluruh jadwal bulan & minggu pada Promes ${selectedSubject?.name ?? ""} Semester ${semester} akan dikosongkan.`}
+        details={[
+          "Hanya pemetaan Bulan Target & Minggu Ke- yang dikosongkan.",
+          "Unit ATP di menu ATP serta TP di CP & TP tetap utuh.",
+        ]}
+        confirmLabel="Kosongkan"
+        tone="danger"
+        busy={clearing}
+        onCancel={() => setConfirmClearOpen(false)}
+        onConfirm={() => void handleClearSchedule()}
+      />
 
       <PortalPdfPreviewModal
         open={Boolean(pdfSpec)}

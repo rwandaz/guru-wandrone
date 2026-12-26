@@ -2,16 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   CheckSquare,
+  FileSpreadsheet,
   FileText,
   ListChecks,
   Sparkles,
 } from "lucide-react";
-import { listAtpItems } from "../api/atpApi";
+import { listYearAtpItemsForProta } from "../api/atpApi";
 import { webApi } from "../api/webApi";
 import { AiPromptModal } from "../components/AiPromptModal";
 import { AlertBanner } from "../components/AlertBanner";
 import { AtpRubricModal } from "../components/AtpRubricModal";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
+import { ExamAdminModal } from "../components/ExamAdminModal";
 import { LockBanner } from "../components/LockBanner";
 import { PageHeaderCard } from "../components/PageHeaderCard";
 import type {
@@ -21,6 +23,7 @@ import type {
   PageId,
   PortalSchemaStatus,
   School,
+  Student,
   Subject,
   UserSession,
 } from "../types";
@@ -58,12 +61,14 @@ export function PerangkatAjarPage({
 }: PerangkatAjarPageProps) {
   const academicYearId = activeYear?.id ?? "";
   const isLocked = Boolean(activeYear?.is_final_locked);
-  const semester = activeYear?.semester === 2 ? 2 : 1;
 
   const [tab, setTab] = useState<PerangkatAjarTab>(() => readInitialTab());
+  const [semesterFilter, setSemesterFilter] = useState<"all" | 1 | 2>("all");
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState("");
-  const [items, setItems] = useState<AtpTpItem[]>([]);
+  const [allTps, setAllTps] = useState<AtpTpItem[]>([]);
+  const [allAtps, setAllAtps] = useState<AtpTpItem[]>([]);
+  const [classStudents, setClassStudents] = useState<Student[]>([]);
   const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
     ready: true,
     missingTables: [],
@@ -76,7 +81,8 @@ export function PerangkatAjarPage({
   const [rubricItem, setRubricItem] = useState<AtpTpItem | null>(null);
   const [modulItem, setModulItem] = useState<AtpTpItem | null>(null);
   const [modulMultiOpen, setModulMultiOpen] = useState(false);
-  const [selectedTpIds, setSelectedTpIds] = useState<string[]>([]);
+  const [examOpen, setExamOpen] = useState(false);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [soalPromptOpen, setSoalPromptOpen] = useState(false);
 
   const selectedSubject = useMemo(
@@ -117,57 +123,84 @@ export function PerangkatAjarPage({
     };
   }, []);
 
+  useEffect(() => {
+    if (!academicYearId || !activeClass?.id) {
+      setClassStudents([]);
+      return;
+    }
+    webApi
+      .listStudents(academicYearId, activeClass.id)
+      .then(setClassStudents)
+      .catch(() => setClassStudents([]));
+  }, [academicYearId, activeClass?.id]);
+
   const loadData = useCallback(async () => {
     if (!academicYearId || !selectedSubjectId) {
-      setItems([]);
+      setAllTps([]);
+      setAllAtps([]);
       setLoading(false);
       return;
     }
     setLoading(true);
     setErr(null);
     try {
-      const res = await listAtpItems({
-        academicYearId,
+      const res = await listYearAtpItemsForProta({
+        yearLabel: activeYear?.year_label ?? "",
         subjectId: selectedSubjectId,
         gradeLevelId: activeClass?.grade_level_id ?? null,
-        targetSemester: semester,
+        fallbackAcademicYearId: academicYearId,
       });
-      setItems(res.items);
+      setAllTps(res.items);
+      // Modul Ajar membaca murni baris ATP nyata — tanpa fallback paksa ke TP mentah!
+      setAllAtps(res.atpRows);
       setSchemaStatus(res.schemaStatus);
-      setSelectedTpIds(res.items.map((it) => it.id));
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Gagal memuat daftar TP.");
+      setErr(e instanceof Error ? e.message : "Gagal memuat data Perangkat Ajar.");
     } finally {
       setLoading(false);
     }
-  }, [academicYearId, selectedSubjectId, activeClass?.grade_level_id, semester]);
+  }, [academicYearId, selectedSubjectId, activeClass?.grade_level_id, activeYear?.year_label]);
 
   useEffect(() => {
     void loadData();
   }, [loadData]);
 
-  const toggleTpSelect = (id: string) => {
-    setSelectedTpIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+  // Tab Modul Ajar → berbasis ATP nyata; Tab KKTP & Kisi-kisi/Soal → berbasis TP
+  const activeItems = useMemo(() => {
+    const base = tab === "modul_ajar" ? allAtps : allTps;
+    return semesterFilter === "all"
+      ? base
+      : base.filter((it) => it.target_semester === semesterFilter);
+  }, [tab, allAtps, allTps, semesterFilter]);
+
+  const getRowKey = (it: AtpTpItem) => it.atp_id ?? it.id;
+
+  useEffect(() => {
+    setSelectedRowKeys(activeItems.map((it) => it.atp_id ?? it.id));
+  }, [activeItems]);
+
+  const toggleRowSelect = (key: string) => {
+    setSelectedRowKeys((prev) =>
+      prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]
     );
   };
 
-  const selectedTpItems = useMemo(
-    () => items.filter((it) => selectedTpIds.includes(it.id)),
-    [items, selectedTpIds]
+  const selectedItems = useMemo(
+    () => activeItems.filter((it) => selectedRowKeys.includes(getRowKey(it))),
+    [activeItems, selectedRowKeys]
   );
 
   const tabs: { id: PerangkatAjarTab; label: string; icon: typeof ListChecks }[] = [
     { id: "kktp", label: "KKTP (Kriteria TP)", icon: CheckSquare },
     { id: "modul_ajar", label: "Modul Ajar / RPP", icon: FileText },
-    { id: "kisi_soal", label: "Kisi-kisi & Soal", icon: Sparkles },
+    { id: "kisi_soal", label: "Kisi-kisi, Soal & Ujian", icon: Sparkles },
   ];
 
   return (
     <div className="space-y-4 pb-6">
       <PageHeaderCard
         title="Perangkat Ajar"
-        subtitle="Kelola rubrik KKTP 4 tingkat serta generator Prompt AI lengkap untuk Modul Ajar dan Kisi-kisi Soal dari daftar TP kelas aktif."
+        subtitle="Satu rumah untuk rubrik KKTP 4 tingkat (dari TP), Prompt AI Modul Ajar (dari ATP), serta Kisi-kisi, Soal & Administrasi Ujian."
         badges={
           activeClass ? (
             <span className="inline-flex items-center rounded bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
@@ -178,11 +211,11 @@ export function PerangkatAjarPage({
         actions={
           <button
             type="button"
-            onClick={() => onNavigate("atp")}
+            onClick={() => onNavigate(tab === "modul_ajar" ? "atp" : "cp_tp")}
             className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-teal-600 text-xs font-semibold text-wan-ink shrink-0 transition-colors"
           >
             <ListChecks className="w-4 h-4 text-teal-700" />
-            <span>Atur di ATP</span>
+            <span>{tab === "modul_ajar" ? "Buka ATP" : "Buka CP & TP"}</span>
           </button>
         }
       />
@@ -205,10 +238,10 @@ export function PerangkatAjarPage({
       )}
       {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
 
-      {/* Filter Mapel + Tab Bar */}
+      {/* Filter Mapel, Lintas Semester & Tab Bar */}
       <div className="rounded-xl border border-[#D6DCE5] bg-white p-3.5 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 sm:pb-0">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 lg:pb-0">
             {tabs.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -230,49 +263,87 @@ export function PerangkatAjarPage({
             })}
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <BookOpen className="w-4 h-4 text-slate-500 shrink-0 hidden sm:block" />
-            <select
-              value={selectedSubjectId}
-              onChange={(e) => setSelectedSubjectId(e.target.value)}
-              aria-label="Pilih Mata Pelajaran"
-              className="h-10 sm:h-9 w-full sm:w-60 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink focus:outline-none focus:border-teal-600"
-            >
-              {subjects.length === 0 ? (
-                <option value="">-- Belum Ada Mapel --</option>
-              ) : (
-                subjects.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))
-              )}
-            </select>
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5">
+              {(
+                [
+                  { val: "all" as const, label: "Semua (Smt 1 & 2)" },
+                  { val: 1 as const, label: "Smt 1" },
+                  { val: 2 as const, label: "Smt 2" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={String(opt.val)}
+                  type="button"
+                  onClick={() => setSemesterFilter(opt.val)}
+                  className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                    semesterFilter === opt.val
+                      ? "bg-[#0A0E16] text-[#2DD4BF]"
+                      : "text-slate-600 hover:text-[#0A0E16]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 flex-1 sm:flex-none">
+              <BookOpen className="w-4 h-4 text-slate-500 shrink-0 hidden sm:block" />
+              <select
+                value={selectedSubjectId}
+                onChange={(e) => setSelectedSubjectId(e.target.value)}
+                aria-label="Pilih Mata Pelajaran"
+                className="h-10 sm:h-9 w-full sm:w-56 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink focus:outline-none focus:border-teal-600"
+              >
+                {subjects.length === 0 ? (
+                  <option value="">-- Belum Ada Mapel --</option>
+                ) : (
+                  subjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
           </div>
         </div>
 
-        {(tab === "kisi_soal" || tab === "modul_ajar") && items.length > 0 && (
+        {(tab === "kisi_soal" || tab === "modul_ajar") && activeItems.length > 0 && (
           <div className="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="text-xs text-slate-600">
-              Terpilih <strong className="text-[#0A0E16]">{selectedTpIds.length}</strong> dari{" "}
-              {items.length} TP untuk menyusun{" "}
+              Terpilih <strong className="text-[#0A0E16]">{selectedItems.length}</strong> dari{" "}
+              {activeItems.length} {tab === "modul_ajar" ? "unit ATP" : "TP"} untuk menyusun{" "}
               {tab === "modul_ajar" ? "paket Modul Ajar" : "kisi-kisi & soal"}.
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() =>
-                  setSelectedTpIds(
-                    selectedTpIds.length === items.length ? [] : items.map((it) => it.id)
+                  setSelectedRowKeys(
+                    selectedRowKeys.length === activeItems.length
+                      ? []
+                      : activeItems.map((it) => getRowKey(it))
                   )
                 }
                 className="h-9 px-3 rounded-lg border border-[#D6DCE5] bg-white hover:border-[#0F766E] text-xs font-semibold text-slate-700"
               >
-                {selectedTpIds.length === items.length ? "Batal Pilih Semua" : "Pilih Semua"}
+                {selectedRowKeys.length === activeItems.length ? "Batal Pilih Semua" : "Pilih Semua"}
               </button>
+              {tab === "kisi_soal" && (
+                <button
+                  type="button"
+                  disabled={selectedItems.length === 0}
+                  onClick={() => setExamOpen(true)}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1]/60 hover:bg-[#CCFBF1] disabled:opacity-50 text-[#0A0E16] text-xs font-bold"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />
+                  <span>Administrasi Ujian</span>
+                </button>
+              )}
               <button
                 type="button"
-                disabled={selectedTpItems.length === 0}
+                disabled={selectedItems.length === 0}
                 onClick={() =>
                   tab === "modul_ajar" ? setModulMultiOpen(true) : setSoalPromptOpen(true)
                 }
@@ -286,49 +357,73 @@ export function PerangkatAjarPage({
         )}
       </div>
 
-      {/* Content */}
+      {/* Content — Jujur melaporkan bila prasyarat belum ada, tanpa fallback paksa */}
       {loading ? (
         <div className="rounded-xl border border-[#D6DCE5] bg-white p-8 text-center text-xs text-slate-500">
-          Memuat tujuan pembelajaran...
+          Memuat data perangkat ajar...
         </div>
-      ) : items.length === 0 ? (
-        <EmptyStateBanner
-          title="Belum ada Tujuan Pembelajaran"
-          description={`Belum ada TP aktif untuk ${subjectName} pada semester ${semester}. Tambahkan atau tarik contoh TP terlebih dahulu di halaman CP & TP atau ATP.`}
-          actionLabel="Buka CP & TP"
-          onAction={() => onNavigate("cp_tp")}
-        />
+      ) : activeItems.length === 0 ? (
+        tab === "modul_ajar" ? (
+          <EmptyStateBanner
+            title="Belum Ada ATP Tersusun"
+            description={`Belum ada unit ATP untuk ${subjectName}${
+              semesterFilter === "all" ? "" : ` pada Semester ${semesterFilter}`
+            }. Susun ATP terlebih dahulu di menu ATP agar Modul Ajar selaras dengan unit materi dan alokasi JP.`}
+            actionLabel="Buka ATP"
+            onAction={() => onNavigate("atp")}
+          />
+        ) : (
+          <EmptyStateBanner
+            title="Belum Ada Tujuan Pembelajaran (TP)"
+            description={`Belum ada TP aktif untuk ${subjectName}${
+              semesterFilter === "all" ? "" : ` pada Semester ${semesterFilter}`
+            }. Tambahkan atau susun TP terlebih dahulu di menu CP & TP.`}
+            actionLabel="Buka CP & TP"
+            onAction={() => onNavigate("cp_tp")}
+          />
+        )
       ) : (
         <>
           {/* Mobile Vertical Cards */}
           <div className="md:hidden space-y-2.5">
-            {items.map((item) => {
+            {activeItems.map((item) => {
+              const rowKey = getRowKey(item);
               const rubric = buildTpRubric(item, subjectName);
-              const checked = selectedTpIds.includes(item.id);
+              const checked = selectedRowKeys.includes(rowKey);
               return (
                 <div
-                  key={item.id}
+                  key={rowKey}
                   className="rounded-xl border border-[#D6DCE5] bg-white p-3.5 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {(tab === "kisi_soal" || tab === "modul_ajar") && (
                           <input
                             type="checkbox"
                             checked={checked}
-                            onChange={() => toggleTpSelect(item.id)}
+                            onChange={() => toggleRowSelect(rowKey)}
                             className="w-4 h-4 rounded accent-[#0F766E]"
                           />
                         )}
+                        <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold">
+                          S{item.target_semester}
+                        </span>
                         <span className="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[11px] font-bold">
                           {item.tp_code}
                         </span>
-                        <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
-                          {item.jp_allocation || 2} JP
-                        </span>
+                        {item.jp_allocation && (
+                          <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
+                            {item.jp_allocation} JP
+                          </span>
+                        )}
                       </div>
-                      <p className="text-xs text-[#0A0E16] mt-1.5 leading-snug">
+                      {tab === "modul_ajar" && item.material_scope && (
+                        <div className="text-xs font-bold text-[#0A0E16] mt-1">
+                          {item.material_scope}
+                        </div>
+                      )}
+                      <p className="text-xs text-slate-700 mt-1 leading-snug">
                         {item.description}
                       </p>
                     </div>
@@ -340,12 +435,6 @@ export function PerangkatAjarPage({
                         <strong className="text-[#0F766E]">Cakap (66–85%):</strong>{" "}
                         {rubric.levels.cakap}
                       </div>
-                    </div>
-                  )}
-
-                  {tab === "modul_ajar" && (
-                    <div className="text-[11px] text-slate-600">
-                      Materi: <strong className="text-[#0A0E16]">{item.material_scope || "-"}</strong>
                     </div>
                   )}
 
@@ -373,33 +462,42 @@ export function PerangkatAjarPage({
                   {(tab === "kisi_soal" || tab === "modul_ajar") && (
                     <th className="px-3.5 py-2.5 w-10">Pilih</th>
                   )}
+                  <th className="px-2.5 py-2.5 font-bold w-14 text-center">Smt</th>
                   <th className="px-3.5 py-2.5 font-bold w-24">Kode TP</th>
-                  <th className="px-3.5 py-2.5 font-bold">Tujuan Pembelajaran</th>
+                  <th className="px-3.5 py-2.5 font-bold">
+                    {tab === "modul_ajar" ? "Unit ATP & Tujuan Pembelajaran" : "Tujuan Pembelajaran"}
+                  </th>
                   <th className="px-3.5 py-2.5 font-bold w-20 text-center">JP</th>
                   <th className="px-3.5 py-2.5 font-bold w-64">
                     {tab === "kktp" ? "Kriteria Cakap (66–85%)" : "Lingkup Materi"}
                   </th>
                   {tab !== "kisi_soal" && (
-                    <th className="px-3.5 py-2.5 font-bold w-40 text-right">Aksi</th>
+                    <th className="px-3.5 py-2.5 font-bold w-36 text-right">Aksi</th>
                   )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {items.map((item) => {
+                {activeItems.map((item) => {
+                  const rowKey = getRowKey(item);
                   const rubric = buildTpRubric(item, subjectName);
-                  const checked = selectedTpIds.includes(item.id);
+                  const checked = selectedRowKeys.includes(rowKey);
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50/70">
+                    <tr key={rowKey} className="hover:bg-slate-50/70">
                       {(tab === "kisi_soal" || tab === "modul_ajar") && (
                         <td className="px-3.5 py-3">
                           <input
                             type="checkbox"
                             checked={checked}
-                            onChange={() => toggleTpSelect(item.id)}
+                            onChange={() => toggleRowSelect(rowKey)}
                             className="w-4 h-4 rounded accent-[#0F766E]"
                           />
                         </td>
                       )}
+                      <td className="px-2.5 py-3 align-top text-center">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono font-bold text-[11px]">
+                          S{item.target_semester}
+                        </span>
+                      </td>
                       <td className="px-3.5 py-3 align-top">
                         <span className="inline-block px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] font-bold">
                           {item.tp_code}
@@ -409,7 +507,7 @@ export function PerangkatAjarPage({
                         {item.description}
                       </td>
                       <td className="px-3.5 py-3 align-top text-center font-semibold text-slate-700 tabular-nums">
-                        {item.jp_allocation || 2}
+                        {item.jp_allocation ?? "-"}
                       </td>
                       <td className="px-3.5 py-3 align-top text-slate-600 leading-snug">
                         {tab === "kktp" ? rubric.levels.cakap : item.material_scope || "-"}
@@ -470,7 +568,7 @@ export function PerangkatAjarPage({
         activeClass={activeClass}
         subject={selectedSubject}
         subjectName={subjectName}
-        tpItems={selectedTpItems}
+        tpItems={selectedItems}
       />
 
       <AiPromptModal
@@ -482,7 +580,18 @@ export function PerangkatAjarPage({
         activeClass={activeClass}
         subject={selectedSubject}
         subjectName={subjectName}
-        tpItems={selectedTpItems}
+        tpItems={selectedItems}
+      />
+
+      <ExamAdminModal
+        open={examOpen}
+        onClose={() => setExamOpen(false)}
+        school={school}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        subjectName={subjectName}
+        items={selectedItems}
+        students={classStudents}
       />
     </div>
   );

@@ -60,6 +60,7 @@ export function ReportReadinessModal({
           targetPage: "subjects",
         });
         let missingTpSubs = 0;
+        let missingAtpSubs = 0;
         for (const sub of activeSubs.slice(0, 10)) {
           try {
             const res = await listAtpItems({
@@ -68,18 +69,28 @@ export function ReportReadinessModal({
               gradeLevelId: activeClass.grade_level_id,
             });
             if (res.items.length === 0) missingTpSubs += 1;
+            if ((res.atpRows ?? []).length === 0) missingAtpSubs += 1;
           } catch {
             // skip
           }
         }
         result.push({
-          label: "Kelengkapan TP / ATP per Mapel",
+          label: "Kelengkapan TP per Mapel",
           ok: missingTpSubs === 0 && activeSubs.length > 0,
           detail:
             missingTpSubs === 0
               ? "Seluruh mapel yang dicek memiliki TP"
               : `${missingTpSubs} mapel belum memiliki TP`,
           targetPage: "cp_tp",
+        });
+        result.push({
+          label: "Kelengkapan ATP per Mapel",
+          ok: missingAtpSubs === 0 && activeSubs.length > 0,
+          detail:
+            missingAtpSubs === 0
+              ? "Seluruh mapel yang dicek memiliki ATP tersusun"
+              : `${missingAtpSubs} mapel belum memiliki ATP tersusun`,
+          targetPage: "atp",
         });
         const recordedToday = daily.rows.filter((r) => Boolean(r.status)).length;
         result.push({

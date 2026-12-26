@@ -19,10 +19,8 @@ import {
   deleteAtpItem,
   formatAtpSourceLabel,
   formatAtpStatusLabel,
-  getMonthShortLabel,
-  getSemesterMonthsList,
   insertAtpRows,
-  listAtpItems,
+  listYearAtpItemsForProta,
   sortAtpItems,
   updateAtpItem,
 } from "../api/atpApi";
@@ -31,12 +29,8 @@ import { webApi } from "../api/webApi";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AddAtpFromTpModal } from "../components/AddAtpFromTpModal";
 import { AlertBanner } from "../components/AlertBanner";
-import { AtpAutoGenerateModal } from "../components/AtpAutoGenerateModal";
 import { AtpImportPreviewModal } from "../components/AtpImportPreviewModal";
-import { AtpRubricModal } from "../components/AtpRubricModal";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import { ExamAdminModal } from "../components/ExamAdminModal";
-import { PedomanPickerModal, type SelectedPedomanTp } from "../components/PedomanPickerModal";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { LoadingButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
@@ -52,12 +46,10 @@ import type {
   AtpImportPreviewData,
   AtpStatus,
   AtpTpItem,
-  AtpUpdateInput,
   ClassGroup,
   PageId,
   PortalSchemaStatus,
   School,
-  Student,
   Subject,
   UserSession,
 } from "../types";
@@ -92,12 +84,12 @@ export function AtpPage({
 }) {
   const academicYearId = activeYear?.id ?? "";
   const isLocked = Boolean(activeYear?.is_final_locked);
-  const semester = activeYear?.semester === 2 ? 2 : 1;
-  const semesterMonths = useMemo(() => getSemesterMonthsList(semester), [semester]);
 
+  const [semesterFilter, setSemesterFilter] = useState<"all" | 1 | 2>("all");
+  const [lockedYearIds, setLockedYearIds] = useState<string[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>("");
-  const [items, setItems] = useState<AtpTpItem[]>([]);
+  const [allAtpItems, setAllAtpItems] = useState<AtpTpItem[]>([]);
   const [allTpItems, setAllTpItems] = useState<AtpTpItem[]>([]);
   const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
     ready: true,
@@ -110,26 +102,20 @@ export function AtpPage({
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  // Edit modal state
+  // Edit modal state (murni atribut ATP — Bulan & Minggu diatur penuh di Prota & Promes)
   const [editing, setEditing] = useState<AtpTpItem | null>(null);
-  const [rubricItem, setRubricItem] = useState<AtpTpItem | null>(null);
-  const [examOpen, setExamOpen] = useState(false);
-  const [pedomanOpen, setPedomanOpen] = useState(false);
   const [confirmDeleteTp, setConfirmDeleteTp] = useState<AtpTpItem | null>(null);
   const [deletingTp, setDeletingTp] = useState(false);
-  const [classStudents, setClassStudents] = useState<Student[]>([]);
   const [editScope, setEditScope] = useState("");
   const [editTax, setEditTax] = useState("");
   const [editJp, setEditJp] = useState("");
-  const [editMonth, setEditMonth] = useState("");
-  const [editWeek, setEditWeek] = useState("");
   const [editKktp, setEditKktp] = useState("");
   const [editStatus, setEditStatus] = useState<AtpStatus>("PLANNED");
 
-  // Auto generate & Tambah ATP modal state
+  // Susun ATP dari TP inline panel state
   const [showAddAtpModal, setShowAddAtpModal] = useState(false);
-  const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [calendarEvents, setCalendarEvents] = useState<AcademicCalendarEvent[]>([]);
+  const [selectedAtpKey, setSelectedAtpKey] = useState<string>("");
 
   // Import & PDF Preview state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -150,6 +136,33 @@ export function AtpPage({
         gradeLevelId: activeClass?.grade_level_id,
       }),
     [selectedSubject, activeClass?.grade_label, activeClass?.grade_level_id]
+  );
+
+  const items = useMemo(
+    () =>
+      semesterFilter === "all"
+        ? allAtpItems
+        : allAtpItems.filter((it) => it.target_semester === semesterFilter),
+    [allAtpItems, semesterFilter]
+  );
+
+  const visibleTps = useMemo(
+    () =>
+      semesterFilter === "all"
+        ? allTpItems
+        : allTpItems.filter((it) => it.target_semester === semesterFilter),
+    [allTpItems, semesterFilter]
+  );
+
+  const isRowLocked = (row: AtpTpItem) =>
+    !schemaStatus.ready || lockedYearIds.includes(row.academic_year_id);
+
+  const selectedAtp = useMemo(
+    () =>
+      items.find((it) => (it.atp_id ?? it.id) === selectedAtpKey) ??
+      items[0] ??
+      null,
+    [items, selectedAtpKey]
   );
 
   const summary = useMemo(() => computeProtaPromesSummary(items), [items]);
@@ -180,41 +193,38 @@ export function AtpPage({
 
   const loadAtp = useCallback(async () => {
     if (!academicYearId || !selectedSubjectId) {
-      setItems([]);
+      setAllAtpItems([]);
       setAllTpItems([]);
+      setLockedYearIds([]);
       setLoading(false);
       return;
     }
     setLoading(true);
     setErr(null);
     try {
-      const res = await listAtpItems({
-        academicYearId,
+      const res = await listYearAtpItemsForProta({
+        yearLabel: activeYear?.year_label ?? "",
         subjectId: selectedSubjectId,
         gradeLevelId: activeClass?.grade_level_id ?? null,
+        fallbackAcademicYearId: academicYearId,
       });
       setAllTpItems(res.items);
-      if (res.atpRows !== undefined) {
-        setItems(res.atpRows);
-      } else if (res.createdAtpIds !== undefined) {
-        const createdSet = new Set(res.createdAtpIds);
-        setItems(res.items.filter((it) => createdSet.has(it.id)));
-      } else {
-        setItems(res.items);
-      }
+      // Murni baca baris ATP nyata dari alur_tujuan_pembelajaran — tanpa fallback paksa ke TP mentah!
+      setAllAtpItems(res.atpRows);
+      setLockedYearIds(res.lockedYearIds);
       setSchemaStatus(res.schemaStatus);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Gagal memuat data ATP.");
     } finally {
       setLoading(false);
     }
-  }, [academicYearId, selectedSubjectId, activeClass?.grade_level_id]);
+  }, [academicYearId, selectedSubjectId, activeClass?.grade_level_id, activeYear?.year_label]);
 
   useEffect(() => {
     void loadAtp();
   }, [loadAtp]);
 
-  // Muat kalender pendidikan untuk pemetaan minggu efektif nyata pada Generate ATP Otomatis
+  // Muat kalender pendidikan untuk referensi alokasi JP saat menyusun ATP
   useEffect(() => {
     if (!academicYearId) {
       setCalendarEvents([]);
@@ -225,57 +235,26 @@ export function AtpPage({
       .catch(() => setCalendarEvents([]));
   }, [academicYearId]);
 
-  useEffect(() => {
-    if (!academicYearId || !activeClass?.id) return;
-    webApi
-      .listStudents(academicYearId, activeClass.id)
-      .then(setClassStudents)
-      .catch(() => setClassStudents([]));
-  }, [academicYearId, activeClass?.id]);
-
-  async function handleConfirmGenerate(updates: AtpUpdateInput[]) {
-    if (readOnly || updates.length === 0) return;
-    setBulkBusy(true);
-    setErr(null);
-    setMsg(null);
-    try {
-      await bulkUpdateAtpItems(academicYearId, updates);
-      setShowGenerateModal(false);
-      setMsg(
-        `Berhasil menyusun ATP otomatis untuk ${updates.length} TP. Cek hasilnya di tabel maupun Prota & Promes.`
-      );
-      await loadAtp();
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Gagal menerapkan hasil Generate ATP.");
-    } finally {
-      setBulkBusy(false);
-    }
-  }
-
   function openEdit(item: AtpTpItem) {
     setEditing(item);
     setEditScope(item.material_scope ?? "");
     setEditTax(item.taxonomy_level ?? "");
     setEditJp(item.jp_allocation ? String(item.jp_allocation) : "");
-    setEditMonth(item.planned_month ? String(item.planned_month) : "");
-    setEditWeek(item.planned_week ? String(item.planned_week) : "");
     setEditKktp(item.kktp_criteria ?? "");
     setEditStatus(item.status);
   }
 
   async function handleSaveEdit() {
-    if (!editing || readOnly) return;
-    setSavingId(editing.id);
+    if (!editing || isRowLocked(editing)) return;
+    setSavingId(editing.atp_id ?? editing.id);
     setErr(null);
     setMsg(null);
     try {
       const jpNum = editJp.trim() ? Number(editJp) : null;
-      const monthNum = editMonth.trim() ? Number(editMonth) : null;
-      const weekNum = editWeek.trim() ? Number(editWeek) : null;
       if (jpNum !== null && (!Number.isFinite(jpNum) || jpNum < 1 || jpNum > 200)) {
         throw new Error("Alokasi JP harus antara 1 s.d. 200.");
       }
-      await updateAtpItem(academicYearId, {
+      await updateAtpItem(editing.academic_year_id || academicYearId, {
         id: editing.id,
         atp_id: editing.atp_id ?? null,
         atp_code: editing.atp_code ?? null,
@@ -283,8 +262,6 @@ export function AtpPage({
         material_scope: editScope,
         taxonomy_level: editTax,
         jp_allocation: jpNum,
-        planned_month: monthNum,
-        planned_week: weekNum,
         kktp_criteria: editKktp,
         status: editStatus,
       });
@@ -299,23 +276,36 @@ export function AtpPage({
   }
 
   async function handleMove(index: number, delta: -1 | 1) {
-    if (readOnly) return;
     const target = index + delta;
     if (target < 0 || target >= items.length) return;
+    const a = items[index];
+    const b = items[target];
+    if (isRowLocked(a) || isRowLocked(b)) return;
+    if (a.academic_year_id !== b.academic_year_id) {
+      setErr("Geser urutan hanya berlaku untuk baris ATP dalam semester yang sama.");
+      return;
+    }
     const next = [...items];
-    const tmp = next[index];
-    next[index] = next[target];
-    next[target] = tmp;
+    next[index] = b;
+    next[target] = a;
     const reindexed = next.map((it, idx) => ({ ...it, atp_order: idx + 1 }));
-    setItems(reindexed);
-    setSavingId(tmp.id);
+    setSavingId(a.atp_id ?? a.id);
     setErr(null);
     try {
-      await bulkUpdateAtpItems(academicYearId, [
-        { id: reindexed[index].id, atp_order: reindexed[index].atp_order },
-        { id: reindexed[target].id, atp_order: reindexed[target].atp_order },
+      await bulkUpdateAtpItems(a.academic_year_id || academicYearId, [
+        {
+          id: reindexed[index].id,
+          atp_id: reindexed[index].atp_id ?? null,
+          atp_order: reindexed[index].atp_order,
+        },
+        {
+          id: reindexed[target].id,
+          atp_id: reindexed[target].atp_id ?? null,
+          atp_order: reindexed[target].atp_order,
+        },
       ]);
-      setMsg(`Urutan ATP diperbarui (${tmp.tp_code}).`);
+      setMsg(`Urutan ATP diperbarui (${a.tp_code}).`);
+      await loadAtp();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Gagal memperbarui urutan ATP.");
       await loadAtp();
@@ -325,22 +315,29 @@ export function AtpPage({
   }
 
   async function handleCycleStatus(item: AtpTpItem) {
-    if (readOnly) return;
+    if (isRowLocked(item)) return;
     const order: AtpStatus[] = ["PLANNED", "IN_PROGRESS", "COMPLETED"];
     const nextStatus = order[(order.indexOf(item.status) + 1) % order.length];
-    setSavingId(item.id);
+    const rowKey = item.atp_id ?? item.id;
+    setSavingId(rowKey);
     setErr(null);
     try {
-      await updateAtpItem(academicYearId, {
+      await updateAtpItem(item.academic_year_id || academicYearId, {
         id: item.id,
         atp_id: item.atp_id ?? null,
         source_type: item.source_type ?? "pedoman",
         status: nextStatus,
       });
-      setItems((prev) => sortAtpItems(prev.map((x) => (x.id === item.id ? { ...x, status: nextStatus } : x))));
+      setAllAtpItems((prev) =>
+        sortAtpItems(
+          prev.map((x) =>
+            (x.atp_id ?? x.id) === rowKey ? { ...x, status: nextStatus } : x
+          )
+        )
+      );
       setMsg(`Status ${item.tp_code} diubah ke ${formatAtpStatusLabel(nextStatus)}.`);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Gagal mengubah status TP.");
+      setErr(e instanceof Error ? e.message : "Gagal mengubah status ATP.");
     } finally {
       setSavingId(null);
     }
@@ -409,19 +406,25 @@ export function AtpPage({
     setImporting(true);
     setErr(null);
     try {
+      const existingByTp = new Map<string, AtpTpItem>();
+      for (const row of allAtpItems) {
+        if (!existingByTp.has(row.id)) existingByTp.set(row.id, row);
+      }
       await bulkUpdateAtpItems(
         academicYearId,
-        valid.map((r) => ({
-          id: r.targetTpId!,
-          atp_order: r.atpOrder,
-          material_scope: r.materialScope,
-          jp_allocation: r.jpAllocation,
-          planned_month: r.plannedMonth,
-          planned_week: r.plannedWeek,
-          taxonomy_level: r.taxonomyLevel,
-          kktp_criteria: r.kktpCriteria,
-          status: r.status,
-        }))
+        valid.map((r) => {
+          const ex = existingByTp.get(r.targetTpId!);
+          return {
+            id: r.targetTpId!,
+            atp_id: ex?.atp_id ?? null,
+            atp_order: r.atpOrder,
+            material_scope: r.materialScope,
+            jp_allocation: r.jpAllocation,
+            taxonomy_level: r.taxonomyLevel,
+            kktp_criteria: r.kktpCriteria,
+            status: r.status,
+          };
+        })
       );
       setImportPreview(null);
       setMsg(`Berhasil memperbarui ${valid.length} baris ATP dari Excel.`);
@@ -487,7 +490,7 @@ export function AtpPage({
 
       <PageHeaderCard
         title="Alur Tujuan Pembelajaran (ATP)"
-        subtitle="Susun urutan Tujuan Pembelajaran (TP), alokasi JP, bulan/minggu target, dan KKTP. Data terintegrasi langsung dengan CP & TP serta Prota/Promes."
+        subtitle="Turunkan TP menjadi urutan unit ATP, lingkup materi, level kognitif, dan alokasi JP. Penjadwalan bulan/minggu diatur di Prota & Promes."
         icon={<ListChecks className="w-5 h-5" />}
         actions={
           <>
@@ -547,14 +550,14 @@ export function AtpPage({
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
       {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
 
-      {/* Filter Mapel & Aksi Cepat */}
-      <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-          <label className="text-xs font-semibold text-wan-slate shrink-0">Mata Pelajaran:</label>
+      {/* Filter Mapel, Lintas Semester & Aksi Cepat */}
+      <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
           <select
             value={selectedSubjectId}
             onChange={(e) => setSelectedSubjectId(e.target.value)}
-            className="h-10 sm:h-9 w-full sm:w-72 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink"
+            aria-label="Pilih Mata Pelajaran"
+            className="h-10 sm:h-9 w-full sm:w-64 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink"
           >
             {subjects.length === 0 ? (
               <option value="">-- Belum Ada Mapel --</option>
@@ -566,26 +569,40 @@ export function AtpPage({
               ))
             )}
           </select>
+
+          <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5 self-start sm:self-auto">
+            {(
+              [
+                { val: "all" as const, label: "Semua (Smt 1 & 2)" },
+                { val: 1 as const, label: "Smt 1" },
+                { val: 2 as const, label: "Smt 2" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={String(opt.val)}
+                type="button"
+                onClick={() => setSemesterFilter(opt.val)}
+                className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                  semesterFilter === opt.val
+                    ? "bg-[#0A0E16] text-[#2DD4BF]"
+                    : "text-slate-600 hover:text-[#0A0E16]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={readOnly || !selectedSubject || allTpItems.length === 0}
+            disabled={readOnly || !selectedSubject || visibleTps.length === 0}
             onClick={() => setShowAddAtpModal(true)}
             className="h-10 sm:h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Susun ATP dari TP</span>
-          </button>
-          <button
-            type="button"
-            disabled={items.length === 0}
-            onClick={() => setExamOpen(true)}
-            className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />
-            <span>Ujian</span>
           </button>
           <button
             type="button"
@@ -606,7 +623,8 @@ export function AtpPage({
             {summary.totalJp} JP
           </div>
           <div className="text-[11px] text-[#9FB0C4]">
-            Target {recommendedJp.jpPerSemester} JP · {summary.mappedTp}/{summary.totalTp} TP terpetakan
+            Target {semesterFilter === "all" ? recommendedJp.jpPerYear : recommendedJp.jpPerSemester} JP ·{" "}
+            {items.length} unit ATP
           </div>
         </div>
         <div className="bg-white rounded-lg border border-wan-line p-3">
@@ -637,8 +655,8 @@ export function AtpPage({
         <AddAtpFromTpModal
           open={showAddAtpModal}
           busy={bulkBusy}
-          availableTps={allTpItems}
-          allTpItems={allTpItems}
+          availableTps={visibleTps}
+          allTpItems={visibleTps}
           existingAtpCount={items.length}
           subject={selectedSubject}
           activeYear={activeYear}
@@ -648,8 +666,20 @@ export function AtpPage({
             setBulkBusy(true);
             setErr(null);
             try {
-              const res = await insertAtpRows(academicYearId, inputs);
-              setMsg(`${res.inserted} baris ATP berhasil ditambahkan dari TP terpilih.`);
+              const byYear = new Map<string, typeof inputs>();
+              for (const row of inputs) {
+                const tp = allTpItems.find((t) => t.id === row.id);
+                const yrId = tp?.academic_year_id || academicYearId;
+                const list = byYear.get(yrId) ?? [];
+                list.push(row);
+                byYear.set(yrId, list);
+              }
+              let totalInserted = 0;
+              for (const [yrId, rows] of byYear.entries()) {
+                const res = await insertAtpRows(yrId, rows);
+                totalInserted += res.inserted;
+              }
+              setMsg(`${totalInserted} baris ATP berhasil ditambahkan dari TP terpilih.`);
               setShowAddAtpModal(false);
               await loadAtp();
             } catch (e) {
@@ -667,40 +697,52 @@ export function AtpPage({
       ) : items.length === 0 ? (
         <EmptyStateBanner
           tone="info"
-          title={allTpItems.length > 0 ? "Belum Ada ATP Tersusun" : "Belum Ada Tujuan Pembelajaran (TP)"}
+          title={visibleTps.length > 0 ? "Belum Ada ATP Tersusun" : "Belum Ada Tujuan Pembelajaran (TP)"}
           description={
-            allTpItems.length > 0
-              ? `Ditemukan ${allTpItems.length} TP aktif untuk ${selectedSubject?.name ?? "mata pelajaran ini"}. Klik "Susun ATP dari TP" di atas untuk membuat jadwal ATP.`
+            visibleTps.length > 0
+              ? `Ditemukan ${visibleTps.length} TP aktif untuk ${selectedSubject?.name ?? "mata pelajaran ini"}. Klik "Susun ATP dari TP" di atas untuk menurunkan unit ATP.`
               : `Tambahkan Tujuan Pembelajaran untuk ${selectedSubject?.name ?? "mata pelajaran ini"} di menu CP & TP terlebih dahulu, lalu susun urutan ATP-nya di sini.`
           }
-          actionLabel={allTpItems.length > 0 ? "Buka CP & TP" : "Buka CP & TP"}
+          actionLabel="Buka CP & TP"
           targetPage="cp_tp"
           onNavigate={onNavigate}
         />
       ) : (
-        <>
-          {/* Desktop Table */}
-          <div className="hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto">
-            <table className="w-full text-xs border-collapse min-w-[780px]">
+        <div className="bg-white rounded-lg border border-wan-line overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-wan-line">
+          {/* Kolom Kiri (7): Daftar Unit ATP */}
+          <div className="lg:col-span-7 min-w-0">
+          {/* Desktop Table — Murni ATP (Urutan, Smt, TP, Materi/Level, JP, Status, Aksi) */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
               <thead className="bg-[#0A0E16] text-white">
                 <tr>
-                  <th className="px-2.5 py-2.5 text-center w-20">Urutan</th>
-                  <th className="px-2.5 py-2.5 text-center w-20">Kode TP</th>
-                  <th className="px-3 py-2.5 text-left">Lingkup Materi &amp; Rumusan TP</th>
-                  <th className="px-2.5 py-2.5 text-center w-16">JP</th>
-                  <th className="px-2.5 py-2.5 text-center w-28">Jadwal</th>
-                  <th className="px-2.5 py-2.5 text-center w-28">Status</th>
-                  <th className="px-2.5 py-2.5 text-center w-36">Aksi</th>
+                  <th className="px-2 py-2.5 text-center w-20">Urutan</th>
+                  <th className="px-2 py-2.5 text-center w-12">Smt</th>
+                  <th className="px-2 py-2.5 text-center w-20">Kode TP</th>
+                  <th className="px-2.5 py-2.5 text-left">Lingkup Materi &amp; Sumber</th>
+                  <th className="px-2 py-2.5 text-center w-12">JP</th>
+                  <th className="px-2 py-2.5 text-center w-24">Status</th>
+                  <th className="px-2 py-2.5 text-center w-20">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {items.map((item, idx) => (
-                  <tr key={item.atp_id ?? item.id} className="hover:bg-slate-50">
+                {items.map((item, idx) => {
+                  const rowKey = item.atp_id ?? item.id;
+                  const rowLocked = isRowLocked(item);
+                  const isSelected = (selectedAtp?.atp_id ?? selectedAtp?.id) === rowKey;
+                  return (
+                  <tr
+                    key={rowKey}
+                    onClick={() => setSelectedAtpKey(rowKey)}
+                    className={`cursor-pointer transition-colors ${
+                      isSelected ? "bg-[#CCFBF1]/60" : "hover:bg-slate-50"
+                    }`}
+                  >
                     <td className="px-2 py-2 text-center">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
-                          disabled={readOnly || idx === 0 || savingId === item.id}
+                          disabled={rowLocked || idx === 0 || savingId === rowKey}
                           onClick={() => handleMove(idx, -1)}
                           title="Geser naik"
                           className="p-1 rounded border border-wan-line hover:bg-wan-mist disabled:opacity-30"
@@ -710,7 +752,7 @@ export function AtpPage({
                         <span className="font-mono font-bold w-5 text-center">{idx + 1}</span>
                         <button
                           type="button"
-                          disabled={readOnly || idx === items.length - 1 || savingId === item.id}
+                          disabled={rowLocked || idx === items.length - 1 || savingId === rowKey}
                           onClick={() => handleMove(idx, 1)}
                           title="Geser turun"
                           className="p-1 rounded border border-wan-line hover:bg-wan-mist disabled:opacity-30"
@@ -718,6 +760,11 @@ export function AtpPage({
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
                       </div>
+                    </td>
+                    <td className="px-2 py-2 text-center">
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono font-bold text-[11px]">
+                        S{item.target_semester}
+                      </span>
                     </td>
                     <td className="px-2.5 py-2 text-center">
                       <span className="px-1.5 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
@@ -735,6 +782,11 @@ export function AtpPage({
                             <span className="text-slate-400">→</span>
                             <span className="font-semibold text-[#0F766E]">TP {item.tp_code}</span>
                           </>
+                        )}
+                        {item.taxonomy_level && (
+                          <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                            {item.taxonomy_level}
+                          </span>
                         )}
                         <span
                           className={`px-1.5 py-0.5 rounded font-bold border ${
@@ -761,17 +813,10 @@ export function AtpPage({
                     <td className="px-2.5 py-2 text-center font-mono font-bold tabular-nums">
                       {item.jp_allocation ?? "-"}
                     </td>
-                    <td className="px-2.5 py-2 text-center font-mono text-[11px]">
-                      {item.planned_month
-                        ? `${getMonthShortLabel(item.planned_month)}${
-                            item.planned_week ? ` M${item.planned_week}` : ""
-                          }`
-                        : "-"}
-                    </td>
                     <td className="px-2.5 py-2 text-center">
                       <button
                         type="button"
-                        disabled={readOnly || savingId === item.id}
+                        disabled={rowLocked || savingId === rowKey}
                         onClick={() => handleCycleStatus(item)}
                         className={`px-2.5 py-1 rounded-full border text-[11px] font-bold transition-colors disabled:opacity-50 ${statusBadgeClass(
                           item.status
@@ -784,15 +829,7 @@ export function AtpPage({
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setRubricItem(item)}
-                          className="h-8 px-2.5 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1"
-                        >
-                          <ListChecks className="w-3.5 h-3.5 text-[#0F766E]" />
-                          <span>Rubrik</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={readOnly}
+                          disabled={rowLocked}
                           onClick={() => openEdit(item)}
                           className="h-8 px-2.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
                         >
@@ -801,7 +838,7 @@ export function AtpPage({
                         </button>
                         <button
                           type="button"
-                          disabled={readOnly}
+                          disabled={rowLocked}
                           onClick={() => setConfirmDeleteTp(item)}
                           className="h-8 w-8 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 inline-flex items-center justify-center disabled:opacity-40"
                           aria-label={`Hapus ${item.tp_code}`}
@@ -812,22 +849,31 @@ export function AtpPage({
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
           {/* Mobile Card View */}
-          <div className="md:hidden space-y-2.5">
-            {items.map((item, idx) => (
+          <div className="md:hidden divide-y divide-wan-line">
+            {items.map((item, idx) => {
+              const rowKey = item.atp_id ?? item.id;
+              const rowLocked = isRowLocked(item);
+              const isSelected = (selectedAtp?.atp_id ?? selectedAtp?.id) === rowKey;
+              return (
               <div
-                key={item.atp_id ?? item.id}
-                className="bg-white rounded-lg border border-wan-line p-3 space-y-2.5"
+                key={rowKey}
+                onClick={() => setSelectedAtpKey(rowKey)}
+                className={`p-3 space-y-2.5 ${isSelected ? "bg-[#CCFBF1]/50" : "bg-white"}`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <span className="w-6 h-6 rounded bg-slate-100 font-mono text-xs font-bold flex items-center justify-center shrink-0">
                       #{idx + 1}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] font-bold text-slate-700 shrink-0">
+                      S{item.target_semester}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono text-[11px] font-bold shrink-0">
                       {item.tp_code}
@@ -838,7 +884,7 @@ export function AtpPage({
                   </div>
                   <button
                     type="button"
-                    disabled={readOnly || savingId === item.id}
+                    disabled={rowLocked || savingId === rowKey}
                     onClick={() => handleCycleStatus(item)}
                     className={`px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ${statusBadgeClass(
                       item.status
@@ -849,37 +895,40 @@ export function AtpPage({
                 </div>
 
                 <div className="space-y-1">
-                  {(item.cp_code || item.cp_element) && (
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                      <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold text-slate-700">
-                        CP{item.cp_code ? ` ${item.cp_code}` : ""}
-                        {item.cp_element ? ` · ${item.cp_element}` : ""}
-                      </span>
-                      <span className="text-slate-400">→</span>
-                      <span className="font-semibold text-[#0F766E]">TP {item.tp_code}</span>
-                    </div>
-                  )}
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                    {(item.cp_code || item.cp_element) && (
+                      <>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold text-slate-700">
+                          CP{item.cp_code ? ` ${item.cp_code}` : ""}
+                          {item.cp_element ? ` · ${item.cp_element}` : ""}
+                        </span>
+                        <span className="text-slate-400">→</span>
+                        <span className="font-semibold text-[#0F766E]">TP {item.tp_code}</span>
+                      </>
+                    )}
+                    <span
+                      className={`px-1.5 py-0.5 rounded font-bold border ${
+                        item.source_type === "developer"
+                          ? "bg-amber-50 border-amber-200 text-amber-800"
+                          : item.source_type === "manual"
+                          ? "bg-slate-50 border-slate-200 text-slate-600"
+                          : "bg-[#CCFBF1] border-[#2DD4BF] text-[#0F766E]"
+                      }`}
+                    >
+                      {formatAtpSourceLabel(item.source_type)}
+                    </span>
+                  </div>
                   {item.material_scope && (
                     <div className="text-xs font-bold text-wan-ink">{item.material_scope}</div>
                   )}
                   <p className="text-xs text-wan-slate leading-relaxed">{item.description}</p>
-                  <div className="text-[11px] text-slate-500">
-                    Jadwal:{" "}
-                    <strong>
-                      {item.planned_month
-                        ? `${getMonthShortLabel(item.planned_month)}${
-                            item.planned_week ? ` M${item.planned_week}` : ""
-                          }`
-                        : "Belum diatur"}
-                    </strong>
-                  </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      disabled={readOnly || idx === 0}
+                      disabled={rowLocked || idx === 0}
                       onClick={() => handleMove(idx, -1)}
                       className="h-9 w-9 rounded-lg border border-wan-line flex items-center justify-center disabled:opacity-30"
                       aria-label="Geser naik"
@@ -888,7 +937,7 @@ export function AtpPage({
                     </button>
                     <button
                       type="button"
-                      disabled={readOnly || idx === items.length - 1}
+                      disabled={rowLocked || idx === items.length - 1}
                       onClick={() => handleMove(idx, 1)}
                       className="h-9 w-9 rounded-lg border border-wan-line flex items-center justify-center disabled:opacity-30"
                       aria-label="Geser turun"
@@ -899,15 +948,7 @@ export function AtpPage({
                   <div className="flex flex-wrap items-center justify-end gap-1.5">
                     <button
                       type="button"
-                      onClick={() => setRubricItem(item)}
-                      className="h-10 px-2.5 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1"
-                    >
-                      <ListChecks className="w-3.5 h-3.5 text-[#0F766E]" />
-                      <span>Rubrik</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={readOnly}
+                      disabled={rowLocked}
                       onClick={() => openEdit(item)}
                       className="h-10 px-3 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
                     >
@@ -916,7 +957,7 @@ export function AtpPage({
                     </button>
                     <button
                       type="button"
-                      disabled={readOnly}
+                      disabled={rowLocked}
                       onClick={() => setConfirmDeleteTp(item)}
                       className="h-10 w-10 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 inline-flex items-center justify-center disabled:opacity-40"
                       aria-label={`Hapus ${item.tp_code}`}
@@ -926,12 +967,117 @@ export function AtpPage({
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
-        </>
+          </div>
+
+          {/* Kolom Kanan (5): Panel Detail & Jejak CP → TP → ATP (seperti halaman CP & TP) */}
+          <div className="lg:col-span-5 bg-slate-50/70 p-4 space-y-3 text-xs">
+            {selectedAtp ? (
+              <>
+                <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-wan-line">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
+                        {selectedAtp.atp_code || selectedAtp.tp_code}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-white border border-wan-line font-mono text-[10px] font-bold text-slate-700">
+                        Semester {selectedAtp.target_semester}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
+                          selectedAtp.source_type === "developer"
+                            ? "bg-amber-50 border-amber-200 text-amber-800"
+                            : selectedAtp.source_type === "manual"
+                            ? "bg-white border-slate-200 text-slate-600"
+                            : "bg-[#CCFBF1] border-[#2DD4BF] text-[#0F766E]"
+                        }`}
+                      >
+                        {formatAtpSourceLabel(selectedAtp.source_type)}
+                      </span>
+                    </div>
+                    <h4 className="font-display font-bold text-sm text-[#0A0E16] leading-snug">
+                      {selectedAtp.material_scope || selectedAtp.description}
+                    </h4>
+                  </div>
+                  <span className="px-2 py-1 rounded-lg bg-[#CCFBF1] text-[#0F766E] font-mono font-bold text-xs shrink-0">
+                    {selectedAtp.jp_allocation ?? "-"} JP
+                  </span>
+                </div>
+
+                {/* Jejak Sumber CP -> TP */}
+                <div className="rounded-lg border border-wan-line bg-white p-3 space-y-1.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F766E]">
+                    Jejak Penurunan (CP → TP → ATP)
+                  </div>
+                  <div className="text-[11px] font-semibold text-slate-700">
+                    {selectedAtp.cp_code ? `CP ${selectedAtp.cp_code}` : "CP Terkait"}
+                    {selectedAtp.cp_element ? ` · ${selectedAtp.cp_element}` : ""} →{" "}
+                    <span className="text-[#0F766E]">TP {selectedAtp.tp_code}</span>
+                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    {selectedAtp.description}
+                  </p>
+                </div>
+
+                {/* Meta Level & KKTP */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-lg border border-wan-line bg-white p-2.5">
+                    <div className="text-[10px] font-semibold text-slate-500">Level Kognitif</div>
+                    <div className="font-bold text-[#0A0E16] mt-0.5">
+                      {selectedAtp.taxonomy_level || "-"}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-wan-line bg-white p-2.5">
+                    <div className="text-[10px] font-semibold text-slate-500">Status</div>
+                    <div className="font-bold text-[#0F766E] mt-0.5">
+                      {formatAtpStatusLabel(selectedAtp.status)}
+                    </div>
+                  </div>
+                </div>
+
+                {selectedAtp.kktp_criteria && (
+                  <div className="rounded-lg border border-[#2DD4BF]/60 bg-[#F0FDFA] p-3 space-y-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F766E]">
+                      Ringkasan KKTP
+                    </div>
+                    <p className="text-xs text-[#0A0E16] leading-relaxed">
+                      {selectedAtp.kktp_criteria}
+                    </p>
+                  </div>
+                )}
+
+                <div className="pt-1 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isRowLocked(selectedAtp)}
+                    onClick={() => openEdit(selectedAtp)}
+                    className="h-9 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Atur Detail</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("prota_promes")}
+                    className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-xs font-semibold text-wan-ink inline-flex items-center gap-1.5"
+                  >
+                    <CalendarRange className="w-3.5 h-3.5 text-[#0F766E]" />
+                    <span>Atur Jadwal Promes</span>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="text-center text-slate-500 py-8">
+                Klik salah satu baris ATP di kiri untuk melihat detail &amp; sumber TP-nya.
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
-      {/* Modal Edit Atribut ATP */}
+      {/* Modal Edit Atribut ATP — Murni ATP (Bulan/Minggu di Prota & Promes) */}
       <ModalDialog
         open={Boolean(editing)}
         onClose={() => setEditing(null)}
@@ -970,41 +1116,7 @@ export function AtpPage({
               />
             </div>
             <div>
-              <label className="block font-semibold text-wan-ink mb-1">Bulan Target</label>
-              <select
-                value={editMonth}
-                onChange={(e) => setEditMonth(e.target.value)}
-                className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white"
-              >
-                <option value="">-- Belum diatur --</option>
-                {semesterMonths.map((m) => (
-                  <option key={m.month} value={m.month}>
-                    {m.label} ({m.month})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block font-semibold text-wan-ink mb-1">Minggu Ke-</label>
-              <select
-                value={editWeek}
-                onChange={(e) => setEditWeek(e.target.value)}
-                className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white"
-              >
-                <option value="">-- Otomatis --</option>
-                {[1, 2, 3, 4, 5, 6].map((w) => (
-                  <option key={w} value={w}>
-                    Minggu ke-{w}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label className="block font-semibold text-wan-ink mb-1">
-                Level Kognitif (Opsional)
-              </label>
+              <label className="block font-semibold text-wan-ink mb-1">Level Kognitif</label>
               <input
                 value={editTax}
                 onChange={(e) => setEditTax(e.target.value)}
@@ -1026,20 +1138,9 @@ export function AtpPage({
             </div>
           </div>
           <div>
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <label className="block font-semibold text-wan-ink">
-                KKTP / Kriteria Ketercapaian
-              </label>
-              {editing && (
-                <button
-                  type="button"
-                  onClick={() => setRubricItem(editing)}
-                  className="text-[11px] font-bold text-[#0F766E] hover:underline"
-                >
-                  Lihat Rubrik
-                </button>
-              )}
-            </div>
+            <label className="block font-semibold text-wan-ink mb-1">
+              Ringkasan KKTP (Rubrik 4 tingkat dikelola di Perangkat Ajar)
+            </label>
             <textarea
               rows={2}
               value={editKktp}
@@ -1057,7 +1158,7 @@ export function AtpPage({
               Batal
             </button>
             <LoadingButton
-              loading={Boolean(editing && savingId === editing.id)}
+              loading={Boolean(editing && savingId === (editing.atp_id ?? editing.id))}
               onClick={handleSaveEdit}
               className="h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold"
             >
@@ -1066,43 +1167,6 @@ export function AtpPage({
           </div>
         </div>
       </ModalDialog>
-
-      <AtpRubricModal
-        open={Boolean(rubricItem)}
-        onClose={() => setRubricItem(null)}
-        item={rubricItem}
-        subjectName={selectedSubject?.name}
-        school={school}
-        activeYear={activeYear}
-        activeClass={activeClass}
-      />
-
-      <ExamAdminModal
-        open={examOpen}
-        onClose={() => setExamOpen(false)}
-        school={school}
-        activeYear={activeYear}
-        activeClass={activeClass}
-        subjectName={selectedSubject?.name ?? "Mapel"}
-        items={items}
-        students={classStudents}
-      />
-
-      <AtpAutoGenerateModal
-        open={showGenerateModal}
-        busy={bulkBusy}
-        items={allTpItems}
-        subject={selectedSubject}
-        activeYear={activeYear}
-        activeClass={activeClass}
-        calendarEvents={calendarEvents}
-        onConfirm={handleConfirmGenerate}
-        onPullFromGuide={() => {
-          setShowGenerateModal(false);
-          setPedomanOpen(true);
-        }}
-        onClose={() => setShowGenerateModal(false)}
-      />
 
       <AtpImportPreviewModal
         data={importPreview}
@@ -1116,8 +1180,8 @@ export function AtpPage({
         title={`Hapus ATP untuk ${confirmDeleteTp?.tp_code ?? "TP"}?`}
         message={confirmDeleteTp?.description ?? ""}
         details={[
-          "Hanya rincian & jadwal ATP yang akan dihapus/direset.",
-          "TP induk di menu CP & TP (beserta nilai & deskripsi rapor) tetap aman dan tidak ikut terhapus.",
+          "Hanya baris ATP ini yang akan dihapus.",
+          "TP induk di menu CP & TP (beserta nilai & deskripsi rapor) maupun ATP saudara lainnya tetap aman dan tidak ikut terhapus.",
         ]}
         confirmLabel="Hapus ATP"
         tone="danger"
@@ -1128,7 +1192,11 @@ export function AtpPage({
           setDeletingTp(true);
           setErr(null);
           try {
-            await deleteAtpItem(academicYearId, confirmDeleteTp.id, confirmDeleteTp.atp_id);
+            await deleteAtpItem(
+              confirmDeleteTp.academic_year_id || academicYearId,
+              confirmDeleteTp.id,
+              confirmDeleteTp.atp_id
+            );
             setMsg(`ATP untuk ${confirmDeleteTp.tp_code} berhasil dihapus. TP induk tetap utuh.`);
             setConfirmDeleteTp(null);
             await loadAtp();
@@ -1146,51 +1214,6 @@ export function AtpPage({
         spec={pdfSpec}
         initialPaperSize="A4"
         onClose={() => setPdfSpec(null)}
-      />
-
-      <PedomanPickerModal
-        open={pedomanOpen}
-        onClose={() => setPedomanOpen(false)}
-        mode="atp"
-        subject={selectedSubject}
-        activeClass={activeClass}
-        activeYear={activeYear}
-        existingDescriptions={items.map((t) => t.description)}
-        nextActionLabel="Buka Prota & Promes"
-        onNextAction={() => onNavigate("prota_promes")}
-        onSaveSelected={async (picked: SelectedPedomanTp[]) => {
-          if (!selectedSubject || !activeClass?.grade_level_id) return 0;
-          const existingCodes = new Set(items.map((t) => t.tp_code.toUpperCase()));
-          let seq = items.length + 1;
-          const updates: { id: string; atp_order: number; jp_allocation: number | null }[] = [];
-          for (const item of picked) {
-            let code = `TP.${seq}`;
-            while (existingCodes.has(code.toUpperCase())) {
-              seq += 1;
-              code = `TP.${seq}`;
-            }
-            existingCodes.add(code.toUpperCase());
-            seq += 1;
-            const created = await webApi.upsertTujuanPembelajaran({
-              academic_year_id: academicYearId,
-              subject_id: selectedSubject.id,
-              grade_level_id: activeClass.grade_level_id,
-              tp_code: code,
-              description: item.description,
-              target_semester: item.targetSemester,
-            });
-            updates.push({
-              id: created.id,
-              atp_order: items.length + updates.length + 1,
-              jp_allocation: item.jpAllocation,
-            });
-          }
-          if (updates.length > 0) {
-            await bulkUpdateAtpItems(academicYearId, updates).catch(() => undefined);
-          }
-          await loadAtp();
-          return updates.length;
-        }}
       />
     </div>
   );

@@ -1309,6 +1309,12 @@ export function StandalonePreviewPage({
             subjectId: selectedSubject.id,
             gradeLevelId: activeClass.grade_level_id,
           });
+          const realAtps = atpRes.atpRows ?? [];
+          if (realAtps.length === 0) {
+            throw new Error(
+              `Belum ada ATP tersusun untuk ${selectedSubject.name}. Susun ATP terlebih dahulu di menu ATP.`
+            );
+          }
           nextPreview = await makePdfPreview({
             kind: "atp",
             title: `Alur Tujuan Pembelajaran (ATP) — ${selectedSubject.name}`,
@@ -1323,7 +1329,7 @@ export function StandalonePreviewPage({
             activeClass,
             session,
             subjectName: selectedSubject.name,
-            items: atpRes.items,
+            items: realAtps,
             printDate,
           });
           break;
@@ -1337,12 +1343,18 @@ export function StandalonePreviewPage({
             subjectId: selectedSubject.id,
             gradeLevelId: activeClass.grade_level_id,
           });
+          const realAtps = atpRes.atpRows ?? [];
+          if (realAtps.length === 0) {
+            throw new Error(
+              `Belum ada ATP tersusun untuk ${selectedSubject.name}. Susun ATP terlebih dahulu di menu ATP.`
+            );
+          }
           const buffer = await buildAtpExcelBuffer({
             school: schoolProfile,
             activeYear,
             activeClass,
             subjectName: selectedSubject.name,
-            items: atpRes.items,
+            items: realAtps,
           });
           nextPreview = makeExcelPreview(
             `Alur Tujuan Pembelajaran (ATP) — ${selectedSubject.name}`,
@@ -1389,6 +1401,12 @@ export function StandalonePreviewPage({
             subjectId: selectedSubject.id,
             gradeLevelId: activeClass.grade_level_id,
           });
+          const realAtps = atpRes.atpRows ?? [];
+          if (realAtps.length === 0) {
+            throw new Error(
+              `Belum ada ATP tersusun untuk ${selectedSubject.name}. Susun ATP terlebih dahulu sebelum mencetak Prota/Promes.`
+            );
+          }
           nextPreview = await makePdfPreview({
             kind: "prota_promes",
             mode,
@@ -1405,7 +1423,7 @@ export function StandalonePreviewPage({
             activeClass,
             session,
             subjectName: selectedSubject.name,
-            items: atpRes.items,
+            items: realAtps,
             printDate,
           });
           break;
@@ -1419,12 +1437,18 @@ export function StandalonePreviewPage({
             subjectId: selectedSubject.id,
             gradeLevelId: activeClass.grade_level_id,
           });
+          const realAtps = atpRes.atpRows ?? [];
+          if (realAtps.length === 0) {
+            throw new Error(
+              `Belum ada ATP tersusun untuk ${selectedSubject.name}. Susun ATP terlebih dahulu sebelum mengekspor Prota/Promes.`
+            );
+          }
           const buffer = await buildProtaPromesExcelBuffer({
             school: schoolProfile,
             activeYear,
             activeClass,
             subjectName: selectedSubject.name,
-            items: atpRes.items,
+            items: realAtps,
           });
           nextPreview = makeExcelPreview(
             `Prota & Promes — ${selectedSubject.name}`,

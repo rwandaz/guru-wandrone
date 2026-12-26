@@ -115,7 +115,7 @@ export function TeachingJournalPage({
       subjectId,
       gradeLevelId: activeClass?.grade_level_id ?? null,
     })
-      .then((res) => setTpOptions(res.items))
+      .then((res) => setTpOptions(res.atpRows ?? []))
       .catch(() => setTpOptions([]));
   }, [academicYearId, subjectId, activeClass?.grade_level_id]);
 
@@ -190,10 +190,11 @@ export function TeachingJournalPage({
         subjectId: first.subject_id,
         gradeLevelId: activeClass?.grade_level_id ?? null,
       });
+      const realAtps = atpRes.atpRows ?? [];
       const nextTp =
-        atpRes.items.find((t) => t.status === "IN_PROGRESS") ||
-        atpRes.items.find((t) => t.status === "PLANNED") ||
-        atpRes.items[0];
+        realAtps.find((t) => t.status === "IN_PROGRESS") ||
+        realAtps.find((t) => t.status === "PLANNED") ||
+        realAtps[0];
       if (nextTp) {
         setTpId(nextTp.id);
         setTopic(nextTp.material_scope || nextTp.tp_code);
@@ -201,7 +202,7 @@ export function TeachingJournalPage({
       }
       setMsg(
         `Terisi otomatis dari jadwal hari ini (${first.subject_name || "Mapel"}${
-          nextTp ? ` · ${nextTp.tp_code}` : ""
+          nextTp ? ` · ${nextTp.tp_code}` : " · belum ada ATP untuk mapel ini"
         }).`
       );
     } catch (e) {
@@ -401,19 +402,33 @@ export function TeachingJournalPage({
             </select>
           </div>
           <div className="text-xs">
-            <label className="block font-semibold text-wan-ink mb-1">Tautkan TP / ATP (Opsional)</label>
+            <label className="block font-semibold text-wan-ink mb-1">Tautkan Unit ATP (Opsional)</label>
             <select
               value={tpId}
               onChange={(e) => setTpId(e.target.value)}
               className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white"
             >
-              <option value="">-- Tidak ditautkan --</option>
+              <option value="">
+                {tpOptions.length === 0 ? "-- Belum ada ATP untuk mapel ini --" : "-- Tidak ditautkan --"}
+              </option>
               {tpOptions.map((tp) => (
-                <option key={tp.id} value={tp.id}>
+                <option key={tp.atp_id ?? tp.id} value={tp.id}>
                   {tp.tp_code} — {(tp.material_scope || tp.description).slice(0, 55)}
                 </option>
               ))}
             </select>
+            {subjectId && tpOptions.length === 0 && (
+              <div className="mt-1 text-[11px] text-amber-800 flex items-center justify-between gap-2">
+                <span>Belum ada ATP tersusun untuk mapel ini.</span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("atp")}
+                  className="font-bold text-[#0F766E] hover:underline shrink-0"
+                >
+                  Susun ATP
+                </button>
+              </div>
+            )}
           </div>
           <div className="text-xs">
             <label className="block font-semibold text-wan-ink mb-1">Topik / Materi</label>

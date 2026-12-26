@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
-import { getMonthShortLabel, getSemesterMonthsList } from "../api/atpApi";
 import type {
   AcademicCalendarEvent,
   AcademicYear,
@@ -74,8 +73,6 @@ export function AddAtpFromTpModal({
   onClose,
 }: AddAtpFromTpModalProps) {
   const [schoolDaysPerWeek] = useSchoolDaysPerWeek(activeClass?.school_id);
-  const semester = activeYear?.semester === 2 ? 2 : 1;
-  const semesterMonths = useMemo(() => getSemesterMonthsList(semester), [semester]);
 
   const recommended = useMemo(
     () =>
@@ -200,7 +197,7 @@ export function AddAtpFromTpModal({
           2,
           Math.round((sug?.jp_allocation || matches.length * 2) / matches.length)
         );
-        matches.forEach((match, mIdx) => {
+        matches.forEach((match) => {
           seq += 1;
           nextDrafts.push({
             tp,
@@ -209,8 +206,8 @@ export function AddAtpFromTpModal({
             material_scope: match.sample.shortText || match.sample.text,
             taxonomy_level: sug?.taxonomy_level || "C2 Memahami",
             jp_allocation: perMatchJp,
-            planned_month: sug?.planned_month || semesterMonths[0]?.month || 7,
-            planned_week: Math.min(5, (sug?.planned_week || 1) + mIdx),
+            planned_month: 0,
+            planned_week: 0,
             kktp_criteria: `Peserta didik mampu ${match.sample.text.toLowerCase()} dengan tepat melalui kegiatan pembelajaran terbimbing maupun mandiri.`,
             status: "PLANNED",
             source_type: "pedoman",
@@ -224,13 +221,13 @@ export function AddAtpFromTpModal({
         seq += 1;
         nextDrafts.push({
           tp,
-          selected: true,
+          selected: false,
           atp_order: sug?.atp_order ?? seq,
           material_scope: sug?.material_scope || tp.description,
           taxonomy_level: sug?.taxonomy_level || "C2 Memahami",
           jp_allocation: sug?.jp_allocation || 2,
-          planned_month: sug?.planned_month || semesterMonths[0]?.month || 7,
-          planned_week: sug?.planned_week || 1,
+          planned_month: 0,
+          planned_week: 0,
           kktp_criteria: sug?.kktp_criteria || "",
           status: "PLANNED",
           source_type: "developer",
@@ -266,8 +263,8 @@ export function AddAtpFromTpModal({
         material_scope: d.material_scope.trim() || null,
         taxonomy_level: d.taxonomy_level.trim() || null,
         jp_allocation: d.jp_allocation > 0 ? d.jp_allocation : null,
-        planned_month: d.planned_month > 0 ? d.planned_month : null,
-        planned_week: d.planned_week > 0 ? d.planned_week : null,
+        planned_month: null,
+        planned_week: null,
         kktp_criteria: d.kktp_criteria.trim() || null,
         status: d.status,
       }))
@@ -570,7 +567,7 @@ export function AddAtpFromTpModal({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pl-6">
-                    <div className="sm:col-span-5">
+                    <div className="sm:col-span-7">
                       <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
                         Lingkup Materi
                       </label>
@@ -578,6 +575,18 @@ export function AddAtpFromTpModal({
                         value={d.material_scope}
                         onChange={(e) =>
                           updateDraft(dIdx, { material_scope: e.target.value })
+                        }
+                        className="h-8 w-full rounded border border-wan-line px-2 text-[11px]"
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
+                        Level Kognitif
+                      </label>
+                      <input
+                        value={d.taxonomy_level}
+                        onChange={(e) =>
+                          updateDraft(dIdx, { taxonomy_level: e.target.value })
                         }
                         className="h-8 w-full rounded border border-wan-line px-2 text-[11px]"
                       />
@@ -599,45 +608,9 @@ export function AddAtpFromTpModal({
                         className="h-8 w-full rounded border border-wan-line px-2 font-mono text-[11px]"
                       />
                     </div>
-                    <div className="sm:col-span-3">
-                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
-                        Bulan
-                      </label>
-                      <select
-                        value={d.planned_month}
-                        onChange={(e) =>
-                          updateDraft(dIdx, { planned_month: Number(e.target.value) })
-                        }
-                        className="h-8 w-full rounded border border-wan-line px-1.5 text-[11px]"
-                      >
-                        {semesterMonths.map((m) => (
-                          <option key={m.month} value={m.month}>
-                            {getMonthShortLabel(m.month)} ({m.month})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
-                        Minggu
-                      </label>
-                      <select
-                        value={d.planned_week}
-                        onChange={(e) =>
-                          updateDraft(dIdx, { planned_week: Number(e.target.value) })
-                        }
-                        className="h-8 w-full rounded border border-wan-line px-1.5 text-[11px]"
-                      >
-                        {[1, 2, 3, 4, 5].map((w) => (
-                          <option key={w} value={w}>
-                            M{w}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
                     <div className="sm:col-span-12">
                       <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
-                        KKTP / Kriteria Ketercapaian
+                        Ringkasan KKTP
                       </label>
                       <input
                         value={d.kktp_criteria}

@@ -71,14 +71,15 @@ export async function downloadSupervisionZipBundle(params: {
         subjectId: sub.id,
         gradeLevelId: activeClass.grade_level_id,
       });
-      if (res.items.length === 0) continue;
+      const realAtps = res.atpRows ?? [];
+      if (realAtps.length === 0) continue;
       const safe = sub.name.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 32);
       const atpBuf = await buildAtpExcelBuffer({
         school,
         activeYear,
         activeClass,
         subjectName: sub.name,
-        items: res.items,
+        items: realAtps,
       });
       zip.file(`03_ATP_Rubrik/${safe}.xlsx`, atpBuf);
       fileCount += 1;
@@ -88,7 +89,7 @@ export async function downloadSupervisionZipBundle(params: {
         activeYear,
         activeClass,
         subjectName: sub.name,
-        items: res.items,
+        items: realAtps,
       });
       zip.file(`04_Prota_Promes/${safe}.xlsx`, protaBuf);
       fileCount += 1;

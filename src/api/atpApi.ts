@@ -684,21 +684,60 @@ export function getAcademicYearDateLabel(year?: AcademicYear | null): string {
   return `${range.startDate} s.d. ${range.endDate}`;
 }
 
+export async function clearProtaPromesSchedule(params: {
+  academicYearId: string;
+  subjectId: string;
+  gradeLevelId?: number | null;
+}): Promise<void> {
+  if (!params.academicYearId || !params.subjectId) return;
+  const { schoolId } = await getSessionSchoolId();
+  await assertSemesterUnlocked(params.academicYearId, schoolId);
+
+  const sb = getSupabase();
+  let q = sb
+    .from("alur_tujuan_pembelajaran")
+    .update({
+      planned_month: null,
+      planned_week: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("school_id", schoolId)
+    .eq("academic_year_id", params.academicYearId)
+    .eq("subject_id", params.subjectId);
+
+  if (params.gradeLevelId) q = q.eq("grade_level_id", params.gradeLevelId);
+  const { error } = await q;
+  if (!error) return;
+  if (isMissingPortalSchemaError(error)) {
+    throw new Error(ATP_WRITE_MISSING_ERROR);
+  }
+  throw new Error(error.message);
+}
+
 /**
- * #2 Muat seluruh TP/ATP untuk 1 tahun ajaran penuh (Ganjil + Genap dengan year_label sama)
- * untuk keperluan Program Tahunan (Prota) resmi Kemendikdasmen.
+ * Muat seluruh TP & baris ATP nyata untuk 1 tahun ajaran penuh (Ganjil + Genap dengan year_label sama)
+ * untuk keperluan lintas semester (ATP tahunan, Program Tahunan / Prota, & Perangkat Ajar).
+ * Tidak pernah memaksa fallback ke TP mentah bila tabel alur_tujuan_pembelajaran kosong.
  */
 export async function listYearAtpItemsForProta(params: {
   yearLabel: string;
   subjectId: string;
   gradeLevelId?: number | null;
   fallbackAcademicYearId?: string;
-}): Promise<{ items: AtpTpItem[]; semestersFound: number[]; schemaStatus: PortalSchemaStatus }> {
+}): Promise<{
+  items: AtpTpItem[];
+  atpRows: AtpTpItem[];
+  semestersFound: number[];
+  lockedYearIds: string[];
+  schemaStatus: PortalSchemaStatus;
+}> {
   const cleanLabel = (params.yearLabel || "").trim();
   if (!cleanLabel || !params.subjectId) {
     return {
       items: [],
+      atpRows: [],
       semestersFound: [],
+      lockedYearIds: [],
       schemaStatus: { ready: true, missingTables: [], warningMessage: null },
     };
   }
@@ -714,27 +753,43 @@ export async function listYearAtpItemsForProta(params: {
         subjectId: params.subjectId,
         gradeLevelId: params.gradeLevelId,
       });
-      return { items: single.items, semestersFound: [1], schemaStatus: single.schemaStatus };
+      return {
+        items: single.items,
+        atpRows: single.atpRows ?? [],
+        semestersFound: (single.atpRows ?? []).length > 0 ? [1] : [],
+        lockedYearIds: [],
+        schemaStatus: single.schemaStatus,
+      };
     }
 
-    const merged: AtpTpItem[] = [];
+    const mergedTps: AtpTpItem[] = [];
+    const mergedAtps: AtpTpItem[] = [];
     const semSet = new Set<number>();
+    const lockedYearIds: string[] = [];
     let schemaStatus: PortalSchemaStatus = { ready: true, missingTables: [], warningMessage: null };
+
     for (const yr of matchingYears.sort((a, b) => a.semester - b.semester)) {
+      if (yr.is_final_locked) lockedYearIds.push(yr.id);
       const res = await listAtpItems({
         academicYearId: yr.id,
         subjectId: params.subjectId,
         gradeLevelId: params.gradeLevelId,
       });
       if (!res.schemaStatus.ready) schemaStatus = res.schemaStatus;
-      if (res.items.length > 0) semSet.add(yr.semester);
+      const realAtps = res.atpRows ?? [];
+      if (realAtps.length > 0) semSet.add(yr.semester);
       for (const it of res.items) {
-        merged.push({ ...it, target_semester: yr.semester || it.target_semester });
+        mergedTps.push({ ...it, target_semester: yr.semester || it.target_semester });
+      }
+      for (const row of realAtps) {
+        mergedAtps.push({ ...row, target_semester: yr.semester || row.target_semester });
       }
     }
     return {
-      items: sortAtpItems(merged),
+      items: sortAtpItems(mergedTps),
+      atpRows: sortAtpItems(mergedAtps),
       semestersFound: Array.from(semSet).sort((a, b) => a - b),
+      lockedYearIds,
       schemaStatus,
     };
   } catch {
@@ -744,11 +799,19 @@ export async function listYearAtpItemsForProta(params: {
         subjectId: params.subjectId,
         gradeLevelId: params.gradeLevelId,
       });
-      return { items: single.items, semestersFound: [1], schemaStatus: single.schemaStatus };
+      return {
+        items: single.items,
+        atpRows: single.atpRows ?? [],
+        semestersFound: (single.atpRows ?? []).length > 0 ? [1] : [],
+        lockedYearIds: [],
+        schemaStatus: single.schemaStatus,
+      };
     }
     return {
       items: [],
+      atpRows: [],
       semestersFound: [],
+      lockedYearIds: [],
       schemaStatus: { ready: true, missingTables: [], warningMessage: null },
     };
   }
