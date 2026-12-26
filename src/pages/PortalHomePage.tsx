@@ -6,7 +6,6 @@ import {
   Calendar,
   CalendarDays,
   CheckSquare,
-  ChevronDown,
   ClipboardCheck,
   Clock,
   Download,
@@ -46,20 +45,14 @@ interface PortalHomePageProps {
   onNavigate: (page: PageId, targetShell?: AppShellMode) => void;
 }
 
-interface PortalTileItem {
+interface BentoAppItem {
   key: string;
   label: string;
+  stat: string;
   icon: typeof SchoolIcon;
-  iconBg: string;
-  stat?: string;
-  note: string;
-  badge?: string;
-  badgeClass?: string;
-  featured?: boolean;
+  iconStyle: string;
   onClick: () => void;
 }
-
-const PORTAL_OPEN_GROUP_KEY = "wandrone_portal_open_group";
 
 export function PortalHomePage({
   session,
@@ -72,27 +65,6 @@ export function PortalHomePage({
   const [schemaNoticeDismissed, setSchemaNoticeDismissed] = useState(false);
   const [readinessOpen, setReadinessOpen] = useState(false);
   const [schoolDaysPerWeek] = useSchoolDaysPerWeek(school?.id);
-  const [openGroup, setOpenGroup] = useState<string>(() => {
-    try {
-      const saved = window.localStorage.getItem(PORTAL_OPEN_GROUP_KEY);
-      if (saved !== null) return saved;
-    } catch {
-      // ignore storage errors
-    }
-    return "PROSES PEMBELAJARAN";
-  });
-
-  const handleToggleGroup = (title: string) => {
-    setOpenGroup((prev) => {
-      const next = prev === title ? "" : title;
-      try {
-        window.localStorage.setItem(PORTAL_OPEN_GROUP_KEY, next);
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
-  };
 
   useEffect(() => {
     let cancelled = false;
@@ -113,29 +85,32 @@ export function PortalHomePage({
     };
   }, [activeYear?.id, activeClass?.id, activeClass?.student_count]);
 
+  const openPerangkatAjar = (tab: PerangkatAjarTab) => {
+    try {
+      window.localStorage.setItem(PERANGKAT_AJAR_TAB_KEY, tab);
+    } catch {
+      // ignore storage errors
+    }
+    onNavigate("perangkat_ajar", "portal");
+  };
+
   const canLiveSync = hasFeatureAccess(session, "erapor_live_sync");
   const studentCount = summary?.studentCount ?? activeClass?.student_count ?? 0;
   const subjectCount = summary?.subjectCount ?? 0;
   const tpCount = summary?.tpCount ?? 0;
   const effectiveWeeks = summary?.effectiveWeeksCount ?? 0;
-  const calEventsCount = summary?.calendarEventsCount ?? 0;
-
-  const att = summary?.todayAttendanceCounts;
-  const todayAttStat =
-    att && att.recordedCount > 0
-      ? `${att.H}/${att.totalStudents} Hadir (${Math.round(att.percent ?? 0)}%)`
-      : studentCount > 0
-      ? "Belum diinput hari ini"
-      : "Siap diisi";
-  const todayAttNote =
-    att && att.recordedCount > 0
-      ? `S:${att.S} · I:${att.I} · A:${att.A}${att.T > 0 ? ` · T:${att.T}` : ""} · siap ditarik ke E-Rapor`
-      : "Absen cepat sekelas; otomatis siap ditarik ke E-Rapor";
-
   const intraPct = summary?.gradingProgress.intrakurikulerPercent ?? 0;
   const kokuPct = summary?.gradingProgress.kokurikulerPercent ?? 0;
   const eksPct = summary?.gradingProgress.ekstrakurikulerPercent ?? 0;
   const hadirPct = summary?.gradingProgress.kehadiranPercent ?? 0;
+
+  const att = summary?.todayAttendanceCounts;
+  const todayAttShort =
+    att && att.recordedCount > 0
+      ? `${att.H}/${att.totalStudents} hadir`
+      : studentCount > 0
+      ? "Belum diisi"
+      : "Siap diisi";
 
   // Satu rekomendasi aksi prioritas kontekstual dari data nyata
   const nextPriority: {
@@ -193,509 +168,203 @@ export function PortalHomePage({
         icon: ClipboardCheck,
       }
     : {
-        title: "E-Rapor",
-        desc: "Data inti kelas sudah siap diperiksa untuk cetak rapor A4/F4 atau sinkronisasi Dapodik.",
+        title: "Cek Kesiapan Rapor",
+        desc: "Seluruh data inti kelas sudah terisi. Periksa kelengkapan sebelum cetak atau sinkronisasi.",
         page: "dashboard",
         shell: "erapor",
         icon: FileText,
       };
 
-  const dataReadyCount =
-    (activeClass ? 1 : 0) +
-    (activeYear ? 1 : 0) +
-    (effectiveWeeks > 0 || calEventsCount > 0 ? 1 : 0) +
-    (studentCount > 0 ? 1 : 0) +
-    (subjectCount > 0 ? 1 : 0);
-  const penilaianReadyCount =
-    (intraPct >= 100 ? 1 : 0) + (kokuPct >= 100 ? 1 : 0) + (eksPct >= 100 ? 1 : 0);
-
-  const openPerangkatAjar = (tab: PerangkatAjarTab) => {
-    try {
-      window.localStorage.setItem(PERANGKAT_AJAR_TAB_KEY, tab);
-    } catch {
-      // ignore storage errors
-    }
-    onNavigate("perangkat_ajar", "portal");
-  };
-
-  const groups: Array<{
-    title: string;
-    subtitle: string;
-    accentClass: string;
-    readyInfo?: { done: number; total: number };
-    items: PortalTileItem[];
-  }> = [
+  // 18 menu utama = simetris 6×3 di desktop dan 3×6 di HP (tanpa tile yatim)
+  const apps: BentoAppItem[] = [
+    // Baris 1: Harian & Penilaian
     {
-      title: "DATA",
-      subtitle: "Fondasi kelas & sekolah",
-      accentClass: "bg-[#0A0E16]",
-      readyInfo: { done: dataReadyCount, total: 5 },
-      items: [
-        {
-          key: "school",
-          label: "Profil Guru & Kelas",
-          icon: SchoolIcon,
-          iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          stat: activeClass ? `Pola ${schoolDaysPerWeek} Hari` : "Belum diatur",
-          note: "Diisi sekali; otomatis jadi kop & TTD semua dokumen",
-          onClick: () => onNavigate("school", "portal"),
-        },
-        {
-          key: "academic_years",
-          label: "Tahun Ajaran",
-          icon: Calendar,
-          iconBg: "bg-[#161F2E] text-[#2DD4BF]",
-          stat: activeYear?.is_final_locked ? "Terkunci" : "Periode Aktif",
-          note: "Atur semester aktif & kunci data sebelum rilis rapor",
-          onClick: () => onNavigate("academic_years", "portal"),
-        },
-        {
-          key: "calendar",
-          label: "Kalender Pendidikan",
-          icon: CalendarDays,
-          iconBg: "bg-[#0F766E] text-white",
-          stat:
-            effectiveWeeks > 0
-              ? `${effectiveWeeks} Mgg Efektif · ${calEventsCount} Agenda`
-              : `${calEventsCount} Agenda`,
-          note: "Dasar hitung minggu efektif Promes & absensi",
-          onClick: () => onNavigate("calendar", "portal"),
-        },
-        {
-          key: "students",
-          label: "Data Siswa",
-          icon: Users,
-          iconBg: "bg-[#0F766E] text-white",
-          stat: `${studentCount} Terdaftar`,
-          note: "Dipakai bersama di absensi, nilai, catatan & rapor",
-          onClick: () => onNavigate("students", "portal"),
-        },
-        {
-          key: "subjects",
-          label: "Mata Pelajaran",
-          icon: BookOpen,
-          iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: `${subjectCount} Mapel`,
-          note: "Kode Dapodik & alokasi JP kurikulum SD",
-          onClick: () => onNavigate("subjects", "portal"),
-        },
-        {
-          key: "schedule",
-          label: "Jadwal Pelajaran",
-          icon: Clock,
-          iconBg: "bg-slate-100 text-[#0A0E16]",
-          stat: formatSchoolDaysRangeLabel(schoolDaysPerWeek),
-          note: "Dasar pilihan mapel jurnal & cetak A4/F4",
-          onClick: () => onNavigate("schedule", "portal"),
-        },
-      ],
+      key: "daily_attendance",
+      label: "Absensi",
+      stat: todayAttShort,
+      icon: CheckSquare,
+      iconStyle: "bg-[#CCFBF1] text-[#0F766E]",
+      onClick: () => onNavigate("daily_attendance", "portal"),
     },
     {
-      title: "PERENCANAAN KURIKULUM",
-      subtitle: "Dari CP hingga distribusi semester",
-      accentClass: "bg-[#0F766E]",
-      items: [
-        {
-          key: "cp_tp",
-          label: "CP & TP",
-          icon: Sparkles,
-          iconBg: "bg-[#0F766E] text-white",
-          stat: `${tpCount} TP Aktif`,
-          note: "Dasar ATP, asesmen & deskripsi rapor",
-          onClick: () => onNavigate("cp_tp", "portal"),
-        },
-        {
-          key: "atp",
-          label: "ATP (Alur Tujuan)",
-          icon: ListChecks,
-          iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: "Urutan, JP & KKTP",
-          note: "Susun sekali; mengisi otomatis Prota & Promes",
-          onClick: () => onNavigate("atp", "portal"),
-        },
-        {
-          key: "prota_promes",
-          label: "Prota & Promes",
-          icon: CalendarDays,
-          iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          stat: "Sinkron otomatis",
-          note: "Otomatis dari ATP & minggu efektif kalender",
-          onClick: () => onNavigate("prota_promes", "portal"),
-        },
-      ],
+      key: "teaching_journal",
+      label: "Jurnal",
+      stat: "Agenda KBM",
+      icon: NotebookPen,
+      iconStyle: "bg-[#CCFBF1] text-[#0F766E]",
+      onClick: () => onNavigate("teaching_journal", "portal"),
     },
     {
-      title: "PERANGKAT AJAR",
-      subtitle: "KKTP, modul ajar & kisi-kisi soal",
-      accentClass: "bg-teal-700",
-      items: [
-        {
-          key: "kktp_hub",
-          label: "KKTP (Kriteria TP)",
-          icon: CheckSquare,
-          iconBg: "bg-[#0F766E] text-white",
-          stat: `${tpCount} TP Siap Diatur`,
-          note: "Rubrik 4 tingkat per TP dari ATP kelas aktif",
-          onClick: () => openPerangkatAjar("kktp"),
-        },
-        {
-          key: "modul_ajar_hub",
-          label: "Modul Ajar / RPP",
-          icon: FileText,
-          iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          stat: "Prompt AI Lengkap",
-          note: "Atur pertemuan, model belajar, LKPD & target Word",
-          onClick: () => openPerangkatAjar("modul_ajar"),
-        },
-        {
-          key: "kisi_soal_hub",
-          label: "Kisi-kisi & Soal",
-          icon: Sparkles,
-          iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: "Prompt Markdown",
-          note: "Pilih beberapa TP untuk menyusun soal & kunci",
-          onClick: () => openPerangkatAjar("kisi_soal"),
-        },
-      ],
+      key: "student_notes",
+      label: "Catatan",
+      stat: "Anekdot",
+      icon: MessageSquare,
+      iconStyle: "bg-[#CCFBF1] text-[#0F766E]",
+      onClick: () => onNavigate("student_notes", "portal"),
     },
     {
-      title: "PROSES PEMBELAJARAN",
-      subtitle: "Aktivitas kelas harian",
-      accentClass: "bg-[#2DD4BF]",
-      items: [
-        {
-          key: "daily_attendance",
-          label: "Absensi Harian",
-          icon: CheckSquare,
-          iconBg: "bg-[#0F766E] text-white",
-          stat: todayAttStat,
-          note: todayAttNote,
-          onClick: () => onNavigate("daily_attendance", "portal"),
-        },
-        {
-          key: "teaching_journal",
-          label: "Jurnal Mengajar",
-          icon: NotebookPen,
-          iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          stat: "Agenda Kelas",
-          note: "Mengikuti jadwal & TP agar siap untuk supervisi",
-          onClick: () => onNavigate("teaching_journal", "portal"),
-        },
-        {
-          key: "student_notes",
-          label: "Catatan Siswa",
-          icon: MessageSquare,
-          iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: "Anekdot & Perilaku",
-          note: "Siap ditarik jadi referensi catatan wali kelas",
-          onClick: () => onNavigate("student_notes", "portal"),
-        },
-      ],
+      key: "input_nilai",
+      label: "Input Nilai",
+      stat: `${intraPct}% terisi`,
+      icon: ClipboardCheck,
+      iconStyle: "bg-amber-100 text-amber-800",
+      onClick: () => onNavigate("input_nilai", "portal"),
     },
     {
-      title: "PENILAIAN",
-      subtitle: "Rekap asesmen peserta didik",
-      accentClass: "bg-amber-500",
-      readyInfo: { done: penilaianReadyCount, total: 3 },
-      items: [
-        {
-          key: "input_nilai",
-          label: "Input & Olah Nilai",
-          icon: ClipboardCheck,
-          iconBg: "bg-amber-600 text-white",
-          stat: `${intraPct}% Terisi`,
-          note: "Nilai akhir & deskripsi TP terhitung otomatis",
-          onClick: () => onNavigate("input_nilai", "portal"),
-        },
-        {
-          key: "kokurikuler",
-          label: "Kokurikuler SD",
-          icon: Layers,
-          iconBg: "bg-[#0F766E] text-white",
-          stat: `${kokuPct}% Terisi`,
-          note: "8 Dimensi Profil Lulusan untuk lembar rapor",
-          onClick: () => onNavigate("kokurikuler", "portal"),
-        },
-        {
-          key: "ekstrakurikuler",
-          label: "Ekstrakurikuler",
-          icon: Award,
-          iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: `${eksPct}% Terisi`,
-          note: "Opsional; predikat tampil jika siswa mengikuti",
-          onClick: () => onNavigate("ekstrakurikuler", "portal"),
-        },
-      ],
+      key: "kokurikuler",
+      label: "Kokurikuler",
+      stat: `${kokuPct}% terisi`,
+      icon: Layers,
+      iconStyle: "bg-amber-100 text-amber-800",
+      onClick: () => onNavigate("kokurikuler", "portal"),
     },
     {
-      title: "ADMINISTRASI KELAS",
-      subtitle: "Perangkat wali kelas & kesiapan supervisi",
-      accentClass: "bg-slate-600",
-      items: [
-        {
-          key: "class_admin",
-          label: "Perangkat Kelas",
-          icon: ClipboardCheck,
-          iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          stat: "Struktur, Piket & Denah",
-          note: "Siap cetak A4/F4 lengkap kop & TTD resmi",
-          onClick: () => onNavigate("class_admin", "portal"),
-        },
-        {
-          key: "readiness_check",
-          label: "Cek Kesiapan",
-          icon: CheckSquare,
-          iconBg: "bg-[#0F766E] text-white",
-          stat: "Audit Pra-Rapor",
-          note: "Menandai data yang masih kosong sebelum cetak",
-          onClick: () => setReadinessOpen(true),
-        },
-        {
-          key: "supervision_pack",
-          label: "Arsip Supervisi",
-          icon: Download,
-          iconBg: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: "Bundel ZIP Semester",
-          note: "Gabungan perangkat siap unduh di Pusat Download",
-          onClick: () => onNavigate("pusat_download", "erapor"),
-        },
-      ],
+      key: "ekstrakurikuler",
+      label: "Ekskul",
+      stat: `${eksPct}% terisi`,
+      icon: Award,
+      iconStyle: "bg-amber-100 text-amber-800",
+      onClick: () => onNavigate("ekstrakurikuler", "portal"),
+    },
+    // Baris 2: Perencanaan & Perangkat Ajar
+    {
+      key: "cp_tp",
+      label: "CP & TP",
+      stat: `${tpCount} TP aktif`,
+      icon: Sparkles,
+      iconStyle: "bg-teal-50 text-[#0F766E] border border-[#2DD4BF]/50",
+      onClick: () => onNavigate("cp_tp", "portal"),
     },
     {
-      title: "PRODUK AKHIR · E-RAPOR",
-      subtitle: "Pengolahan akhir & ekspor resmi",
-      accentClass: "bg-emerald-600",
-      items: [
-        {
-          key: "erapor_dashboard",
-          label: "E-Rapor",
-          icon: FileText,
-          iconBg: "bg-[#2DD4BF] text-[#0A0E16]",
-          featured: true,
-          stat: "Leger, Rapor PDF & Buku Induk",
-          note: "Tarik rekap absensi dan anekdot terbaru sebelum mencetak.",
-          onClick: () => onNavigate("dashboard", "erapor"),
-        },
-        {
-          key: "kehadiran",
-          label: "Kehadiran & Catatan",
-          icon: GraduationCap,
-          iconBg: "bg-emerald-600 text-white",
-          badge: "TARIK",
-          badgeClass: "bg-[#CCFBF1] text-[#0F766E]",
-          stat: `${hadirPct}% Terisi`,
-          note: "Tarik langsung dari Absensi Harian & anekdot",
-          onClick: () => onNavigate("kehadiran", "erapor"),
-        },
-        {
-          key: "pusat_download",
-          label: "Pusat Download",
-          icon: Download,
-          iconBg: "bg-[#0A0E16] text-[#2DD4BF]",
-          stat: "PDF A4/F4 & Excel",
-          note: "Semua dokumen cetak & arsip dalam satu pintu",
-          onClick: () => onNavigate("pusat_download", "erapor"),
-        },
-        {
-          key: "dapodik_sync",
-          label: canLiveSync ? "Sinkronisasi Dapodik" : "Export E-Raport",
-          icon: canLiveSync ? RefreshCw : Upload,
-          iconBg: "bg-[#132229] text-[#2DD4BF]",
-          stat: canLiveSync ? "Chrome Bridge" : "Format Excel",
-          note: canLiveSync ? "Kirim nilai akhir langsung ke E-Raport" : "Siap unggah manual ke E-Raport",
-          onClick: () =>
-            onNavigate(canLiveSync ? "erapor_live_sync" : "erapor_export", "erapor"),
-        },
-      ],
+      key: "atp",
+      label: "ATP",
+      stat: "Urutan & JP",
+      icon: ListChecks,
+      iconStyle: "bg-teal-50 text-[#0F766E] border border-[#2DD4BF]/50",
+      onClick: () => onNavigate("atp", "portal"),
+    },
+    {
+      key: "prota_promes",
+      label: "Prota/Promes",
+      stat: "Otomatis",
+      icon: CalendarDays,
+      iconStyle: "bg-teal-50 text-[#0F766E] border border-[#2DD4BF]/50",
+      onClick: () => onNavigate("prota_promes", "portal"),
+    },
+    {
+      key: "kktp_hub",
+      label: "KKTP",
+      stat: "4 tingkat",
+      icon: CheckSquare,
+      iconStyle: "bg-sky-50 text-sky-700 border border-sky-200",
+      onClick: () => openPerangkatAjar("kktp"),
+    },
+    {
+      key: "modul_ajar_hub",
+      label: "Modul Ajar",
+      stat: "Prompt AI",
+      icon: FileText,
+      iconStyle: "bg-sky-50 text-sky-700 border border-sky-200",
+      onClick: () => openPerangkatAjar("modul_ajar"),
+    },
+    {
+      key: "kisi_soal_hub",
+      label: "Kisi & Soal",
+      stat: "Prompt AI",
+      icon: Sparkles,
+      iconStyle: "bg-sky-50 text-sky-700 border border-sky-200",
+      onClick: () => openPerangkatAjar("kisi_soal"),
+    },
+    // Baris 3: Data & Administrasi
+    {
+      key: "students",
+      label: "Data Siswa",
+      stat: `${studentCount} siswa`,
+      icon: Users,
+      iconStyle: "bg-slate-100 text-[#0A0E16]",
+      onClick: () => onNavigate("students", "portal"),
+    },
+    {
+      key: "calendar",
+      label: "Kalender",
+      stat: effectiveWeeks > 0 ? `${effectiveWeeks} mgg` : "Atur libur",
+      icon: CalendarDays,
+      iconStyle: "bg-slate-100 text-[#0A0E16]",
+      onClick: () => onNavigate("calendar", "portal"),
+    },
+    {
+      key: "schedule",
+      label: "Jadwal",
+      stat: formatSchoolDaysRangeLabel(schoolDaysPerWeek),
+      icon: Clock,
+      iconStyle: "bg-slate-100 text-[#0A0E16]",
+      onClick: () => onNavigate("schedule", "portal"),
+    },
+    {
+      key: "school",
+      label: "Profil Kelas",
+      stat: activeClass ? `Pola ${schoolDaysPerWeek} hari` : "Lengkapi",
+      icon: SchoolIcon,
+      iconStyle: "bg-slate-100 text-[#0A0E16]",
+      onClick: () => onNavigate("school", "portal"),
+    },
+    {
+      key: "class_admin",
+      label: "Perangkat Kls",
+      stat: "Piket & Denah",
+      icon: ClipboardCheck,
+      iconStyle: "bg-slate-100 text-[#0A0E16]",
+      onClick: () => onNavigate("class_admin", "portal"),
+    },
+    {
+      key: "pusat_download",
+      label: "Download",
+      stat: "PDF & Excel",
+      icon: Download,
+      iconStyle: "bg-slate-100 text-[#0A0E16]",
+      onClick: () => onNavigate("pusat_download", "erapor"),
     },
   ];
 
-  const activeDesktopGroup =
-    groups.find((g) => g.title === openGroup) ?? groups[0];
+  // Utilitas cepat di baris kaki agar seluruh fitur lama tetap 1 klik tanpa merusak grid 6×3
+  const quickLinks = [
+    {
+      key: "academic_years",
+      label: activeYear?.is_final_locked ? "Tahun Ajaran (Terkunci)" : "Tahun Ajaran",
+      icon: Calendar,
+      onClick: () => onNavigate("academic_years", "portal"),
+    },
+    {
+      key: "subjects",
+      label: `Mata Pelajaran (${subjectCount})`,
+      icon: BookOpen,
+      onClick: () => onNavigate("subjects", "portal"),
+    },
+    {
+      key: "kehadiran",
+      label: `Kehadiran E-Rapor (${hadirPct}%)`,
+      icon: GraduationCap,
+      onClick: () => onNavigate("kehadiran", "erapor"),
+    },
+    {
+      key: "readiness_check",
+      label: "Cek Kesiapan",
+      icon: CheckSquare,
+      onClick: () => setReadinessOpen(true),
+    },
+    {
+      key: "dapodik_sync",
+      label: canLiveSync ? "Sinkronisasi Dapodik" : "Export E-Raport",
+      icon: canLiveSync ? RefreshCw : Upload,
+      onClick: () =>
+        onNavigate(canLiveSync ? "erapor_live_sync" : "erapor_export", "erapor"),
+    },
+  ];
 
-  const renderGroupContent = (
-    group: (typeof groups)[number],
-    desktopSpacious = false
-  ) => {
-    const featuredTiles = group.items.filter((t) => t.featured);
-    const regularTiles = group.items.filter((t) => !t.featured);
-    const isEvenSix = regularTiles.length === 6 && featuredTiles.length === 0;
-
-    return (
-      <div className="space-y-3">
-        {featuredTiles.map((tile) => {
-          const Icon = tile.icon;
-          return (
-            <button
-              key={tile.key}
-              type="button"
-              onClick={tile.onClick}
-              className="w-full text-left rounded-lg border border-[#0F766E] bg-[#0A0E16] hover:border-[#2DD4BF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 text-white transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-            >
-              <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                <div
-                  className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${tile.iconBg}`}
-                >
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div className="min-w-0 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-display font-bold text-base sm:text-lg leading-tight text-white">
-                      {tile.label}
-                    </span>
-                    {tile.badge && (
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
-                          tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
-                        }`}
-                      >
-                        {tile.badge}
-                      </span>
-                    )}
-                  </div>
-                  {tile.stat && (
-                    <div className="text-xs font-semibold text-[#2DD4BF] tabular-nums">
-                      {tile.stat}
-                    </div>
-                  )}
-                  <div className="text-xs text-[#9FB0C4] leading-snug">{tile.note}</div>
-                </div>
-              </div>
-
-              <div className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold shrink-0 self-start sm:self-center">
-                <span>Masuk</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </button>
-          );
-        })}
-
-        <div
-          className={`grid gap-3 ${
-            isEvenSix ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-3"
-          }`}
-        >
-          {regularTiles.map((tile) => {
-            const Icon = tile.icon;
-            return (
-              <button
-                key={tile.key}
-                type="button"
-                onClick={tile.onClick}
-                className={`group text-left rounded-lg border border-[#D6DCE5] bg-white hover:border-[#0F766E] p-3.5 text-[#0A0E16] transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] flex justify-between ${
-                  isEvenSix
-                    ? desktopSpacious
-                      ? "flex-col min-h-[144px]"
-                      : "flex-col min-h-[126px]"
-                    : desktopSpacious
-                    ? "flex-col items-stretch min-h-[148px]"
-                    : "flex-row items-center gap-3 sm:flex-col sm:items-stretch sm:min-h-[126px]"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2 shrink-0 sm:w-full">
-                  <div
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${tile.iconBg}`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  {tile.badge && (
-                    <span
-                      className={`hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
-                        tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
-                      }`}
-                    >
-                      {tile.badge}
-                    </span>
-                  )}
-                </div>
-
-                <div
-                  className={`space-y-0.5 min-w-0 flex-1 ${
-                    isEvenSix ? "mt-3 w-full" : "sm:mt-3 sm:w-full"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 min-w-0">
-                    <div className="font-display font-bold text-sm sm:text-[15px] leading-tight truncate text-[#0A0E16]">
-                      {tile.label}
-                    </div>
-                    {tile.badge && !isEvenSix && (
-                      <span
-                        className={`sm:hidden px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 leading-tight ${
-                          tile.badgeClass || "bg-[#CCFBF1] text-[#0F766E]"
-                        }`}
-                      >
-                        {tile.badge}
-                      </span>
-                    )}
-                  </div>
-                  {tile.stat && (
-                    <div className="text-[11px] font-semibold tabular-nums truncate text-[#0F766E]">
-                      {tile.stat}
-                    </div>
-                  )}
-                  <div className="text-[11px] leading-snug line-clamp-2 text-slate-500">
-                    {tile.note}
-                  </div>
-                </div>
-
-                {desktopSpacious && (
-                  <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-400 group-hover:text-[#0F766E] transition-colors">
-                    <span>Buka menu</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
-
-  const renderPriorityCard = () => {
-    const PriorityIcon = nextPriority.icon;
-    return (
-      <section className="rounded-xl border border-[#0F766E]/40 bg-[#F0FDFA] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-lg bg-[#0F766E] text-white flex items-center justify-center shrink-0">
-            <PriorityIcon className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-wide text-[#0F766E]">
-              Langkah Berikutnya
-            </div>
-            <div className="font-display font-bold text-sm sm:text-base text-[#0A0E16] leading-tight truncate">
-              {nextPriority.title}
-            </div>
-            <p className="text-xs text-slate-600 leading-snug mt-0.5">
-              {nextPriority.desc}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
-          className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold shrink-0 self-start sm:self-center transition-colors"
-        >
-          <span>Buka Sekarang</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
-      </section>
-    );
-  };
+  const PriorityIcon = nextPriority.icon;
 
   return (
-    <div className="w-full space-y-4 pb-6">
-      {/* Compact Welcome Strip — no duplicate title, school/class/TA, or KPIs */}
-      <section className="rounded-lg bg-[#0A0E16] border border-[#232B38] px-4 py-3 text-white shadow-sm">
-        <div className="font-display font-bold text-base sm:text-lg text-white leading-tight truncate">
-          Halo, <span className="text-[#2DD4BF]">{session.full_name}</span>
-        </div>
-        <p className="text-xs text-[#9FB0C4] mt-0.5 leading-relaxed">
-          Pilih menu sesuai alur kerja kelas — mulai dari perencanaan hingga rapor akhir.
-        </p>
-      </section>
-
+    <div className="w-full space-y-5 pb-6">
       {summary && !summary.schemaStatus.ready && !schemaNoticeDismissed && (
         <AlertBanner
           tone="error"
@@ -707,191 +376,115 @@ export function PortalHomePage({
         />
       )}
 
-      {/* ==================== DESKTOP: Balanced 2-Column In-Page Hub ==================== */}
-      <div className="hidden lg:grid lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left: Category Selector List */}
-        <aside
-          aria-label="Kategori Menu Portal"
-          className="lg:col-span-4 xl:col-span-3 rounded-xl border border-[#D6DCE5] bg-white p-2.5 flex flex-col justify-between gap-1"
-        >
-          {groups.map((group, idx) => {
-            const isSelected = activeDesktopGroup.title === group.title;
+      {/* 2 Balanced Hero Bento Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Left: Contextual Next Step */}
+        <section className="rounded-2xl border border-[#0F766E]/30 bg-[#F0FDFA] p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+              <PriorityIcon className="w-5 h-5" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-[#0F766E]">
+                Halo, {session.full_name} · Langkah Berikutnya
+              </div>
+              <h3 className="font-display font-bold text-lg sm:text-xl text-[#0A0E16] leading-tight truncate">
+                {nextPriority.title}
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {nextPriority.desc}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
+            className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold self-start transition-colors"
+          >
+            <span>Buka Sekarang</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </section>
+
+        {/* Right: E-Rapor Entry Card */}
+        <section className="rounded-2xl border border-[#232B38] bg-[#0A0E16] text-white p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-[#2DD4BF] text-[#0A0E16] flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-[#2DD4BF]">
+                Produk Akhir
+              </div>
+              <h3 className="font-display font-bold text-lg sm:text-xl text-white leading-tight truncate">
+                E-Rapor Semester
+              </h3>
+              <p className="text-xs text-[#9FB0C4] leading-relaxed">
+                Olah nilai akhir, tarik rekap absensi, cetak rapor PDF A4/F4, buku induk, dan sinkronisasi Dapodik.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("dashboard", "erapor")}
+            className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold self-start transition-colors"
+          >
+            <span>Masuk E-Rapor</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </section>
+      </div>
+
+      {/* Clean Bento App Grid (6×3 Desktop, 3×6 Mobile — Zero Nested Boxes) */}
+      <section className="rounded-2xl border border-[#D6DCE5] bg-white p-4 sm:p-5 space-y-4">
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3">
+          {apps.map((app) => {
+            const Icon = app.icon;
             return (
               <button
-                key={group.title}
+                key={app.key}
                 type="button"
-                onClick={() => {
-                  setOpenGroup(group.title);
-                  try {
-                    window.localStorage.setItem(PORTAL_OPEN_GROUP_KEY, group.title);
-                  } catch {
-                    // ignore storage errors
-                  }
-                }}
-                className={`w-full rounded-lg px-3 py-2.5 text-left transition-colors flex items-center justify-between gap-2 ${
-                  isSelected
-                    ? "bg-[#0A0E16] text-white shadow-sm"
-                    : "hover:bg-slate-50 text-[#0A0E16]"
-                }`}
+                onClick={app.onClick}
+                className="group rounded-2xl p-2.5 sm:p-3.5 hover:bg-slate-50 active:bg-slate-100 flex flex-col items-center text-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className={`w-1.5 h-5 rounded-full shrink-0 ${
-                      isSelected ? "bg-[#2DD4BF]" : group.accentClass
-                    } ${isSelected ? "opacity-100" : "opacity-65"}`}
-                  />
-                  <span
-                    className={`font-display font-bold text-xs uppercase tracking-wide truncate ${
-                      isSelected ? "text-white" : "text-[#0A0E16]"
-                    }`}
-                  >
-                    {idx + 1}. {group.title.replace("PRODUK AKHIR · ", "")}
-                  </span>
-                </div>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums shrink-0 whitespace-nowrap ${
-                    isSelected
-                      ? "bg-[#2DD4BF]/20 text-[#2DD4BF]"
-                      : group.readyInfo && group.readyInfo.done === group.readyInfo.total
-                      ? "bg-[#CCFBF1] text-[#0F766E]"
-                      : "bg-slate-100 text-slate-600"
-                  }`}
+                <div
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:-translate-y-0.5 ${app.iconStyle}`}
                 >
-                  {group.readyInfo
-                    ? `${group.readyInfo.done}/${group.readyInfo.total}`
-                    : `${group.items.length}`}
-                </span>
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 w-full space-y-0.5">
+                  <div className="font-display font-bold text-xs sm:text-[13px] text-[#0A0E16] leading-tight truncate">
+                    {app.label}
+                  </div>
+                  <div className="text-[11px] font-medium text-slate-500 truncate tabular-nums">
+                    {app.stat}
+                  </div>
+                </div>
               </button>
             );
           })}
-        </aside>
-
-        {/* Right: Priority Card + Active Category Tiles */}
-        <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-4 min-w-0">
-          {renderPriorityCard()}
-
-          <section className="flex-1 rounded-xl border border-[#D6DCE5] bg-slate-50/70 p-4 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#D6DCE5]">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className={`w-1.5 h-6 rounded-full shrink-0 ${activeDesktopGroup.accentClass}`} />
-                  <div className="min-w-0">
-                    <h3 className="font-display font-bold text-lg uppercase tracking-wide text-[#0A0E16] leading-tight truncate">
-                      {activeDesktopGroup.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 font-medium truncate">
-                      {activeDesktopGroup.subtitle}
-                    </p>
-                  </div>
-                </div>
-
-                {activeDesktopGroup.readyInfo ? (
-                  <div className="flex items-center gap-2 shrink-0">
-                    <div className="w-20 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[#0F766E] transition-all"
-                        style={{
-                          width: `${Math.round(
-                            (activeDesktopGroup.readyInfo.done /
-                              activeDesktopGroup.readyInfo.total) *
-                              100
-                          )}%`,
-                        }}
-                      />
-                    </div>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums whitespace-nowrap ${
-                        activeDesktopGroup.readyInfo.done ===
-                        activeDesktopGroup.readyInfo.total
-                          ? "bg-[#CCFBF1] text-[#0F766E]"
-                          : "bg-white border border-[#D6DCE5] text-slate-600"
-                      }`}
-                    >
-                      {activeDesktopGroup.readyInfo.done}/{activeDesktopGroup.readyInfo.total} siap
-                    </span>
-                  </div>
-                ) : (
-                  <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#D6DCE5] text-slate-600 text-[11px] font-semibold tabular-nums whitespace-nowrap">
-                    {activeDesktopGroup.items.length} menu
-                  </span>
-                )}
-              </div>
-
-              {renderGroupContent(activeDesktopGroup, true)}
-          </section>
         </div>
-      </div>
 
-      {/* ==================== MOBILE / TABLET: Single-Open Accordion ==================== */}
-      <div className="lg:hidden space-y-4">
-        {renderPriorityCard()}
-
-        <div className="space-y-3">
-          {groups.map((group) => {
-            const isOpen = openGroup === group.title;
-
+        {/* Subtle Utility Strip */}
+        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          {quickLinks.map((ql) => {
+            const Icon = ql.icon;
             return (
-              <section
-                key={group.title}
-                className={`rounded-xl border bg-white overflow-hidden transition-colors ${
-                  isOpen ? "border-[#0F766E] shadow-sm" : "border-[#D6DCE5] hover:border-[#9FB0C4]"
-                }`}
+              <button
+                key={ql.key}
+                type="button"
+                onClick={ql.onClick}
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[#D6DCE5] bg-slate-50/70 hover:bg-white hover:border-[#0F766E] text-[11px] font-semibold text-slate-700 hover:text-[#0F766E] transition-colors"
               >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => handleToggleGroup(group.title)}
-                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2DD4BF]"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={`w-1.5 h-7 rounded-full shrink-0 transition-opacity ${group.accentClass} ${
-                        isOpen ? "opacity-100" : "opacity-60"
-                      }`}
-                    />
-                    <div className="min-w-0">
-                      <h3 className="font-display font-bold text-base uppercase tracking-wide text-[#0A0E16] leading-tight truncate">
-                        {group.title}
-                      </h3>
-                      <p className="text-xs text-slate-500 font-medium truncate">
-                        {group.subtitle}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    {group.readyInfo ? (
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums whitespace-nowrap ${
-                          group.readyInfo.done === group.readyInfo.total
-                            ? "bg-[#CCFBF1] text-[#0F766E]"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {group.readyInfo.done}/{group.readyInfo.total} siap
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums whitespace-nowrap">
-                        {group.items.length} menu
-                      </span>
-                    )}
-                    <ChevronDown
-                      className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-[#0F766E]" : ""
-                      }`}
-                    />
-                  </div>
-                </button>
-
-                {isOpen && (
-                  <div className="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/50">
-                    {renderGroupContent(group, false)}
-                  </div>
-                )}
-              </section>
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span>{ql.label}</span>
+              </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
       <ReportReadinessModal
         open={readinessOpen}
