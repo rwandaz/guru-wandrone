@@ -94,6 +94,7 @@ export function AtpPage({
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>("");
   const [items, setItems] = useState<AtpTpItem[]>([]);
+  const [allTpItems, setAllTpItems] = useState<AtpTpItem[]>([]);
   const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
     ready: true,
     missingTables: [],
@@ -175,6 +176,7 @@ export function AtpPage({
   const loadAtp = useCallback(async () => {
     if (!academicYearId || !selectedSubjectId) {
       setItems([]);
+      setAllTpItems([]);
       setLoading(false);
       return;
     }
@@ -186,7 +188,13 @@ export function AtpPage({
         subjectId: selectedSubjectId,
         gradeLevelId: activeClass?.grade_level_id ?? null,
       });
-      setItems(res.items);
+      setAllTpItems(res.items);
+      if (res.createdAtpIds !== undefined) {
+        const createdSet = new Set(res.createdAtpIds);
+        setItems(res.items.filter((it) => createdSet.has(it.id)));
+      } else {
+        setItems(res.items);
+      }
       setSchemaStatus(res.schemaStatus);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Gagal memuat data ATP.");
@@ -557,7 +565,7 @@ export function AtpPage({
           </button>
           <button
             type="button"
-            disabled={readOnly || items.length === 0}
+            disabled={readOnly || allTpItems.length === 0}
             onClick={() => setShowGenerateModal(true)}
             className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
@@ -626,11 +634,13 @@ export function AtpPage({
       ) : items.length === 0 ? (
         <EmptyStateBanner
           tone="info"
-          title="Belum Ada Tujuan Pembelajaran (TP)"
-          description={`Tambahkan Tujuan Pembelajaran untuk ${
-            selectedSubject?.name ?? "mata pelajaran ini"
-          } di menu CP & TP terlebih dahulu, lalu susun urutan ATP-nya di sini.`}
-          actionLabel="Buka CP & TP"
+          title={allTpItems.length > 0 ? "Belum Ada ATP Tersusun" : "Belum Ada Tujuan Pembelajaran (TP)"}
+          description={
+            allTpItems.length > 0
+              ? `Ditemukan ${allTpItems.length} TP aktif untuk ${selectedSubject?.name ?? "mata pelajaran ini"}. Klik "Tarik Contoh ATP" atau "Susun ATP Otomatis" di atas untuk membuat jadwal ATP di tabel terpisah.`
+              : `Tambahkan Tujuan Pembelajaran untuk ${selectedSubject?.name ?? "mata pelajaran ini"} di menu CP & TP terlebih dahulu, lalu susun urutan ATP-nya di sini.`
+          }
+          actionLabel={allTpItems.length > 0 ? "Buka CP & TP" : "Buka CP & TP"}
           targetPage="cp_tp"
           onNavigate={onNavigate}
         />
@@ -1035,7 +1045,7 @@ export function AtpPage({
       <AtpAutoGenerateModal
         open={showGenerateModal}
         busy={bulkBusy}
-        items={items}
+        items={allTpItems}
         subject={selectedSubject}
         activeYear={activeYear}
         activeClass={activeClass}

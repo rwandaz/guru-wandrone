@@ -232,7 +232,11 @@ export async function listAtpItems(params: {
   subjectId?: string | null;
   gradeLevelId?: number | null;
   targetSemester?: 1 | 2 | null;
-}): Promise<{ items: AtpTpItem[]; schemaStatus: PortalSchemaStatus }> {
+}): Promise<{
+  items: AtpTpItem[];
+  createdAtpIds?: string[];
+  schemaStatus: PortalSchemaStatus;
+}> {
   if (!params.academicYearId) {
     return {
       items: [],
@@ -311,6 +315,11 @@ export async function listAtpItems(params: {
             status: normalizeAtpStatus(a.status),
           };
         });
+        return {
+          items: sortAtpItems(mapped),
+          createdAtpIds: Array.from(byTp.keys()),
+          schemaStatus: { ready: true, missingTables: [], warningMessage: null },
+        };
       }
     }
 
