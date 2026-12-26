@@ -3,6 +3,7 @@ import { Download, Eye, FileSpreadsheet, FileText, Loader2, Printer, X } from "l
 import { triggerA4Print } from "./A4DocumentShell";
 import { ActionButton } from "./LoadingButton";
 import type { PaperSize } from "../utils/pdfExport";
+import { formatDateShortId } from "../utils/dateFormat";
 
 interface ParsedCellPreview {
   col: number;
@@ -85,7 +86,7 @@ function cellToPreviewText(val: unknown): string {
     return String(val);
   }
   if (val instanceof Date) {
-    return val.toLocaleDateString("id-ID");
+    return formatDateShortId(val);
   }
   if (typeof val === "object") {
     const obj = val as Record<string, unknown>;

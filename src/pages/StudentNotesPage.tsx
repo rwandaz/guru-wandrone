@@ -13,6 +13,7 @@ import {
   saveStudentAnecdote,
 } from "../api/fase3Api";
 import { webApi } from "../api/webApi";
+import { formatDateShortId } from "../utils/dateFormat";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -513,7 +514,7 @@ export function StudentNotesPage({
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-slate-500">{n.note_date}</span>
+                      <span className="text-[11px] font-mono text-slate-500">{formatDateShortId(n.note_date)}</span>
                       {!readOnly && (
                         <button
                           type="button"

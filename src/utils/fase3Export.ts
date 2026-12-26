@@ -13,6 +13,7 @@ import {
   DAY_LABELS,
 } from "../api/fase3Api";
 import { getActiveDaysArray } from "./schoolWeekPreference";
+import { formatDateShortId } from "./dateFormat";
 
 const DARK_INK = "FF0A0E16";
 const LIGHT_MIST = "FFF3F5F8";
@@ -166,7 +167,7 @@ export async function buildJurnalExcelBuffer(params: {
       : "-";
     const r = ws.addRow([
       idx + 1,
-      it.journal_date,
+      formatDateShortId(it.journal_date),
       it.lesson_hours ?? "-",
       it.subject_name ?? "-",
       it.tp_code ?? "-",
@@ -240,7 +241,7 @@ export async function buildCatatanSiswaExcelBuffer(params: {
   items.forEach((it, idx) => {
     const r = ws.addRow([
       idx + 1,
-      it.note_date,
+      formatDateShortId(it.note_date),
       it.student_name ?? "-",
       ANECDOTE_CATEGORY_META[it.category]?.label ?? it.category,
       ANECDOTE_SENTIMENT_LABELS[it.sentiment] ?? it.sentiment,

@@ -21,6 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { api, triggerExcelDownload } from "../api/webApi";
+import { formatDateShortId } from "../utils/dateFormat";
 import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
@@ -9983,7 +9984,7 @@ export function EraporLiveSyncPage({
                           <td className="px-3 py-2 text-center">{row.incoming.gender || "-"}</td>
                           <td className="px-3 py-2 text-slate-600">
                             {row.incoming.birth_place || row.incoming.birth_date
-                              ? `${row.incoming.birth_place || "-"}, ${row.incoming.birth_date || "-"}`
+                              ? `${row.incoming.birth_place || "-"}, ${row.incoming.birth_date ? formatDateShortId(row.incoming.birth_date) : "-"}`
                               : "-"}
                             {row.incoming.religion ? ` · ${row.incoming.religion}` : ""}
                           </td>

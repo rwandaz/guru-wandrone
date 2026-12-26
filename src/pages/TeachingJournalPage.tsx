@@ -14,6 +14,7 @@ import {
 } from "../api/fase3Api";
 import { listDailyAttendanceByDate } from "../api/learningPortalApi";
 import { webApi } from "../api/webApi";
+import { formatDateShortId } from "../utils/dateFormat";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -498,7 +499,7 @@ export function TeachingJournalPage({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-white text-[11px] font-mono font-bold">
-                      {j.journal_date}
+                      {formatDateShortId(j.journal_date)}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[11px] font-bold">
                       {j.subject_name || "-"}

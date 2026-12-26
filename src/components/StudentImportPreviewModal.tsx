@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import type { ClassGroup, Student } from "../types";
+import { formatDateShortId } from "../utils/dateFormat";
 import {
   matchRombelToClassName,
   type ParsedStudentsExcelResult,
@@ -699,7 +700,7 @@ export function StudentImportPreviewModal({
                                 <span className="text-slate-500">TTL:</span>{" "}
                                 <span className="font-medium text-slate-900">
                                   {row.incoming.birth_place || "-"},{" "}
-                                  {row.incoming.birth_date || "-"}
+                                  {row.incoming.birth_date ? formatDateShortId(row.incoming.birth_date) : "-"}
                                 </span>
                               </div>
                               <div>

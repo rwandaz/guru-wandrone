@@ -12,7 +12,7 @@ import {
   ANECDOTE_SENTIMENT_LABELS,
   DAY_LABELS,
 } from "../api/fase3Api";
-import { formatDateId } from "../utils/dateFormat";
+import { formatDateId, formatDateShortId } from "../utils/dateFormat";
 import { getActiveDaysArray } from "../utils/schoolWeekPreference";
 import { resolveSchoolReportPlace, toTitleCase } from "../utils/textFormat";
 import { DocumentSchoolKop } from "./A4DocumentShell";
@@ -227,7 +227,7 @@ export function JournalDocumentBody({
                   {idx + 1}
                 </td>
                 <td className="border border-slate-700 px-1 py-1 text-center font-mono">
-                  {it.journal_date}
+                  {formatDateShortId(it.journal_date)}
                 </td>
                 <td className="border border-slate-700 px-1 py-1 text-center font-mono">
                   {it.lesson_hours || "-"}
@@ -321,7 +321,7 @@ export function StudentNotesDocumentBody({
                   {idx + 1}
                 </td>
                 <td className="border border-slate-700 px-1 py-1 text-center font-mono">
-                  {it.note_date}
+                  {formatDateShortId(it.note_date)}
                 </td>
                 <td className="border border-slate-700 px-1.5 py-1 font-semibold">
                   {it.student_name || "-"}
