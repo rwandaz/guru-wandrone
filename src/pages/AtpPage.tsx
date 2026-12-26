@@ -941,19 +941,39 @@ export function AtpPage({
                     </span>
                   </div>
 
-                  {/* Jejak Sumber CP -> TP (Ditampilkan 1 kali saja di sini) */}
-                  <div className="rounded-lg border border-wan-line bg-white p-3 space-y-1.5">
+                  {/* Jejak Lengkap Penurunan: CP -> TP -> ATP (Isi Teks Utuh, Bukan Kode Saja) */}
+                  <div className="rounded-lg border border-wan-line bg-white p-3 space-y-2.5">
                     <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F766E]">
-                      Jejak Penurunan (CP → TP → ATP)
+                      Alur Penurunan (CP → TP → ATP)
                     </div>
-                    <div className="text-[11px] font-semibold text-slate-700">
-                      {selectedAtp.cp_code ? `CP ${selectedAtp.cp_code}` : "CP Terkait"}
-                      {selectedAtp.cp_element ? ` · ${selectedAtp.cp_element}` : ""} →{" "}
-                      <span className="text-[#0F766E]">TP {selectedAtp.tp_code}</span>
+
+                    <div className="border-l-2 border-slate-300 pl-2.5 space-y-0.5">
+                      <div className="text-[10px] font-bold text-slate-600">
+                        1. CP{selectedAtp.cp_code ? ` · ${selectedAtp.cp_code}` : ""}
+                        {selectedAtp.cp_element ? ` (${selectedAtp.cp_element})` : ""}
+                      </div>
+                      <p className="text-[11px] text-slate-600 leading-relaxed">
+                        {selectedAtp.cp_description || "Belum ditautkan ke deskripsi CP induk di menu CP & TP."}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-700 leading-relaxed">
-                      {selectedAtp.description}
-                    </p>
+
+                    <div className="border-l-2 border-[#2DD4BF] pl-2.5 space-y-0.5">
+                      <div className="text-[10px] font-bold text-[#0F766E]">
+                        2. TP · {selectedAtp.tp_code}
+                      </div>
+                      <p className="text-xs text-[#0A0E16] leading-relaxed">
+                        {selectedAtp.description}
+                      </p>
+                    </div>
+
+                    <div className="border-l-2 border-[#0A0E16] pl-2.5 space-y-0.5">
+                      <div className="text-[10px] font-bold text-[#0A0E16]">
+                        3. ATP{selectedAtp.atp_code ? ` · ${selectedAtp.atp_code}` : ""}
+                      </div>
+                      <p className="text-xs font-semibold text-[#0A0E16] leading-relaxed">
+                        {selectedAtp.material_scope || selectedAtp.description}
+                      </p>
+                    </div>
                   </div>
 
                   {isEditingSelected ? (
