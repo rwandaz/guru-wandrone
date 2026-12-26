@@ -348,10 +348,32 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
     } as AtpTpItem,
   });
   assert.ok(compactPrintPrompt.includes("SIAP FOTOKOPI, TANPA KUNCI JAWABAN"));
+  assert.ok(compactPrintPrompt.includes("Urutan Halaman Dokumen (WAJIB Persis"));
   assert.ok(compactPrintPrompt.includes("akhir halaman Bahan Ajar"));
   assert.ok(compactPrintPrompt.includes("tepat di bawah Kunci Jawaban"));
   assert.ok(compactPrintPrompt.includes("gabung Asesmen Formatif & Rubrik"));
   assert.ok(compactPrintPrompt.includes("di bawah Format Asesmen Sumatif"));
+
+  // Pastikan urutan posisi lampiran aktual 100% konsisten: Bahan Ajar -> Media -> LKM -> Refleksi -> Kisi-Kisi -> Kunci -> Diagnostik -> Sumatif
+  const idxBahan = compactPrintPrompt.indexOf("BAHAN AJAR — RANTAI MAKANAN");
+  const idxMedia = compactPrintPrompt.indexOf("MEDIA PEMBELAJARAN — RANTAI MAKANAN");
+  const idxLkm = compactPrintPrompt.indexOf("LKM (LEMBAR KERJA MURID");
+  const idxRefl = compactPrintPrompt.indexOf("LEMBAR REFLEKSI (SIAP FOTOKOPI");
+  const idxKisi = compactPrintPrompt.indexOf("KISI-KISI SOAL (ARSIP PEGANGAN GURU)");
+  const idxKunci = compactPrintPrompt.indexOf("KUNCI JAWABAN — RANTAI MAKANAN");
+  const idxDiag = compactPrintPrompt.indexOf("FORMAT ASESMEN DIAGNOSTIK (AWAL)");
+  const idxSum = compactPrintPrompt.indexOf("FORMAT ASESMEN SUMATIF (AKHIR)");
+  assert.ok(
+    idxBahan > 0 &&
+      idxBahan < idxMedia &&
+      idxMedia < idxLkm &&
+      idxLkm < idxRefl &&
+      idxRefl < idxKisi &&
+      idxKisi < idxKunci &&
+      idxKunci < idxDiag &&
+      idxDiag < idxSum,
+    "Urutan aktual lampiran harus selalu konsisten"
+  );
 });
 
 test("effectiveWeeks: loads schoolId-scoped JP overrides from storage when omitted", () => {

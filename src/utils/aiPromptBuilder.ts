@@ -608,10 +608,70 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
     const sumatifHeaderCols = Array.from({ length: qCount }, (_, i) => String(i + 1)).join(" | ");
     const kktpNote = tpItem?.kktp_criteria?.trim() || "";
 
+    const rowCountForSheet = shouldIncludeStudents ? studentList.length : blankRows;
+    const canMergeDiagFormatif = rowCountForSheet <= 20;
+
+    const buildCanonicalPageOrderBlock = (): string[] => {
+      const steps: string[] = [
+        isBakuRpp
+          ? "Inti Perencanaan Pembelajaran + Blok Tanda Tangan (Judul → Tabel Identitas → A. Identifikasi → B. Desain Pembelajaran → C. Pengalaman Belajar → D. Asesmen Pembelajaran → Blok Tanda Tangan 4 Kolom Simetris)"
+          : "Inti Modul Ajar + Blok Tanda Tangan (Judul → Tabel Identitas → A. Identifikasi → B. Desain Pembelajaran → C. Pengalaman Belajar → D. Asesmen & Tabel KKTP → Blok Tanda Tangan 4 Kolom Simetris)",
+      ];
+      if (mc.includeMaterial) {
+        steps.push(
+          mc.includeGlossary
+            ? "Bahan Ajar + Glosarium & Daftar Pustaka (menyatu di akhir Bahan Ajar)"
+            : "Bahan Ajar"
+        );
+      } else if (mc.includeGlossary) {
+        steps.push("Glosarium & Daftar Pustaka");
+      }
+      if (mc.includeMaterial) {
+        steps.push(
+          mc.includeMaterialImages
+            ? "Media Pembelajaran + Ilustrasi & Visual Pembelajaran (menyatu)"
+            : "Media Pembelajaran"
+        );
+      }
+      if (mc.includeLkpd) steps.push("LKM Individu (siap fotokopi, tanpa kunci jawaban)");
+      if (mc.includeGroupLkm) steps.push("LKM Kelompok (siap fotokopi)");
+      if (mc.includeReflection) steps.push("Lembar Refleksi Murid (siap fotokopi)");
+      if (mc.includeKisiKisiSoal) steps.push("Kisi-Kisi Soal (arsip guru)");
+      if (mc.includeLkpd) {
+        steps.push(
+          mc.includeReflection
+            ? "Kunci Jawaban + Rumus Penilaian Refleksi (arsip guru)"
+            : "Kunci Jawaban (arsip guru)"
+        );
+      } else if (mc.includeReflection) {
+        steps.push("Rumus Penilaian Refleksi (arsip guru)");
+      }
+      if (mc.includeAssessmentRubric) {
+        steps.push(
+          canMergeDiagFormatif
+            ? `Format Asesmen Diagnostik + Format & Rubrik Asesmen Formatif (digabung 1 halaman — ${rowCountForSheet} baris, arsip guru)`
+            : "Format Asesmen Diagnostik (arsip guru)"
+        );
+        if (!canMergeDiagFormatif) {
+          steps.push("Format & Rubrik Asesmen Formatif (arsip guru)");
+        }
+        steps.push(
+          mc.includeDifferentiation
+            ? "Format Asesmen Sumatif + Strategi Diferensiasi (arsip guru)"
+            : "Format Asesmen Sumatif (arsip guru)"
+        );
+      } else if (mc.includeDifferentiation) {
+        steps.push("Strategi Diferensiasi (Pendampingan & Pengayaan)");
+      }
+      return [
+        "### Urutan Halaman Dokumen (WAJIB Persis — DILARANG Menukar atau Memindahkan Lampiran)",
+        ...steps.map((s, idx) => `${idx + 1}. ${s}`),
+        "",
+      ];
+    };
+
     const buildBakuLampiranLines = (materiLabel: string): string[] => {
       const lines: string[] = [];
-      const rowCountForSheet = shouldIncludeStudents ? studentList.length : blankRows;
-      const canMergeDiagFormatif = rowCountForSheet <= 20;
 
       // 1. Bahan Ajar (+ Glosarium & Daftar Pustaka menyatu di akhir agar hemat kertas)
       if (mc.includeMaterial) {
@@ -676,7 +736,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "Petunjuk Pengerjaan: 3 butir singkat bernomor native Word.",
           `Tuliskan ${qCount} soal (${questionTypeLabel}) ${
             mc.includeKisiKisiSoal
-              ? "yang sama persis dengan Kisi-Kisi Soal (halaman pegangan guru)."
+              ? "yang sama persis dengan Kisi-Kisi Soal pada berkas pegangan guru di bagian belakang."
               : "yang sesuai TP dan materi di atas."
           }${
             qType === "isian_singkat" || qType === "pg_dan_isian"
@@ -924,20 +984,21 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       `1. **Alat & tata letak MS Word:** 1 font global \`${wm.fontFamily}\` konsisten (termasuk \`rFonts\`, tabel, caption, footer); 4 margin tepat \`${wm.marginCmLabel} cm\`; lebar seluruh tabel tepat \`${wm.printableWidthLabel} cm\` (\`tblLayout=fixed\`, \`autofit=False\`, \`tblGrid\`, \`tblHeader\`, \`cantSplit\`); spasi baris & paragraf seragam; \`page_break_before=True\` tanpa halaman kosong.`,
       "2. **Penomoran & perataan:** Seluruh daftar memakai **OOXML native numbering (`w:numPr`)** yang mulai ulang dari `1` per bagian/sel dengan *hanging indent*; seluruh titik dua (`:`) lurus vertikal tanpa *spacebar*; nol `<br>`, nol emoji, nol singkatan kasual (selalu tulis kata utuh: `Pilihan Ganda`, `Semester`, `Minggu`, `Jumlah`, `Tidak`, `Kelas`).",
       "3. **Blok tanda tangan & footer:** Blok TTD memakai **4 kolom TANPA border (`10% | 36% rata kiri | 18% | 36% rata kiri`)** yang simetris kiri-kanan; footer memakai field asli **`PAGE` / `NUMPAGES`**.",
-      "4. **Tabel C. Pengalaman Belajar** memuat langkah bernomor step-by-step yang rinci & mudah dipraktikkan (" +
+      "4. **Urutan halaman baku:** Urutan bagian & lampiran sama **100%** dengan daftar `Urutan Halaman Dokumen` di Bagian 5 (DILARANG menukar atau memindahkan posisi lampiran).",
+      "5. **Tabel C. Pengalaman Belajar** memuat langkah bernomor step-by-step yang rinci & mudah dipraktikkan (" +
         (isBakuRpp
           ? "`Memahami` 6–7 langkah, `Mengaplikasikan` 9–12 langkah, `Merefleksi` 4–5 langkah"
           : "`Memahami` 4–5 langkah, `Mengaplikasikan` 6–8 langkah, `Merefleksi` 3–4 langkah") +
         ") dengan total menit **tepat sama** dengan durasi di Bagian 1.",
-      "5. **Bahan Ajar** & **Media Pembelajaran** merinci penuh setiap konsep, contoh, miskonsepsi, alat peraga, dan slide yang muncul di Tabel C (tanpa kalimat *\"lanjutkan dengan pola yang sama\"*).",
+      "6. **Bahan Ajar** & **Media Pembelajaran** merinci penuh setiap konsep, contoh, miskonsepsi, alat peraga, dan slide yang muncul di Tabel C (tanpa kalimat *\"lanjutkan dengan pola yang sama\"*).",
       ...(hasQuestionBank
         ? [
-            `6. Jumlah soal **Kisi-Kisi = LKM = Kunci Jawaban = sub-kolom Asesmen Sumatif = tepat ${qCount} soal** (${questionTypeLabel}) dengan total skor tepat **100**.`,
+            `7. Jumlah soal **Kisi-Kisi = LKM = Kunci Jawaban = sub-kolom Asesmen Sumatif = tepat ${qCount} soal** (${questionTypeLabel}) dengan total skor tepat **100**.`,
           ]
         : []),
       ...(mc.includeMaterial && mc.includeMaterialImages
         ? [
-            `${hasQuestionBank ? "7" : "6"}. **Gambar & visual:** seluruh gambar berformat \`In Line with Text\`, rasio asli terkunci (maks. 12 cm), \`keep_with_next=True\`, caption \`Gambar 1., Gambar 2., ...\` font \`${wm.fontFamily} ${wm.captionPt} pt\`; file \`.docx\` **bebas 100%** dari teks/tabel *\"Prompt Gambar AI\"*.`,
+            `${hasQuestionBank ? "8" : "7"}. **Gambar & visual:** seluruh gambar berformat \`In Line with Text\`, rasio asli terkunci (maks. 12 cm), \`keep_with_next=True\`, caption \`Gambar 1., Gambar 2., ...\` font \`${wm.fontFamily} ${wm.captionPt} pt\`; file \`.docx\` **bebas 100%** dari teks/tabel *\"Prompt Gambar AI\"*.`,
           ]
         : []),
       "",
@@ -1006,6 +1067,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         "## 5. Susunan Halaman Dokumen (WAJIB Persis)",
         "Buat Peta Alokasi Waktu di halaman awal — Tabel 5 kolom (8% | 14% | 44% | 14% | 20%, border 0.5 pt, tblHeader): `Unit` | `Kode TP` | `Lingkup Materi` | `JP` | `Pertemuan`, lalu ulang susunan berikut untuk setiap unit ATP:",
         "",
+        ...buildCanonicalPageOrderBlock(),
         ...(isBakuRpp
           ? buildBakuUnitSkeleton({
               unitTitlePrefix: `Perencanaan Pembelajaran — Unit [N] ([Kode TP]) (bold, rata tengah, ${wm.titlePt} pt, ${wm.fontFamily}, TANPA kop sekolah)`,
@@ -1080,6 +1142,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         buildWordSpecSection(params),
         "",
         "## 5. Susunan Halaman Dokumen (WAJIB Persis)",
+        ...buildCanonicalPageOrderBlock(),
         ...(isBakuRpp
           ? buildBakuUnitSkeleton({
               materi: scope,

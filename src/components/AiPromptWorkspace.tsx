@@ -518,13 +518,13 @@ export function AiPromptWorkspace({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
                   {[
                     { key: "includeMaterial" as const, label: "Materi & Media Ajar", required: true },
-                    { key: "includeKisiKisiSoal" as const, label: "Kisi-Kisi Soal", required: true },
-                    { key: "includeLkpd" as const, label: "Lembar Kerja Siswa & Kunci", required: true },
-                    { key: "includeAssessmentRubric" as const, label: "Tabel & Rubrik Penilaian", required: true },
                     { key: "includeGlossary" as const, label: "Glosarium & Daftar Pustaka", required: true },
                     { key: "includeMaterialImages" as const, label: "Ilustrasi & Gambar Materi", required: false },
+                    { key: "includeLkpd" as const, label: "Lembar Kerja Siswa & Kunci", required: true },
                     { key: "includeGroupLkm" as const, label: "Lembar Kerja Kelompok", required: false },
                     { key: "includeReflection" as const, label: "Lembar Refleksi & Skor", required: false },
+                    { key: "includeKisiKisiSoal" as const, label: "Kisi-Kisi Soal", required: true },
+                    { key: "includeAssessmentRubric" as const, label: "Tabel & Rubrik Penilaian", required: true },
                     { key: "includeDifferentiation" as const, label: "Pendampingan & Pengayaan", required: false },
                   ].map((it) => (
                     <label
