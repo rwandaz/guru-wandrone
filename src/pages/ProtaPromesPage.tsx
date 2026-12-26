@@ -624,8 +624,20 @@ export function ProtaPromesPage({
         </div>
 
         <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+          {tab === "promes" && promesItems.length > 0 && (
+            <ActionButton
+              variant="danger"
+              disabled={readOnly}
+              icon={<RotateCcw className="w-3.5 h-3.5" />}
+              onClick={() => setConfirmClearOpen(true)}
+            >
+              Kosongkan Jadwal
+            </ActionButton>
+          )}
           <ActionDropdown
             label="Cetak / Excel"
+            variant="secondary-white"
+            icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
             items={[
               {
                 key: "pdf_promes",
@@ -651,27 +663,15 @@ export function ProtaPromesPage({
             ]}
           />
           {tab === "promes" && promesItems.length > 0 && (
-            <>
-              <ActionButton
-                variant="danger"
-                disabled={readOnly}
-                icon={<RotateCcw className="w-3.5 h-3.5" />}
-                onClick={() => setConfirmClearOpen(true)}
-                className="h-10 sm:h-9"
-              >
-                Kosongkan Jadwal
-              </ActionButton>
-              <ActionButton
-                variant="primary"
-                loading={autoBusy}
-                disabled={readOnly || !hasRealCalendar}
-                icon={<Sparkles className="w-3.5 h-3.5" />}
-                onClick={handleAutoMapFromCalendar}
-                className="h-10 sm:h-9"
-              >
-                Petakan Otomatis
-              </ActionButton>
-            </>
+            <ActionButton
+              variant="primary"
+              loading={autoBusy}
+              disabled={readOnly || !hasRealCalendar}
+              icon={<Sparkles className="w-3.5 h-3.5" />}
+              onClick={handleAutoMapFromCalendar}
+            >
+              Petakan Otomatis
+            </ActionButton>
           )}
         </div>
       </div>

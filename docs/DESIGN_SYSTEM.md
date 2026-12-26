@@ -23,8 +23,11 @@ Panduan visual dan tata letak agar seluruh halaman lama maupun modul **Portal Pe
 - **Radius & Kepadatan:**
   - Kartu utama memakai **`rounded-2xl`** / **`rounded-3xl`** dengan bayangan lembut (`shadow-[0_4px_24px_rgb(0,0,0,0.04)]`); tombol & kontrol memakai **`rounded-xl`**.
   - Padding area kerja: dikelola terpusat di `src/components/Layout.tsx` agar sejajar dengan header dan tidak dempet kiri/kanan — Mode Portal: **`max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8`** (`py-4 sm:py-5`); Mode E-Rapor: **`max-w-[1520px] mx-auto px-3.5 sm:px-5 lg:px-7`** (`py-3.5 sm:py-5`); jarak antar blok: **`space-y-3.5`**.
-  - Tinggi kontrol standar: **`h-9`** di desktop, **`h-10`** untuk kontrol sentuh utama di mobile.
-  - Label tombol aksi wajib **polos & ringkas** (tanpa menyisipkan angka rekomendasi/dinamis seperti `(3 JP/mgg)` di dalam teks tombol — taruh detailnya di modal/info card).
+  - Tinggi kontrol standar: **`h-9`** di desktop, **`h-10`** untuk kontrol sentuh utama di mobile (`h-10 sm:h-9`).
+  - **Kontrak Tombol Aksi Seragam (WAJIB via `ActionButton` / `ActionDropdown`):**
+    - Bentuk & ukuran tunggal: **`rounded-xl`**, **`h-10 sm:h-9 px-3.5 text-xs font-bold`**, **`whitespace-nowrap shrink-0`** (tidak boleh turun baris / "ter-enter").
+    - Urutan wajib kiri → kanan: **(1) Aksi Sekunder / Kelola / Template** → **(2) Utilitas File (`Cetak / Excel` dengan `variant="secondary-white"` & ikon `Printer` biru `#0E3F82`)** → **(3) Tombol Aksi Utama / Primary (`#0E3F82` teks putih) SELALU di posisi paling kanan**.
+    - Label tombol polos, ringkas, dan **tanpa singkatan kasual** (mis. `Pilihan Ganda`, `Semester 1`, `Minggu`, `Jumlah`, `Tidak`, `Kelas`; hindari angka dinamis seperti `(3 JP/minggu)` di dalam teks tombol).
 
 ## 3. Dua Mode Shell Aplikasi
 Aplikasi memiliki **2 mode shell yang jelas** dan satu sumber data bersama:
@@ -40,8 +43,9 @@ Aplikasi memiliki **2 mode shell yang jelas** dan satu sumber data bersama:
 ## 4. Arsitektur Beranda Tile Menarik & Integrasi E-Rapor
 
 ### A. Beranda Portal Utama (Bento Launcher Kompak)
-Halaman pertama setelah login (`PortalHomePage.tsx`, `max-w-[1380px]`) menggunakan tema terang **SiMenulis Kemendikdasmen**:
-- **1 baris strip atas 50/50 (`xl:grid-cols-12`):** kiri sambutan + **`Berikutnya:`** kontekstual (tombol `Isi Sekarang` / `Buka`), kanan kartu biru **`E-Rapor Semester`** (`#0E3F82 → #1D4ED8 → #3730A3`) dengan tombol **`Cek Kelengkapan`** & **`Masuk E-Rapor`**.
+Halaman pertama setelah login (`PortalHomePage.tsx`, `max-w-[1280px]`) menggunakan tema terang **SiMenulis Kemendikdasmen**:
+- **1 baris strip atas 50/50 (`xl:grid-cols-12`):** kiri sambutan + **`Berikutnya:`** kontekstual (tombol `Isi Sekarang` / `Catat Jurnal Hari Ini` — otomatis berganti menjadi **`Hari libur`** / **`Akhir pekan`** pada hari non-efektif), kanan kartu biru **`E-Rapor Semester`** (`#0E3F82 → #1D4ED8 → #3730A3`) dengan tombol **`Cek Kelengkapan`** (mengenali hari libur & menandai ATP sebagai **Opsional E-Rapor**) & **`Masuk E-Rapor`**.
+- **Filter Semester Seragam:** modul tahunan (`Kalender Pendidikan` tab Agenda, `CP & TP`, `ATP`, `Prota`, `KKTP`, `Kisi & Soal`) memakai pill **`Semua (Semester 1 & 2) | Semester 1 | Semester 2`**; modul khusus per semester (`Promes`, `Modul Ajar`, `RME & Jam Efektif`) memakai **`Semester 1 | Semester 2`** — seluruhnya `rounded-xl border border-wan-line bg-slate-50 p-0.5`, aktif `bg-[#0E3F82] text-white`, `whitespace-nowrap`.
 - **Notifikasi data wajib (1 warna sorotan saja):** hanya **data wajib Portal** yang belum lengkap yang disorot **kuning lembut (`amber-50` / `amber-300`)** — item opsional, alat, data yang sudah lengkap, serta item E-Rapor tampil putih/abu netral. (`Input Nilai` mulai disorot kuning setelah paruh semester berjalan.)
 - **3 kartu kelompok sejajar di desktop (`xl:grid-cols-3`, `640–1279px` `sm:grid-cols-3`, HP `grid-cols-2`):**
   1. **Harian & Penilaian:** Absensi, Jurnal, Catatan, Input Nilai, Kokurikuler, Ekskul

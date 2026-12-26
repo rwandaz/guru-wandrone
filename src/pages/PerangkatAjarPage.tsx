@@ -377,7 +377,7 @@ export function PerangkatAjarPage({
                   items: activeItems,
                 });
               }}
-              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Cetak / PDF KKTP</span>
@@ -402,7 +402,7 @@ export function PerangkatAjarPage({
                       : activeItems.map((it) => getRowKey(it))
                   )
                 }
-                className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:border-[#0E3F82] text-xs font-semibold text-slate-700 whitespace-nowrap shrink-0"
+                className="h-10 sm:h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 whitespace-nowrap shrink-0 transition-colors"
               >
                 {selectedRowKeys.length === activeItems.length ? "Batal Pilih Semua" : "Pilih Semua"}
               </button>
@@ -411,7 +411,7 @@ export function PerangkatAjarPage({
                   type="button"
                   disabled={selectedItems.length === 0}
                   onClick={() => setExamOpen(true)}
-                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#0E3F82] bg-blue-50/60 hover:bg-blue-50 disabled:opacity-50 text-[#0F172A] text-xs font-bold whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-wan-ink text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5 text-[#0E3F82]" />
                   <span>Administrasi Ujian</span>
@@ -423,7 +423,7 @@ export function PerangkatAjarPage({
                 onClick={() =>
                   tab === "modul_ajar" ? setModulMultiOpen(true) : setSoalPromptOpen(true)
                 }
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] disabled:opacity-50 text-white text-xs font-bold whitespace-nowrap shrink-0 shadow-sm transition-colors"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{tab === "modul_ajar" ? "Buat Prompt Paket" : "Buat Prompt Soal"}</span>

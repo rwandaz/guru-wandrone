@@ -23,11 +23,11 @@ const VARIANT_CLASSES: Record<ActionButtonVariant, string> = {
 
 const SIZE_CLASSES: Record<ActionButtonSize, string> = {
   sm: "h-8 px-3 text-xs",
-  md: "h-9 px-3.5 text-xs",
+  md: "h-10 sm:h-9 px-3.5 text-xs",
 };
 
 const BASE_ACTION_CLASSES =
-  "inline-flex items-center justify-center gap-1.5 rounded-xl font-bold transition-colors whitespace-nowrap disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-1.5 rounded-xl font-bold transition-colors whitespace-nowrap shrink-0 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed";
 
 export interface LoadingButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;

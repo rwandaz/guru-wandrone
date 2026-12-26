@@ -39,7 +39,7 @@ import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { DateInputId } from "../components/DateInputId";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
-import { LoadingButton } from "../components/LoadingButton";
+import { ActionButton, LoadingButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
 import { PageHeaderCard } from "../components/PageHeaderCard";
 import {
@@ -476,32 +476,33 @@ export function TeachingJournalPage({
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={readOnly}
-              onClick={() => setAutoOpen(true)}
-              className="h-10 sm:h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>Generate Otomatis</span>
-            </button>
             <ActionDropdown
-            label="Cetak / Excel"
-            items={[
-              {
-                key: "pdf_jurnal",
-                label: "Pratinjau & Cetak PDF (A4/F4)",
-                icon: <Printer className="w-4 h-4" />,
-                onClick: openPdf,
-              },
-              {
-                key: "xlsx_jurnal",
-                label: "Ekspor Excel Jurnal (.xlsx)",
-                icon: <FileSpreadsheet className="w-4 h-4" />,
-                onClick: handleExportExcel,
-              },
-            ]}
-          />
+              label="Cetak / Excel"
+              variant="secondary-white"
+              icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
+              items={[
+                {
+                  key: "pdf_jurnal",
+                  label: "Pratinjau & Cetak PDF (A4/F4)",
+                  icon: <Printer className="w-4 h-4" />,
+                  onClick: openPdf,
+                },
+                {
+                  key: "xlsx_jurnal",
+                  label: "Ekspor Excel Jurnal (.xlsx)",
+                  icon: <FileSpreadsheet className="w-4 h-4" />,
+                  onClick: handleExportExcel,
+                },
+              ]}
+            />
+            <ActionButton
+              variant="primary"
+              disabled={readOnly}
+              icon={<Sparkles className="w-3.5 h-3.5" />}
+              onClick={() => setAutoOpen(true)}
+            >
+              Generate Otomatis
+            </ActionButton>
           </div>
         }
       />

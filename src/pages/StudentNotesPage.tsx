@@ -285,6 +285,8 @@ export function StudentNotesPage({
         actions={
           <ActionDropdown
             label="Cetak / Excel"
+            variant="secondary-white"
+            icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
             items={[
               {
                 key: "pdf_catatan",

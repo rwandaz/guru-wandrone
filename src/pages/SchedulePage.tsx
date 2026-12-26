@@ -18,7 +18,7 @@ import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
-import { LoadingButton } from "../components/LoadingButton";
+import { ActionButton, LoadingButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
 import { ModalDialog } from "../components/ModalDialog";
 import { PageHeaderCard } from "../components/PageHeaderCard";
@@ -410,27 +410,21 @@ export function SchedulePage({
           </span>
         }
         actions={
-          <>
-            <button
-              type="button"
-              disabled={readOnly || seedingTemplate || subjects.length === 0}
+          <div className="flex flex-wrap items-center gap-2">
+            <ActionButton
+              variant="secondary-white"
+              disabled={readOnly || subjects.length === 0}
+              loading={seedingTemplate}
+              loadingText="Mengisi..."
+              icon={<Sparkles className="w-3.5 h-3.5 text-[#0E3F82]" />}
               onClick={() => setConfirmTemplateOpen(true)}
-              className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-blue-50 text-[#0E3F82] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
             >
-              <Sparkles className="w-4 h-4" />
-              <span>{seedingTemplate ? "Mengisi..." : "Isi Template Jadwal"}</span>
-            </button>
-            <button
-              type="button"
-              disabled={readOnly}
-              onClick={() => openNew(1, 1)}
-              className="h-10 sm:h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tambah Sesi</span>
-            </button>
+              Isi Template Jadwal
+            </ActionButton>
             <ActionDropdown
               label="Cetak / Excel"
+              variant="secondary-white"
+              icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
               items={[
                 {
                   key: "pdf_jadwal",
@@ -446,7 +440,15 @@ export function SchedulePage({
                 },
               ]}
             />
-          </>
+            <ActionButton
+              variant="primary"
+              disabled={readOnly}
+              icon={<Plus className="w-3.5 h-3.5" />}
+              onClick={() => openNew(1, 1)}
+            >
+              Tambah Sesi
+            </ActionButton>
+          </div>
         }
       />
 

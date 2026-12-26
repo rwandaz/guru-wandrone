@@ -61,10 +61,13 @@ Semua tabel baru wajib `school_id`, RLS `private.user_has_school_access(school_i
 - [x] Cetak/PDF A4/F4 resmi Kemendikdasmen & Excel rekap Jadwal, Jurnal, dan Catatan Siswa + daftarkan di `PusatDownloadPage` & `StandalonePreviewPage`.
 - [x] Panel tombol `Tarik Catatan` (referensi catatan anekdot) di `KehadiranNotesPage` (`GradingPages.tsx`) lengkap dengan opsi gabung/timpa & proteksi `is_final_locked`.
 
-### Fase 4 — Pengayaan & Offline Parity *(Opsional)*
-- [ ] Migrasi `028` & `TeachingModulesPage` (Modul Ajar / RPP Ringkas + Cetak/PDF).
-- [ ] Penyesuaian `offlineSupabaseShim.ts` agar backup offline mencakup tabel pembelajaran harian.
+### Fase 4 — Pengayaan Perangkat Ajar, Administrasi Kelas & Offline Parity
+- [x] `PerangkatAjarPage.tsx` (KKTP cetak fisik `pdf_kktp`, Prompt Generator AI 1 halaman penuh Modul Ajar `PRD-SD-2.0` standar alat asli MS Word, serta Kisi-Kisi, Soal & Administrasi Ujian).
+- [x] `ClassAdminPage.tsx` (Struktur, Piket, Denah, Inventaris + cetak 4 lembar `pdf_class_admin` & ekspor Excel).
+- [x] Template Jadwal Pelajaran SD 1 klik (`SchedulePage.tsx`), Jurnal Mengajar Otomatis (`teachingJournalGenerator.ts`), Kalender Libur Nasional 2025–2028 + 2-mode filter semester, dan Bundel Supervisi ZIP 13 berkas (`supervisionBundleExport.ts`).
+- [x] Penyesuaian dasar `offlineSupabaseShim.ts` & PWA (`public/manifest.json`, `public/sw.js`).
 
 ### Fase 5 — Paritas Cetak Penuh & Hardening Kualitas
-- [ ] Lengkapi paritas Preview / Cetak / PDF A4 & F4 untuk modul existing yang bertanda `🟡` di [STANDAR_FITUR_DAN_CETAK.md](./STANDAR_FITUR_DAN_CETAK.md) (mis. CP/TP, Kokurikuler, Ekskul, Kehadiran).
-- [ ] Audit RLS lintas sekolah, uji kunci semester (`is_final_locked`), uji regresi Rapor/Buku Induk/Dapodik Sync, dan uji Desktop + HP penuh.
+- [x] Lengkapi paritas Preview / Cetak / PDF A4 & F4 untuk `Daftar Peserta Didik` (`pdf_daftar_siswa`), `CP/TP`, `KKTP`, `Kokurikuler`, `Ekskul`, `Kehadiran`, `Kalender 2 halaman`, dan `Perangkat Kelas` + aturan anti-tanda-tangan-yatim (`.print-signature-block`).
+- [x] Aktifkan `npm test` (34 unit & invariant tests) otomatis di GitHub Actions (`.github/workflows/deploy-pages.yml`).
+- [ ] Audit RLS lintas sekolah periodik, uji kunci semester (`is_final_locked`) end-to-end, dan uji regresi Dapodik Sync pada rilis besar berikutnya.

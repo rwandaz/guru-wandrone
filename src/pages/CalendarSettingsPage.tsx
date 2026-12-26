@@ -735,12 +735,11 @@ export function CalendarSettingsPage({
         actions={
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <ActionDropdown
-              label="Cetak & Excel"
-              icon={<Printer className="w-3.5 h-3.5" />}
+              label="Cetak / Excel"
+              icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
               variant="secondary-white"
               items={dropdownItems}
               busy={busyAction}
-              className="h-10 sm:h-9"
             />
           </div>
         }

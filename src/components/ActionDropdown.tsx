@@ -78,17 +78,17 @@ export function ActionDropdown({
     };
   }, [open]);
 
-  const sizeClass = size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-3.5 text-xs";
+  const sizeClass = size === "sm" ? "h-8 px-3 text-xs" : "h-10 sm:h-9 px-3.5 text-xs";
 
   return (
-    <div ref={rootRef} className={`relative inline-block ${className}`}>
+    <div ref={rootRef} className={`relative inline-block shrink-0 ${className}`}>
       <button
         type="button"
         disabled={disabled || busy}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-xl font-bold transition-colors whitespace-nowrap disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed ${sizeClass} ${TRIGGER_VARIANTS[variant]}`}
+        className={`inline-flex items-center justify-center gap-1.5 rounded-xl font-bold transition-colors whitespace-nowrap shrink-0 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed ${sizeClass} ${TRIGGER_VARIANTS[variant]}`}
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /> : icon}
         <span>{label}</span>

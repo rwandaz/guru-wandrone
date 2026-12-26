@@ -21,6 +21,7 @@ Aplikasi web multi-tenant untuk guru SD (Kurikulum Merdeka) yang mengelola **pro
 
 ```bash
 npm run dev              # Server pengembangan Vite
+npm test                 # Jalankan seluruh unit test & invariant test
 npm run pack:extension   # Kemas extension/ ke public/extensions/wandrone-erapor-bridge.zip
 npm run build            # prebuild (pack extension) + tsc + vite build
 npm run backup:server    # Jalankan server backup lokal (port 4820)
