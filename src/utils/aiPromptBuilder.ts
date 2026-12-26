@@ -422,7 +422,7 @@ function buildWordSpecSection(params: BuildAiPromptParams): string {
   const isModulAjar = params.kind === "modul_ajar";
 
   const elements: string[] = [];
-  if (!isDeepBaku && wc.includeKop) {
+  if (!isModulAjar && wc.includeKop) {
     elements.push(`Kop sekolah (${params.school?.name || "[Nama Sekolah]"})`);
   }
   if (isModulAjar) {
@@ -440,11 +440,18 @@ function buildWordSpecSection(params: BuildAiPromptParams): string {
   if (wc.includeBorderedTables) {
     elements.push("Tabel berbingkai rapi dengan header diulang (tblHeader) dan cantSplit bila pindah halaman");
   }
+  elements.push("Header kosong bersih (tidak mengulang judul atau kop di halaman 2+)");
   if (wc.includePageNumbers) {
+    const footerLeftLabel =
+      params.kind === "modul_ajar"
+        ? isDeepBaku
+          ? `Perencanaan Pembelajaran — ${params.subjectName} · ${teacher}`
+          : `Modul Ajar — ${params.subjectName} · ${teacher}`
+        : params.kind === "kisi_soal"
+        ? `${params.examTitle || "Sumatif Akhir Semester (SAS)"} — ${params.subjectName}`
+        : `Rubrik KKTP — ${params.subjectName}`;
     elements.push(
-      isDeepBaku
-        ? `Footer asli Word (footer_distance ${wm.headerFooterCmLabel} cm, ${wm.fontFamily} ${wm.footerPt} pt miring): kiri "Rencana Pembelajaran — ${teacher}", kanan field asli Word PAGE / NUMPAGES ("Halaman X dari Y") memakai tab stop kanan / tabel 2 kolom tanpa border`
-        : `Footer asli Word (footer_distance ${wm.headerFooterCmLabel} cm, ${wm.fontFamily} ${wm.footerPt} pt): kiri "Modul Ajar — ${params.subjectName}", kanan field asli Word PAGE / NUMPAGES ("Halaman X dari Y")`
+      `Footer asli Word seragam (footer_distance ${wm.headerFooterCmLabel} cm, garis tipis atas 0.5 pt #888888, font ${wm.fontFamily} ${wm.footerPt} pt miring warna #444444, tabel 2 kolom tanpa border 70% kiri | 30% kanan): kiri "${footerLeftLabel}", kanan field asli Word PAGE / NUMPAGES ("Halaman X dari Y")`
     );
   }
   if (wc.includeSignatures) {
@@ -901,9 +908,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "",
       "Blok Tanda Tangan (4 kolom lebar tetap TANPA border: `10%` spacer kosong | `36%` rata kiri | `18%` jarak tengah kosong | `36%` rata kiri; `cantSplit`, `autofit=False`, jarak atas 12 pt tepat setelah Tabel D — teks di dalam masing-masing blok tetap RATA KIRI (`LEFT`), namun digeser ke kanan lewat kolom spacer 10% agar simetris & seimbang kiri-kanan di halaman):",
       `- Kolom 1 (10%): [kosong — menggeser blok kiri agar tidak menempel tepi margin]`,
-      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${principalName} (bold underline) / NIP ${principalNip}`,
+      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${principalName} (bold underline) / NIP. ${principalNip}`,
       `- Kolom 3 (18%): [kosong — jarak tengah]`,
-      `- Kolom 4 (36%, rata kiri): ${placeCity}, ${rppDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${teacherName} (bold underline) / NIP ${teacherNip}`,
+      `- Kolom 4 (36%, rata kiri): ${placeCity}, ${rppDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${teacherName} (bold underline) / NIP. ${teacherNip}`,
       ...buildBakuLampiranLines(opts.materi),
     ];
 
@@ -956,9 +963,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "",
       "Blok Tanda Tangan (4 kolom lebar tetap TANPA border: `10%` spacer kosong | `36%` rata kiri | `18%` jarak tengah kosong | `36%` rata kiri; `cantSplit`, `autofit=False`, jarak atas 12 pt tepat setelah Tabel D — teks RATA KIRI di dalam kolomnya namun tergeser ke kanan agar simetris kiri-kanan):",
       `- Kolom 1 (10%): [kosong — menggeser blok kiri agar tidak menempel tepi margin]`,
-      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${principalName} (bold underline) / NIP ${principalNip}`,
+      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${principalName} (bold underline) / NIP. ${principalNip}`,
       `- Kolom 3 (18%): [kosong — jarak tengah]`,
-      `- Kolom 4 (36%, rata kiri): ${placeCity}, ${rppDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${teacherName} (bold underline) / NIP ${teacherNip}`,
+      `- Kolom 4 (36%, rata kiri): ${placeCity}, ${rppDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${teacherName} (bold underline) / NIP. ${teacherNip}`,
       ...buildBakuLampiranLines(opts.materi),
     ];
 
@@ -1030,15 +1037,19 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           ? `${mc.meetings} pertemuan per TP`
           : "otomatis proporsional dari JP masing-masing TP (1 pertemuan = ±2 JP / 70 menit)";
 
+      const multiDocName =
+        (params.wordOutput?.outputFileName || "").trim() ||
+        buildWordOutputFileName({ kind: "modul_ajar", subjectName, phase, semester: smt });
+
       return [
-        isBakuRpp
-          ? `Buatkan file Microsoft Word (.docx) bernama "${(params.wordOutput?.outputFileName || "").trim() || buildWordOutputFileName({ kind: "modul_ajar", subjectName, phase, semester: smt })}" berisi Paket Perencanaan Pembelajaran Mendalam — ${subjectName} Semester ${smt} (${tpItems.length} Unit ATP).`
-          : `# Paket Modul Ajar ${subjectName} — Semester ${smt} (${tpItems.length} Unit)`,
+        `Buatkan file Microsoft Word (.docx) bernama "${multiDocName}" berisi ${
+          isBakuRpp ? "Paket Perencanaan Pembelajaran Mendalam" : "Paket Modul Ajar Ringkas Standar"
+        } — ${subjectName} Semester ${smt} (${tpItems.length} Unit ATP) dengan format polos hitam-putih persis struktur berikut.`,
         "",
         "## 1. Data Resmi (Terisi Otomatis — Gunakan Persis)",
         `- Satuan Pendidikan : ${schoolName}`,
-        `- Nama Penyusun     : ${teacherName} (NIP ${teacherNip})`,
-        `- Kepala Sekolah    : ${principalName} (NIP ${principalNip})`,
+        `- Nama Penyusun     : ${teacherName} (NIP. ${teacherNip})`,
+        `- Kepala Sekolah    : ${principalName} (NIP. ${principalNip})`,
         `- Tempat & Tanggal  : ${placeCity}, ${rppDateLabel}`,
         `- Jenjang / Kelas / Fase / Semester : Sekolah Dasar · ${gradePhase}`,
         `- Mata Pelajaran    : ${subjectName}`,
@@ -1062,6 +1073,11 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         "",
         ...crossAiStandardBlock,
         "- **Kelengkapan paket:** Setiap unit ATP wajib lengkap sendiri (dilarang menyingkat atau menulis *\"lanjutkan dengan pola yang sama\"*), dipisah **Page Break** baru.",
+        "",
+        "## 3. Batasan Wajib (Guardrails)",
+        "- **Kunci durasi & data resmi:** DILARANG mengubah angka JP, jumlah pertemuan, total menit, identitas sekolah/guru, maupun urutan bagian yang tertulis di Bagian 1 dan 5.",
+        "- **Privasi & anti-halusinasi:** Gunakan hanya daftar nama murid yang diberikan di Bagian 1 (tanpa NISN/NIK/alamat); jangan mengarang nomor surat, ISBN, atau tautan fiktif.",
+        "- **Bahasa baku:** Bahasa Indonesia formal, jelas, ramah anak SD, dan bebas singkatan kasual.",
         "",
         buildWordSpecSection(params),
         "",
@@ -1109,15 +1125,19 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         : Math.max(1, Math.ceil(jpCount / 2));
     const minutesPerMeeting = Math.round(totalMinutes / meetings);
 
+    const singleDocName =
+      (params.wordOutput?.outputFileName || "").trim() ||
+      buildWordOutputFileName({ kind: "modul_ajar", subjectName, phase, semester: smt, tpCode });
+
     return [
-      isBakuRpp
-        ? `Buatkan file Microsoft Word (.docx) bernama "${(params.wordOutput?.outputFileName || "").trim() || buildWordOutputFileName({ kind: "modul_ajar", subjectName, phase, semester: smt, tpCode })}" dengan format bersih polos hitam-putih persis struktur Perencanaan Pembelajaran Mendalam berikut.`
-        : `# Modul Ajar ${subjectName} — Semester ${smt} (${tpCode})`,
+      `Buatkan file Microsoft Word (.docx) bernama "${singleDocName}" dengan format bersih polos hitam-putih persis struktur ${
+        isBakuRpp ? "Perencanaan Pembelajaran Mendalam" : "Modul Ajar Ringkas Standar"
+      } berikut.`,
       "",
       "## 1. Data Resmi (Terisi Otomatis — Gunakan Persis)",
       `- Satuan Pendidikan : ${schoolName}`,
-      `- Nama Penyusun     : ${teacherName} (NIP ${teacherNip})`,
-      `- Kepala Sekolah    : ${principalName} (NIP ${principalNip})`,
+      `- Nama Penyusun     : ${teacherName} (NIP. ${teacherNip})`,
+      `- Kepala Sekolah    : ${principalName} (NIP. ${principalNip})`,
       `- Tempat & Tanggal  : ${placeCity}, ${rppDateLabel}`,
       `- Jenjang / Kelas / Fase / Semester : Sekolah Dasar · ${gradePhase}`,
       `- Mata Pelajaran    : ${subjectName}`,
@@ -1139,6 +1159,11 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "",
         ...crossAiStandardBlock,
         `- **Kunci waktu:** Total durasi pada Tabel C. Pengalaman Belajar WAJIB tepat **${totalMinutes} menit** dan dibagi jelas menjadi **${meetings} kali pertemuan** (±${minutesPerMeeting} menit/pertemuan).`,
+        "",
+        "## 3. Batasan Wajib (Guardrails)",
+        "- **Kunci durasi & data resmi:** DILARANG mengubah angka JP, jumlah pertemuan, total menit, identitas sekolah/guru, maupun urutan bagian yang tertulis di Bagian 1 dan 5.",
+        "- **Privasi & anti-halusinasi:** Gunakan hanya daftar nama murid yang diberikan di Bagian 1 (tanpa NISN/NIK/alamat); jangan mengarang nomor surat, ISBN, atau tautan fiktif.",
+        "- **Bahasa baku:** Bahasa Indonesia formal, jelas, ramah anak SD, dan bebas singkatan kasual.",
         "",
         buildWordSpecSection(params),
         "",
@@ -1248,9 +1273,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "",
       `Blok Tanda Tangan (4 kolom lebar tetap TANPA border: \`10%\` spacer kosong | \`36%\` rata kiri | \`18%\` jarak tengah kosong | \`36%\` rata kiri; \`cantSplit\`, \`autofit=False\`, jarak atas 12 pt tepat di bawah Tabel Kisi-Kisi — teks RATA KIRI namun tergeser ke kanan agar simetris kiri-kanan):`,
       `- Kolom 1 (10%): [kosong — spacer kiri]`,
-      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${kisiPrincipal} / NIP ${kisiPrincipalNip}`,
+      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${kisiPrincipal} (bold underline) / NIP. ${kisiPrincipalNip}`,
       `- Kolom 3 (18%): [kosong — jarak tengah]`,
-      `- Kolom 4 (36%, rata kiri): ${kisiPlace}, ${kisiDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${kisiTeacher} / NIP ${kisiTeacherNip}`,
+      `- Kolom 4 (36%, rata kiri): ${kisiPlace}, ${kisiDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${kisiTeacher} (bold underline) / NIP. ${kisiTeacherNip}`,
       "",
       "[PAGE BREAK]",
       `# NASKAH SOAL ${examTitle.toUpperCase()} — ${subjectName.toUpperCase()}`,
@@ -1288,9 +1313,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "",
       `Blok Tanda Tangan (4 kolom lebar tetap TANPA border: \`10%\` spacer kosong | \`36%\` rata kiri | \`18%\` jarak tengah kosong | \`36%\` rata kiri; \`cantSplit\`, \`autofit=False\`, jarak atas 12 pt tepat di bawah Kunci & Penskoran — teks RATA KIRI namun tergeser ke kanan agar simetris kiri-kanan):`,
       `- Kolom 1 (10%): [kosong — spacer kiri]`,
-      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${kisiPrincipal} / NIP ${kisiPrincipalNip}`,
+      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${kisiPrincipal} (bold underline) / NIP. ${kisiPrincipalNip}`,
       `- Kolom 3 (18%): [kosong — jarak tengah]`,
-      `- Kolom 4 (36%, rata kiri): ${kisiPlace}, ${kisiDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${kisiTeacher} / NIP ${kisiTeacherNip}`,
+      `- Kolom 4 (36%, rata kiri): ${kisiPlace}, ${kisiDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${kisiTeacher} (bold underline) / NIP. ${kisiTeacherNip}`,
       "```",
       "",
       "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",

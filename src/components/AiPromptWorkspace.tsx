@@ -151,7 +151,7 @@ export function AiPromptWorkspace({
     setEdited(false);
     setWordOutput((prev) => ({
       ...prev,
-      includeKop: kind === "modul_ajar" && modulConfig.templateFormat === "pembelajaran_mendalam_baku" ? false : prev.includeKop,
+      includeKop: kind === "modul_ajar" ? false : prev.includeKop,
       outputFileName: buildWordOutputFileName({
         kind,
         subjectName,

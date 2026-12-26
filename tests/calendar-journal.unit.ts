@@ -278,7 +278,12 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
       target_semester: 1,
     } as AtpTpItem,
   });
+  assert.ok(ringkasPrompt.startsWith("Buatkan file Microsoft Word (.docx)"));
+  assert.ok(ringkasPrompt.includes("## 3. Batasan Wajib (Guardrails)"));
   assert.ok(ringkasPrompt.includes("Modul Ajar Ringkas Standar"));
+  assert.ok(ringkasPrompt.includes("Header kosong bersih"));
+  assert.ok(ringkasPrompt.includes("NIP. "));
+  assert.ok(!ringkasPrompt.includes("Kop sekolah ("), "Modul Ajar Ringkas tidak boleh memuat Kop sekolah");
   assert.ok(ringkasPrompt.includes("Tabel Identitas (tanpa baris header, 3 kolom lebar tetap"));
   assert.ok(ringkasPrompt.includes("Tabel Interval KKTP"));
   assert.ok(ringkasPrompt.includes("`Memahami`: 4–5 langkah bernomor"));
@@ -395,6 +400,8 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
   assert.ok(kisiPrompt.includes("NUMPAGES"));
   assert.ok(kisiPrompt.includes("17,0 cm"));
   assert.ok(kisiPrompt.includes("Anti-tanda-tangan-yatim"));
+  assert.ok(kisiPrompt.includes('kiri "Sumatif Akhir Semester (SAS) — Matematika"'));
+  assert.ok(!kisiPrompt.includes('kiri "Modul Ajar — Matematika"'));
   assert.ok(tnrPrompt.includes("Anti-tanda-tangan-yatim"));
 
   const kktpPrompt = buildAiPromptText({
@@ -414,6 +421,8 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
   assert.ok(kktpPrompt.includes("17,0 cm"));
   assert.ok(kktpPrompt.includes("PAGE"));
   assert.ok(kktpPrompt.includes("NUMPAGES"));
+  assert.ok(kktpPrompt.includes('kiri "Rubrik KKTP — IPAS"'));
+  assert.ok(kktpPrompt.includes("garis tipis atas 0.5 pt #888888"));
 });
 
 test("effectiveWeeks: loads schoolId-scoped JP overrides from storage when omitted", () => {

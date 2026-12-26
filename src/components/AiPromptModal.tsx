@@ -517,50 +517,50 @@ export function AiPromptModal({
               className="w-full rounded-lg border border-wan-line bg-white p-3 text-[11.5px] font-mono leading-relaxed text-slate-800 focus:outline-none focus:border-[#0E3F82]"
             />
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold inline-flex items-center gap-1.5"
-              >
-                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>{copied ? "Tersalin" : "Salin Prompt"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadMd}
-                className="h-10 sm:h-9 px-3 rounded-lg border border-[#0E3F82] bg-white hover:bg-blue-50 text-[#0E3F82] font-bold inline-flex items-center gap-1.5"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Unduh .md</span>
-              </button>
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <a
                 href="https://chatgpt.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist font-semibold inline-flex items-center gap-1.5 text-wan-ink"
+                className="h-10 sm:h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1.5 text-wan-ink whitespace-nowrap shrink-0 transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Buka ChatGPT</span>
+                <span>ChatGPT</span>
               </a>
               <a
                 href="https://gemini.google.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist font-semibold inline-flex items-center gap-1.5 text-wan-ink"
+                className="h-10 sm:h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1.5 text-wan-ink whitespace-nowrap shrink-0 transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Buka Gemini</span>
+                <span>Gemini</span>
               </a>
               <a
                 href="https://claude.ai/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist font-semibold inline-flex items-center gap-1.5 text-wan-ink"
+                className="h-10 sm:h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1.5 text-wan-ink whitespace-nowrap shrink-0 transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Buka Claude</span>
+                <span>Claude</span>
               </a>
+              <button
+                type="button"
+                onClick={handleDownloadMd}
+                className="h-10 sm:h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-wan-ink text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-[#0E3F82]" />
+                <span>Unduh .md</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="h-10 sm:h-9 px-3.5 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm transition-colors"
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? "Tersalin" : "Salin Prompt"}</span>
+              </button>
             </div>
 
             <div className="flex items-center justify-between gap-2 pt-2 border-t border-wan-line">
