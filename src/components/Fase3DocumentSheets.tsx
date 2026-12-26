@@ -51,13 +51,13 @@ function OfficialSignatures({
   const teacherNip = activeClass?.homeroom_teacher_nip?.trim() || session?.nip?.trim() || "-";
 
   return (
-    <div className="print-avoid-break grid grid-cols-2 gap-8 text-[9px] text-slate-900 mt-5">
+    <div className="print-avoid-break print-signature-block grid grid-cols-2 gap-8 text-[9px] text-slate-900 mt-3.5">
       <div className="text-center flex flex-col justify-between">
         <div>
           <div>Mengetahui,</div>
           <div className="font-semibold">Kepala Sekolah</div>
         </div>
-        <div className="h-12" />
+        <div className="h-10" />
         <div>
           <div className="font-bold underline">{principalName}</div>
           <div className="font-mono text-[8px] mt-0.5">NIP. {principalNip}</div>
@@ -72,7 +72,7 @@ function OfficialSignatures({
             {activeClass ? `Wali Kelas ${activeClass.name}` : "Guru / Wali Kelas"}
           </div>
         </div>
-        <div className="h-12" />
+        <div className="h-10" />
         <div>
           <div className="font-bold underline">{teacherName}</div>
           <div className="font-mono text-[8px] mt-0.5">NIP. {teacherNip}</div>

@@ -97,9 +97,9 @@ export function openKokurikulerOfficialPrint(params: {
   table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
   th, td { border: 1px solid #334155; padding: 5px 6px; vertical-align: top; text-align: left; }
   th { background: #e2e8f0; font-size: 10px; }
-  .signs { display: flex; justify-content: space-between; margin-top: 28px; page-break-inside: avoid; }
+  .signs { display: flex; justify-content: space-between; margin-top: 18px; page-break-inside: avoid; break-inside: avoid; page-break-before: avoid; break-before: avoid; }
   .sign-box { width: 42%; text-align: center; font-size: 10.5px; }
-  .sign-space { height: 54px; }
+  .sign-space { height: 46px; }
   .page-break { page-break-before: always; }
   .note { font-size: 9.5px; color: #475569; margin-top: 6px; }
   @media print { .no-print { display: none; } }

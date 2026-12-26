@@ -209,6 +209,12 @@ select[data-empty="true"]:not(:focus):not(:disabled) {
     break-inside: avoid;
     page-break-inside: avoid;
   }
+  .print-signature-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-before: avoid;
+    page-break-before: avoid;
+  }
   input[data-empty="true"],
   textarea[data-empty="true"],
   select[data-empty="true"] {

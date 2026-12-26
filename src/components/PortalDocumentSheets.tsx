@@ -98,7 +98,7 @@ function OfficialSignatureBlock({
 
   return (
     <div
-      className={`print-avoid-break grid grid-cols-2 gap-6 ${
+      className={`print-avoid-break print-signature-block grid grid-cols-2 gap-6 ${
         compact ? "text-[8.5px]" : "text-[9.5px]"
       } text-slate-900`}
     >
@@ -434,7 +434,7 @@ export function CalendarDocumentBody({
 
       {/* Legenda & Tanda Tangan Resmi (jika tidak dipecah ke halaman 2) */}
       {!splitRmeSheet ? (
-        <div className="print-avoid-break grid grid-cols-12 gap-4 pt-1.5 items-start">
+        <div className="print-avoid-break print-signature-block grid grid-cols-12 gap-4 pt-1.5 items-start">
           <div className="col-span-6 border border-slate-400 rounded p-2 bg-slate-50 text-[8px] space-y-1 leading-snug">
             <div className="font-bold text-slate-900">Keterangan Kode Jenis Kalender:</div>
             <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
@@ -566,7 +566,7 @@ export function CalendarRmeAppendixBody({
         {subjectRme.kokurikuler.note}
       </div>
 
-      <div className="print-avoid-break grid grid-cols-12 gap-4 pt-2 items-start">
+      <div className="print-avoid-break print-signature-block grid grid-cols-12 gap-4 pt-2 items-start">
         <div className="col-span-6 border border-slate-400 rounded p-2 bg-slate-50 text-[8px] space-y-1 leading-snug">
           <div className="font-bold text-slate-900">Keterangan Kode Jenis Kalender:</div>
           <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
@@ -880,7 +880,7 @@ export function MonthlyAttendanceDocumentBody({
       </table>
 
       {/* Legenda & Tanda Tangan Resmi */}
-      <div className="print-avoid-break grid grid-cols-12 gap-4 pt-1 items-start">
+      <div className="print-avoid-break print-signature-block grid grid-cols-12 gap-4 pt-1 items-start">
         <div className="col-span-7 border border-slate-400 rounded p-2 bg-slate-50 text-[8px] space-y-1 leading-snug">
           <div className="font-bold text-slate-900">Keterangan Status &amp; Penanda Kalender:</div>
           <div>

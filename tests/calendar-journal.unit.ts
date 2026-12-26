@@ -394,6 +394,8 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
   assert.ok(kisiPrompt.includes("PAGE"));
   assert.ok(kisiPrompt.includes("NUMPAGES"));
   assert.ok(kisiPrompt.includes("17,0 cm"));
+  assert.ok(kisiPrompt.includes("Anti-tanda-tangan-yatim"));
+  assert.ok(tnrPrompt.includes("Anti-tanda-tangan-yatim"));
 
   const kktpPrompt = buildAiPromptText({
     kind: "rubrik_kktp",
