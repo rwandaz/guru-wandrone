@@ -258,20 +258,22 @@ export interface PedomanTpMatch {
   sourceFile: string;
 }
 
-export function findBestPedomanTpMatch(params: {
+export function findMatchingPedomanAtps(params: {
   pedoman: PedomanSubjectData | null;
   phase: SdPhase;
   tpDescription: string;
   gradeHint?: number | null;
-}): PedomanTpMatch | null {
-  const { pedoman, phase, tpDescription, gradeHint } = params;
+  minScore?: number;
+  limit?: number;
+}): PedomanTpMatch[] {
+  const { pedoman, phase, tpDescription, gradeHint, minScore = 0.22, limit = 8 } = params;
   const samples = pedoman?.phases[phase]?.sampleTps ?? [];
-  if (!pedoman || samples.length === 0 || !tpDescription.trim()) return null;
+  if (!pedoman || samples.length === 0 || !tpDescription.trim()) return [];
 
   const tpTokens = tokenizeForMatch(tpDescription);
-  if (tpTokens.size === 0) return null;
+  if (tpTokens.size === 0) return [];
 
-  let best: PedomanTpMatch | null = null;
+  const matches: PedomanTpMatch[] = [];
   for (const sample of samples) {
     const sampleTokens = tokenizeForMatch(sample.text);
     if (sampleTokens.size === 0) continue;
@@ -282,14 +284,24 @@ export function findBestPedomanTpMatch(params: {
     const union = new Set([...tpTokens, ...sampleTokens]).size;
     let score = union > 0 ? overlap / union : 0;
     if (gradeHint && sample.gradeHint === gradeHint) score += 0.08;
-    if (score >= 0.28 && (!best || score > best.score)) {
-      best = {
+    if (score >= minScore) {
+      matches.push({
         sample,
         score: Math.min(1, score),
         regulationLabel: pedoman.regulationLabel,
         sourceFile: pedoman.sourceFile,
-      };
+      });
     }
   }
-  return best;
+  matches.sort((a, b) => b.score - a.score || a.sample.order - b.sample.order);
+  return matches.slice(0, limit);
+}
+
+export function findBestPedomanTpMatch(params: {
+  pedoman: PedomanSubjectData | null;
+  phase: SdPhase;
+  tpDescription: string;
+  gradeHint?: number | null;
+}): PedomanTpMatch | null {
+  return findMatchingPedomanAtps({ ...params, minScore: 0.28, limit: 1 })[0] ?? null;
 }

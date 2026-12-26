@@ -17,9 +17,11 @@ import {
   bulkUpdateAtpItems,
   computeProtaPromesSummary,
   deleteAtpItem,
+  formatAtpSourceLabel,
   formatAtpStatusLabel,
   getMonthShortLabel,
   getSemesterMonthsList,
+  insertAtpRows,
   listAtpItems,
   sortAtpItems,
   updateAtpItem,
@@ -150,11 +152,6 @@ export function AtpPage({
     [selectedSubject, activeClass?.grade_label, activeClass?.grade_level_id]
   );
 
-  const unscheduledTps = useMemo(() => {
-    const existingIds = new Set(items.map((it) => it.id));
-    return allTpItems.filter((tp) => !existingIds.has(tp.id));
-  }, [allTpItems, items]);
-
   const summary = useMemo(() => computeProtaPromesSummary(items), [items]);
   const readOnly = isLocked || !schemaStatus.ready;
 
@@ -197,7 +194,9 @@ export function AtpPage({
         gradeLevelId: activeClass?.grade_level_id ?? null,
       });
       setAllTpItems(res.items);
-      if (res.createdAtpIds !== undefined) {
+      if (res.atpRows !== undefined) {
+        setItems(res.atpRows);
+      } else if (res.createdAtpIds !== undefined) {
         const createdSet = new Set(res.createdAtpIds);
         setItems(res.items.filter((it) => createdSet.has(it.id)));
       } else {
@@ -278,6 +277,9 @@ export function AtpPage({
       }
       await updateAtpItem(academicYearId, {
         id: editing.id,
+        atp_id: editing.atp_id ?? null,
+        atp_code: editing.atp_code ?? null,
+        source_type: editing.source_type ?? "pedoman",
         material_scope: editScope,
         taxonomy_level: editTax,
         jp_allocation: jpNum,
@@ -329,7 +331,12 @@ export function AtpPage({
     setSavingId(item.id);
     setErr(null);
     try {
-      await updateAtpItem(academicYearId, { id: item.id, status: nextStatus });
+      await updateAtpItem(academicYearId, {
+        id: item.id,
+        atp_id: item.atp_id ?? null,
+        source_type: item.source_type ?? "pedoman",
+        status: nextStatus,
+      });
       setItems((prev) => sortAtpItems(prev.map((x) => (x.id === item.id ? { ...x, status: nextStatus } : x))));
       setMsg(`Status ${item.tp_code} diubah ke ${formatAtpStatusLabel(nextStatus)}.`);
     } catch (e) {
@@ -630,7 +637,7 @@ export function AtpPage({
         <AddAtpFromTpModal
           open={showAddAtpModal}
           busy={bulkBusy}
-          availableTps={unscheduledTps}
+          availableTps={allTpItems}
           allTpItems={allTpItems}
           existingAtpCount={items.length}
           subject={selectedSubject}
@@ -641,8 +648,8 @@ export function AtpPage({
             setBulkBusy(true);
             setErr(null);
             try {
-              const res = await bulkUpdateAtpItems(academicYearId, inputs);
-              setMsg(`${res.updated} baris ATP berhasil disusun dari TP terpilih.`);
+              const res = await insertAtpRows(academicYearId, inputs);
+              setMsg(`${res.inserted} baris ATP berhasil ditambahkan dari TP terpilih.`);
               setShowAddAtpModal(false);
               await loadAtp();
             } catch (e) {
@@ -688,7 +695,7 @@ export function AtpPage({
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {items.map((item, idx) => (
-                  <tr key={item.id} className="hover:bg-slate-50">
+                  <tr key={item.atp_id ?? item.id} className="hover:bg-slate-50">
                     <td className="px-2 py-2 text-center">
                       <div className="inline-flex items-center gap-1">
                         <button
@@ -718,16 +725,29 @@ export function AtpPage({
                       </span>
                     </td>
                     <td className="px-3 py-2 align-top">
-                      {(item.cp_code || item.cp_element) && (
-                        <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[10px]">
-                          <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold text-slate-700">
-                            CP{item.cp_code ? ` ${item.cp_code}` : ""}
-                            {item.cp_element ? ` · ${item.cp_element}` : ""}
-                          </span>
-                          <span className="text-slate-400">→</span>
-                          <span className="font-semibold text-[#0F766E]">TP {item.tp_code}</span>
-                        </div>
-                      )}
+                      <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                        {(item.cp_code || item.cp_element) && (
+                          <>
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold text-slate-700">
+                              CP{item.cp_code ? ` ${item.cp_code}` : ""}
+                              {item.cp_element ? ` · ${item.cp_element}` : ""}
+                            </span>
+                            <span className="text-slate-400">→</span>
+                            <span className="font-semibold text-[#0F766E]">TP {item.tp_code}</span>
+                          </>
+                        )}
+                        <span
+                          className={`px-1.5 py-0.5 rounded font-bold border ${
+                            item.source_type === "developer"
+                              ? "bg-amber-50 border-amber-200 text-amber-800"
+                              : item.source_type === "manual"
+                              ? "bg-slate-50 border-slate-200 text-slate-600"
+                              : "bg-[#CCFBF1] border-[#2DD4BF] text-[#0F766E]"
+                          }`}
+                        >
+                          {formatAtpSourceLabel(item.source_type)}
+                        </span>
+                      </div>
                       {item.material_scope && (
                         <div className="font-bold text-wan-ink">{item.material_scope}</div>
                       )}
@@ -801,7 +821,7 @@ export function AtpPage({
           <div className="md:hidden space-y-2.5">
             {items.map((item, idx) => (
               <div
-                key={item.id}
+                key={item.atp_id ?? item.id}
                 className="bg-white rounded-lg border border-wan-line p-3 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
@@ -1108,7 +1128,7 @@ export function AtpPage({
           setDeletingTp(true);
           setErr(null);
           try {
-            await deleteAtpItem(academicYearId, confirmDeleteTp.id);
+            await deleteAtpItem(academicYearId, confirmDeleteTp.id, confirmDeleteTp.atp_id);
             setMsg(`ATP untuk ${confirmDeleteTp.tp_code} berhasil dihapus. TP induk tetap utuh.`);
             setConfirmDeleteTp(null);
             await loadAtp();

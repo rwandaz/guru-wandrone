@@ -19,7 +19,7 @@ import type {
 import { generateAtpPlan } from "../utils/atpGenerator";
 import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
 import {
-  findBestPedomanTpMatch,
+  findMatchingPedomanAtps,
   loadPedomanSubject,
   mapSubjectToPedomanCode,
   resolveSdPhase,
@@ -39,6 +39,7 @@ interface DraftAtpItem {
   planned_week: number;
   kktp_criteria: string;
   status: AtpStatus;
+  source_type: "pedoman" | "developer" | "manual";
   matchedOrder?: number | null;
   matchedGrade?: number | null;
   matchedSemester?: number | null;
@@ -135,13 +136,15 @@ export function AddAtpFromTpModal({
     [availableTps, focusedTpId]
   );
 
-  const focusedMatch = useMemo(() => {
-    if (!focusedTp || !pedoman) return null;
-    return findBestPedomanTpMatch({
+  const focusedMatches = useMemo(() => {
+    if (!focusedTp || !pedoman) return [];
+    return findMatchingPedomanAtps({
       pedoman,
       phase,
       tpDescription: focusedTp.description,
       gradeHint: gradeNum,
+      minScore: 0.22,
+      limit: 6,
     });
   }, [focusedTp, pedoman, phase, gradeNum]);
 
@@ -176,42 +179,77 @@ export function AddAtpFromTpModal({
     });
 
     const byTp = new Map(plan.rows.map((r) => [r.tp.id, r.after]));
-    const nextDrafts: DraftAtpItem[] = picked.map((tp, idx) => {
+    const nextDrafts: DraftAtpItem[] = [];
+    let seq = existingAtpCount;
+
+    for (const tp of picked) {
       const sug = byTp.get(tp.id);
-      const match = pedoman
-        ? findBestPedomanTpMatch({
+      const matches = pedoman
+        ? findMatchingPedomanAtps({
             pedoman,
             phase,
             tpDescription: tp.description,
             gradeHint: gradeNum,
+            minScore: 0.25,
+            limit: 4,
           })
-        : null;
-      return {
-        tp,
-        selected: true,
-        atp_order: match?.sample.order ?? sug?.atp_order ?? existingAtpCount + idx + 1,
-        material_scope: sug?.material_scope || tp.description,
-        taxonomy_level: sug?.taxonomy_level || "C2 Memahami",
-        jp_allocation: sug?.jp_allocation || 2,
-        planned_month: sug?.planned_month || semesterMonths[0]?.month || 7,
-        planned_week: sug?.planned_week || 1,
-        kktp_criteria: sug?.kktp_criteria || "",
-        status: "PLANNED",
-        matchedOrder: match?.sample.order ?? null,
-        matchedGrade: match?.sample.gradeHint ?? null,
-        matchedSemester: match?.sample.semester ?? null,
-        regulationLabel: match?.regulationLabel ?? null,
-      };
-    });
+        : [];
+
+      if (matches.length > 0) {
+        const perMatchJp = Math.max(
+          2,
+          Math.round((sug?.jp_allocation || matches.length * 2) / matches.length)
+        );
+        matches.forEach((match, mIdx) => {
+          seq += 1;
+          nextDrafts.push({
+            tp,
+            selected: true,
+            atp_order: match.sample.order || seq,
+            material_scope: match.sample.shortText || match.sample.text,
+            taxonomy_level: sug?.taxonomy_level || "C2 Memahami",
+            jp_allocation: perMatchJp,
+            planned_month: sug?.planned_month || semesterMonths[0]?.month || 7,
+            planned_week: Math.min(5, (sug?.planned_week || 1) + mIdx),
+            kktp_criteria: `Peserta didik mampu ${match.sample.text.toLowerCase()} dengan tepat melalui kegiatan pembelajaran terbimbing maupun mandiri.`,
+            status: "PLANNED",
+            source_type: "pedoman",
+            matchedOrder: match.sample.order,
+            matchedGrade: match.sample.gradeHint,
+            matchedSemester: match.sample.semester,
+            regulationLabel: match.regulationLabel,
+          });
+        });
+      } else {
+        seq += 1;
+        nextDrafts.push({
+          tp,
+          selected: true,
+          atp_order: sug?.atp_order ?? seq,
+          material_scope: sug?.material_scope || tp.description,
+          taxonomy_level: sug?.taxonomy_level || "C2 Memahami",
+          jp_allocation: sug?.jp_allocation || 2,
+          planned_month: sug?.planned_month || semesterMonths[0]?.month || 7,
+          planned_week: sug?.planned_week || 1,
+          kktp_criteria: sug?.kktp_criteria || "",
+          status: "PLANNED",
+          source_type: "developer",
+          matchedOrder: null,
+          matchedGrade: null,
+          matchedSemester: null,
+          regulationLabel: null,
+        });
+      }
+    }
 
     nextDrafts.sort((a, b) => a.atp_order - b.atp_order);
     setDrafts(nextDrafts);
     setStepPage(2);
   }
 
-  function updateDraft(tpId: string, patch: Partial<DraftAtpItem>) {
+  function updateDraft(idx: number, patch: Partial<DraftAtpItem>) {
     setDrafts((prev) =>
-      prev.map((d) => (d.tp.id === tpId ? { ...d, ...patch } : d))
+      prev.map((d, i) => (i === idx ? { ...d, ...patch } : d))
     );
   }
 
@@ -222,6 +260,8 @@ export function AddAtpFromTpModal({
     await onSaveBatch(
       selectedDrafts.map((d, idx) => ({
         id: d.tp.id,
+        atp_code: `ATP.${d.tp.tp_code.replace(/^TP\./i, "")}.${idx + 1}`,
+        source_type: d.source_type,
         atp_order: d.atp_order || existingAtpCount + idx + 1,
         material_scope: d.material_scope.trim() || null,
         taxonomy_level: d.taxonomy_level.trim() || null,
@@ -336,14 +376,16 @@ export function AddAtpFromTpModal({
                 {availableTps.map((tp) => {
                   const checked = pickedTpIds.includes(tp.id);
                   const focused = focusedTp?.id === tp.id;
-                  const match = pedoman
-                    ? findBestPedomanTpMatch({
+                  const matchCount = pedoman
+                    ? findMatchingPedomanAtps({
                         pedoman,
                         phase,
                         tpDescription: tp.description,
                         gradeHint: gradeNum,
-                      })
-                    : null;
+                        minScore: 0.25,
+                        limit: 4,
+                      }).length
+                    : 0;
                   return (
                     <div
                       key={tp.id}
@@ -372,9 +414,13 @@ export function AddAtpFromTpModal({
                               {tp.cp_element ? ` · ${tp.cp_element}` : ""}
                             </span>
                           )}
-                          {match && (
+                          {matchCount > 0 ? (
                             <span className="px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[10px] font-bold">
-                              Cocok Panduan #{match.sample.order}
+                              {matchCount} ATP Panduan
+                            </span>
+                          ) : (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
+                              Rekomendasi Pengembang
                             </span>
                           )}
                         </div>
@@ -407,32 +453,39 @@ export function AddAtpFromTpModal({
                       </p>
                     </div>
 
-                    {focusedMatch ? (
-                      <div className="rounded-lg bg-[#CCFBF1]/60 border border-[#2DD4BF] p-2.5 text-[11px] text-[#0A0E16] space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5 font-bold text-[#0F766E]">
+                    {focusedMatches.length > 0 ? (
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0F766E]">
                           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                           <span>
-                            Cocok {Math.round(focusedMatch.score * 100)}% · Panduan Urutan #
-                            {focusedMatch.sample.order}
+                            Ditemukan {focusedMatches.length} ATP Panduan Resmi dari TP ini:
                           </span>
                         </div>
-                        <div className="text-slate-700 leading-snug">
-                          {focusedMatch.sample.text}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {focusedMatch.regulationLabel} · Kelas {focusedMatch.sample.gradeHint}{" "}
-                          Smt {focusedMatch.sample.semester}
+                        <div className="max-h-48 overflow-y-auto space-y-1.5 pr-0.5">
+                          {focusedMatches.map((m) => (
+                            <div
+                              key={`${m.sample.order}-${m.sample.gradeHint}`}
+                              className="rounded-lg bg-[#CCFBF1]/50 border border-[#2DD4BF]/80 p-2 text-[11px] text-[#0A0E16] space-y-0.5"
+                            >
+                              <div className="flex items-center justify-between gap-2 font-bold text-[#0F766E]">
+                                <span>Urutan #{m.sample.order} · Kelas {m.sample.gradeHint} Smt {m.sample.semester}</span>
+                                <span>{Math.round(m.score * 100)}%</span>
+                              </div>
+                              <div className="text-slate-700 leading-snug">{m.sample.text}</div>
+                            </div>
+                          ))}
                         </div>
                         <div className="text-[10px] font-mono text-slate-500 truncate">
-                          Sumber PDF: {focusedMatch.sourceFile}
+                          Sumber PDF: {focusedMatches[0].sourceFile}
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded-lg bg-white border border-dashed border-slate-300 p-2.5 text-[11px] text-slate-600 flex items-start gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" />
+                      <div className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-900 flex items-start gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
                         <span>
-                          Akan disusun otomatis dari teks TP, kalender efektif, dan standar JP
-                          Permendikdasmen 13/2025.
+                          Belum ada contoh tabel di PDF resmi untuk fase/TP ini — sistem akan membuatkan
+                          rancangan bertag <strong>Rekomendasi Pengembang</strong> dari teks TP, kalender
+                          efektif, dan standar JP Permendikdasmen 13/2025.
                         </span>
                       </div>
                     )}
@@ -478,9 +531,9 @@ export function AddAtpFromTpModal({
             </div>
 
             <div className="max-h-[540px] overflow-y-auto space-y-2.5 pr-1">
-              {drafts.map((d) => (
+              {drafts.map((d, dIdx) => (
                 <div
-                  key={d.tp.id}
+                  key={`${d.tp.id}-${dIdx}`}
                   className={`rounded-lg border p-3 space-y-2.5 ${
                     d.selected ? "border-[#0F766E] bg-white" : "border-slate-200 bg-slate-50 opacity-75"
                   }`}
@@ -489,7 +542,7 @@ export function AddAtpFromTpModal({
                     <input
                       type="checkbox"
                       checked={d.selected}
-                      onChange={() => updateDraft(d.tp.id, { selected: !d.selected })}
+                      onChange={() => updateDraft(dIdx, { selected: !d.selected })}
                       className="mt-0.5 w-4 h-4 rounded accent-[#0F766E] shrink-0"
                     />
                     <div className="min-w-0 flex-1 space-y-1">
@@ -500,9 +553,13 @@ export function AddAtpFromTpModal({
                         <span className="text-[10px] font-semibold text-slate-500">
                           {d.taxonomy_level}
                         </span>
-                        {d.matchedOrder && (
+                        {d.source_type === "pedoman" ? (
                           <span className="px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[10px] font-bold">
-                            Panduan #{d.matchedOrder}
+                            Panduan Resmi{d.matchedOrder ? ` #${d.matchedOrder}` : ""}
+                          </span>
+                        ) : (
+                          <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
+                            Rekomendasi Pengembang
                           </span>
                         )}
                       </div>
@@ -520,7 +577,7 @@ export function AddAtpFromTpModal({
                       <input
                         value={d.material_scope}
                         onChange={(e) =>
-                          updateDraft(d.tp.id, { material_scope: e.target.value })
+                          updateDraft(dIdx, { material_scope: e.target.value })
                         }
                         className="h-8 w-full rounded border border-wan-line px-2 text-[11px]"
                       />
@@ -535,7 +592,7 @@ export function AddAtpFromTpModal({
                         max={200}
                         value={d.jp_allocation}
                         onChange={(e) =>
-                          updateDraft(d.tp.id, {
+                          updateDraft(dIdx, {
                             jp_allocation: Math.max(1, Number(e.target.value) || 1),
                           })
                         }
@@ -549,7 +606,7 @@ export function AddAtpFromTpModal({
                       <select
                         value={d.planned_month}
                         onChange={(e) =>
-                          updateDraft(d.tp.id, { planned_month: Number(e.target.value) })
+                          updateDraft(dIdx, { planned_month: Number(e.target.value) })
                         }
                         className="h-8 w-full rounded border border-wan-line px-1.5 text-[11px]"
                       >
@@ -567,7 +624,7 @@ export function AddAtpFromTpModal({
                       <select
                         value={d.planned_week}
                         onChange={(e) =>
-                          updateDraft(d.tp.id, { planned_week: Number(e.target.value) })
+                          updateDraft(dIdx, { planned_week: Number(e.target.value) })
                         }
                         className="h-8 w-full rounded border border-wan-line px-1.5 text-[11px]"
                       >
@@ -585,7 +642,7 @@ export function AddAtpFromTpModal({
                       <input
                         value={d.kktp_criteria}
                         onChange={(e) =>
-                          updateDraft(d.tp.id, { kktp_criteria: e.target.value })
+                          updateDraft(dIdx, { kktp_criteria: e.target.value })
                         }
                         className="h-8 w-full rounded border border-wan-line px-2 text-[11px]"
                       />

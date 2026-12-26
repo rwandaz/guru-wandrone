@@ -870,7 +870,12 @@ export interface CalendarImportPreviewData {
 
 export type AtpStatus = "PLANNED" | "IN_PROGRESS" | "COMPLETED";
 
+export type AtpSourceType = "pedoman" | "developer" | "manual";
+
 export interface AtpTpItem extends TujuanPembelajaran {
+  atp_id?: string | null;
+  atp_code?: string | null;
+  source_type?: AtpSourceType | null;
   atp_order: number;
   material_scope?: string | null;
   jp_allocation?: number | null;
@@ -890,6 +895,9 @@ export interface AtpTpItem extends TujuanPembelajaran {
 
 export interface AtpUpdateInput {
   id: string;
+  atp_id?: string | null;
+  atp_code?: string | null;
+  source_type?: AtpSourceType | null;
   atp_order?: number;
   material_scope?: string | null;
   jp_allocation?: number | null;

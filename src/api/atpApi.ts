@@ -1,5 +1,6 @@
 import type {
   AcademicYear,
+  AtpSourceType,
   AtpStatus,
   AtpTpItem,
   AtpUpdateInput,
@@ -227,6 +228,17 @@ function mapRawTpToAtp(raw: Record<string, unknown>, idx: number): AtpTpItem {
   };
 }
 
+export function formatAtpSourceLabel(source?: AtpSourceType | null): string {
+  switch (source) {
+    case "developer":
+      return "Rekomendasi Pengembang";
+    case "manual":
+      return "Mandiri";
+    default:
+      return "Panduan Resmi";
+  }
+}
+
 export async function listAtpItems(params: {
   academicYearId: string;
   subjectId?: string | null;
@@ -234,6 +246,7 @@ export async function listAtpItems(params: {
   targetSemester?: 1 | 2 | null;
 }): Promise<{
   items: AtpTpItem[];
+  atpRows?: AtpTpItem[];
   createdAtpIds?: string[];
   schemaStatus: PortalSchemaStatus;
 }> {
@@ -269,29 +282,58 @@ export async function listAtpItems(params: {
     const rawRows = (data ?? []) as unknown as Record<string, unknown>[];
     let mapped = rawRows.map((r, i) => mapRawTpToAtp(r, i));
 
-    // Overlay dedicated alur_tujuan_pembelajaran rows when migration 029 is applied.
-    // Old raw ATP columns on tujuan_pembelajaran are intentionally ignored once 029 exists.
+    // Load dedicated alur_tujuan_pembelajaran rows (supports 1 TP -> N ATP after migration 030).
+    // Old raw ATP columns on tujuan_pembelajaran are intentionally ignored once 029+ exists.
     const tpIds = mapped.map((m) => m.id).filter(Boolean);
     if (tpIds.length > 0) {
       const atpRes = await sb
         .from("alur_tujuan_pembelajaran")
         .select(
-          "tp_id, atp_order, material_scope, jp_allocation, planned_month, planned_week, taxonomy_level, kktp_criteria, custom_rubric_json, status"
+          "id, tp_id, atp_code, source_type, atp_order, material_scope, jp_allocation, planned_month, planned_week, taxonomy_level, kktp_criteria, custom_rubric_json, status"
         )
         .eq("school_id", schoolId)
         .eq("academic_year_id", params.academicYearId)
         .in("tp_id", tpIds);
 
       if (!atpRes.error) {
-        const byTp = new Map<string, Record<string, unknown>>();
+        const tpById = new Map<string, AtpTpItem>();
+        for (const tp of mapped) tpById.set(tp.id, tp);
+
+        const firstAtpByTp = new Map<string, Record<string, unknown>>();
+        const atpRows: AtpTpItem[] = [];
+
         for (const row of (atpRes.data ?? []) as Record<string, unknown>[]) {
-          byTp.set(String(row.tp_id), row);
+          const tpId = String(row.tp_id);
+          const parent = tpById.get(tpId);
+          if (!parent) continue;
+          if (!firstAtpByTp.has(tpId)) firstAtpByTp.set(tpId, row);
+          atpRows.push({
+            ...parent,
+            atp_id: row.id ? String(row.id) : null,
+            atp_code: row.atp_code ? String(row.atp_code) : null,
+            source_type: (row.source_type as AtpSourceType) || "pedoman",
+            atp_order: Number(row.atp_order ?? 0),
+            material_scope: row.material_scope ? String(row.material_scope) : null,
+            jp_allocation: row.jp_allocation == null ? null : Number(row.jp_allocation),
+            planned_month: row.planned_month == null ? null : Number(row.planned_month),
+            planned_week: row.planned_week == null ? null : Number(row.planned_week),
+            taxonomy_level: row.taxonomy_level ? String(row.taxonomy_level) : null,
+            kktp_criteria: row.kktp_criteria ? String(row.kktp_criteria) : null,
+            custom_rubric_json:
+              (row.custom_rubric_json as AtpTpItem["custom_rubric_json"]) ??
+              parent.custom_rubric_json,
+            status: normalizeAtpStatus(row.status),
+          });
         }
-        mapped = mapped.map((item, idx) => {
-          const a = byTp.get(item.id);
+
+        const overlaidTps = mapped.map((item, idx) => {
+          const a = firstAtpByTp.get(item.id);
           if (!a) {
             return {
               ...item,
+              atp_id: null,
+              atp_code: null,
+              source_type: null,
               atp_order: idx + 1,
               material_scope: null,
               jp_allocation: null,
@@ -304,6 +346,9 @@ export async function listAtpItems(params: {
           }
           return {
             ...item,
+            atp_id: a.id ? String(a.id) : null,
+            atp_code: a.atp_code ? String(a.atp_code) : null,
+            source_type: (a.source_type as AtpSourceType) || "pedoman",
             atp_order: Number(a.atp_order ?? idx + 1),
             material_scope: a.material_scope ? String(a.material_scope) : null,
             jp_allocation: a.jp_allocation == null ? null : Number(a.jp_allocation),
@@ -311,13 +356,17 @@ export async function listAtpItems(params: {
             planned_week: a.planned_week == null ? null : Number(a.planned_week),
             taxonomy_level: a.taxonomy_level ? String(a.taxonomy_level) : null,
             kktp_criteria: a.kktp_criteria ? String(a.kktp_criteria) : null,
-            custom_rubric_json: (a.custom_rubric_json as AtpTpItem["custom_rubric_json"]) ?? item.custom_rubric_json,
+            custom_rubric_json:
+              (a.custom_rubric_json as AtpTpItem["custom_rubric_json"]) ??
+              item.custom_rubric_json,
             status: normalizeAtpStatus(a.status),
           };
         });
+
         return {
-          items: sortAtpItems(mapped),
-          createdAtpIds: Array.from(byTp.keys()),
+          items: sortAtpItems(overlaidTps),
+          atpRows: sortAtpItems(atpRows),
+          createdAtpIds: Array.from(firstAtpByTp.keys()),
           schemaStatus: { ready: true, missingTables: [], warningMessage: null },
         };
       }
@@ -400,17 +449,18 @@ function sanitizeAtpPatch(input: AtpUpdateInput): Record<string, unknown> {
   return patch;
 }
 
-async function upsertDedicatedAtpRow(
+async function saveDedicatedAtpRow(
   sb: ReturnType<typeof getSupabase>,
   schoolId: string,
   academicYearId: string,
-  tpId: string,
-  patch: Record<string, unknown>
+  input: AtpUpdateInput,
+  patch: Record<string, unknown>,
+  mode: "insert" | "update"
 ): Promise<"ok" | "missing_table"> {
   const { data: tpRow, error: tpErr } = await sb
     .from("tujuan_pembelajaran")
-    .select("subject_id, grade_level_id, target_semester")
-    .eq("id", tpId)
+    .select("subject_id, grade_level_id, target_semester, tp_code")
+    .eq("id", input.id)
     .eq("school_id", schoolId)
     .eq("academic_year_id", academicYearId)
     .maybeSingle();
@@ -418,18 +468,37 @@ async function upsertDedicatedAtpRow(
   if (tpErr) throw new Error(tpErr.message);
   if (!tpRow) throw new Error("TP induk tidak ditemukan.");
 
-  const { error } = await sb.from("alur_tujuan_pembelajaran").upsert(
-    {
-      school_id: schoolId,
-      academic_year_id: academicYearId,
-      subject_id: tpRow.subject_id,
-      grade_level_id: tpRow.grade_level_id,
-      tp_id: tpId,
-      target_semester: tpRow.target_semester === 2 ? 2 : 1,
-      ...patch,
-    },
-    { onConflict: "school_id,academic_year_id,tp_id" }
-  );
+  const extraFields: Record<string, unknown> = {};
+  if (input.atp_code !== undefined) extraFields.atp_code = input.atp_code;
+  if (input.source_type !== undefined && input.source_type !== null) {
+    extraFields.source_type = input.source_type;
+  }
+
+  // Update existing row by atp_id when provided
+  if (mode === "update" && input.atp_id) {
+    const { error } = await sb
+      .from("alur_tujuan_pembelajaran")
+      .update({ ...patch, ...extraFields })
+      .eq("id", input.atp_id)
+      .eq("school_id", schoolId)
+      .eq("academic_year_id", academicYearId);
+    if (!error) return "ok";
+    if (isMissingPortalSchemaError(error)) return "missing_table";
+    throw new Error(error.message);
+  }
+
+  // Insert a brand-new ATP row derived from tp_id (1 TP -> N ATP)
+  const { error } = await sb.from("alur_tujuan_pembelajaran").insert({
+    school_id: schoolId,
+    academic_year_id: academicYearId,
+    subject_id: tpRow.subject_id,
+    grade_level_id: tpRow.grade_level_id,
+    tp_id: input.id,
+    target_semester: tpRow.target_semester === 2 ? 2 : 1,
+    source_type: input.source_type ?? "pedoman",
+    ...patch,
+    ...extraFields,
+  });
 
   if (!error) return "ok";
   if (isMissingPortalSchemaError(error)) return "missing_table";
@@ -447,7 +516,14 @@ export async function updateAtpItem(
   const patch = sanitizeAtpPatch(input);
   const sb = getSupabase();
 
-  const dedicated = await upsertDedicatedAtpRow(sb, schoolId, academicYearId, input.id, patch);
+  const dedicated = await saveDedicatedAtpRow(
+    sb,
+    schoolId,
+    academicYearId,
+    input,
+    patch,
+    input.atp_id ? "update" : "insert"
+  );
   if (dedicated === "ok") return;
 
   const { error } = await sb
@@ -467,24 +543,31 @@ export async function updateAtpItem(
 
 export async function deleteAtpItem(
   academicYearId: string,
-  tpId: string
+  tpId: string,
+  atpId?: string | null
 ): Promise<void> {
-  if (!academicYearId || !tpId) return;
+  if (!academicYearId || (!tpId && !atpId)) return;
   const { schoolId } = await getSessionSchoolId();
   await assertSemesterUnlocked(academicYearId, schoolId);
 
   const sb = getSupabase();
-  const { error } = await sb
+  let query = sb
     .from("alur_tujuan_pembelajaran")
     .delete()
     .eq("school_id", schoolId)
-    .eq("academic_year_id", academicYearId)
-    .eq("tp_id", tpId);
+    .eq("academic_year_id", academicYearId);
+
+  if (atpId) {
+    query = query.eq("id", atpId);
+  } else {
+    query = query.eq("tp_id", tpId);
+  }
+
+  const { error } = await query;
 
   if (!error) return;
 
   if (isMissingPortalSchemaError(error)) {
-    // Safe fallback before migration 029: clear ONLY ATP attributes, NEVER delete the parent TP!
     const { error: resetErr } = await sb
       .from("tujuan_pembelajaran")
       .update({
@@ -511,6 +594,44 @@ export async function deleteAtpItem(
   throw new Error(error.message);
 }
 
+export async function insertAtpRows(
+  academicYearId: string,
+  rows: AtpUpdateInput[]
+): Promise<{ inserted: number }> {
+  if (!academicYearId || rows.length === 0) return { inserted: 0 };
+  const { schoolId } = await getSessionSchoolId();
+  await assertSemesterUnlocked(academicYearId, schoolId);
+
+  const sb = getSupabase();
+  let inserted = 0;
+
+  for (const item of rows) {
+    if (!item.id) continue;
+    const patch = sanitizeAtpPatch(item);
+    const dedicated = await saveDedicatedAtpRow(
+      sb,
+      schoolId,
+      academicYearId,
+      item,
+      patch,
+      "insert"
+    );
+    if (dedicated === "ok") {
+      inserted += 1;
+      continue;
+    }
+    const { error } = await sb
+      .from("tujuan_pembelajaran")
+      .update(patch)
+      .eq("id", item.id)
+      .eq("school_id", schoolId)
+      .eq("academic_year_id", academicYearId);
+    if (error) throw new Error(error.message);
+    inserted += 1;
+  }
+  return { inserted };
+}
+
 export async function bulkUpdateAtpItems(
   academicYearId: string,
   updates: AtpUpdateInput[]
@@ -525,7 +646,14 @@ export async function bulkUpdateAtpItems(
   for (const item of updates) {
     if (!item.id) continue;
     const patch = sanitizeAtpPatch(item);
-    const dedicated = await upsertDedicatedAtpRow(sb, schoolId, academicYearId, item.id, patch);
+    const dedicated = await saveDedicatedAtpRow(
+      sb,
+      schoolId,
+      academicYearId,
+      item,
+      patch,
+      item.atp_id ? "update" : "insert"
+    );
     if (dedicated === "ok") {
       updated += 1;
       continue;
