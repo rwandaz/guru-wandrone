@@ -16,6 +16,7 @@ import {
   type AiPromptKind,
   type AiWordOutputConfig,
   type ModulLearningModel,
+  type ModulQuestionType,
   type ModulTemplateFormat,
   type WordFontChoice,
   type WordMarginChoice,
@@ -88,6 +89,7 @@ export function AiPromptWorkspace({
     setModulConfig((prev) => ({
       ...prev,
       includeMaterial: DEFAULT_MODUL_AJAR_CONFIG.includeMaterial,
+      includeMaterialImages: DEFAULT_MODUL_AJAR_CONFIG.includeMaterialImages,
       includeKisiKisiSoal: DEFAULT_MODUL_AJAR_CONFIG.includeKisiKisiSoal,
       includeLkpd: DEFAULT_MODUL_AJAR_CONFIG.includeLkpd,
       includeGroupLkm: DEFAULT_MODUL_AJAR_CONFIG.includeGroupLkm,
@@ -96,6 +98,8 @@ export function AiPromptWorkspace({
       includeDifferentiation: DEFAULT_MODUL_AJAR_CONFIG.includeDifferentiation,
       includeGlossary: DEFAULT_MODUL_AJAR_CONFIG.includeGlossary,
       includeStudentNames: DEFAULT_MODUL_AJAR_CONFIG.includeStudentNames,
+      questionType: DEFAULT_MODUL_AJAR_CONFIG.questionType,
+      blankAssessmentRows: DEFAULT_MODUL_AJAR_CONFIG.blankAssessmentRows,
       classroomContext: DEFAULT_MODUL_AJAR_CONFIG.classroomContext,
       ...saved,
     }));
@@ -110,6 +114,7 @@ export function AiPromptWorkspace({
   }, [
     modulPrefsScope,
     modulConfig.includeMaterial,
+    modulConfig.includeMaterialImages,
     modulConfig.includeKisiKisiSoal,
     modulConfig.includeLkpd,
     modulConfig.includeGroupLkm,
@@ -118,6 +123,8 @@ export function AiPromptWorkspace({
     modulConfig.includeDifferentiation,
     modulConfig.includeGlossary,
     modulConfig.includeStudentNames,
+    modulConfig.questionType,
+    modulConfig.blankAssessmentRows,
     modulConfig.classroomContext,
   ]);
   const [wordOutput, setWordOutput] = useState<AiWordOutputConfig>(() => ({
@@ -344,23 +351,41 @@ export function AiPromptWorkspace({
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="font-semibold text-slate-700">Jumlah Soal</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={30}
-                    disabled={!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal}
-                    value={modulConfig.lkmQuestionCount}
-                    onChange={(e) => {
-                      setEdited(false);
-                      const v = Math.max(1, Math.min(30, Number(e.target.value) || 10));
-                      setModulConfig((m) => ({ ...m, lkmQuestionCount: v }));
-                    }}
-                    className="w-full h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-mono font-bold disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
-                  />
+                  <span className="font-semibold text-slate-700">Jumlah &amp; Bentuk Soal</span>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="number"
+                      min={1}
+                      max={30}
+                      disabled={!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal}
+                      value={modulConfig.lkmQuestionCount}
+                      onChange={(e) => {
+                        setEdited(false);
+                        const v = Math.max(1, Math.min(30, Number(e.target.value) || 10));
+                        setModulConfig((m) => ({ ...m, lkmQuestionCount: v }));
+                      }}
+                      className="w-16 h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2 text-xs font-mono font-bold disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                    />
+                    <select
+                      disabled={!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal}
+                      value={modulConfig.questionType}
+                      onChange={(e) => {
+                        setEdited(false);
+                        setModulConfig((m) => ({
+                          ...m,
+                          questionType: e.target.value as ModulQuestionType,
+                        }));
+                      }}
+                      className="flex-1 min-w-0 h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2 text-[11px] font-semibold disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                    >
+                      <option value="pg_dan_isian">PG &amp; Isian Singkat</option>
+                      <option value="pg">Pilihan Ganda</option>
+                      <option value="isian_singkat">Isian Singkat</option>
+                    </select>
+                  </div>
                   {!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal && (
                     <span className="block text-[10.5px] text-slate-500 leading-snug">
-                      Centang Kisi-Kisi Soal atau Lembar Kerja Siswa untuk mengatur jumlah soal.
+                      Centang Kisi-Kisi Soal atau LKM untuk mengatur soal.
                     </span>
                   )}
                 </label>
@@ -382,28 +407,41 @@ export function AiPromptWorkspace({
                 <div className="font-semibold text-slate-700">Lampiran Tambahan</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
                   {[
-                    { key: "includeMaterial" as const, label: "Materi & Media Ajar" },
-                    { key: "includeKisiKisiSoal" as const, label: "Kisi-Kisi Soal" },
-                    { key: "includeLkpd" as const, label: "Lembar Kerja Siswa & Kunci" },
-                    { key: "includeGroupLkm" as const, label: "Lembar Kerja Kelompok" },
-                    { key: "includeReflection" as const, label: "Lembar Refleksi & Skor" },
-                    { key: "includeAssessmentRubric" as const, label: "Tabel & Rubrik Penilaian" },
-                    { key: "includeDifferentiation" as const, label: "Pendampingan & Pengayaan" },
-                    { key: "includeGlossary" as const, label: "Glosarium & Daftar Pustaka" },
+                    { key: "includeMaterial" as const, label: "Materi & Media Ajar", required: true },
+                    { key: "includeKisiKisiSoal" as const, label: "Kisi-Kisi Soal", required: true },
+                    { key: "includeLkpd" as const, label: "Lembar Kerja Siswa & Kunci", required: true },
+                    { key: "includeAssessmentRubric" as const, label: "Tabel & Rubrik Penilaian", required: true },
+                    { key: "includeGlossary" as const, label: "Glosarium & Daftar Pustaka", required: true },
+                    { key: "includeMaterialImages" as const, label: "Prompt Gambar Materi & Media", required: false },
+                    { key: "includeGroupLkm" as const, label: "Lembar Kerja Kelompok", required: false },
+                    { key: "includeReflection" as const, label: "Lembar Refleksi & Skor", required: false },
+                    { key: "includeDifferentiation" as const, label: "Pendampingan & Pengayaan", required: false },
                   ].map((it) => (
                     <label
                       key={it.key}
-                      className="flex items-center gap-2 rounded-lg border border-wan-line bg-slate-50 px-2.5 py-2 cursor-pointer"
+                      className={`flex items-center justify-between gap-1.5 rounded-lg border px-2.5 py-2 cursor-pointer ${
+                        it.required
+                          ? "border-blue-200 bg-blue-50/40"
+                          : "border-wan-line bg-slate-50"
+                      }`}
                     >
-                      <input
-                        type="checkbox"
-                        checked={modulConfig[it.key]}
-                        onChange={() => {
-                          setEdited(false);
-                          setModulConfig((m) => ({ ...m, [it.key]: !m[it.key] }));
-                        }}
-                      />
-                      <span className="font-medium text-wan-ink">{it.label}</span>
+                      <span className="flex items-center gap-2 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={modulConfig[it.key]}
+                          disabled={it.key === "includeMaterialImages" && !modulConfig.includeMaterial}
+                          onChange={() => {
+                            setEdited(false);
+                            setModulConfig((m) => ({ ...m, [it.key]: !m[it.key] }));
+                          }}
+                        />
+                        <span className="font-medium text-wan-ink leading-tight">{it.label}</span>
+                      </span>
+                      {it.required && (
+                        <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#0E3F82] text-white text-[9px] font-bold tracking-wide">
+                          WAJIB
+                        </span>
+                      )}
                     </label>
                   ))}
                 </div>
@@ -424,33 +462,49 @@ export function AiPromptWorkspace({
               </label>
 
               {isBakuRpp && (
-                <label className="flex items-start gap-2 rounded-lg border border-blue-300/60 bg-blue-50/70 px-3 py-2 text-[11px] text-[#0F172A] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={modulConfig.includeStudentNames}
-                    onChange={() => {
-                      setEdited(false);
-                      setModulConfig((m) => ({
-                        ...m,
-                        includeStudentNames: !m.includeStudentNames,
-                      }));
-                    }}
-                    className="mt-0.5 shrink-0"
-                  />
-                  <Users className="w-4 h-4 text-[#0E3F82] shrink-0 mt-0.5" />
-                  <span>
-                    <strong className="block">
-                      Cantumkan nama murid pada 3 tabel penilaian
-                    </strong>
+                <div className="rounded-lg border border-blue-300/60 bg-blue-50/70 px-3 py-2 text-[11px] text-[#0F172A] space-y-2">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={modulConfig.includeStudentNames}
+                      onChange={() => {
+                        setEdited(false);
+                        setModulConfig((m) => ({
+                          ...m,
+                          includeStudentNames: !m.includeStudentNames,
+                        }));
+                      }}
+                      className="shrink-0"
+                    />
+                    <Users className="w-3.5 h-3.5 text-[#0E3F82] shrink-0" />
+                    <span className="font-bold">Nama murid di 3 tabel nilai</span>
                     <span className="text-slate-600">
                       {modulConfig.includeStudentNames
                         ? studentNames.length > 0
-                          ? `${studentNames.length} nama murid kelas aktif otomatis diisi.`
-                          : "Belum ada data murid di kelas aktif — akan dibuat 10 baris kosong bernomor."
-                        : "Tabel penilaian dibuat dengan 10 baris kosong bernomor."}
+                          ? `(${studentNames.length} murid aktif otomatis)`
+                          : "(belum ada murid)"
+                        : ""}
                     </span>
-                  </span>
-                </label>
+                  </label>
+                  {(!modulConfig.includeStudentNames || studentNames.length === 0) && (
+                    <label className="flex items-center gap-2 pl-6 text-[11px]">
+                      <span className="text-slate-700 font-semibold">Baris kosong:</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={60}
+                        value={modulConfig.blankAssessmentRows}
+                        onChange={(e) => {
+                          setEdited(false);
+                          const v = Math.max(1, Math.min(60, Number(e.target.value) || 10));
+                          setModulConfig((m) => ({ ...m, blankAssessmentRows: v }));
+                        }}
+                        className="w-16 h-8 rounded-md border border-wan-line bg-white px-2 text-xs font-mono font-bold text-wan-ink"
+                      />
+                      <span className="text-slate-500">baris</span>
+                    </label>
+                  )}
+                </div>
               )}
             </>
           )}

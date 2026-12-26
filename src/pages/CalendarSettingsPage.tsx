@@ -19,6 +19,7 @@ import {
   seedDefaultAcademicCalendar,
   upsertAcademicCalendarEvent,
 } from "../api/learningPortalApi";
+import { webApi } from "../api/webApi";
 import { ActionDropdown, type ActionDropdownEntry } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
 import { CalendarImportPreviewModal } from "../components/CalendarImportPreviewModal";
@@ -30,6 +31,7 @@ import { LockBanner } from "../components/LockBanner";
 import { ModalDialog } from "../components/ModalDialog";
 import { PageHeaderCard } from "../components/PageHeaderCard";
 import { computeRmeBreakdown } from "../utils/calendarImpact";
+import { buildSubjectRmeBreakdown } from "../utils/effectiveWeeks";
 import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 import {
   PortalPdfPreviewModal,
@@ -46,6 +48,7 @@ import type {
   PageId,
   PortalSchemaStatus,
   School,
+  Subject,
   UserSession,
 } from "../types";
 import {
@@ -99,6 +102,7 @@ export function CalendarSettingsPage({
   const yearId = activeYear?.id ?? "";
 
   const [events, setEvents] = useState<AcademicCalendarEvent[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [schemaStatus, setSchemaStatus] = useState<PortalSchemaStatus>({
     ready: true,
     missingTables: [],
@@ -163,6 +167,21 @@ export function CalendarSettingsPage({
   useEffect(() => {
     fetchEvents();
   }, [fetchEvents]);
+
+  useEffect(() => {
+    let cancelled = false;
+    webApi
+      .listSubjects()
+      .then((list) => {
+        if (!cancelled) setSubjects(list.filter((s) => s.is_active));
+      })
+      .catch(() => {
+        if (!cancelled) setSubjects([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [school?.id]);
 
   const semesterRange = useMemo(() => {
     if (!activeYear) return null;
@@ -460,6 +479,17 @@ export function CalendarSettingsPage({
     return computeRmeBreakdown({ activeYear, events, schoolDaysPerWeek });
   }, [activeYear, events, schoolDaysPerWeek]);
 
+  const subjectRme = useMemo(() => {
+    if (!rmeSummary) return null;
+    return buildSubjectRmeBreakdown({
+      subjects,
+      effectiveWeeks: rmeSummary.effectiveWeeks,
+      activeYear,
+      activeClass,
+      calendarEvents: events,
+    });
+  }, [rmeSummary, subjects, activeYear, activeClass, events]);
+
   if (!activeYear) {
     return (
       <EmptyStateBanner
@@ -697,6 +727,77 @@ export function CalendarSettingsPage({
               </tbody>
             </table>
           </div>
+
+          {/* Rincian Jam & Asesmen per Mapel (SLS/UH, STS, SAS, TKA) + Kokurikuler */}
+          {subjectRme && subjectRme.rows.length > 0 && (
+            <div className="pt-3 border-t border-wan-line space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h5 className="font-display font-bold text-xs text-wan-ink">
+                    Rincian JP Efektif per Mata Pelajaran &amp; Asesmen
+                  </h5>
+                  <p className="text-[11px] text-wan-slate">
+                    SLS (Ulangan Harian) 1× sebulan (2 JP), dilewati pada bulan STS/SAS.
+                    {subjectRme.assessmentPlan.tkaMonth ? " TKA dihitung pada semester ini." : ""}
+                  </p>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-slate-100 border border-wan-line text-[10.5px] font-semibold text-slate-700">
+                  {subjectRme.assessmentPlan.counts.slsCount}× SLS · STS · SAS
+                  {subjectRme.assessmentPlan.tkaMonth ? " · TKA" : ""}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto rounded-lg border border-wan-line">
+                <table className="w-full text-[11px] min-w-[660px]">
+                  <thead className="bg-slate-100 text-slate-700">
+                    <tr>
+                      <th className="px-2.5 py-1.5 text-left">Mata Pelajaran</th>
+                      <th className="px-2 py-1.5 text-center">JP/Mgg</th>
+                      <th className="px-2 py-1.5 text-center">JP Total</th>
+                      <th className="px-2 py-1.5 text-center">SLS/UH</th>
+                      <th className="px-2 py-1.5 text-center">STS</th>
+                      <th className="px-2 py-1.5 text-center">SAS</th>
+                      {subjectRme.assessmentPlan.tkaMonth && (
+                        <th className="px-2 py-1.5 text-center">TKA</th>
+                      )}
+                      <th className="px-2 py-1.5 text-center text-[#0E3F82]">JP Materi Bersih</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {subjectRme.rows.map((r) => (
+                      <tr key={`rme-subj-${r.subjectId}`} className="hover:bg-slate-50">
+                        <td className="px-2.5 py-1.5 font-medium text-wan-ink">{r.subjectName}</td>
+                        <td className="px-2 py-1.5 text-center font-mono tabular-nums">{r.jpPerWeek}</td>
+                        <td className="px-2 py-1.5 text-center font-mono tabular-nums font-semibold">{r.grossJp}</td>
+                        <td className="px-2 py-1.5 text-center font-mono tabular-nums text-amber-700">
+                          {r.slsJp} <span className="text-[10px] text-slate-400">({r.slsCount}×)</span>
+                        </td>
+                        <td className="px-2 py-1.5 text-center font-mono tabular-nums text-rose-700">{r.stsJp}</td>
+                        <td className="px-2 py-1.5 text-center font-mono tabular-nums text-rose-700">{r.sasJp}</td>
+                        {subjectRme.assessmentPlan.tkaMonth && (
+                          <td className="px-2 py-1.5 text-center font-mono tabular-nums text-indigo-700">{r.tkaJp}</td>
+                        )}
+                        <td className="px-2 py-1.5 text-center font-mono tabular-nums font-bold text-[#0E3F82]">
+                          {r.netMaterialJp}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div>
+                  <span className="font-bold text-emerald-950">Kokurikuler (Jam Khusus): </span>
+                  <span className="text-emerald-900">{subjectRme.kokurikuler.note}</span>
+                </div>
+                <div className="font-mono font-bold text-emerald-900 tabular-nums">
+                  {subjectRme.kokurikuler.jpPerWeek} JP/mgg · {subjectRme.kokurikuler.effectiveWeeks} mgg efektif ·{" "}
+                  {subjectRme.kokurikuler.jpPerSemester} JP/smt ({subjectRme.kokurikuler.jpPerYear} JP/th)
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

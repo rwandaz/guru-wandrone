@@ -25,6 +25,7 @@ import { A4PreviewCanvas } from "./A4DocumentShell";
 import {
   AtpDocumentBody,
   AtpRubricAppendixBody,
+  KktpDocumentBody,
   ProtaPromesDocumentBody,
   splitAtpItemsIntoPages,
 } from "./AtpDocumentSheets";
@@ -85,6 +86,17 @@ export type PortalPdfDocumentSpec =
       items: AtpTpItem[];
     }
   | {
+      kind: "kktp";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      subjectName: string;
+      items: AtpTpItem[];
+    }
+  | {
       kind: "prota_promes";
       mode: "prota" | "promes";
       title: string;
@@ -95,6 +107,7 @@ export type PortalPdfDocumentSpec =
       session?: Pick<UserSession, "full_name" | "nip"> | null;
       subjectName: string;
       items: AtpTpItem[];
+      calendarEvents?: AcademicCalendarEvent[];
     }
   | {
       kind: "schedule";
@@ -242,6 +255,7 @@ export function PortalPdfPreviewModal({
   const orientation: "portrait" | "landscape" =
     spec?.kind === "monthly_attendance" ||
     spec?.kind === "atp" ||
+    spec?.kind === "kktp" ||
     spec?.kind === "schedule" ||
     spec?.kind === "teaching_journal" ||
     spec?.kind === "student_notes" ||
@@ -257,6 +271,63 @@ export function PortalPdfPreviewModal({
     currentPrintDate: string,
     forceScaleOne: boolean
   ) {
+    if (currentSpec.kind === "kktp") {
+      const { rubricPages } = splitAtpItemsIntoPages(currentSpec.items, {
+        firstRubricLimit: 5,
+        nextRubricLimit: 7,
+      });
+      const totalPages = rubricPages.length;
+      const { heightMm: paperMmH } = getPaperDimensionsMm(paperSize, orientation);
+
+      return (
+        <A4PreviewCanvas
+          orientation={orientation}
+          portraitMargin="1cm"
+          multiPage={true}
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={forceScaleOne ? undefined : setPaperSize}
+          label={`${currentSpec.title}${totalPages > 1 ? ` · ${totalPages} Halaman` : ""}`}
+        >
+          {rubricPages.map((chunk, idx) => {
+            const pageNum = idx + 1;
+            return (
+              <div key={`kktp-page-${idx}`} className="space-y-1.5 print:space-y-0">
+                {totalPages > 1 && (
+                  <div className="no-print flex items-center justify-between px-1 text-[11px] font-bold text-slate-700">
+                    <span>
+                      Halaman {pageNum} dari {totalPages}
+                    </span>
+                    <span className="text-[10px] font-medium text-slate-500">
+                      {paperSize} Landscape · Margin 1 cm
+                    </span>
+                  </div>
+                )}
+                <div
+                  data-a4-sheet="true"
+                  className="print-a4-paper a4-doc-font bg-white shadow-md ring-1 ring-slate-300 a4-paper-landscape"
+                  style={{ minHeight: `${paperMmH}mm` }}
+                >
+                  <KktpDocumentBody
+                    school={currentSpec.school}
+                    activeYear={currentSpec.activeYear}
+                    activeClass={currentSpec.activeClass}
+                    session={currentSpec.session}
+                    subjectName={currentSpec.subjectName}
+                    items={chunk.items}
+                    isFirstPage={chunk.isFirstPage}
+                    isLastPage={chunk.isLastPage}
+                    pageLabel={`Hal. ${pageNum}/${totalPages}`}
+                    printDate={currentPrintDate}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </A4PreviewCanvas>
+      );
+    }
+
     if (currentSpec.kind === "atp") {
       const hasCpBox = extractUniqueCpSummaries(currentSpec.items).length > 0;
       const { mainPages, rubricPages } = splitAtpItemsIntoPages(currentSpec.items, { hasCpBox });
@@ -484,6 +555,7 @@ export function PortalPdfPreviewModal({
           session={currentSpec.session}
           subjectName={currentSpec.subjectName}
           items={currentSpec.items}
+          calendarEvents={currentSpec.calendarEvents}
           printDate={currentPrintDate}
         />
       );

@@ -52,6 +52,7 @@ import {
   buildProtaPromesPdfFileName,
 } from "../utils/downloadFilename";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
+import { buildSemesterAssessmentPlan } from "../utils/effectiveWeeks";
 import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
 
 const XLSX_MIME =
@@ -122,6 +123,17 @@ export function ProtaPromesPage({
   );
 
   const summary = useMemo(() => computeProtaPromesSummary(promesItems), [promesItems]);
+  const assessmentPlan = useMemo(
+    () =>
+      buildSemesterAssessmentPlan({
+        semester: promesSemester,
+        calendarEvents,
+        gradeLabel: activeClass?.grade_label,
+        gradeLevelId: activeClass?.grade_level_id,
+      }),
+    [promesSemester, calendarEvents, activeClass?.grade_label, activeClass?.grade_level_id]
+  );
+  const promesTotalJpWithAssessments = summary.totalJp + assessmentPlan.counts.totalAssessmentJp;
   const hasRealCalendar = calendarEvents.length > 0;
   const promesTargetYearId = useMemo(
     () => promesItems[0]?.academic_year_id || academicYearId,
@@ -396,6 +408,7 @@ export function ProtaPromesPage({
         activeClass,
         subjectName: selectedSubject.name,
         items: targetItems,
+        calendarEvents,
       });
       const fileName = buildProtaPromesExcelFileName({
         subjectName: selectedSubject.name,
@@ -436,6 +449,7 @@ export function ProtaPromesPage({
       session,
       subjectName: selectedSubject.name,
       items: target,
+      calendarEvents,
     });
   }
 
@@ -820,16 +834,75 @@ export function ProtaPromesPage({
                     </tr>
                   );
                 })}
-                <tr className="bg-blue-50 font-bold text-[#0F172A]">
-                  <td colSpan={3} className="px-3 py-2 text-right">
-                    TOTAL JP PER BULAN
+                {assessmentPlan.rows.map((ar) => {
+                  const rowTint =
+                    ar.kind === "STS" || ar.kind === "SAS"
+                      ? "bg-rose-50/60"
+                      : ar.kind === "TKA"
+                      ? "bg-indigo-50/60"
+                      : "bg-amber-50/50";
+                  const chipCls =
+                    ar.kind === "STS" || ar.kind === "SAS"
+                      ? "bg-rose-100 text-rose-800 border-rose-200"
+                      : ar.kind === "TKA"
+                      ? "bg-indigo-100 text-indigo-800 border-indigo-200"
+                      : "bg-amber-100 text-amber-900 border-amber-200";
+                  return (
+                    <tr key={ar.id} className={rowTint}>
+                      <td className="px-2 py-2 text-center font-mono text-[10px] font-bold text-slate-500">
+                        AS
+                      </td>
+                      <td className="px-2.5 py-2">
+                        <span
+                          className={`inline-block px-1.5 py-0.5 rounded border text-[10px] font-bold ${chipCls}`}
+                        >
+                          {ar.shortLabel}
+                        </span>
+                      </td>
+                      <td className="px-2.5 py-2">
+                        <div className="font-semibold text-wan-ink">{ar.label}</div>
+                        <div className="text-[10.5px] text-slate-500">{ar.note}</div>
+                      </td>
+                      <td className="px-2 py-2 text-center font-mono font-bold text-wan-ink">
+                        {ar.jp}
+                      </td>
+                      {months.map((m) => (
+                        <td key={m.month} className="px-1 py-1 text-center">
+                          {ar.month === m.month ? (
+                            <span
+                              className={`inline-block px-1.5 py-0.5 rounded border text-[10px] font-bold ${chipCls}`}
+                            >
+                              M{ar.week}
+                            </span>
+                          ) : (
+                            <span className="text-slate-300">-</span>
+                          )}
+                        </td>
+                      ))}
+                      <td className="px-2 py-2 text-center text-[10px] font-semibold text-slate-500">
+                        {ar.source === "calendar" ? "Kalender" : "Otomatis"}
+                      </td>
+                    </tr>
+                  );
+                })}
+                <tr className="bg-blue-50/70 font-bold text-[#0F172A]">
+                  <td colSpan={3} className="px-2.5 py-2 text-right">
+                    TOTAL JP PER BULAN (Materi + Asesmen)
                   </td>
-                  <td className="px-2 py-2 text-center font-mono tabular-nums">{summary.totalJp}</td>
-                  {months.map((m) => (
-                    <td key={m.month} className="px-2 py-2 text-center font-mono tabular-nums">
-                      {summary.monthlyJp[m.month] || "-"}
-                    </td>
-                  ))}
+                  <td className="px-2 py-2 text-center font-mono tabular-nums">
+                    {promesTotalJpWithAssessments}
+                  </td>
+                  {months.map((m) => {
+                    const assessJp = assessmentPlan.rows
+                      .filter((ar) => ar.month === m.month)
+                      .reduce((sum, ar) => sum + ar.jp, 0);
+                    const totalMonth = (summary.monthlyJp[m.month] || 0) + assessJp;
+                    return (
+                      <td key={m.month} className="px-2 py-2 text-center font-mono tabular-nums">
+                        {totalMonth || "-"}
+                      </td>
+                    );
+                  })}
                   <td className="px-2 py-2 text-center">-</td>
                 </tr>
               </tbody>
@@ -905,6 +978,35 @@ export function ProtaPromesPage({
                 </div>
               );
             })}
+            <div className="bg-white rounded-lg border border-wan-line p-3 space-y-2">
+              <div className="text-xs font-bold text-wan-ink">
+                Agenda Asesmen Semester {promesSemester} (Otomatis)
+              </div>
+              <div className="space-y-1.5">
+                {assessmentPlan.rows.map((ar) => {
+                  const chipCls =
+                    ar.kind === "STS" || ar.kind === "SAS"
+                      ? "bg-rose-100 text-rose-800 border-rose-200"
+                      : ar.kind === "TKA"
+                      ? "bg-indigo-100 text-indigo-800 border-indigo-200"
+                      : "bg-amber-100 text-amber-900 border-amber-200";
+                  return (
+                    <div
+                      key={`mob-${ar.id}`}
+                      className="flex items-center justify-between gap-2 rounded-md border border-slate-100 bg-slate-50 px-2.5 py-1.5 text-[11px]"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${chipCls}`}>
+                          {ar.shortLabel}
+                        </span>
+                        <span className="font-medium text-wan-ink truncate">{ar.monthName} (M{ar.week})</span>
+                      </div>
+                      <span className="font-mono font-bold text-wan-ink shrink-0">{ar.jp} JP</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </>
       ) : (

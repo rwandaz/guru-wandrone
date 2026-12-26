@@ -4,6 +4,7 @@ import {
   FileSpreadsheet,
   FileText,
   ListChecks,
+  Printer,
   Sparkles,
 } from "lucide-react";
 import { listYearAtpItemsForProta } from "../api/atpApi";
@@ -15,6 +16,10 @@ import { CurriculumFlowStrip } from "../components/CurriculumFlowStrip";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { ExamAdminModal } from "../components/ExamAdminModal";
 import { LockBanner } from "../components/LockBanner";
+import {
+  PortalPdfPreviewModal,
+  type PortalPdfDocumentSpec,
+} from "../components/PortalPdfPreviewModal";
 import {
   resolveSyncedSubjectId,
   writeStoredActiveSubjectId,
@@ -91,6 +96,7 @@ export function PerangkatAjarPage({
   const [examOpen, setExamOpen] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [soalPromptOpen, setSoalPromptOpen] = useState(false);
+  const [kktpPdfSpec, setKktpPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
 
   const selectedSubject = useMemo(
     () => subjects.find((s) => s.id === selectedSubjectId) ?? null,
@@ -349,6 +355,36 @@ export function PerangkatAjarPage({
           </div>
         </div>
 
+        {tab === "kktp" && activeItems.length > 0 && (
+          <div className="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="text-xs text-slate-600">
+              Menampilkan <strong className="text-[#0F172A]">{activeItems.length}</strong> kriteria TP
+              untuk dicetak sebagai dokumen fisik KKTP resmi.
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const safeSubj = subjectName.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+                setKktpPdfSpec({
+                  kind: "kktp",
+                  title: `KKTP — ${subjectName}`,
+                  fileName: `KKTP_${safeSubj || "Mapel"}_${activeYear?.year_label?.replace(/\//g, "-") || "TA"}.pdf`,
+                  school,
+                  activeYear,
+                  activeClass,
+                  session,
+                  subjectName,
+                  items: activeItems,
+                });
+              }}
+              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-semibold transition-colors"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>Cetak / PDF KKTP</span>
+            </button>
+          </div>
+        )}
+
         {(tab === "kisi_soal" || tab === "modul_ajar") && activeItems.length > 0 && (
           <div className="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="text-xs text-slate-600">
@@ -573,6 +609,12 @@ export function PerangkatAjarPage({
           </div>
         </>
       )}
+
+      <PortalPdfPreviewModal
+        open={Boolean(kktpPdfSpec)}
+        spec={kktpPdfSpec}
+        onClose={() => setKktpPdfSpec(null)}
+      />
 
       <AtpRubricModal
         open={Boolean(rubricItem)}

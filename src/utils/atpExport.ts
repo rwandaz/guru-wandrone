@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import type {
+  AcademicCalendarEvent,
   AcademicYear,
   AtpImportPreviewData,
   AtpImportPreviewRow,
@@ -8,6 +9,7 @@ import type {
   ClassGroup,
   School,
 } from "../types";
+import { buildSemesterAssessmentPlan } from "./effectiveWeeks";
 import {
   formatAtpStatusLabel,
   getMonthFullLabel,
@@ -454,10 +456,17 @@ export async function buildProtaPromesExcelBuffer(params: {
   activeClass?: ClassGroup | null;
   subjectName: string;
   items: AtpTpItem[];
+  calendarEvents?: AcademicCalendarEvent[];
 }): Promise<ArrayBuffer> {
-  const { school, activeYear, activeClass, subjectName, items } = params;
-  const semester = activeYear?.semester === 2 ? 2 : 1;
+  const { school, activeYear, activeClass, subjectName, items, calendarEvents = [] } = params;
+  const semester: 1 | 2 = activeYear?.semester === 2 ? 2 : 1;
   const months = getSemesterMonthsList(semester);
+  const assessmentPlan = buildSemesterAssessmentPlan({
+    semester,
+    calendarEvents,
+    gradeLabel: activeClass?.grade_label,
+    gradeLevelId: activeClass?.grade_level_id,
+  });
 
   const wb = new ExcelJS.Workbook();
   wb.creator = "Manajemen Guru Kelas by WanDrone APP";
@@ -517,6 +526,55 @@ export async function buildProtaPromesExcelBuffer(params: {
       }
       applyThinBorders(cell);
     });
+  });
+
+  // Baris asesmen semester (SLS/UH 2 JP/bulan skip STS/SAS, STS, SAS, TKA) khusus Promes
+  assessmentPlan.rows.forEach((ar) => {
+    const row = wsPromes.addRow([
+      "AS",
+      ar.shortLabel,
+      `${ar.label} (${ar.note})`,
+      ar.jp,
+      ...months.map((m) => (ar.month === m.month ? `${ar.jp} (M${ar.week})` : "")),
+    ]);
+    row.eachCell((cell, col) => {
+      cell.font = { name: "Arial", size: 9.5, bold: col === 2 || col > 4, color: { argb: DARK_INK } };
+      cell.alignment = {
+        horizontal: col === 3 ? "left" : "center",
+        vertical: "middle",
+        wrapText: true,
+      };
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: ar.kind === "STS" || ar.kind === "SAS" ? "FFFEE2E2" : "FFFEF3C7" },
+      };
+      applyThinBorders(cell);
+    });
+  });
+
+  const totalMaterialJp = items.reduce((s, it) => s + (it.jp_allocation ?? 0), 0);
+  const totalPromesJp = totalMaterialJp + assessmentPlan.counts.totalAssessmentJp;
+  const totalRow = wsPromes.addRow([
+    "",
+    "TOTAL",
+    "TOTAL JP PER BULAN (Materi + Asesmen)",
+    totalPromesJp,
+    ...months.map((m) => {
+      const mMat = items
+        .filter((it) => it.planned_month === m.month)
+        .reduce((s, it) => s + (it.jp_allocation ?? 0), 0);
+      const mAss = assessmentPlan.rows
+        .filter((ar) => ar.month === m.month)
+        .reduce((s, ar) => s + ar.jp, 0);
+      return mMat + mAss || "";
+    }),
+  ]);
+  totalRow.eachCell((cell, col) => {
+    cell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: DARK_INK } };
+    cell.alignment = { horizontal: col === 3 ? "right" : "center", vertical: "middle" };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+    applyThinBorders(cell);
   });
 
   [6, 12, 46, 8, ...months.map(() => 10)].forEach((w, i) => {

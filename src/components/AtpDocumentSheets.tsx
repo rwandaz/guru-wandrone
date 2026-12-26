@@ -1,4 +1,5 @@
 import type {
+  AcademicCalendarEvent,
   AcademicYear,
   AtpTpItem,
   ClassGroup,
@@ -17,6 +18,7 @@ import {
   KKTP_VALUE_INTERVALS,
 } from "../utils/atpRubric";
 import { formatDateId } from "../utils/dateFormat";
+import { buildSemesterAssessmentPlan } from "../utils/effectiveWeeks";
 import { resolveSchoolReportPlace, toTitleCase } from "../utils/textFormat";
 import { DocumentSchoolKop } from "./A4DocumentShell";
 
@@ -43,6 +45,19 @@ export interface AtpRubricAppendixBodyProps {
   items: AtpTpItem[];
   showIntervals?: boolean;
   pageLabel?: string;
+}
+
+export interface KktpDocumentBodyProps {
+  school: School | null;
+  activeYear?: AcademicYear | null;
+  activeClass?: ClassGroup | null;
+  session?: Pick<UserSession, "full_name" | "nip"> | null;
+  subjectName: string;
+  items: AtpTpItem[];
+  isFirstPage?: boolean;
+  isLastPage?: boolean;
+  pageLabel?: string;
+  printDate?: string | Date | null;
 }
 
 export interface AtpPdfPageChunk {
@@ -107,6 +122,7 @@ export interface ProtaPromesDocumentBodyProps {
   session?: Pick<UserSession, "full_name" | "nip"> | null;
   subjectName: string;
   items: AtpTpItem[];
+  calendarEvents?: AcademicCalendarEvent[];
   printDate?: string | Date | null;
 }
 
@@ -469,6 +485,167 @@ export function AtpRubricAppendixBody({
   );
 }
 
+/**
+ * Dokumen cetak fisik mandiri KKTP (Kriteria Ketercapaian Tujuan Pembelajaran)
+ * lengkap dengan Kop Sekolah resmi, Interval Ketuntasan, Rubrik 4 Tingkat,
+ * serta blok tanda tangan Kepala Sekolah & Wali Kelas.
+ */
+export function KktpDocumentBody({
+  school,
+  activeYear,
+  activeClass,
+  session,
+  subjectName,
+  items,
+  isFirstPage = true,
+  isLastPage = true,
+  pageLabel,
+  printDate,
+}: KktpDocumentBodyProps) {
+  const teacherName =
+    activeClass?.homeroom_teacher_name?.trim() || session?.full_name?.trim() || "Wali Kelas";
+  const teacherNip =
+    activeClass?.homeroom_teacher_nip?.trim() || session?.nip?.trim() || "-";
+  const principalName = school?.principal_name?.trim() || "Kepala Sekolah";
+  const principalNip = school?.principal_nip?.trim() || "-";
+  const placeCity = resolveSchoolReportPlace(school, "Kota");
+  const dateLabel = formatDateId(printDate || activeYear?.final_report_date || new Date());
+
+  return (
+    <div className="text-slate-900 font-sans space-y-2.5 text-[8.5px] leading-snug">
+      {isFirstPage ? (
+        <DocumentSchoolKop
+          school={school}
+          documentTitle="Kriteria Ketercapaian Tujuan Pembelajaran (KKTP)"
+          documentSubtitle={`Mata Pelajaran: ${toTitleCase(subjectName)} · ${
+            activeClass ? `Kelas ${activeClass.name}` : "-"
+          } · ${formatSemesterLabel(activeYear)} · Acuan PPA Kemendikdasmen${
+            pageLabel ? ` · ${pageLabel}` : ""
+          }`}
+        />
+      ) : (
+        <div className="border-b-2 border-slate-800 pb-1 flex items-baseline justify-between gap-2">
+          <div>
+            <div className="font-bold text-[10px] uppercase tracking-wide text-slate-900">
+              Lanjutan KKTP — {toTitleCase(subjectName)}
+            </div>
+            <div className="text-[7.6px] text-slate-600">
+              {school?.name || "-"} · {activeClass ? `Kelas ${activeClass.name}` : "-"} ·{" "}
+              {formatSemesterLabel(activeYear)}
+            </div>
+          </div>
+          {pageLabel && (
+            <span className="text-[7.5px] font-mono text-slate-500 shrink-0">{pageLabel}</span>
+          )}
+        </div>
+      )}
+
+      {isFirstPage && (
+        <table className="w-full border-collapse border border-slate-700 text-[7.6px]">
+          <thead>
+            <tr className="bg-slate-200 text-slate-900">
+              <th className="border border-slate-700 px-1.5 py-1 text-center w-20">Interval</th>
+              <th className="border border-slate-700 px-1.5 py-1 text-left w-28">Kategori</th>
+              <th className="border border-slate-700 px-1.5 py-1 text-left w-44">
+                Status Ketuntasan
+              </th>
+              <th className="border border-slate-700 px-1.5 py-1 text-left">
+                Tindak Lanjut Guru
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {KKTP_VALUE_INTERVALS.map((iv) => (
+              <tr key={`kktp-iv-${iv.range}`} className="print-avoid-break">
+                <td className="border border-slate-700 px-1.5 py-0.5 text-center font-mono font-bold">
+                  {iv.range}
+                </td>
+                <td className="border border-slate-700 px-1.5 py-0.5 font-semibold">
+                  {iv.level}
+                </td>
+                <td className="border border-slate-700 px-1.5 py-0.5">{iv.status}</td>
+                <td className="border border-slate-700 px-1.5 py-0.5">{iv.followUp}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <table className="w-full border-collapse border border-slate-700 text-[7.4px] leading-snug">
+        <thead>
+          <tr className="bg-slate-200 text-slate-900">
+            <th className="border border-slate-700 px-1 py-1 text-center w-12">Kode</th>
+            <th className="border border-slate-700 px-1 py-1 text-left w-40">
+              Tujuan Pembelajaran
+            </th>
+            <th className="border border-slate-700 px-1 py-1 text-left">
+              Baru Berkembang (0–40%)
+            </th>
+            <th className="border border-slate-700 px-1 py-1 text-left">Layak (41–65%)</th>
+            <th className="border border-slate-700 px-1 py-1 text-left">Cakap (66–85%)</th>
+            <th className="border border-slate-700 px-1 py-1 text-left">Mahir (86–100%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => {
+            const rubric = buildTpRubric(item, subjectName);
+            return (
+              <tr key={`kktp-doc-${item.id}`} className="print-avoid-break">
+                <td className="border border-slate-700 px-1 py-1 text-center font-mono font-semibold align-top">
+                  {item.tp_code}
+                </td>
+                <td className="border border-slate-700 px-1 py-1 align-top">
+                  <div className="font-medium text-slate-900">{item.description}</div>
+                  <div className="text-[6.8px] text-slate-500 mt-0.5">
+                    Dimensi: {rubric.dimensions.join(", ")}
+                  </div>
+                </td>
+                <td className="border border-slate-700 px-1 py-1 align-top">
+                  {rubric.levels.baruBerkembang}
+                </td>
+                <td className="border border-slate-700 px-1 py-1 align-top">
+                  {rubric.levels.layak}
+                </td>
+                <td className="border border-slate-700 px-1 py-1 align-top">
+                  {rubric.levels.cakap}
+                </td>
+                <td className="border border-slate-700 px-1 py-1 align-top">
+                  {rubric.levels.mahir}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      {isLastPage ? (
+        <div className="pt-5 grid grid-cols-2 gap-8 text-[8.3px] print-avoid-break">
+          <div className="text-center">
+            <div>Mengetahui,</div>
+            <div>Kepala Sekolah,</div>
+            <div className="h-12" />
+            <div className="font-bold underline">{principalName}</div>
+            <div>NIP {principalNip}</div>
+          </div>
+          <div className="text-center">
+            <div>
+              {placeCity}, {dateLabel}
+            </div>
+            <div>Guru Kelas / Wali Kelas,</div>
+            <div className="h-12" />
+            <div className="font-bold underline">{teacherName}</div>
+            <div>NIP {teacherNip}</div>
+          </div>
+        </div>
+      ) : (
+        <div className="text-right text-[7.2px] italic text-slate-500 pt-1">
+          Bersambung ke halaman berikutnya… {pageLabel ? `(${pageLabel})` : ""}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ProtaPromesDocumentBody({
   mode,
   school,
@@ -477,11 +654,23 @@ export function ProtaPromesDocumentBody({
   session,
   subjectName,
   items,
+  calendarEvents = [],
   printDate,
 }: ProtaPromesDocumentBodyProps) {
-  const semester = activeYear?.semester === 2 ? 2 : 1;
+  const semester: 1 | 2 = activeYear?.semester === 2 ? 2 : 1;
   const months = getSemesterMonthsList(semester);
   const summary = computeProtaPromesSummary(items);
+  const assessmentPlan =
+    mode === "promes"
+      ? buildSemesterAssessmentPlan({
+          semester,
+          calendarEvents,
+          gradeLabel: activeClass?.grade_label,
+          gradeLevelId: activeClass?.grade_level_id,
+        })
+      : null;
+  const promesTotalJp =
+    summary.totalJp + (assessmentPlan?.counts.totalAssessmentJp ?? 0);
 
   return (
     <div className="text-slate-900 font-sans space-y-3 text-[9px] leading-snug">
@@ -502,7 +691,8 @@ export function ProtaPromesDocumentBody({
             : "-"}
         </div>
         <div>
-          <span className="font-semibold">Total JP:</span> {summary.totalJp} JP ({summary.mappedTp}/
+          <span className="font-semibold">Total JP:</span>{" "}
+          {mode === "promes" ? promesTotalJp : summary.totalJp} JP ({summary.mappedTp}/
           {summary.totalTp} TP terpetakan)
         </div>
       </div>
@@ -567,18 +757,57 @@ export function ProtaPromesDocumentBody({
                 </td>
               </tr>
             ))}
+            {assessmentPlan?.rows.map((ar) => (
+              <tr
+                key={`pdf-${ar.id}`}
+                className={`print-avoid-break ${
+                  ar.kind === "STS" || ar.kind === "SAS" ? "bg-rose-50" : "bg-amber-50"
+                }`}
+              >
+                <td className="border border-slate-700 px-1 py-1 text-center font-mono">AS</td>
+                <td className="border border-slate-700 px-1 py-1 text-center font-mono font-bold">
+                  {ar.shortLabel}
+                </td>
+                <td className="border border-slate-700 px-1.5 py-1">
+                  <div className="font-semibold">{ar.label}</div>
+                  <div className="text-[7px] text-slate-600">{ar.note}</div>
+                </td>
+                <td className="border border-slate-700 px-1 py-1 text-center font-mono font-bold">
+                  {ar.jp}
+                </td>
+                {months.map((m) => (
+                  <td
+                    key={m.month}
+                    className={`border border-slate-700 px-1 py-1 text-center font-mono font-bold ${
+                      ar.month === m.month ? "bg-amber-100 text-slate-900" : ""
+                    }`}
+                  >
+                    {ar.month === m.month ? `${ar.jp} (M${ar.week})` : ""}
+                  </td>
+                ))}
+                <td className="border border-slate-700 px-1 py-1 text-center">
+                  {ar.source === "calendar" ? "Kalender" : "Otomatis"}
+                </td>
+              </tr>
+            ))}
             <tr className="bg-slate-100 font-bold">
               <td colSpan={3} className="border border-slate-700 px-1.5 py-1 text-right">
-                JUMLAH JP PER BULAN
+                JUMLAH JP PER BULAN (Materi + Asesmen)
               </td>
               <td className="border border-slate-700 px-1 py-1 text-center font-mono">
-                {summary.totalJp}
+                {promesTotalJp}
               </td>
-              {months.map((m) => (
-                <td key={m.month} className="border border-slate-700 px-1 py-1 text-center font-mono">
-                  {summary.monthlyJp[m.month] || "-"}
-                </td>
-              ))}
+              {months.map((m) => {
+                const assessJp = (assessmentPlan?.rows ?? [])
+                  .filter((ar) => ar.month === m.month)
+                  .reduce((sum, ar) => sum + ar.jp, 0);
+                const monthTotal = (summary.monthlyJp[m.month] || 0) + assessJp;
+                return (
+                  <td key={m.month} className="border border-slate-700 px-1 py-1 text-center font-mono">
+                    {monthTotal || "-"}
+                  </td>
+                );
+              })}
               <td className="border border-slate-700 px-1 py-1 text-center">-</td>
             </tr>
           </tbody>
