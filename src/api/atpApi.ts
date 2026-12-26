@@ -262,9 +262,58 @@ export async function listAtpItems(params: {
 
   const { data, error } = await buildQuery(true);
   if (!error) {
-    const mapped = ((data ?? []) as unknown as Record<string, unknown>[]).map((r, i) =>
-      mapRawTpToAtp(r, i)
-    );
+    const rawRows = (data ?? []) as unknown as Record<string, unknown>[];
+    let mapped = rawRows.map((r, i) => mapRawTpToAtp(r, i));
+
+    // Overlay dedicated alur_tujuan_pembelajaran rows when migration 029 is applied.
+    // Old raw ATP columns on tujuan_pembelajaran are intentionally ignored once 029 exists.
+    const tpIds = mapped.map((m) => m.id).filter(Boolean);
+    if (tpIds.length > 0) {
+      const atpRes = await sb
+        .from("alur_tujuan_pembelajaran")
+        .select(
+          "tp_id, atp_order, material_scope, jp_allocation, planned_month, planned_week, taxonomy_level, kktp_criteria, custom_rubric_json, status"
+        )
+        .eq("school_id", schoolId)
+        .eq("academic_year_id", params.academicYearId)
+        .in("tp_id", tpIds);
+
+      if (!atpRes.error) {
+        const byTp = new Map<string, Record<string, unknown>>();
+        for (const row of (atpRes.data ?? []) as Record<string, unknown>[]) {
+          byTp.set(String(row.tp_id), row);
+        }
+        mapped = mapped.map((item, idx) => {
+          const a = byTp.get(item.id);
+          if (!a) {
+            return {
+              ...item,
+              atp_order: idx + 1,
+              material_scope: null,
+              jp_allocation: null,
+              planned_month: null,
+              planned_week: null,
+              taxonomy_level: null,
+              kktp_criteria: null,
+              status: "draft" as AtpStatus,
+            };
+          }
+          return {
+            ...item,
+            atp_order: Number(a.atp_order ?? idx + 1),
+            material_scope: a.material_scope ? String(a.material_scope) : null,
+            jp_allocation: a.jp_allocation == null ? null : Number(a.jp_allocation),
+            planned_month: a.planned_month == null ? null : Number(a.planned_month),
+            planned_week: a.planned_week == null ? null : Number(a.planned_week),
+            taxonomy_level: a.taxonomy_level ? String(a.taxonomy_level) : null,
+            kktp_criteria: a.kktp_criteria ? String(a.kktp_criteria) : null,
+            custom_rubric_json: (a.custom_rubric_json as AtpTpItem["custom_rubric_json"]) ?? item.custom_rubric_json,
+            status: normalizeAtpStatus(a.status),
+          };
+        });
+      }
+    }
+
     return {
       items: sortAtpItems(mapped),
       schemaStatus: { ready: true, missingTables: [], warningMessage: null },
@@ -342,6 +391,42 @@ function sanitizeAtpPatch(input: AtpUpdateInput): Record<string, unknown> {
   return patch;
 }
 
+async function upsertDedicatedAtpRow(
+  sb: ReturnType<typeof getSupabase>,
+  schoolId: string,
+  academicYearId: string,
+  tpId: string,
+  patch: Record<string, unknown>
+): Promise<"ok" | "missing_table"> {
+  const { data: tpRow, error: tpErr } = await sb
+    .from("tujuan_pembelajaran")
+    .select("subject_id, grade_level_id, target_semester")
+    .eq("id", tpId)
+    .eq("school_id", schoolId)
+    .eq("academic_year_id", academicYearId)
+    .maybeSingle();
+
+  if (tpErr) throw new Error(tpErr.message);
+  if (!tpRow) throw new Error("TP induk tidak ditemukan.");
+
+  const { error } = await sb.from("alur_tujuan_pembelajaran").upsert(
+    {
+      school_id: schoolId,
+      academic_year_id: academicYearId,
+      subject_id: tpRow.subject_id,
+      grade_level_id: tpRow.grade_level_id,
+      tp_id: tpId,
+      target_semester: tpRow.target_semester === 2 ? 2 : 1,
+      ...patch,
+    },
+    { onConflict: "school_id,academic_year_id,tp_id" }
+  );
+
+  if (!error) return "ok";
+  if (isMissingPortalSchemaError(error)) return "missing_table";
+  throw new Error(error.message);
+}
+
 export async function updateAtpItem(
   academicYearId: string,
   input: AtpUpdateInput
@@ -352,6 +437,10 @@ export async function updateAtpItem(
 
   const patch = sanitizeAtpPatch(input);
   const sb = getSupabase();
+
+  const dedicated = await upsertDedicatedAtpRow(sb, schoolId, academicYearId, input.id, patch);
+  if (dedicated === "ok") return;
+
   const { error } = await sb
     .from("tujuan_pembelajaran")
     .update(patch)
@@ -365,6 +454,52 @@ export async function updateAtpItem(
     }
     throw new Error(error.message);
   }
+}
+
+export async function deleteAtpItem(
+  academicYearId: string,
+  tpId: string
+): Promise<void> {
+  if (!academicYearId || !tpId) return;
+  const { schoolId } = await getSessionSchoolId();
+  await assertSemesterUnlocked(academicYearId, schoolId);
+
+  const sb = getSupabase();
+  const { error } = await sb
+    .from("alur_tujuan_pembelajaran")
+    .delete()
+    .eq("school_id", schoolId)
+    .eq("academic_year_id", academicYearId)
+    .eq("tp_id", tpId);
+
+  if (!error) return;
+
+  if (isMissingPortalSchemaError(error)) {
+    // Safe fallback before migration 029: clear ONLY ATP attributes, NEVER delete the parent TP!
+    const { error: resetErr } = await sb
+      .from("tujuan_pembelajaran")
+      .update({
+        atp_order: 0,
+        material_scope: null,
+        jp_allocation: null,
+        planned_month: null,
+        planned_week: null,
+        taxonomy_level: null,
+        kktp_criteria: null,
+        status: "draft",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", tpId)
+      .eq("school_id", schoolId)
+      .eq("academic_year_id", academicYearId);
+
+    if (resetErr) {
+      throw new Error(resetErr.message);
+    }
+    return;
+  }
+
+  throw new Error(error.message);
 }
 
 export async function bulkUpdateAtpItems(
@@ -381,6 +516,12 @@ export async function bulkUpdateAtpItems(
   for (const item of updates) {
     if (!item.id) continue;
     const patch = sanitizeAtpPatch(item);
+    const dedicated = await upsertDedicatedAtpRow(sb, schoolId, academicYearId, item.id, patch);
+    if (dedicated === "ok") {
+      updated += 1;
+      continue;
+    }
+
     const { error } = await sb
       .from("tujuan_pembelajaran")
       .update(patch)

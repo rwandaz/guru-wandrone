@@ -15,6 +15,7 @@ import {
 import {
   bulkUpdateAtpItems,
   computeProtaPromesSummary,
+  deleteAtpItem,
   formatAtpStatusLabel,
   getMonthShortLabel,
   getSemesterMonthsList,
@@ -674,6 +675,16 @@ export function AtpPage({
                       </span>
                     </td>
                     <td className="px-3 py-2 align-top">
+                      {(item.cp_code || item.cp_element) && (
+                        <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold text-slate-700">
+                            CP{item.cp_code ? ` ${item.cp_code}` : ""}
+                            {item.cp_element ? ` · ${item.cp_element}` : ""}
+                          </span>
+                          <span className="text-slate-400">→</span>
+                          <span className="font-semibold text-[#0F766E]">TP {item.tp_code}</span>
+                        </div>
+                      )}
                       {item.material_scope && (
                         <div className="font-bold text-wan-ink">{item.material_scope}</div>
                       )}
@@ -775,6 +786,16 @@ export function AtpPage({
                 </div>
 
                 <div className="space-y-1">
+                  {(item.cp_code || item.cp_element) && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold text-slate-700">
+                        CP{item.cp_code ? ` ${item.cp_code}` : ""}
+                        {item.cp_element ? ` · ${item.cp_element}` : ""}
+                      </span>
+                      <span className="text-slate-400">→</span>
+                      <span className="font-semibold text-[#0F766E]">TP {item.tp_code}</span>
+                    </div>
+                  )}
                   {item.material_scope && (
                     <div className="text-xs font-bold text-wan-ink">{item.material_scope}</div>
                   )}
@@ -854,8 +875,14 @@ export function AtpPage({
         title={`Atur Detail ATP — ${editing?.tp_code ?? ""}`}
       >
         <div className="space-y-3 text-xs">
-          <div className="rounded-lg bg-wan-mist border border-wan-line p-2.5 text-wan-slate leading-relaxed">
-            {editing?.description}
+          <div className="rounded-lg bg-wan-mist border border-wan-line p-2.5 space-y-1 text-wan-slate leading-relaxed">
+            {(editing?.cp_code || editing?.cp_element) && (
+              <div className="text-[11px] font-semibold text-[#0F766E]">
+                Sumber CP: {editing?.cp_code ? `${editing.cp_code}` : ""}
+                {editing?.cp_element ? ` · ${editing.cp_element}` : ""} → TP {editing?.tp_code}
+              </div>
+            )}
+            <div>{editing?.description}</div>
           </div>
           <div>
             <label className="block font-semibold text-wan-ink mb-1">Lingkup Materi</label>
@@ -1023,13 +1050,13 @@ export function AtpPage({
 
       <ConfirmDialog
         open={Boolean(confirmDeleteTp)}
-        title={`Hapus ${confirmDeleteTp?.tp_code ?? "TP/ATP"}?`}
+        title={`Hapus ATP untuk ${confirmDeleteTp?.tp_code ?? "TP"}?`}
         message={confirmDeleteTp?.description ?? ""}
         details={[
-          "Item ini akan dihapus dari daftar TP & ATP kelas/tingkat aktif.",
-          "Jika masih terhubung ke nilai asesmen di semester terkunci, sistem akan menolak penghapusan secara aman.",
+          "Hanya rincian & jadwal ATP yang akan dihapus/direset.",
+          "TP induk di menu CP & TP (beserta nilai & deskripsi rapor) tetap aman dan tidak ikut terhapus.",
         ]}
-        confirmLabel="Hapus"
+        confirmLabel="Hapus ATP"
         tone="danger"
         busy={deletingTp}
         onCancel={() => setConfirmDeleteTp(null)}
@@ -1038,8 +1065,8 @@ export function AtpPage({
           setDeletingTp(true);
           setErr(null);
           try {
-            await webApi.deleteTujuanPembelajaran(confirmDeleteTp.id);
-            setMsg(`${confirmDeleteTp.tp_code} berhasil dihapus.`);
+            await deleteAtpItem(academicYearId, confirmDeleteTp.id);
+            setMsg(`ATP untuk ${confirmDeleteTp.tp_code} berhasil dihapus. TP induk tetap utuh.`);
             setConfirmDeleteTp(null);
             await loadAtp();
           } catch (e) {
