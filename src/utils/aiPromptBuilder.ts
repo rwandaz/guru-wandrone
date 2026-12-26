@@ -1,4 +1,6 @@
 import type { AcademicYear, AtpTpItem, ClassGroup, School, Subject } from "../types";
+import { formatDateId } from "./dateFormat";
+import { resolveSchoolReportPlace } from "./textFormat";
 import { GRADUATE_PROFILE_DIMENSIONS, KKTP_VALUE_INTERVALS } from "./atpRubric";
 import { getRecommendedWeeklyJp } from "./kurikulumJp";
 import type { PedomanPhaseData, PedomanSubjectData, SdPhase } from "./pedomanData";
@@ -19,6 +21,8 @@ export interface AiModulAjarConfig {
   templateFormat: ModulTemplateFormat;
   meetings: number;
   learningModel: ModulLearningModel;
+  lkmQuestionCount: number;
+  rppDate: string;
   includeLkpd: boolean;
   includeGroupLkm: boolean;
   includeMaterial: boolean;
@@ -34,6 +38,8 @@ export const DEFAULT_MODUL_AJAR_CONFIG: AiModulAjarConfig = {
   templateFormat: "pembelajaran_mendalam_baku",
   meetings: 0, // 0 = otomatis hitung dari JP
   learningModel: "Problem Based Learning (Berbasis Masalah)",
+  lkmQuestionCount: 10,
+  rppDate: "",
   includeLkpd: true,
   includeGroupLkm: true,
   includeMaterial: true,
@@ -87,6 +93,10 @@ export interface BuildAiPromptParams {
   school?: School | null;
   activeYear?: AcademicYear | null;
   activeClass?: ClassGroup | null;
+  teacherFallbackName?: string | null;
+  teacherFallbackNip?: string | null;
+  semesterOverride?: 1 | 2;
+  studentNames?: string[];
   subject?: Pick<Subject, "code" | "dapodik_code" | "name"> | null;
   subjectName: string;
   phase: SdPhase;
@@ -105,6 +115,7 @@ export function buildWordOutputFileName(params: {
   kind: AiPromptKind;
   subjectName: string;
   phase: SdPhase;
+  semester?: 1 | 2;
   tpCode?: string | null;
 }): string {
   const clean = (s: string) =>
@@ -115,12 +126,13 @@ export function buildWordOutputFileName(params: {
       .slice(0, 28) || "Dokumen";
   const prefix =
     params.kind === "modul_ajar"
-      ? "Modul_Ajar"
+      ? "Perencanaan_Pembelajaran"
       : params.kind === "kisi_soal"
       ? "Soal_dan_Kisi"
       : "Rubrik_KKTP";
+  const smt = params.semester ? `_Smt_${params.semester}` : "";
   const tp = params.tpCode ? `_${clean(params.tpCode)}` : "";
-  return `${prefix}_${clean(params.subjectName)}_Fase_${params.phase}${tp}.docx`;
+  return `${prefix}_${clean(params.subjectName)}_Fase_${params.phase}${smt}${tp}.docx`;
 }
 
 export const DEFAULT_AI_PROMPT_OPTIONS: AiPromptContextOptions = {
@@ -214,41 +226,60 @@ function buildWordSpecSection(params: BuildAiPromptParams): string {
     ...DEFAULT_WORD_OUTPUT_CONFIG,
     ...(params.wordOutput ?? {}),
   };
+  const smt: 1 | 2 =
+    params.semesterOverride ??
+    (params.tpItem?.target_semester === 2 || params.activeYear?.semester === 2 ? 2 : 1);
   const fileName = (wc.outputFileName || "").trim() || buildWordOutputFileName({
     kind: params.kind,
     subjectName: params.subjectName,
     phase: params.phase,
+    semester: params.kind === "modul_ajar" ? smt : undefined,
     tpCode: params.tpItem?.tp_code,
   });
   const paperDesc =
     wc.paperSize === "F4" ? "F4 / Folio (215 × 330 mm)" : "A4 (210 × 297 mm)";
   const orientDesc = wc.orientation === "landscape" ? "Lanskap (Landscape)" : "Potret (Portrait)";
-  const principal = params.school?.principal_name || "[Nama Kepala Sekolah]";
-  const principalNip = params.school?.principal_nip || "-";
-  const teacher = params.activeClass?.homeroom_teacher_name || "[Nama Wali Kelas]";
-  const teacherNip = params.activeClass?.homeroom_teacher_nip || "-";
+  const principal = params.school?.principal_name?.trim() || "[Nama Kepala Sekolah]";
+  const principalNip = params.school?.principal_nip?.trim() || "-";
+  const teacher =
+    params.activeClass?.homeroom_teacher_name?.trim() ||
+    params.teacherFallbackName?.trim() ||
+    "[Nama Penyusun]";
+  const teacherNip =
+    params.activeClass?.homeroom_teacher_nip?.trim() ||
+    params.teacherFallbackNip?.trim() ||
+    "-";
   const isDeepBaku =
     params.kind === "modul_ajar" &&
     (params.modulConfig?.templateFormat ?? DEFAULT_MODUL_AJAR_CONFIG.templateFormat) ===
       "pembelajaran_mendalam_baku";
 
   const elements: string[] = [];
-  if (wc.includeKop) elements.push(`Kop/Identitas penyusun (${params.school?.name || "[Nama Sekolah]"})`);
-  if (wc.includeBorderedTables) elements.push("Tabel berbingkai rapi dengan header diulang bila pindah halaman");
+  if (!isDeepBaku && wc.includeKop) {
+    elements.push(`Kop sekolah (${params.school?.name || "[Nama Sekolah]"})`);
+  }
+  if (isDeepBaku) {
+    elements.push("TANPA kop sekolah di halaman 1 (langsung judul rata tengah: Perencanaan Pembelajaran)");
+    elements.push("Gaya polos hitam-putih bersih tanpa warna latar, tanpa emoji, border tipis 0.5 pt");
+    elements.push("Native Word numbering (1. 2. 3.) ber-indentasi rapi di dalam sel tabel (DILARANG memakai tag <br>)");
+  }
+  if (wc.includeBorderedTables) {
+    elements.push("Tabel berbingkai rapi dengan header diulang bila pindah halaman");
+  }
   if (wc.includePageNumbers) {
     elements.push(
       isDeepBaku
-        ? `Footer halaman: "Rencana Pembelajaran — ${teacher}" + nomor halaman`
+        ? `Footer kanan bawah miring tipis: "Rencana Pembelajaran — ${teacher}"`
         : "Nomor halaman di footer kanan bawah"
     );
   }
   if (wc.includeSignatures) {
     elements.push(
-      `Blok tanda tangan resmi tepat setelah Bagian D: Mengetahui Kepala Sekolah (${principal}, NIP. ${principalNip}) di kiri & Guru Kelas (${teacher}, NIP. ${teacherNip}) di kanan`
+      `Blok tanda tangan 2 kolom TANPA border tepat setelah Bagian D: Mengetahui Kepala Sekolah (${principal}, NIP. ${principalNip}) di kiri & Guru Kelas (${teacher}, NIP. ${teacherNip}) di kanan`
     );
   }
   if (isDeepBaku) {
-    elements.push("Page Break (halaman baru) sebelum setiap lampiran besar (Bahan Ajar, Kisi-Kisi, LKM, Kunci Jawaban, LKM Kelompok, Refleksi, Rumus Skor, Format Diagnostik/Formatif/Rubrik/Sumatif)");
+    elements.push("Page Break baru sebelum setiap lampiran besar");
   }
 
   return [
@@ -327,130 +358,139 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       ...(params.modulConfig ?? {}),
     };
     const isBakuRpp = mc.templateFormat === "pembelajaran_mendalam_baku";
-    const teacherName = activeClass?.homeroom_teacher_name || "[Nama Penyusun]";
-    const schoolName = params.school?.name || "[Nama Sekolah]";
-    const gradePhase = `${activeClass?.grade_label || activeClass?.name || "-"} / ${phase}`;
-    const principalName = params.school?.principal_name || "[Nama Kepala Sekolah]";
-    const principalNip = params.school?.principal_nip || "-";
-    const teacherNip = activeClass?.homeroom_teacher_nip || "-";
+    const smt: 1 | 2 =
+      params.semesterOverride ??
+      (tpItem?.target_semester === 2 || params.activeYear?.semester === 2 ? 2 : 1);
+    const teacherName =
+      activeClass?.homeroom_teacher_name?.trim() ||
+      params.teacherFallbackName?.trim() ||
+      "[Nama Penyusun]";
+    const schoolName = params.school?.name?.trim() || "[Nama Sekolah]";
+    const gradeLabel = activeClass?.grade_label || activeClass?.name || "-";
+    const gradePhase = `${gradeLabel} / ${phase} (Semester ${smt})`;
+    const principalName = params.school?.principal_name?.trim() || "[Nama Kepala Sekolah]";
+    const principalNip = params.school?.principal_nip?.trim() || "-";
+    const teacherNip =
+      activeClass?.homeroom_teacher_nip?.trim() ||
+      params.teacherFallbackNip?.trim() ||
+      "-";
+    const placeCity = resolveSchoolReportPlace(params.school, "Tempat");
+    const rppDateLabel = formatDateId(
+      mc.rppDate || params.activeYear?.final_report_date || new Date(),
+      formatDateId(new Date())
+    );
+    const qCount = Math.max(1, Math.min(30, Math.round(mc.lkmQuestionCount || 10)));
+    const studentList = (params.studentNames ?? []).map((n) => n.trim()).filter(Boolean);
+    const studentListBlock =
+      studentList.length > 0
+        ? studentList.map((name, idx) => `${idx + 1}. ${name}`).join("\n")
+        : "(Belum ada data murid di kelas aktif — sediakan 10 baris nomor kosong 1–10.)";
+    const sumatifHeaderCols = Array.from({ length: qCount }, (_, i) => String(i + 1)).join(" | ");
+    const kktpNote = tpItem?.kktp_criteria?.trim() || "";
 
     const buildBakuLampiranLines = (materiLabel: string): string[] => {
       const lines: string[] = [];
       if (mc.includeMaterial) {
         lines.push(
           "",
-          "--- *(PAGE BREAK di .docx)* ---",
-          "## BAHAN AJAR",
-          `1. Ringkasan materi ajar inti tentang **${materiLabel}** (jelas, runtut, sesuai tingkat SD ${gradePhase}).`,
-          "2. Contoh nyata / sumber bacaan tambahan untuk murid.",
-          "## MEDIA PEMBELAJARAN",
+          "[PAGE BREAK]",
+          "BAHAN AJAR",
+          `1. Ringkasan materi inti tentang ${materiLabel} yang jelas dan sesuai tingkat SD (${gradeLabel}, Semester ${smt}).`,
+          "2. Contoh nyata / sumber bacaan atau referensi belajar pendukung.",
+          "",
+          "MEDIA PEMBELAJARAN",
           "1. Slide / Kartu Alur Pembelajaran (materi, contoh, tugas, ice breaking).",
-          "2. Alat peraga / media konkret / pemanfaatan digital sederhana yang sesuai konteks kelas."
+          "2. Alat peraga konkret / media digital sederhana yang sesuai konteks kelas."
         );
       }
       if (mc.includeKisiKisiSoal) {
         lines.push(
           "",
-          "--- *(PAGE BREAK di .docx)* ---",
-          "## KISI-KISI SOAL",
-          "*(Buat tabel kartu per nomor soal 1 s.d. 10 persis format 2 kolom berikut)*",
-          "| No. 1 | Tujuan Pembelajaran | [Rumusan TP butir 1] |",
-          "| :--- | :--- | :--- |",
-          "| | **Indikator Soal** | [Indikator spesifik butir 1] |",
-          "| | **Level Kognitif** | C1 / C2 / C3 / C4 (...) |",
-          "| | **Bentuk Soal** | Pilihan Ganda |",
-          "| | **Soal** | [Pertanyaan + pilihan A, B, C, D lengkap] |",
-          "| | **Kunci Jawaban** | [Huruf & teks jawaban benar] |",
-          "| | **Skor** | 10 |",
-          "*(Ulangi persis blok tabel di atas untuk No. 2 s.d. No. 10)*"
+          "[PAGE BREAK]",
+          "KISI-KISI SOAL",
+          `Buat ${qCount} tabel kartu terpisah (No. 1 sampai No. ${qCount}) dengan kolom 1 di-merge vertikal untuk label "No. N", dan 7 baris rincian persis berikut:`,
+          "- Tujuan Pembelajaran",
+          "- Indikator Soal",
+          "- Level Kognitif (C1/C2/C3/C4 beserta keterangan)",
+          "- Bentuk Soal (Pilihan Ganda)",
+          "- Soal (pertanyaan + pilihan A, B, C, D lengkap)",
+          "- Kunci Jawaban (huruf & teks jawaban benar)",
+          `- Skor (${Math.round(100 / qCount) || 10} poin per soal; total disesuaikan tepat 100)`
         );
       }
       if (mc.includeLkpd) {
         lines.push(
           "",
-          "--- *(PAGE BREAK di .docx)* ---",
-          `## LKM (LEMBAR KERJA MURID)`,
-          "NAMA : ________________________________________",
+          "[PAGE BREAK]",
+          "LKM (LEMBAR KERJA MURID)",
+          "NAMA        : ________________________________________",
           "NOMOR ABSEN : ________________________________________",
-          "KELAS : ________________________________________",
-          "1. [Soal 1 lengkap beserta pilihan A, B, C, D siap cetak untuk murid]",
-          "*(Lanjutkan rapi s.d. Soal 10)*",
+          "KELAS       : ________________________________________",
+          `Tuliskan ${qCount} soal Pilihan Ganda (A, B, C, D) yang sama persis dengan Kisi-Kisi Soal di atas.`,
           "",
-          "--- *(PAGE BREAK di .docx)* ---",
-          `## KUNCI JAWABAN — ${materiLabel.toUpperCase()}`,
-          "1. [Huruf]. [Teks jawaban] ... *(lengkap No. 1 s.d. 10)*"
+          "[PAGE BREAK]",
+          `KUNCI JAWABAN — ${materiLabel.toUpperCase()}`,
+          `Daftar bernomor 1 sampai ${qCount} (format: "1. B. Teks jawaban benar").`
         );
       }
       if (mc.includeGroupLkm) {
         lines.push(
           "",
-          "--- *(PAGE BREAK di .docx)* ---",
-          "## LKM KELOMPOK (LEMBAR KERJA MURID)",
+          "[PAGE BREAK]",
+          "LKM KELOMPOK (LEMBAR KERJA MURID)",
           "NAMA KELOMPOK : _________________________________",
-          "1. [Instruksi praktik / eksplorasi kelompok langkah demi langkah sesuai materi]",
-          "2. [Tugas pengamatan & kesimpulan kelompok di buku catatan / lembar jawab]"
+          "1. Instruksi praktik / eksplorasi kelompok langkah demi langkah sesuai materi.",
+          "2. Tugas pengamatan dan penyimpulan kelompok pada buku catatan / lembar jawab."
         );
       }
       if (mc.includeReflection) {
         lines.push(
           "",
-          "--- *(PAGE BREAK di .docx)* ---",
-          "## LEMBAR REFLEKSI",
-          "NAMA : ________________________________________",
+          "[PAGE BREAK]",
+          "LEMBAR REFLEKSI",
+          "NAMA        : ________________________________________",
           "NOMOR ABSEN : ________________________________________",
-          "KELAS : ________________________________________",
-          "1. [5 pertanyaan refleksi pemahaman, pengalaman praktik, & kerja kelompok dengan 4 opsi A, B, C, D]",
+          "KELAS       : ________________________________________",
+          "Tulis 5 pertanyaan refleksi pemahaman, pengalaman praktik, & kerja kelompok dengan pilihan A, B, C, D.",
           "",
-          "--- *(PAGE BREAK di .docx)* ---",
-          "## RUMUS PENILAIAN REFLEKSI MURID",
+          "[PAGE BREAK]",
+          "RUMUS PENILAIAN REFLEKSI MURID",
           "1. Pemberian Skor Jawaban (A = 1, B = 2, C = 3, D = 4)",
-          "2. Rumus Total Skor per Murid (Skor Soal 1 + ... + Skor Soal 5; Skor maksimal = 20)",
+          "2. Rumus Total Skor per Murid = Skor Soal 1 + 2 + 3 + 4 + 5 (Skor maksimal = 20)",
           "3. Rumus Rata-Rata Kelas = (Total Skor Seluruh Murid) ÷ (Jumlah Murid)",
-          "4. Kategori Interpretasi Skor (5–8 Perlu pendampingan intensif; 9–12 Cukup; 13–16 Baik; 17–20 Sangat baik)"
+          "4. Kategori Interpretasi Skor (5–8 Perlu pendampingan intensif; 9–12 Cukup, perlu latihan lagi; 13–16 Baik, cukup mandiri; 17–20 Sangat baik, siap lanjut materi berikutnya)"
         );
       }
       if (mc.includeAssessmentRubric) {
         lines.push(
           "",
-          "--- *(PAGE BREAK di .docx)* ---",
-          "## FORMAT ASESMEN DIAGNOSTIK (AWAL)",
-          "| No. | Nama Murid | Pertanyaan lisan | Jawaban Benar | Jawaban Salah | Catatan Guru |",
-          "| :--- | :--- | :--- | :---: | :---: | :--- |",
-          "| 1 | | | | | |",
-          "*(Sediakan 10 baris nomor urut kosong 1–10 agar siap dicetak dan diisi nama kelas oleh guru)*",
+          "[PAGE BREAK]",
+          "FORMAT ASESMEN DIAGNOSTIK (AWAL)",
+          `Kolom: No. | Nama Murid | Pertanyaan lisan | Jawaban Benar | Jawaban Salah | Catatan Guru (isi langsung ${studentList.length || 10} baris sesuai daftar murid kelas aktif di Bagian 1, tanpa NISN).`,
           "",
-          "--- *(PAGE BREAK di .docx)* ---",
-          "## FORMAT ASESMEN FORMATIF (PROSES)",
-          "| No. | Nama Murid | Partisipasi Diskusi | Kolaborasi | Skor | Keterangan |",
-          "| :--- | :--- | :---: | :---: | :---: | :--- |",
-          "| 1 | | | | | |",
-          "*(Sediakan 10 baris kosong 1–10)*",
+          "[PAGE BREAK]",
+          "FORMAT ASESMEN FORMATIF (PROSES)",
+          `Kolom: No. | Nama Murid | Partisipasi Diskusi | Kolaborasi | Skor | Keterangan (isi langsung ${studentList.length || 10} baris sesuai daftar murid kelas aktif di Bagian 1, tanpa NISN).`,
           "",
-          "## RUBRIK ASESMEN FORMATIF (PROSES)",
-          "| Aspek | Skor 4 (SB) | Skor 3 (B) | Skor 2 (C) | Skor 1 (K) |",
-          "| :--- | :--- | :--- | :--- | :--- |",
-          "| Partisipasi Diskusi | ... | ... | ... | ... |",
-          "| Kolaborasi | ... | ... | ... | ... |",
-          "- **Konversi Skor:** SB (Sangat Baik) = 4 · B (Baik) = 3 · C (Cukup) = 2 · K (Kurang) = 1",
+          "RUBRIK ASESMEN FORMATIF (PROSES)",
+          "Kolom: Aspek | Skor 4 (SB) | Skor 3 (B) | Skor 2 (C) | Skor 1 (K) — untuk aspek Partisipasi Diskusi & Kolaborasi.",
+          "Konversi Skor: SB (Sangat Baik) = 4, B (Baik) = 3, C (Cukup) = 2, K (Kurang) = 1.",
           "",
-          "--- *(PAGE BREAK di .docx)* ---",
-          "## FORMAT ASESMEN SUMATIF (AKHIR)",
-          "| No. | Nama Murid | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Skor | Nilai Akhir | Ket |",
-          "| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :---: | :---: | :--- |",
-          "| 1 | | | | | | | | | | | | | | |",
-          "*(Sediakan 10 baris kosong 1–10)*"
+          "[PAGE BREAK]",
+          "FORMAT ASESMEN SUMATIF (AKHIR)",
+          `Header 2 tingkat: No. | Nama Murid | Skor (di-merge mencakup sub-kolom: ${sumatifHeaderCols}) | Skor | Nilai Akhir | Ket. Isi langsung ${studentList.length || 10} baris sesuai daftar murid kelas aktif di Bagian 1 (tanpa NISN).`
         );
       }
       if (mc.includeDifferentiation) {
         lines.push(
           "",
-          "## STRATEGI DIFERENSIASI",
-          "- **Pendampingan Awal / Perlu Bimbingan:** ...",
-          "- **Pengayaan / Tingkat Lanjut:** ..."
+          "STRATEGI DIFERENSIASI",
+          "- Pendampingan Awal / Perlu Bimbingan: ...",
+          "- Pengayaan / Tingkat Lanjut: ..."
         );
       }
       if (mc.includeGlossary) {
-        lines.push("", "## GLOSARIUM & DAFTAR PUSTAKA RINGKAS", "- ...");
+        lines.push("", "GLOSARIUM & DAFTAR PUSTAKA RINGKAS", "- ...");
       }
       return lines;
     };
@@ -460,58 +500,50 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       materi: string;
       durasiText: string;
       tpText: string;
+      kktpText?: string;
       meetingsLabel?: string;
     }): string[] => [
-      opts.unitTitlePrefix ? `# ${opts.unitTitlePrefix}` : "# Perencanaan Pembelajaran",
-      "| Field | Isi |",
-      "| :--- | :--- |",
-      `| **Nama Penyusun** | ${teacherName} |`,
-      `| **Instansi** | ${schoolName} |`,
-      `| **Jenjang** | Sekolah Dasar |`,
-      `| **Kelas/Fase** | ${gradePhase} |`,
-      `| **Mata Pelajaran** | ${subjectName} |`,
-      `| **Materi** | ${opts.materi} |`,
-      `| **Durasi** | ${opts.durasiText} |`,
+      opts.unitTitlePrefix ? opts.unitTitlePrefix : "Perencanaan Pembelajaran (bold, rata tengah, TANPA kop sekolah)",
+      "Tabel Identitas (tanpa baris header, 2 kolom, border tipis 0.5 pt):",
+      `- Nama Penyusun : ${teacherName}`,
+      `- Instansi      : ${schoolName}`,
+      `- Jenjang       : Sekolah Dasar`,
+      `- Kelas/Fase    : ${gradePhase}`,
+      `- Mata Pelajaran: ${subjectName}`,
+      `- Materi        : ${opts.materi}`,
+      `- Durasi        : ${opts.durasiText}`,
       "",
-      "## A. Identifikasi",
-      "| Komponen | Rincian |",
-      "| :--- | :--- |",
-      "| **Kesiapan Murid** | 1. **Tingkat Awal:** ...<br>2. **Tingkat Menengah:** ...<br>3. **Tingkat Lanjut:** ... |",
-      "| **Dimensi Profil Lulusan** | *(Pilih 3–4 dimensi paling relevan dari 8 Dimensi Profil Lulusan, masing-masing disertai alasan penerapannya)* |",
+      "Tabel A. Identifikasi (baris judul di-merge 2 kolom, border tipis 0.5 pt):",
+      "- Kesiapan Murid: daftar bernomor 1. Tingkat Awal, 2. Tingkat Menengah, 3. Tingkat Lanjut.",
+      "- Dimensi Profil Lulusan: daftar bernomor (pilih 3–4 dimensi paling relevan dari 8 Dimensi Profil Lulusan beserta uraian penerapannya).",
       "",
-      "## B. Desain Pembelajaran",
-      "| Komponen | Rincian |",
-      "| :--- | :--- |",
-      `| **Tujuan Pembelajaran** | 1. [Turunan indikator 1 dari: ${opts.tpText}]<br>2. [Indikator 2]<br>3. [Indikator 3] |`,
-      `| **Praktik Pedagogik** | 1. **${mc.learningModel}:** [penjelasan konkret cara penerapannya di kelas] |`,
-      "| **Kemitraan Pembelajaran** | 1. Komunitas Belajar Sekolah / Orang Tua / Lingkungan sekitar: ... |",
-      "| **Lingkungan Pembelajaran** | 1. **Kelas:** [penataan ruang duduk/kelompok]<br>2. **Alat dan Bahan:** [daftar alat/bahan nyata] |",
-      "| **Pemanfaatan Digital** | 1. [Video/slide/aplikasi sederhana atau tulis 'Media cetak & alat peraga lokal' bila tanpa LCD] |",
+      "Tabel B. Desain Pembelajaran (baris judul di-merge 2 kolom, border tipis 0.5 pt):",
+      `- Tujuan Pembelajaran: daftar bernomor indikator pencapaian dari TP: ${opts.tpText}${opts.kktpText ? ` (Acuan KKTP: ${opts.kktpText})` : ""}.`,
+      `- Praktik Pedagogik: daftar bernomor penerapan ${mc.learningModel}.`,
+      "- Kemitraan Pembelajaran: komunitas belajar sekolah / orang tua / lingkungan sekitar.",
+      "- Lingkungan Pembelajaran: 1. Kelas (penataan ruang diskusi & praktik), 2. Alat dan Bahan.",
+      "- Pemanfaatan Digital: media digital sederhana / alat peraga konkret sesuai kondisi kelas.",
       "",
-      "## C. Pengalaman Belajar",
-      ...(opts.meetingsLabel ? [`*(${opts.meetingsLabel})*`] : []),
-      "| Tahap Pembelajaran | Kegiatan | Durasi |",
-      "| :--- | :--- | :---: |",
-      "| **Memahami**<br>*(berkesadaran, bermakna, menggembirakan)* | 1. Pertanyaan pemantik ...<br>2. Ice breaking ...<br>3. Menyampaikan tujuan pembelajaran ...<br>4. Mengamati fenomena / materi & tanya jawab ... | ... Menit |",
-      "| **Mengaplikasikan**<br>*(berkesadaran, bermakna, menggembirakan)* | 1. Membentuk kelompok & penguatan konsep ...<br>2. Membagikan LKM & praktik terbimbing ...<br>3. Guru berkeliling membimbing & ice breaking singkat ...<br>4. Presentasi hasil, tanggapan teman, pelurusan konsep & apresiasi ... | ... Menit |",
-      "| **Merefleksi**<br>*(berkesadaran, bermakna)* | 1. Evaluasi mengerjakan LKM mandiri & lembar refleksi ...<br>2. Menyimpulkan pembelajaran bersama ...<br>3. Refleksi guru & murid + arahan pertemuan berikutnya ... | ... Menit |",
+      "Tabel C. Pengalaman Belajar (3 kolom: Tahap Pembelajaran | Kegiatan | Durasi):",
+      ...(opts.meetingsLabel ? [`(${opts.meetingsLabel})`] : []),
+      "- Baris 1: Memahami (berkesadaran, bermakna, menggembirakan) — langkah bernomor native Word + durasi menit.",
+      "- Baris 2: Mengaplikasikan (berkesadaran, bermakna, menggembirakan) — langkah bernomor native Word + durasi menit.",
+      "- Baris 3: Merefleksi (berkesadaran, bermakna) — langkah bernomor native Word + durasi menit.",
       "",
-      "## D. Asesmen Pembelajaran",
-      "| Jenis Asesmen | Instrumen & Keterangan |",
-      "| :--- | :--- |",
-      "| **Asesmen Diagnostik (Awal)** | Pertanyaan lisan untuk mengukur pengetahuan awal murid. |",
-      "| **Asesmen Formatif (Proses)** | Penilaian observasi terhadap partisipasi dan kolaborasi murid dalam kelompok. |",
-      "| **Asesmen Sumatif (Akhir)** | Penilaian melalui LKM (Lembar Kerja Murid) yang relevan dengan materi. |",
+      "Tabel D. Asesmen Pembelajaran (baris judul di-merge 2 kolom, border tipis 0.5 pt):",
+      "- Asesmen Diagnostik (Awal): pertanyaan lisan untuk mengukur pengetahuan awal murid.",
+      "- Asesmen Formatif (Proses): observasi partisipasi dan kolaborasi murid dalam kelompok.",
+      `- Asesmen Sumatif (Akhir): penilaian melalui LKM (Lembar Kerja Murid) sebanyak ${qCount} soal.`,
       "",
-      "**Blok Tanda Tangan Resmi (Sejajar 2 Kolom di .docx):**",
-      `- Kiri: Mengetahui, Kepala Sekolah → **${principalName}** (NIP. ${principalNip})`,
-      `- Kanan: [Kabupaten/Kota], [Tanggal Cetak] · Guru Kelas → **${teacherName}** (NIP. ${teacherNip})`,
+      "Blok Tanda Tangan (2 kolom TANPA border, tepat setelah Tabel D):",
+      `- Kiri: Mengetahui, / Kepala Sekolah, / [ruang tanda tangan] / ${principalName} / NIP ${principalNip}`,
+      `- Kanan: ${placeCity}, ${rppDateLabel} / Guru Kelas, / [ruang tanda tangan] / ${teacherName} / NIP ${teacherNip}`,
       ...buildBakuLampiranLines(opts.materi),
     ];
 
     const lampiranItems: string[] = [];
     if (mc.includeLkpd) {
-      lampiranItems.push("LKPD Siap Cetak (petunjuk jelas, tabel/ruang jawab siswa, dan rubrik penilaian singkat)");
+      lampiranItems.push(`LKPD Siap Cetak (${qCount} soal beserta ruang jawab)`);
     }
     if (mc.includeMaterial) {
       lampiranItems.push("Bahan Bacaan / Materi Ajar Ringkas beserta contoh konkret sesuai kehidupan SD");
@@ -558,102 +590,70 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       const totalMinutesAll = totalJp * 35;
       const tpRows = tpItems.map(
         (t, i) =>
-          `| ${i + 1} | ${t.tp_code} | ${t.material_scope || "-"} | ${t.description} | ${t.jp_allocation || 2} JP | ${t.taxonomy_level || "C2 Memahami"} |`
+          `| ${i + 1} | ${t.tp_code} | ${t.material_scope || "-"} | ${t.description} | ${t.jp_allocation || 2} JP | ${t.taxonomy_level || "C2 Memahami"} | ${t.kktp_criteria?.trim() || "-"} |`
       );
       const meetingsNote =
         mc.meetings && mc.meetings > 0
           ? `${mc.meetings} pertemuan per TP`
           : "otomatis proporsional dari JP masing-masing TP (1 pertemuan = ±2 JP / 70 menit)";
 
-      const contractBlock = isBakuRpp
-        ? [
-            `# Paket Perencanaan Pembelajaran ${subjectName} — Fase ${phase}`,
-            "## Peta Alokasi Waktu & Ringkasan Unit",
-            "| Unit | Kode TP | Lingkup Materi | JP | Jumlah Pertemuan |",
-            "| :--- | :--- | :--- | :--- | :--- |",
-            "*(Isi semua TP sesuai tabel input)*",
-            "",
-            "--- *(PAGE BREAK di .docx)* ---",
-            ...buildBakuUnitSkeleton({
-              unitTitlePrefix: "Perencanaan Pembelajaran — Unit 1 ([Kode TP])",
-              materi: "[Lingkup Materi Unit 1]",
-              durasiText: "[X] JP ([Y] menit)",
-              tpText: "[Deskripsi TP Unit 1]",
-              meetingsLabel: "Bila TP terdiri atas >1 pertemuan, jabarkan tiap pertemuan dengan total menit tepat [Y] menit",
-            }),
-            "",
-            "*(Ulangi persis seluruh struktur Perencanaan Pembelajaran + TTD + Lampiran di atas untuk Unit 2, Unit 3, ... sampai seluruh TP selesai)*",
-          ]
-        : [
-            `# Paket Modul Ajar ${subjectName} — Fase ${phase}`,
-            "## Peta Alokasi Waktu & Ringkasan Unit",
-            "| Unit | Kode TP | Lingkup Materi | JP | Jumlah Pertemuan |",
-            "| :--- | :--- | :--- | :--- | :--- |",
-            "*(Isi semua TP sesuai tabel input)*",
-            "",
-            "---",
-            `# Modul Ajar Unit 1 — [Kode TP]`,
-            "## A. Identifikasi",
-            "- Kesiapan Murid, Karakteristik Materi, Dimensi Profil Lulusan (maks. 3)",
-            "## B. Desain Pembelajaran",
-            `- Tujuan Pembelajaran, Praktik Pedagogis (${mc.learningModel}), Kemitraan, Media/Alat`,
-            "## C. Pengalaman Belajar",
-            "| Tahap | Aktivitas Guru & Murid | Prinsip | Durasi |",
-            "| :--- | :--- | :--- | :--- |",
-            "| Pendahuluan | ... | Berkesadaran | ... menit |",
-            "| Inti — Memahami | ... | Bermakna | ... menit |",
-            "| Inti — Mengaplikasi | ... | Menggembirakan | ... menit |",
-            "| Inti — Merefleksi | ... | Berkesadaran | ... menit |",
-            "| Penutup | ... | Bermakna | ... menit |",
-            assessmentBlock,
-            lampiranBlock,
-            "*(Ulangi lengkap untuk Unit 2, Unit 3, ... sampai seluruh TP selesai)*",
-          ];
-
       return [
-        `# PRD: Paket ${isBakuRpp ? "Perencanaan Pembelajaran Mendalam (Format Baku)" : "Modul Ajar"} Satu Mata Pelajaran — ${subjectName} (${tpItems.length} TP)`,
+        isBakuRpp
+          ? `Buatkan file Microsoft Word (.docx) bernama "${(params.wordOutput?.outputFileName || "").trim() || buildWordOutputFileName({ kind: "modul_ajar", subjectName, phase, semester: smt })}" berisi Paket Perencanaan Pembelajaran Mendalam — ${subjectName} Semester ${smt} (${tpItems.length} Unit ATP).`
+          : `# Paket Modul Ajar ${subjectName} — Semester ${smt} (${tpItems.length} Unit)`,
         "",
-        "## 1. Peran & Konteks Resmi",
-        "Anda adalah **Guru SD Profesional** yang menguasai Kurikulum Nasional terbaru (Permendikbudristek No. 12/2024 jo. Permendikdasmen No. 13/2025) dan pendekatan **Pembelajaran Mendalam (*Deep Learning*: berkesadaran, bermakna, menggembirakan)**.",
-        "",
-        metaTable,
-        "",
-        "### Bahan Resmi Acuan",
-        refs,
-        `- **Cakupan:** Seluruh **${tpItems.length} TP** dalam 1 mata pelajaran (**${totalJp} JP = ${totalMinutesAll} menit total**)`,
-        `- **Model Pembelajaran Utama:** ${mc.learningModel}`,
-        `- **Rencana Pertemuan:** ${meetingsNote}`,
+        "## 1. Data Resmi (Terisi Otomatis — Gunakan Persis)",
+        `- Satuan Pendidikan : ${schoolName}`,
+        `- Nama Penyusun     : ${teacherName} (NIP ${teacherNip})`,
+        `- Kepala Sekolah    : ${principalName} (NIP ${principalNip})`,
+        `- Tempat & Tanggal  : ${placeCity}, ${rppDateLabel}`,
+        `- Jenjang / Kelas / Fase / Semester : Sekolah Dasar · ${gradePhase}`,
+        `- Mata Pelajaran    : ${subjectName}`,
+        `- Tahun Ajaran      : ${params.activeYear?.year_label || "-"}`,
+        `- Model Pembelajaran: ${mc.learningModel}`,
+        `- Rencana Pertemuan : ${meetingsNote}`,
+        `- Total Durasi      : ${totalJp} JP (${totalMinutesAll} menit)`,
+        `- Jumlah Soal LKM & Kisi-Kisi per Unit : ${qCount} soal Pilihan Ganda`,
         contextLine,
+        refs,
         "",
-        "### Daftar Lengkap TP yang Wajib Dibuatkan Perencanaan Pembelajarannya",
-        "| No | Kode TP | Lingkup Materi | Deskripsi TP | JP | Level |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+        "### Daftar Unit ATP Semester " + smt,
+        "| No | Kode TP | Lingkup Materi | Deskripsi TP | JP | Level | KKTP |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
         ...tpRows,
+        ...(isBakuRpp
+          ? ["", `### Daftar Murid Kelas Aktif (${studentList.length} siswa — tanpa NISN, masukkan langsung ke 3 tabel asesmen)`, studentListBlock]
+          : []),
         "",
-        "## 2. Tujuan & Kriteria Keberhasilan",
-        `- Menghasilkan **paket dokumen utuh** untuk **seluruh ${tpItems.length} TP** ${subjectName} persis mengikuti kontrak struktur di Bagian 5.`,
-        "- Setiap TP memiliki dokumen **sendiri yang lengkap** (dilarang menyingkat, menggabung sembarangan, atau menulis *\"lanjutkan dengan pola yang sama\"*).",
-        `- Total durasi seluruh modul tepat berjumlah **${totalMinutesAll} menit (${totalJp} JP)**.`,
-        `- Langkah kegiatan menerapkan sintaks **${mc.learningModel}** serta prinsip **berkesadaran, bermakna, menggembirakan** secara nyata.`,
-        "",
-        buildCommonGuardrails(true),
+        "## 2. Aturan Format Dokumen Word (.docx)",
+        "- Ukuran kertas, orientasi, font, margin, footer & blok tanda tangan WAJIB persis sesuai Bagian 4.",
+        "- Gunakan **penomoran asli Word (native numbering)** di dalam sel tabel, **DILARANG** memakai tag `<br>`, emoji, shading warna berlebihan, atau baris header palsu.",
+        "- Setiap unit ATP wajib lengkap sendiri (dilarang menyingkat atau menulis *\"lanjutkan dengan pola yang sama\"*), dipisah **Page Break** baru.",
+        "- Gunakan istilah resmi **8 Dimensi Profil Lulusan** (bukan *P5 / 6 Dimensi*).",
         "",
         buildWordSpecSection(params),
         "",
-        "## 5. Kontrak Isi & Struktur Dokumen (WAJIB Persis)",
-        "Buat **Peta Alokasi Waktu** di awal, lalu **ulang struktur berikut secara persis & lengkap untuk SETIAP TP** (dipisah halaman baru di `.docx`):",
+        "## 5. Susunan Halaman Dokumen (WAJIB Persis)",
+        "Buat Peta Alokasi Waktu di halaman awal (Unit | Kode TP | Lingkup Materi | JP | Pertemuan), lalu ulang susunan berikut untuk setiap unit ATP:",
         "",
-        "```markdown",
-        ...contractBlock,
-        "```",
+        ...(isBakuRpp
+          ? buildBakuUnitSkeleton({
+              unitTitlePrefix: "Perencanaan Pembelajaran — Unit [N] ([Kode TP]) (TANPA kop sekolah)",
+              materi: "[Lingkup Materi Unit N]",
+              durasiText: "[X] JP ([Y] menit)",
+              tpText: "[Deskripsi TP Unit N]",
+              meetingsLabel: "Total menit seluruh tahap wajib tepat [Y] menit",
+            })
+          : [
+              `# Modul Ajar Unit 1 — [Kode TP]`,
+              "## A. Identifikasi",
+              "## B. Desain Pembelajaran",
+              "## C. Pengalaman Belajar",
+              assessmentBlock,
+              lampiranBlock,
+            ]),
         "",
-        "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
-        "- [ ] File `.docx` telah dibuat sesuai spesifikasi Bagian 4 (atau cadangan Markdown bersih).",
-        `- [ ] Seluruh **${tpItems.length} TP** telah dibuatkan lengkap persis format Bagian 5 (tidak ada yang dilewati/disingkat).`,
-        `- [ ] Total durasi seluruh unit tepat **${totalMinutesAll} menit (${totalJp} JP)**.`,
-        `- [ ] Aktivitas menerapkan sintaks **${mc.learningModel}** pada tahap Memahami, Mengaplikasikan, dan Merefleksi.`,
-        "- [ ] Tidak memakai istilah *P5 / 6 Dimensi* dan tidak ada nama/NISN siswa nyata (tabel asesmen menggunakan baris nomor kosong 1–10).",
-        "- [ ] Output langsung berupa dokumen lengkap yang siap dipakai guru (tanpa pembuka basa-basi).",
+        "Langsung hasilkan file `.docx` siap cetak tanpa pembuka atau penutup basa-basi.",
       ].join("\n");
     }
 
@@ -669,82 +669,61 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         : Math.max(1, Math.ceil(jpCount / 2));
     const minutesPerMeeting = Math.round(totalMinutes / meetings);
 
-    const singleContractBlock = isBakuRpp
-      ? buildBakuUnitSkeleton({
-          materi: scope,
-          durasiText: `${jpCount} JP (${totalMinutes} menit) · ${meetings} pertemuan`,
-          tpText: tpDesc,
-          meetingsLabel:
-            meetings > 1
-              ? `Jabarkan lengkap ${meetings} pertemuan (@ ±${minutesPerMeeting} menit); jumlah menit keseluruhan WAJIB tepat ${totalMinutes} menit`
-              : `Jumlah menit Memahami + Mengaplikasikan + Merefleksi WAJIB tepat ${totalMinutes} menit`,
-        })
-      : [
-          `# Modul Ajar ${subjectName} — ${tpCode}`,
-          "## A. Identifikasi",
-          "- Kesiapan Murid: ...",
-          "- Karakteristik Materi: ...",
-          "- Dimensi Profil Lulusan (maks. 3): ...",
-          "## B. Desain Pembelajaran",
-          "- Tujuan Pembelajaran: ...",
-          `- Praktik Pedagogis (Model): ${mc.learningModel}`,
-          "- Kemitraan & Lingkungan Belajar: ...",
-          "- Media / Alat Peraga / Pemanfaatan Digital Sederhana: ...",
-          "## C. Pengalaman Belajar",
-          `*(Buat lengkap untuk seluruh ${meetings} pertemuan; total menit wajib pas ${totalMinutes} menit)*`,
-          `### Pertemuan 1 (±${minutesPerMeeting} menit)`,
-          "| Tahap | Aktivitas Guru & Murid | Prinsip | Durasi |",
-          "| :--- | :--- | :--- | :--- |",
-          "| Pendahuluan | ... | Berkesadaran | ... menit |",
-          "| Inti — Memahami | ... | Bermakna | ... menit |",
-          "| Inti — Mengaplikasi | ... | Menggembirakan | ... menit |",
-          "| Inti — Merefleksi | ... | Berkesadaran | ... menit |",
-          "| Penutup | ... | Bermakna | ... menit |",
-          assessmentBlock,
-          lampiranBlock,
-        ];
-
     return [
-      `# PRD: ${isBakuRpp ? "Perencanaan Pembelajaran Mendalam (Format Baku)" : "Modul Ajar Pembelajaran Mendalam"} — ${subjectName} (${tpCode})`,
+      isBakuRpp
+        ? `Buatkan file Microsoft Word (.docx) bernama "${(params.wordOutput?.outputFileName || "").trim() || buildWordOutputFileName({ kind: "modul_ajar", subjectName, phase, semester: smt, tpCode })}" dengan format bersih polos hitam-putih persis struktur Perencanaan Pembelajaran Mendalam berikut.`
+        : `# Modul Ajar ${subjectName} — Semester ${smt} (${tpCode})`,
       "",
-      "## 1. Peran & Konteks Resmi",
-      "Anda adalah **Guru SD Profesional** yang menguasai Kurikulum Nasional terbaru (Permendikbudristek No. 12/2024 jo. Permendikdasmen No. 13/2025) dan pendekatan **Pembelajaran Mendalam (*Deep Learning*: berkesadaran, bermakna, menggembirakan)**.",
-      "",
-      metaTable,
-      "",
-      "### Bahan Resmi Acuan",
-      refs,
-      `- **Kode & Deskripsi TP:** ${tpCode} — ${tpDesc}`,
-      `- **Lingkup Materi:** ${scope}`,
-      `- **Level Kognitif:** ${tax}`,
-      `- **Model Pembelajaran:** ${mc.learningModel}`,
-      `- **Rencana Pertemuan:** ${meetings} pertemuan (±${minutesPerMeeting} menit/pertemuan; ${jpCount} JP × 35 menit = **${totalMinutes} menit total**)`,
+      "## 1. Data Resmi (Terisi Otomatis — Gunakan Persis)",
+      `- Satuan Pendidikan : ${schoolName}`,
+      `- Nama Penyusun     : ${teacherName} (NIP ${teacherNip})`,
+      `- Kepala Sekolah    : ${principalName} (NIP ${principalNip})`,
+      `- Tempat & Tanggal  : ${placeCity}, ${rppDateLabel}`,
+      `- Jenjang / Kelas / Fase / Semester : Sekolah Dasar · ${gradePhase}`,
+      `- Mata Pelajaran    : ${subjectName}`,
+      `- Tahun Ajaran      : ${params.activeYear?.year_label || "-"}`,
+      `- Kode & Deskripsi TP : ${tpCode} — ${tpDesc}`,
+      `- Materi            : ${scope}`,
+      `- Level Kognitif    : ${tax}`,
+      ...(kktpNote ? [`- Acuan KKTP        : ${kktpNote}`] : []),
+      `- Model Pembelajaran: ${mc.learningModel}`,
+      `- Durasi            : ${jpCount} JP (${totalMinutes} menit) · ${meetings} pertemuan (±${minutesPerMeeting} menit/pertemuan)`,
+      `- Jumlah Soal LKM & Kisi-Kisi : ${qCount} soal Pilihan Ganda`,
       contextLine,
+      refs,
+      ...(isBakuRpp
+        ? ["", `### Daftar Murid Kelas Aktif (${studentList.length} siswa — tanpa NISN, masukkan langsung ke 3 tabel asesmen)`, studentListBlock]
+        : []),
       "",
-      "## 2. Tujuan & Kriteria Keberhasilan",
-      `- Menghasilkan dokumen Perencanaan Pembelajaran SD utuh, siap cetak Word (\`.docx\`), persis mengikuti struktur baku pada Bagian 5 dan selaras dengan ${tpCode}.`,
-      `- Seluruh alokasi waktu pada Langkah Pembelajaran **tepat berjumlah ${totalMinutes} menit**.`,
-      `- Langkah kegiatan mengikuti sintaks **${mc.learningModel}** serta 3 pengalaman belajar (*Memahami, Mengaplikasikan, Merefleksi*) secara nyata.`,
-      "- Aktivitas belajar memakai alat/media sederhana yang realistis tersedia di SD.",
-      "",
-      buildCommonGuardrails(true),
+      "## 2. Aturan Format Dokumen Word (.docx)",
+      `- Total durasi pada C. Pengalaman Belajar WAJIB tepat **${totalMinutes} menit**.`,
+      "- Gunakan **penomoran asli Word (native numbering)** di dalam sel tabel, **DILARANG** memakai tag `<br>`, emoji, shading warna berlebihan, atau baris header palsu.",
+      "- Gunakan istilah resmi **8 Dimensi Profil Lulusan** (bukan *P5 / 6 Dimensi*).",
       "",
       buildWordSpecSection(params),
       "",
-      "## 5. Kontrak Isi & Struktur Dokumen (WAJIB Persis)",
-      "Gunakan **urutan bagian, nama tabel, dan pemecahan halaman (Page Break) berikut persis tanpa mengubah susunan**:",
+      "## 5. Susunan Halaman Dokumen (WAJIB Persis)",
+      ...(isBakuRpp
+        ? buildBakuUnitSkeleton({
+            materi: scope,
+            durasiText: `${jpCount} JP (${totalMinutes} menit)`,
+            tpText: tpDesc,
+            kktpText: kktpNote,
+            meetingsLabel:
+              meetings > 1
+                ? `Jabarkan lengkap ${meetings} pertemuan (@ ±${minutesPerMeeting} menit); jumlah menit keseluruhan tepat ${totalMinutes} menit`
+                : `Jumlah menit Memahami + Mengaplikasikan + Merefleksi tepat ${totalMinutes} menit`,
+          })
+        : [
+            `# Modul Ajar ${subjectName} — ${tpCode}`,
+            "## A. Identifikasi",
+            "## B. Desain Pembelajaran",
+            "## C. Pengalaman Belajar",
+            assessmentBlock,
+            lampiranBlock,
+          ]),
       "",
-      "```markdown",
-      ...singleContractBlock,
-      "```",
-      "",
-      "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
-      "- [ ] File `.docx` telah dibuat sesuai kertas, orientasi, font, margin, footer & nama file di Bagian 4 (atau cadangan Markdown bersih).",
-      `- [ ] Semua bagian \`A. Identifikasi\` sampai \`D. Asesmen Pembelajaran\`, tanda tangan, serta seluruh lampiran aktif di Bagian 5 terisi lengkap persis format.`,
-      `- [ ] Seluruh ${meetings} pertemuan ditulis lengkap (tidak disingkat) dan total durasi tepat **${totalMinutes} menit**.`,
-      `- [ ] Aktivitas menerapkan sintaks **${mc.learningModel}** dengan prinsip berkesadaran, bermakna, menggembirakan.`,
-      "- [ ] Tidak memakai istilah *P5 / 6 Dimensi* dan tidak ada nama/NISN siswa nyata (tabel asesmen menggunakan baris nomor kosong 1–10).",
-      "- [ ] Output langsung berupa dokumen lengkap yang siap dipakai guru (tanpa pembuka basa-basi).",
+      "Langsung hasilkan file `.docx` siap cetak tanpa pembuka atau penutup basa-basi.",
     ].join("\n");
   }
 

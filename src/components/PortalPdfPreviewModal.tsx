@@ -36,6 +36,7 @@ import {
   StudentNotesDocumentBody,
 } from "./Fase3DocumentSheets";
 import {
+  ClassAdminDocumentBody,
   CpTpDocumentBody,
   EkstrakurikulerDocumentBody,
   KehadiranNotesDocumentBody,
@@ -170,6 +171,29 @@ export type PortalPdfDocumentSpec =
       activeClass?: ClassGroup | null;
       session?: Pick<UserSession, "full_name" | "nip"> | null;
       rows: AttendanceAndNoteRow[];
+    }
+  | {
+      kind: "class_admin";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      tab: "struktur" | "piket" | "denah" | "inventaris";
+      activeDays: number[];
+      dayNames: Record<number, string>;
+      struktur: {
+        ketua: string;
+        wakil: string;
+        sekretaris: string;
+        bendahara: string;
+        seksiKebersihan: string;
+        seksiKeamanan: string;
+      };
+      piket: Record<number, string[]>;
+      denah: string[];
+      inventaris: Array<{ id: string; name: string; qty: string; condition: string }>;
     };
 
 function resolveInitialPrintDate(year?: AcademicYear | null): string {
@@ -223,6 +247,7 @@ export function PortalPdfPreviewModal({
     spec?.kind === "student_notes" ||
     spec?.kind === "cp_tp" ||
     spec?.kind === "kehadiran_notes" ||
+    spec?.kind === "class_admin" ||
     (spec?.kind === "prota_promes" && spec.mode === "promes")
       ? "landscape"
       : "portrait";
@@ -324,7 +349,8 @@ export function PortalPdfPreviewModal({
       currentSpec.kind === "cp_tp" ||
       currentSpec.kind === "kokurikuler" ||
       currentSpec.kind === "ekstrakurikuler" ||
-      currentSpec.kind === "kehadiran_notes"
+      currentSpec.kind === "kehadiran_notes" ||
+      currentSpec.kind === "class_admin"
     ) {
       return (
         <A4PreviewCanvas
@@ -382,6 +408,23 @@ export function PortalPdfPreviewModal({
               activeClass={currentSpec.activeClass}
               session={currentSpec.session}
               rows={currentSpec.rows}
+              paperSize={paperSize}
+              printDate={currentPrintDate}
+            />
+          )}
+          {currentSpec.kind === "class_admin" && (
+            <ClassAdminDocumentBody
+              school={currentSpec.school}
+              activeYear={currentSpec.activeYear}
+              activeClass={currentSpec.activeClass}
+              session={currentSpec.session}
+              tab={currentSpec.tab}
+              activeDays={currentSpec.activeDays}
+              dayNames={currentSpec.dayNames}
+              struktur={currentSpec.struktur}
+              piket={currentSpec.piket}
+              denah={currentSpec.denah}
+              inventaris={currentSpec.inventaris}
               paperSize={paperSize}
               printDate={currentPrintDate}
             />

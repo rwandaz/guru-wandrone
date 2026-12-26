@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
-  CalendarRange,
   FileSpreadsheet,
-  ListChecks,
   Printer,
   RotateCcw,
   Sparkles,
@@ -24,14 +22,18 @@ import { webApi } from "../api/webApi";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { CurriculumFlowStrip } from "../components/CurriculumFlowStrip";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
-import { LoadingButton } from "../components/LoadingButton";
+import { ActionButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
-import { PageHeaderCard } from "../components/PageHeaderCard";
 import {
   PortalPdfPreviewModal,
   type PortalPdfDocumentSpec,
 } from "../components/PortalPdfPreviewModal";
+import {
+  resolveSyncedSubjectId,
+  writeStoredActiveSubjectId,
+} from "../hooks/useActiveSubject";
 import type {
   AcademicCalendarEvent,
   AcademicYear,
@@ -142,9 +144,9 @@ export function ProtaPromesPage({
         if (cancelled) return;
         const activeList = list.filter((s) => s.is_active);
         setSubjects(activeList);
-        if (activeList.length > 0 && !selectedSubjectId) {
-          setSelectedSubjectId(activeList[0].id);
-        }
+        setSelectedSubjectId((prev) =>
+          resolveSyncedSubjectId(activeList, prev, school?.id)
+        );
       })
       .catch((e) => {
         if (!cancelled) {
@@ -154,7 +156,7 @@ export function ProtaPromesPage({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [school?.id]);
 
   useEffect(() => {
     if (!academicYearId) {
@@ -453,54 +455,7 @@ export function ProtaPromesPage({
 
   return (
     <div className="w-full space-y-3.5 pb-6">
-      <PageHeaderCard
-        title="Prota & Promes"
-        subtitle="Atur langsung pemetaan Bulan Target & Minggu Ke- untuk setiap unit ATP berdasarkan Kalender Pendidikan sekolah."
-        icon={<CalendarRange className="w-5 h-5" />}
-        badges={
-          <span className="px-2 py-0.5 rounded bg-[#CCFBF1] border border-[#2DD4BF] text-[#0F766E] text-[10px] font-bold font-mono">
-            {tab === "prota" ? `${yearTotalJp} JP · ${visibleProtaItems.length} Unit` : `${summary.totalJp} JP · ${promesItems.length} Unit`}
-          </span>
-        }
-        actions={
-          <>
-            <button
-              type="button"
-              onClick={() => onNavigate("atp")}
-              className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-[#0A0E16] text-xs font-semibold inline-flex items-center gap-1.5"
-            >
-              <ListChecks className="w-4 h-4 text-[#0F766E]" />
-              <span>Buka ATP</span>
-            </button>
-            <ActionDropdown
-              label="Cetak / Excel"
-              items={[
-                {
-                  key: "pdf_promes",
-                  label: "Pratinjau & Cetak Promes (A4/F4 Landscape)",
-                  icon: <Printer className="w-4 h-4" />,
-                  disabled: !selectedSubject || promesItems.length === 0,
-                  onClick: () => openPdf("promes"),
-                },
-                {
-                  key: "pdf_prota",
-                  label: "Pratinjau & Cetak Prota (A4/F4 Portrait)",
-                  icon: <Printer className="w-4 h-4" />,
-                  disabled: !selectedSubject || visibleProtaItems.length === 0,
-                  onClick: () => openPdf("prota"),
-                },
-                {
-                  key: "xlsx_prota_promes",
-                  label: "Ekspor Excel Prota & Promes (.xlsx)",
-                  icon: <FileSpreadsheet className="w-4 h-4" />,
-                  disabled: !selectedSubject || activeList.length === 0,
-                  onClick: handleExportExcel,
-                },
-              ]}
-            />
-          </>
-        }
-      />
+      <CurriculumFlowStrip current="prota_promes" onNavigate={onNavigate} />
 
       {isLocked && <LockBanner activeYear={activeYear} subjectLabel="Perubahan jadwal Prota & Promes" />}
       {!schemaStatus.ready && schemaStatus.warningMessage && (
@@ -519,7 +474,10 @@ export function ProtaPromesPage({
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
             <select
               value={selectedSubjectId}
-              onChange={(e) => setSelectedSubjectId(e.target.value)}
+              onChange={(e) => {
+                setSelectedSubjectId(e.target.value);
+                writeStoredActiveSubjectId(e.target.value, school?.id);
+              }}
               aria-label="Pilih Mata Pelajaran"
               className="h-10 sm:h-9 w-full sm:w-60 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink"
             >
@@ -605,29 +563,57 @@ export function ProtaPromesPage({
           </div>
         </div>
 
-        {tab === "promes" && promesItems.length > 0 && (
-          <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
-            <button
-              type="button"
-              disabled={readOnly}
-              onClick={() => setConfirmClearOpen(true)}
-              className="h-10 sm:h-9 px-3 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Kosongkan Jadwal</span>
-            </button>
-            <LoadingButton
-              type="button"
-              loading={autoBusy}
-              disabled={readOnly || (promesSemester === activeSemester && !hasRealCalendar)}
-              onClick={handleAutoMapFromCalendar}
-              className="h-10 sm:h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Petakan Otomatis</span>
-            </LoadingButton>
-          </div>
-        )}
+        <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+          <ActionDropdown
+            label="Cetak / Excel"
+            items={[
+              {
+                key: "pdf_promes",
+                label: "Pratinjau & Cetak Promes (A4/F4 Landscape)",
+                icon: <Printer className="w-4 h-4" />,
+                disabled: !selectedSubject || promesItems.length === 0,
+                onClick: () => openPdf("promes"),
+              },
+              {
+                key: "pdf_prota",
+                label: "Pratinjau & Cetak Prota (A4/F4 Portrait)",
+                icon: <Printer className="w-4 h-4" />,
+                disabled: !selectedSubject || visibleProtaItems.length === 0,
+                onClick: () => openPdf("prota"),
+              },
+              {
+                key: "xlsx_prota_promes",
+                label: "Ekspor Excel Prota & Promes (.xlsx)",
+                icon: <FileSpreadsheet className="w-4 h-4" />,
+                disabled: !selectedSubject || activeList.length === 0,
+                onClick: handleExportExcel,
+              },
+            ]}
+          />
+          {tab === "promes" && promesItems.length > 0 && (
+            <>
+              <ActionButton
+                variant="danger"
+                disabled={readOnly}
+                icon={<RotateCcw className="w-3.5 h-3.5" />}
+                onClick={() => setConfirmClearOpen(true)}
+                className="h-10 sm:h-9"
+              >
+                Kosongkan Jadwal
+              </ActionButton>
+              <ActionButton
+                variant="primary"
+                loading={autoBusy}
+                disabled={readOnly || (promesSemester === activeSemester && !hasRealCalendar)}
+                icon={<Sparkles className="w-3.5 h-3.5" />}
+                onClick={handleAutoMapFromCalendar}
+                className="h-10 sm:h-9"
+              >
+                Petakan Otomatis
+              </ActionButton>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Jujur melapor bila Kalender Pendidikan belum diisi (tanpa fallback paksa 18/16 minggu) */}

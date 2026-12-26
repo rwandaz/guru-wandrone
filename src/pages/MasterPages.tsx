@@ -25,7 +25,12 @@ import { CP_PEDOMAN_SUMMARY, formatCpRegulationLabel } from "../lib/cpPedoman";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { CurriculumFlowStrip } from "../components/CurriculumFlowStrip";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
+import {
+  resolveSyncedSubjectId,
+  writeStoredActiveSubjectId,
+} from "../hooks/useActiveSubject";
 import { ActionButton } from "../components/LoadingButton";
 import { PedomanPickerModal, type SelectedPedomanTp } from "../components/PedomanPickerModal";
 import { ActionLoadingBar, PageLoadingCard } from "../components/LoadingScreen";
@@ -3172,9 +3177,7 @@ export function CpTpPage({
     setTps(tList);
     setSubjects(sList);
     setGrades(gList);
-    if (!activeSubjectId && sList[0]) {
-      setActiveSubjectId(sList[0].id);
-    }
+    setActiveSubjectId((prev) => resolveSyncedSubjectId(sList, prev, school?.id));
     if (cList[0] && !selectedCatCp) {
       setSelectedCatCp(cList[0]);
     }
@@ -3516,6 +3519,8 @@ export function CpTpPage({
 
   return (
     <div className="space-y-3 w-full">
+      <CurriculumFlowStrip current="cp_tp" onNavigate={onNavigate} />
+
       {/* Bar Kontrol Tunggal: Dropdown Mapel + Pill Progres + 3 Tab */}
       <div className="bg-white rounded-lg border border-wan-line shadow-sm px-3.5 py-2.5 space-y-2">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
@@ -3525,6 +3530,7 @@ export function CpTpPage({
               value={activeSubject.id}
               onChange={(e) => {
                 setActiveSubjectId(e.target.value);
+                writeStoredActiveSubjectId(e.target.value, school?.id);
                 setPreselectedCpId(null);
                 setEditingId(null);
                 setCpId("");

@@ -8,13 +8,17 @@ import {
 } from "lucide-react";
 import { listYearAtpItemsForProta } from "../api/atpApi";
 import { webApi } from "../api/webApi";
-import { AiPromptModal } from "../components/AiPromptModal";
+import { AiPromptWorkspace } from "../components/AiPromptWorkspace";
 import { AlertBanner } from "../components/AlertBanner";
 import { AtpRubricModal } from "../components/AtpRubricModal";
+import { CurriculumFlowStrip } from "../components/CurriculumFlowStrip";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { ExamAdminModal } from "../components/ExamAdminModal";
 import { LockBanner } from "../components/LockBanner";
-import { PageHeaderCard } from "../components/PageHeaderCard";
+import {
+  resolveSyncedSubjectId,
+  writeStoredActiveSubjectId,
+} from "../hooks/useActiveSubject";
 import type {
   AcademicYear,
   AtpTpItem,
@@ -53,6 +57,7 @@ interface PerangkatAjarPageProps {
 }
 
 export function PerangkatAjarPage({
+  session,
   school,
   activeYear,
   activeClass,
@@ -60,9 +65,12 @@ export function PerangkatAjarPage({
 }: PerangkatAjarPageProps) {
   const academicYearId = activeYear?.id ?? "";
   const isLocked = Boolean(activeYear?.is_final_locked);
+  const defaultSemester: 1 | 2 = activeYear?.semester === 2 ? 2 : 1;
 
   const [tab, setTab] = useState<PerangkatAjarTab>(() => readInitialTab());
-  const [semesterFilter, setSemesterFilter] = useState<"all" | 1 | 2>("all");
+  const [semesterFilter, setSemesterFilter] = useState<"all" | 1 | 2>(() =>
+    readInitialTab() === "modul_ajar" ? defaultSemester : "all"
+  );
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState("");
   const [allTps, setAllTps] = useState<AtpTpItem[]>([]);
@@ -93,6 +101,9 @@ export function PerangkatAjarPage({
 
   const handleTabChange = (next: PerangkatAjarTab) => {
     setTab(next);
+    if (next === "modul_ajar" && semesterFilter === "all") {
+      setSemesterFilter(defaultSemester);
+    }
     try {
       window.localStorage.setItem(PERANGKAT_AJAR_TAB_KEY, next);
     } catch {
@@ -108,9 +119,9 @@ export function PerangkatAjarPage({
         if (cancelled) return;
         const activeList = list.filter((s) => s.is_active);
         setSubjects(activeList);
-        if (activeList.length > 0 && !selectedSubjectId) {
-          setSelectedSubjectId(activeList[0].id);
-        }
+        setSelectedSubjectId((prev) =>
+          resolveSyncedSubjectId(activeList, prev, school?.id)
+        );
       })
       .catch((e) => {
         if (!cancelled) {
@@ -120,7 +131,12 @@ export function PerangkatAjarPage({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [school?.id]);
+
+  const handleSelectSubject = (id: string) => {
+    setSelectedSubjectId(id);
+    writeStoredActiveSubjectId(id, school?.id);
+  };
 
   useEffect(() => {
     if (!academicYearId || !activeClass?.id) {
@@ -189,35 +205,56 @@ export function PerangkatAjarPage({
     [activeItems, selectedRowKeys]
   );
 
+  const activeSemesterForModul: 1 | 2 =
+    semesterFilter === "all" ? defaultSemester : semesterFilter;
+
+  const studentNames = useMemo(
+    () =>
+      [...classStudents]
+        .filter((s) => !s.status || s.status === "AKTIF")
+        .sort(
+          (a, b) =>
+            (a.attendance_number ?? 999) - (b.attendance_number ?? 999) ||
+            a.full_name.localeCompare(b.full_name, "id")
+        )
+        .map((s) => s.full_name),
+    [classStudents]
+  );
+
   const tabs: { id: PerangkatAjarTab; label: string; icon: typeof ListChecks }[] = [
     { id: "kktp", label: "KKTP (Kriteria TP)", icon: CheckSquare },
     { id: "modul_ajar", label: "Modul Ajar / RPP", icon: FileText },
     { id: "kisi_soal", label: "Kisi-kisi, Soal & Ujian", icon: Sparkles },
   ];
 
-  return (
-    <div className="space-y-4 pb-6">
-      <PageHeaderCard
-        title="Perangkat Ajar"
-        subtitle="Satu rumah untuk rubrik KKTP 4 tingkat (dari TP), Prompt AI Modul Ajar (dari ATP), serta Kisi-kisi, Soal & Administrasi Ujian."
-        badges={
-          activeClass ? (
-            <span className="inline-flex items-center rounded bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
-              {activeClass.name} · Fase {activeClass.phase_code}
-            </span>
-          ) : undefined
-        }
-        actions={
-          <button
-            type="button"
-            onClick={() => onNavigate(tab === "modul_ajar" ? "atp" : "cp_tp")}
-            className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-teal-600 text-xs font-semibold text-wan-ink shrink-0 transition-colors"
-          >
-            <ListChecks className="w-4 h-4 text-teal-700" />
-            <span>{tab === "modul_ajar" ? "Buka ATP" : "Buka CP & TP"}</span>
-          </button>
-        }
+  // Mode 1 Halaman Penuh Prompt AI (bukan pop-up modal)
+  if (modulItem || modulMultiOpen || soalPromptOpen) {
+    return (
+      <AiPromptWorkspace
+        kind={soalPromptOpen ? "kisi_soal" : "modul_ajar"}
+        onBack={() => {
+          setModulItem(null);
+          setModulMultiOpen(false);
+          setSoalPromptOpen(false);
+        }}
+        school={school}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        teacherFallbackName={session.full_name}
+        teacherFallbackNip={session.nip}
+        semester={activeSemesterForModul}
+        studentNames={studentNames}
+        subject={selectedSubject}
+        subjectName={subjectName}
+        tpItem={modulItem ?? undefined}
+        tpItems={modulItem ? undefined : selectedItems}
       />
+    );
+  }
+
+  return (
+    <div className="space-y-3.5 pb-6">
+      <CurriculumFlowStrip current="perangkat_ajar" onNavigate={onNavigate} />
 
       {isLocked && (
         <LockBanner
@@ -243,7 +280,7 @@ export function PerangkatAjarPage({
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
             <select
               value={selectedSubjectId}
-              onChange={(e) => setSelectedSubjectId(e.target.value)}
+              onChange={(e) => handleSelectSubject(e.target.value)}
               aria-label="Pilih Mata Pelajaran"
               className="h-10 sm:h-9 w-full sm:w-60 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink focus:outline-none focus:border-teal-600"
             >
@@ -259,12 +296,16 @@ export function PerangkatAjarPage({
             </select>
 
             <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5 self-start sm:self-auto">
-              {(
-                [
-                  { val: "all" as const, label: "Semua (Smt 1 & 2)" },
-                  { val: 1 as const, label: "Smt 1" },
-                  { val: 2 as const, label: "Smt 2" },
-                ] as const
+              {(tab === "modul_ajar"
+                ? ([
+                    { val: 1 as const, label: "Smt 1" },
+                    { val: 2 as const, label: "Smt 2" },
+                  ] as const)
+                : ([
+                    { val: "all" as const, label: "Semua (Smt 1 & 2)" },
+                    { val: 1 as const, label: "Smt 1" },
+                    { val: 2 as const, label: "Smt 2" },
+                  ] as const)
               ).map((opt) => (
                 <button
                   key={String(opt.val)}
@@ -541,42 +582,6 @@ export function PerangkatAjarPage({
         school={school}
         activeYear={activeYear}
         activeClass={activeClass}
-      />
-
-      <AiPromptModal
-        open={Boolean(modulItem)}
-        onClose={() => setModulItem(null)}
-        kind="modul_ajar"
-        school={school}
-        activeYear={activeYear}
-        activeClass={activeClass}
-        subject={selectedSubject}
-        subjectName={subjectName}
-        tpItem={modulItem}
-      />
-
-      <AiPromptModal
-        open={modulMultiOpen}
-        onClose={() => setModulMultiOpen(false)}
-        kind="modul_ajar"
-        school={school}
-        activeYear={activeYear}
-        activeClass={activeClass}
-        subject={selectedSubject}
-        subjectName={subjectName}
-        tpItems={selectedItems}
-      />
-
-      <AiPromptModal
-        open={soalPromptOpen}
-        onClose={() => setSoalPromptOpen(false)}
-        kind="kisi_soal"
-        school={school}
-        activeYear={activeYear}
-        activeClass={activeClass}
-        subject={selectedSubject}
-        subjectName={subjectName}
-        tpItems={selectedItems}
       />
 
       <ExamAdminModal

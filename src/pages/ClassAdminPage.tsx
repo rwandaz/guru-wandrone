@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { ClipboardList, FileSpreadsheet, Plus, Printer, Save, Shuffle, Trash2 } from "lucide-react";
+import { FileSpreadsheet, Plus, Printer, Save, Shuffle, Trash2 } from "lucide-react";
 import ExcelJS from "exceljs";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
-import { resolveSchoolReportPlace } from "../utils/textFormat";
-import { formatDateId } from "../utils/dateFormat";
+import { buildAdministrasiKelasPdfFileName } from "../utils/downloadFilename";
 import {
   loadClassroomAdminRecord,
   saveClassroomAdminRecord,
@@ -11,8 +10,11 @@ import {
 import { webApi } from "../api/webApi";
 import { AlertBanner } from "../components/AlertBanner";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
-import { LoadingButton } from "../components/LoadingButton";
-import { PageHeaderCard } from "../components/PageHeaderCard";
+import { ActionButton } from "../components/LoadingButton";
+import {
+  PortalPdfPreviewModal,
+  type PortalPdfDocumentSpec,
+} from "../components/PortalPdfPreviewModal";
 import type {
   AcademicYear,
   ClassGroup,
@@ -75,6 +77,7 @@ export function ClassAdminPage({
   });
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
 
   const [struktur, setStruktur] = useState<StrukturData>({
     ketua: "",
@@ -204,55 +207,26 @@ export function ClassAdminPage({
 
   function handleOfficialPrint() {
     if (!activeClass) return;
-    const win = window.open("", "_blank", "width=950,height=700");
-    if (!win) return;
-    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const place = resolveSchoolReportPlace(school, "Tempat");
-    const dateLabel = formatDateId(new Date());
-    let bodyHtml = "";
-    if (tab === "struktur") {
-      bodyHtml = `<h2>STRUKTUR ORGANISASI KELAS ${esc(activeClass.name)}</h2>
-        <table><tr><th>Jabatan</th><th>Nama</th></tr>
-        <tr><td>Wali Kelas</td><td>${esc(activeClass.homeroom_teacher_name || session.full_name)}</td></tr>
-        <tr><td>Ketua Kelas</td><td>${esc(struktur.ketua || "-")}</td></tr>
-        <tr><td>Wakil Ketua</td><td>${esc(struktur.wakil || "-")}</td></tr>
-        <tr><td>Sekretaris</td><td>${esc(struktur.sekretaris || "-")}</td></tr>
-        <tr><td>Bendahara</td><td>${esc(struktur.bendahara || "-")}</td></tr>
-        <tr><td>Seksi Kebersihan</td><td>${esc(struktur.seksiKebersihan || "-")}</td></tr>
-        <tr><td>Seksi Keamanan</td><td>${esc(struktur.seksiKeamanan || "-")}</td></tr></table>`;
-    } else if (tab === "piket") {
-      bodyHtml = `<h2>JADWAL PIKET KELAS ${esc(activeClass.name)}</h2>
-        <table><tr>${activeDays.map((d) => `<th>${DAY_NAMES[d]}</th>`).join("")}</tr>
-        <tr>${activeDays.map((d) => `<td style="vertical-align:top">${(piket[d] ?? []).map((n) => `• ${esc(n)}`).join("<br>") || "-"}</td>`).join("")}</tr></table>`;
-    } else if (tab === "denah") {
-      const list = denah.length > 0 ? denah : students.map((s) => s.full_name);
-      bodyHtml = `<h2>DENAH TEMPAT DUDUK KELAS ${esc(activeClass.name)}</h2>
-        <div style="text-align:center;border:1px solid #334155;padding:6px;margin-bottom:10px;font-weight:bold;background:#f1f5f9">PAPAN TULIS &amp; MEJA GURU (DEPAN)</div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${list
-          .map((n, i) => `<div style="border:1px solid #334155;padding:8px;text-align:center"><div style="font-size:9px;color:#64748b">Bangku ${i + 1}</div><strong>${esc(n)}</strong></div>`)
-          .join("")}</div>`;
-    } else {
-      bodyHtml = `<h2>DAFTAR INVENTARIS KELAS ${esc(activeClass.name)}</h2>
-        <table><tr><th>No</th><th>Nama Barang</th><th>Jumlah</th><th>Kondisi</th></tr>
-        ${inventaris.map((inv, i) => `<tr><td>${i + 1}</td><td>${esc(inv.name)}</td><td>${esc(inv.qty)}</td><td>${esc(inv.condition)}</td></tr>`).join("")}</table>`;
-    }
-    win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Administrasi Kelas ${esc(activeClass.name)}</title><style>
-      @page{size:A4 landscape;margin:1.2cm} body{font-family:Arial,sans-serif;font-size:11px;color:#0f172a}
-      .kop{text-align:center;border-bottom:3px double #0f172a;padding-bottom:6px;margin-bottom:12px}
-      .kop h1{margin:0;font-size:15px;text-transform:uppercase} .kop p{margin:2px 0 0;font-size:10px}
-      h2{text-align:center;font-size:13px;margin:8px 0 10px}
-      table{width:100%;border-collapse:collapse} th,td{border:1px solid #334155;padding:6px;text-align:left} th{background:#e2e8f0}
-      .ttd{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:24px;text-align:center;page-break-inside:avoid}
-    </style></head><body>
-      <div class="kop"><h1>${esc(school?.name || "SEKOLAH DASAR")}</h1><p>TA ${esc(activeYear?.year_label || "-")} Semester ${esc(String(activeYear?.semester || "-"))}</p></div>
-      ${bodyHtml}
-      <div class="ttd">
-        <div><div>Mengetahui,<br><strong>Kepala Sekolah</strong></div><div style="height:48px"></div><div><strong><u>${esc(school?.principal_name || "....................")}</u></strong><br>NIP. ${esc(school?.principal_nip || "-")}</div></div>
-        <div><div>${esc(place)}, ${esc(dateLabel)}<br><strong>Wali Kelas ${esc(activeClass.name)}</strong></div><div style="height:48px"></div><div><strong><u>${esc(activeClass.homeroom_teacher_name || session.full_name)}</u></strong><br>NIP. ${esc(activeClass.homeroom_teacher_nip || session.nip || "-")}</div></div>
-      </div>
-      <script>window.onload=function(){window.print()}</script>
-    </body></html>`);
-    win.document.close();
+    setPdfSpec({
+      kind: "class_admin",
+      title: `Administrasi Kelas ${activeClass.name} — ${tab.toUpperCase()}`,
+      fileName: buildAdministrasiKelasPdfFileName({
+        tab,
+        className: activeClass.name,
+        academicYear: activeYear,
+      }),
+      school,
+      activeYear,
+      activeClass,
+      session,
+      tab,
+      activeDays,
+      dayNames: DAY_NAMES,
+      struktur,
+      piket,
+      denah: denah.length > 0 ? denah : students.map((s) => s.full_name),
+      inventaris,
+    });
   }
 
   async function handleExportExcel() {
@@ -286,39 +260,58 @@ export function ClassAdminPage({
 
   return (
     <div className="w-full space-y-3.5 pb-6">
-      <PageHeaderCard
-        title="Administrasi Wali Kelas SD"
-        subtitle="Struktur organisasi, jadwal piket, denah duduk seimbang L/P, dan inventaris kelas."
-        icon={<ClipboardList className="w-5 h-5" />}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
+      {/* Bar Kontrol Tunggal Seragam: Kiri (Tab) | Kanan (Cetak/PDF -> Excel -> Simpan) */}
+      <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="inline-flex items-center gap-0.5 rounded-lg bg-slate-100 border border-wan-line p-0.5 text-xs">
+          {([
+            { id: "struktur", label: "Struktur" },
+            { id: "piket", label: "Piket" },
+            { id: "denah", label: "Denah" },
+            { id: "inventaris", label: "Inventaris" },
+          ] as const).map((t) => (
             <button
+              key={t.id}
               type="button"
-              onClick={handleOfficialPrint}
-              className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5"
+              onClick={() => setTab(t.id)}
+              className={`h-8 px-3 rounded-md font-bold transition-colors ${
+                tab === t.id
+                  ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                  : "text-wan-slate hover:text-wan-ink"
+              }`}
             >
-              <Printer className="w-3.5 h-3.5 text-[#0F766E]" />
-              <span>Cetak</span>
+              {t.label}
             </button>
-            <button
-              type="button"
-              onClick={handleExportExcel}
-              className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />
-              <span>Excel</span>
-            </button>
-            <LoadingButton
-              loading={saving}
-              onClick={saveCurrent}
-              className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5"
-            >
-              <Save className="w-3.5 h-3.5" />
-              <span>Simpan</span>
-            </LoadingButton>
-          </div>
-        }
-      />
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <ActionButton
+            variant="secondary-white"
+            icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+            onClick={handleOfficialPrint}
+            className="h-10 sm:h-9"
+          >
+            Cetak / PDF
+          </ActionButton>
+          <ActionButton
+            variant="secondary-white"
+            icon={<FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />}
+            onClick={handleExportExcel}
+            className="h-10 sm:h-9"
+          >
+            Excel
+          </ActionButton>
+          <ActionButton
+            variant="primary"
+            loading={saving}
+            icon={<Save className="w-3.5 h-3.5" />}
+            onClick={saveCurrent}
+            className="h-10 sm:h-9"
+          >
+            Simpan
+          </ActionButton>
+        </div>
+      </div>
 
       {!schemaStatus.ready && schemaStatus.warningMessage && (
         <EmptyStateBanner
@@ -329,7 +322,7 @@ export function ClassAdminPage({
       )}
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
 
-      <div className="grid grid-cols-4 sm:flex gap-1.5">
+      <div className="hidden">
         {([
           { id: "struktur", label: "Struktur" },
           { id: "piket", label: "Piket" },
@@ -534,6 +527,13 @@ export function ClassAdminPage({
           </div>
         </div>
       )}
+
+      <PortalPdfPreviewModal
+        open={Boolean(pdfSpec)}
+        spec={pdfSpec}
+        initialPaperSize="A4"
+        onClose={() => setPdfSpec(null)}
+      />
     </div>
   );
 }

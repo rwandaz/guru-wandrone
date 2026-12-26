@@ -13,7 +13,7 @@ export type ActionButtonSize = "sm" | "md";
 
 const VARIANT_CLASSES: Record<ActionButtonVariant, string> = {
   primary:
-    "bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] border border-transparent shadow-sm",
+    "bg-[#0F766E] hover:bg-[#0D655E] text-white border border-transparent shadow-sm",
   dark: "bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] border border-transparent shadow-sm",
   soft: "border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0A0E16]",
   secondary: "border border-wan-line bg-wan-mist hover:bg-slate-200 text-wan-ink",

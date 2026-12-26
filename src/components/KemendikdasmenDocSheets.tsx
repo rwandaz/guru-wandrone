@@ -314,7 +314,6 @@ export function CpTpDocumentBody({
     </>
   );
 }
-
 /* ------------------------------------------------------------------ */
 /* 2. ADMINISTRASI & REKAP CAPAIAN KOKURIKULER SD                     */
 /* ------------------------------------------------------------------ */
@@ -786,7 +785,6 @@ export function EkstrakurikulerDocumentBody({
     </>
   );
 }
-
 /* ------------------------------------------------------------------ */
 /* 4. REKAP KEHADIRAN, CATATAN WALI KELAS & KEPUTUSAN AKHIR           */
 /* ------------------------------------------------------------------ */
@@ -979,5 +977,184 @@ export function KehadiranNotesDocumentBody({
         );
       })}
     </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. ADMINISTRASI WALI KELAS (STRUKTUR, PIKET, DENAH, INVENTARIS)    */
+/* ------------------------------------------------------------------ */
+export function ClassAdminDocumentBody({
+  school,
+  activeYear,
+  activeClass,
+  session,
+  tab,
+  activeDays,
+  dayNames,
+  struktur,
+  piket,
+  denah,
+  inventaris,
+  paperSize = "A4",
+  printDate,
+}: {
+  school: School | null;
+  activeYear?: AcademicYear | null;
+  activeClass?: ClassGroup | null;
+  session?: Pick<UserSession, "full_name" | "nip"> | null;
+  tab: "struktur" | "piket" | "denah" | "inventaris";
+  activeDays: number[];
+  dayNames: Record<number, string>;
+  struktur: {
+    ketua: string;
+    wakil: string;
+    sekretaris: string;
+    bendahara: string;
+    seksiKebersihan: string;
+    seksiKeamanan: string;
+  };
+  piket: Record<number, string[]>;
+  denah: string[];
+  inventaris: Array<{ id: string; name: string; qty: string; condition: string }>;
+  paperSize?: PaperSize;
+  printDate?: string | Date | null;
+}) {
+  const teacher = resolveTeacherInfo(activeClass, session);
+  const titleMap = {
+    struktur: `STRUKTUR ORGANISASI KELAS ${activeClass?.name || ""}`,
+    piket: `JADWAL PIKET KELAS ${activeClass?.name || ""}`,
+    denah: `DENAH TEMPAT DUDUK KELAS ${activeClass?.name || ""}`,
+    inventaris: `DAFTAR INVENTARIS KELAS ${activeClass?.name || ""}`,
+  };
+
+  return (
+    <SheetPage
+      paperSize={paperSize}
+      orientation="landscape"
+      pageIdx={0}
+      totalPages={1}
+    >
+      <DocumentSchoolKop
+        school={school}
+        documentTitle={titleMap[tab]}
+        documentSubtitle={formatSemesterLabel(activeYear)}
+      />
+
+      {tab === "struktur" && (
+        <table className="w-full border-collapse border border-slate-800 text-[9px]">
+          <thead className="bg-slate-200">
+            <tr>
+              <th className="border border-slate-800 px-3 py-1.5 text-left w-56">Jabatan</th>
+              <th className="border border-slate-800 px-3 py-1.5 text-left">Nama</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ["Wali Kelas", teacher.name],
+              ["Ketua Kelas", struktur.ketua || "-"],
+              ["Wakil Ketua", struktur.wakil || "-"],
+              ["Sekretaris", struktur.sekretaris || "-"],
+              ["Bendahara", struktur.bendahara || "-"],
+              ["Seksi Kebersihan", struktur.seksiKebersihan || "-"],
+              ["Seksi Keamanan", struktur.seksiKeamanan || "-"],
+            ].map(([role, name]) => (
+              <tr key={role}>
+                <td className="border border-slate-800 px-3 py-1.5 font-semibold">{role}</td>
+                <td className="border border-slate-800 px-3 py-1.5">{name}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {tab === "piket" && (
+        <table className="w-full border-collapse border border-slate-800 text-[8.5px]">
+          <thead className="bg-slate-200">
+            <tr>
+              {activeDays.map((d) => (
+                <th key={d} className="border border-slate-800 px-2 py-1.5 text-center">
+                  {dayNames[d]}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              {activeDays.map((d) => (
+                <td key={d} className="border border-slate-800 px-2 py-2 align-top">
+                  {(piket[d] ?? []).length === 0 ? (
+                    <span className="text-slate-400">-</span>
+                  ) : (
+                    (piket[d] ?? []).map((n, i) => (
+                      <div key={i} className="leading-snug">
+                        {i + 1}. {n}
+                      </div>
+                    ))
+                  )}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      )}
+
+      {tab === "denah" && (
+        <div className="space-y-2">
+          <div className="border border-slate-800 bg-slate-100 py-1.5 text-center font-bold text-[9px]">
+            PAPAN TULIS &amp; MEJA GURU (DEPAN)
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {(denah.length > 0 ? denah : []).map((n, i) => (
+              <div
+                key={`${n}-${i}`}
+                className="border border-slate-800 px-2 py-2 text-center"
+              >
+                <div className="text-[7.5px] text-slate-500">Bangku {i + 1}</div>
+                <div className="font-semibold text-[8.5px] truncate">{n}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "inventaris" && (
+        <table className="w-full border-collapse border border-slate-800 text-[8.5px]">
+          <thead className="bg-slate-200">
+            <tr>
+              <th className="border border-slate-800 px-2 py-1.5 text-center w-10">No</th>
+              <th className="border border-slate-800 px-2 py-1.5 text-left">Nama Barang</th>
+              <th className="border border-slate-800 px-2 py-1.5 text-center w-24">Jumlah</th>
+              <th className="border border-slate-800 px-2 py-1.5 text-center w-32">Kondisi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {inventaris.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="border border-slate-800 px-3 py-4 text-center text-slate-500">
+                  Belum ada inventaris kelas yang dicatat.
+                </td>
+              </tr>
+            ) : (
+              inventaris.map((inv, i) => (
+                <tr key={inv.id}>
+                  <td className="border border-slate-800 px-2 py-1 text-center font-mono">{i + 1}</td>
+                  <td className="border border-slate-800 px-2 py-1 font-semibold">{inv.name}</td>
+                  <td className="border border-slate-800 px-2 py-1 text-center">{inv.qty}</td>
+                  <td className="border border-slate-800 px-2 py-1 text-center">{inv.condition}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      )}
+
+      <OfficialSignatures
+        school={school}
+        activeClass={activeClass}
+        session={session}
+        printDate={printDate}
+        activeYear={activeYear}
+      />
+    </SheetPage>
   );
 }

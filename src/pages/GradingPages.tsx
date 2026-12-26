@@ -28,6 +28,10 @@ import {
 import { ActionButton } from "../components/LoadingButton";
 import { ActionLoadingBar } from "../components/LoadingScreen";
 import { LockBanner } from "../components/LockBanner";
+import {
+  resolveSyncedSubjectId,
+  writeStoredActiveSubjectId,
+} from "../hooks/useActiveSubject";
 import { ModalDialog } from "../components/ModalDialog";
 import { PageHeaderCard } from "../components/PageHeaderCard";
 import { WanTooltip } from "../components/WanTooltip";
@@ -175,9 +179,7 @@ export function InputNilaiPage({
       .listSubjects()
       .then((sList) => {
         setSubjects(sList);
-        setSubjectId((prev) =>
-          sList.some((s) => s.id === prev) ? prev : sList[0]?.id ?? ""
-        );
+        setSubjectId((prev) => resolveSyncedSubjectId(sList, prev, activeClass?.school_id));
       })
       .catch((e) => setErr(e instanceof Error ? e.message : String(e)));
   }, [academicYearId]);
@@ -316,6 +318,7 @@ export function InputNilaiPage({
       return;
     }
     setSubjectId(nextId);
+    writeStoredActiveSubjectId(nextId, activeClass?.school_id);
   }
 
   function handleSelectTab(nextTab: "final" | "process") {

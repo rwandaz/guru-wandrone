@@ -441,3 +441,19 @@ export function buildKehadiranNotesPdfFileName(params: {
   const yr = formatYearSegment(params.academicYear);
   return ensureFileExtension(joinParts(["Rekap_Kehadiran_Catatan", cls || null, smt, yr]), ".pdf");
 }
+
+export function buildAdministrasiKelasPdfFileName(params: {
+  tab: "struktur" | "piket" | "denah" | "inventaris";
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const labelMap = {
+    struktur: "Struktur_Organisasi",
+    piket: "Jadwal_Piket",
+    denah: "Denah_Duduk",
+    inventaris: "Inventaris_Kelas",
+  };
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts([labelMap[params.tab], cls || null, yr]), ".pdf");
+}

@@ -6,10 +6,8 @@ import {
   Download,
   Edit3,
   FileSpreadsheet,
-  ListChecks,
   Plus,
   Printer,
-  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -31,14 +29,18 @@ import { AddAtpFromTpModal } from "../components/AddAtpFromTpModal";
 import { AlertBanner } from "../components/AlertBanner";
 import { AtpImportPreviewModal } from "../components/AtpImportPreviewModal";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { CurriculumFlowStrip } from "../components/CurriculumFlowStrip";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
-import { LoadingButton } from "../components/LoadingButton";
+import { ActionButton, LoadingButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
-import { PageHeaderCard } from "../components/PageHeaderCard";
 import {
   PortalPdfPreviewModal,
   type PortalPdfDocumentSpec,
 } from "../components/PortalPdfPreviewModal";
+import {
+  resolveSyncedSubjectId,
+  writeStoredActiveSubjectId,
+} from "../hooks/useActiveSubject";
 import type {
   AcademicCalendarEvent,
   AcademicYear,
@@ -176,9 +178,9 @@ export function AtpPage({
         if (cancelled) return;
         const activeList = list.filter((s) => s.is_active);
         setSubjects(activeList);
-        if (activeList.length > 0 && !selectedSubjectId) {
-          setSelectedSubjectId(activeList[0].id);
-        }
+        setSelectedSubjectId((prev) =>
+          resolveSyncedSubjectId(activeList, prev, school?.id)
+        );
       })
       .catch((e) => {
         if (!cancelled) {
@@ -188,7 +190,7 @@ export function AtpPage({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [school?.id]);
 
   const loadAtp = useCallback(async () => {
     if (!academicYearId || !selectedSubjectId) {
@@ -487,56 +489,7 @@ export function AtpPage({
         className="hidden"
       />
 
-      <PageHeaderCard
-        title="Alur Tujuan Pembelajaran (ATP)"
-        subtitle="Turunkan TP menjadi urutan unit ATP, lingkup materi, level kognitif, dan alokasi JP. Penjadwalan bulan/minggu diatur di Prota & Promes."
-        icon={<ListChecks className="w-5 h-5" />}
-        actions={
-          <>
-            <button
-              type="button"
-              onClick={() => onNavigate("prota_promes")}
-              className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5"
-            >
-              <CalendarRange className="w-4 h-4" />
-              <span>Prota &amp; Promes</span>
-            </button>
-            <ActionDropdown
-              label="Cetak / Excel"
-              items={[
-                {
-                  key: "pdf_atp",
-                  label: "Pratinjau & Cetak PDF (A4/F4)",
-                  icon: <Printer className="w-4 h-4" />,
-                  disabled: !selectedSubject || items.length === 0,
-                  onClick: openPdfPreview,
-                },
-                {
-                  key: "xlsx_atp",
-                  label: "Ekspor Excel ATP (.xlsx)",
-                  icon: <FileSpreadsheet className="w-4 h-4" />,
-                  disabled: !selectedSubject || items.length === 0,
-                  onClick: handleExportExcel,
-                },
-                {
-                  key: "xlsx_template_atp",
-                  label: "Unduh Template Impor ATP",
-                  icon: <Download className="w-4 h-4" />,
-                  disabled: !selectedSubject,
-                  onClick: handleDownloadTemplate,
-                },
-                {
-                  key: "import_atp",
-                  label: "Impor Excel ATP (.xlsx)",
-                  icon: <Upload className="w-4 h-4" />,
-                  disabled: readOnly || !selectedSubject || items.length === 0,
-                  onClick: () => fileInputRef.current?.click(),
-                },
-              ]}
-            />
-          </>
-        }
-      />
+      <CurriculumFlowStrip current="atp" onNavigate={onNavigate} />
 
       {isLocked && <LockBanner />}
       {!schemaStatus.ready && schemaStatus.warningMessage && (
@@ -554,7 +507,10 @@ export function AtpPage({
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
           <select
             value={selectedSubjectId}
-            onChange={(e) => setSelectedSubjectId(e.target.value)}
+            onChange={(e) => {
+              setSelectedSubjectId(e.target.value);
+              writeStoredActiveSubjectId(e.target.value, school?.id);
+            }}
             aria-label="Pilih Mata Pelajaran"
             className="h-10 sm:h-9 w-full sm:w-60 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink"
           >
@@ -594,23 +550,48 @@ export function AtpPage({
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate("cp_tp")}
-            className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />
-            <span>Kelola CP &amp; TP</span>
-          </button>
-          <button
-            type="button"
+          <ActionDropdown
+            label="Cetak / Excel"
+            items={[
+              {
+                key: "pdf_atp",
+                label: "Pratinjau & Cetak PDF (A4/F4)",
+                icon: <Printer className="w-4 h-4" />,
+                disabled: !selectedSubject || items.length === 0,
+                onClick: openPdfPreview,
+              },
+              {
+                key: "xlsx_atp",
+                label: "Ekspor Excel ATP (.xlsx)",
+                icon: <FileSpreadsheet className="w-4 h-4" />,
+                disabled: !selectedSubject || items.length === 0,
+                onClick: handleExportExcel,
+              },
+              {
+                key: "xlsx_template_atp",
+                label: "Unduh Template Impor ATP",
+                icon: <Download className="w-4 h-4" />,
+                disabled: !selectedSubject,
+                onClick: handleDownloadTemplate,
+              },
+              {
+                key: "import_atp",
+                label: "Impor Excel ATP (.xlsx)",
+                icon: <Upload className="w-4 h-4" />,
+                disabled: readOnly || !selectedSubject || items.length === 0,
+                onClick: () => fileInputRef.current?.click(),
+              },
+            ]}
+          />
+          <ActionButton
+            variant="primary"
             disabled={readOnly || !selectedSubject || visibleTps.length === 0}
+            icon={<Plus className="w-3.5 h-3.5" />}
             onClick={() => setShowAddAtpModal(true)}
-            className="h-10 sm:h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            className="h-10 sm:h-9"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Susun ATP dari TP</span>
-          </button>
+            Susun ATP dari TP
+          </ActionButton>
         </div>
       </div>
 
