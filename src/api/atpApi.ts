@@ -295,7 +295,7 @@ export async function listAtpItems(params: {
               planned_week: null,
               taxonomy_level: null,
               kktp_criteria: null,
-              status: "draft" as AtpStatus,
+              status: "PLANNED" as AtpStatus,
             };
           }
           return {
@@ -486,7 +486,7 @@ export async function deleteAtpItem(
         planned_week: null,
         taxonomy_level: null,
         kktp_criteria: null,
-        status: "draft",
+        status: "PLANNED",
         updated_at: new Date().toISOString(),
       })
       .eq("id", tpId)

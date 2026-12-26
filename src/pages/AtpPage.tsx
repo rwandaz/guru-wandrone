@@ -549,9 +549,16 @@ export function AtpPage({
           <button
             type="button"
             disabled={readOnly || !selectedSubject}
-            onClick={() =>
-              items.length === 0 ? setPedomanOpen(true) : setShowGenerateModal(true)
-            }
+            onClick={() => setPedomanOpen(true)}
+            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+          >
+            <ListChecks className="w-3.5 h-3.5" />
+            <span>Tarik Contoh ATP</span>
+          </button>
+          <button
+            type="button"
+            disabled={readOnly || items.length === 0}
+            onClick={() => setShowGenerateModal(true)}
             className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <Sparkles className="w-3.5 h-3.5" />

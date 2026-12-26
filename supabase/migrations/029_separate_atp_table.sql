@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS public.alur_tujuan_pembelajaran (
   taxonomy_level text,
   kktp_criteria text,
   custom_rubric_json jsonb,
-  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'terjadwal', 'selesai')),
+  status text NOT NULL DEFAULT 'PLANNED' CHECK (status IN ('PLANNED', 'IN_PROGRESS', 'COMPLETED')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (school_id, academic_year_id, tp_id)
