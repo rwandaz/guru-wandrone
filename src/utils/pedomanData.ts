@@ -219,3 +219,77 @@ export function getPedomanUnavailableReason(
   }
   return "Contoh panduan resmi belum tersedia untuk mata pelajaran ini. Anda tetap dapat menyusun TP/ATP dari CP atau input manual.";
 }
+
+const MATCH_STOPWORDS = new Set([
+  "dan",
+  "yang",
+  "di",
+  "ke",
+  "dari",
+  "pada",
+  "dalam",
+  "untuk",
+  "dengan",
+  "sebagai",
+  "serta",
+  "atau",
+  "secara",
+  "melalui",
+  "terhadap",
+  "antara",
+  "suatu",
+  "adalah",
+  "tentang",
+]);
+
+function tokenizeForMatch(text: string): Set<string> {
+  const words = text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !MATCH_STOPWORDS.has(w));
+  return new Set(words);
+}
+
+export interface PedomanTpMatch {
+  sample: PedomanSampleTp;
+  score: number;
+  regulationLabel: string;
+  sourceFile: string;
+}
+
+export function findBestPedomanTpMatch(params: {
+  pedoman: PedomanSubjectData | null;
+  phase: SdPhase;
+  tpDescription: string;
+  gradeHint?: number | null;
+}): PedomanTpMatch | null {
+  const { pedoman, phase, tpDescription, gradeHint } = params;
+  const samples = pedoman?.phases[phase]?.sampleTps ?? [];
+  if (!pedoman || samples.length === 0 || !tpDescription.trim()) return null;
+
+  const tpTokens = tokenizeForMatch(tpDescription);
+  if (tpTokens.size === 0) return null;
+
+  let best: PedomanTpMatch | null = null;
+  for (const sample of samples) {
+    const sampleTokens = tokenizeForMatch(sample.text);
+    if (sampleTokens.size === 0) continue;
+    let overlap = 0;
+    for (const tok of tpTokens) {
+      if (sampleTokens.has(tok)) overlap += 1;
+    }
+    const union = new Set([...tpTokens, ...sampleTokens]).size;
+    let score = union > 0 ? overlap / union : 0;
+    if (gradeHint && sample.gradeHint === gradeHint) score += 0.08;
+    if (score >= 0.28 && (!best || score > best.score)) {
+      best = {
+        sample,
+        score: Math.min(1, score),
+        regulationLabel: pedoman.regulationLabel,
+        sourceFile: pedoman.sourceFile,
+      };
+    }
+  }
+  return best;
+}

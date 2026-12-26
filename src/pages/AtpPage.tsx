@@ -7,6 +7,7 @@ import {
   Edit3,
   FileSpreadsheet,
   ListChecks,
+  Plus,
   Printer,
   Sparkles,
   Trash2,
@@ -26,6 +27,7 @@ import {
 import { listAcademicCalendarEvents } from "../api/learningPortalApi";
 import { webApi } from "../api/webApi";
 import { ActionDropdown } from "../components/ActionDropdown";
+import { AddAtpFromTpModal } from "../components/AddAtpFromTpModal";
 import { AlertBanner } from "../components/AlertBanner";
 import { AtpAutoGenerateModal } from "../components/AtpAutoGenerateModal";
 import { AtpImportPreviewModal } from "../components/AtpImportPreviewModal";
@@ -122,7 +124,8 @@ export function AtpPage({
   const [editKktp, setEditKktp] = useState("");
   const [editStatus, setEditStatus] = useState<AtpStatus>("PLANNED");
 
-  // Auto generate modal state
+  // Auto generate & Tambah ATP modal state
+  const [showAddAtpModal, setShowAddAtpModal] = useState(false);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [calendarEvents, setCalendarEvents] = useState<AcademicCalendarEvent[]>([]);
 
@@ -146,6 +149,11 @@ export function AtpPage({
       }),
     [selectedSubject, activeClass?.grade_label, activeClass?.grade_level_id]
   );
+
+  const unscheduledTps = useMemo(() => {
+    const existingIds = new Set(items.map((it) => it.id));
+    return allTpItems.filter((tp) => !existingIds.has(tp.id));
+  }, [allTpItems, items]);
 
   const summary = useMemo(() => computeProtaPromesSummary(items), [items]);
   const readOnly = isLocked || !schemaStatus.ready;
@@ -554,6 +562,15 @@ export function AtpPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={readOnly || !selectedSubject || allTpItems.length === 0}
+            onClick={() => setShowAddAtpModal(true)}
+            className="h-10 sm:h-9 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Tambah ATP</span>
+          </button>
           <button
             type="button"
             disabled={readOnly || !selectedSubject}
@@ -1040,6 +1057,33 @@ export function AtpPage({
         subjectName={selectedSubject?.name ?? "Mapel"}
         items={items}
         students={classStudents}
+      />
+
+      <AddAtpFromTpModal
+        open={showAddAtpModal}
+        busy={bulkBusy}
+        availableTps={unscheduledTps}
+        allTpItems={allTpItems}
+        existingAtpCount={items.length}
+        subject={selectedSubject}
+        activeYear={activeYear}
+        activeClass={activeClass}
+        calendarEvents={calendarEvents}
+        onSave={async (input) => {
+          setBulkBusy(true);
+          setErr(null);
+          try {
+            await updateAtpItem(academicYearId, input);
+            setMsg("ATP baru berhasil dibuat dari TP terpilih.");
+            setShowAddAtpModal(false);
+            await loadAtp();
+          } catch (e) {
+            setErr(e instanceof Error ? e.message : "Gagal menyimpan ATP.");
+          } finally {
+            setBulkBusy(false);
+          }
+        }}
+        onClose={() => setShowAddAtpModal(false)}
       />
 
       <AtpAutoGenerateModal
