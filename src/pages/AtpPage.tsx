@@ -626,7 +626,34 @@ export function AtpPage({
       </div>
 
       {/* Konten utama */}
-      {loading ? (
+      {showAddAtpModal ? (
+        <AddAtpFromTpModal
+          open={showAddAtpModal}
+          busy={bulkBusy}
+          availableTps={unscheduledTps}
+          allTpItems={allTpItems}
+          existingAtpCount={items.length}
+          subject={selectedSubject}
+          activeYear={activeYear}
+          activeClass={activeClass}
+          calendarEvents={calendarEvents}
+          onSaveBatch={async (inputs) => {
+            setBulkBusy(true);
+            setErr(null);
+            try {
+              const res = await bulkUpdateAtpItems(academicYearId, inputs);
+              setMsg(`${res.updated} baris ATP berhasil disusun dari TP terpilih.`);
+              setShowAddAtpModal(false);
+              await loadAtp();
+            } catch (e) {
+              setErr(e instanceof Error ? e.message : "Gagal menyimpan ATP.");
+            } finally {
+              setBulkBusy(false);
+            }
+          }}
+          onClose={() => setShowAddAtpModal(false)}
+        />
+      ) : loading ? (
         <div className="bg-white rounded-lg border border-wan-line p-8 text-center text-xs text-wan-slate">
           Memuat daftar ATP...
         </div>
@@ -1039,33 +1066,6 @@ export function AtpPage({
         subjectName={selectedSubject?.name ?? "Mapel"}
         items={items}
         students={classStudents}
-      />
-
-      <AddAtpFromTpModal
-        open={showAddAtpModal}
-        busy={bulkBusy}
-        availableTps={unscheduledTps}
-        allTpItems={allTpItems}
-        existingAtpCount={items.length}
-        subject={selectedSubject}
-        activeYear={activeYear}
-        activeClass={activeClass}
-        calendarEvents={calendarEvents}
-        onSaveBatch={async (inputs) => {
-          setBulkBusy(true);
-          setErr(null);
-          try {
-            const res = await bulkUpdateAtpItems(academicYearId, inputs);
-            setMsg(`${res.updated} baris ATP berhasil disusun dari TP terpilih.`);
-            setShowAddAtpModal(false);
-            await loadAtp();
-          } catch (e) {
-            setErr(e instanceof Error ? e.message : "Gagal menyimpan ATP.");
-          } finally {
-            setBulkBusy(false);
-          }
-        }}
-        onClose={() => setShowAddAtpModal(false)}
       />
 
       <AtpAutoGenerateModal

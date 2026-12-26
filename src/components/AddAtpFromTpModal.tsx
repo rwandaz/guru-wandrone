@@ -27,7 +27,6 @@ import {
 } from "../utils/pedomanData";
 import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 import { LoadingButton } from "./LoadingButton";
-import { ModalDialog } from "./ModalDialog";
 
 interface DraftAtpItem {
   tp: AtpTpItem;
@@ -236,15 +235,29 @@ export function AddAtpFromTpModal({
   }
 
   return (
-    <ModalDialog
-      open={open}
-      onClose={onClose}
-      busy={busy}
-      maxWidthClass="max-w-5xl"
-      title={`Susun ATP dari TP — ${subject?.name ?? "Mata Pelajaran"}`}
-      subtitle={`Kelas ${activeClass?.name ?? "-"} · Fase ${phase} · Alur 2 tahap seperti penyusunan TP dari CP`}
-    >
-      <div className="space-y-4 text-xs">
+    <div className="bg-white rounded-xl border border-wan-line shadow-sm p-4 sm:p-5 space-y-4 text-xs">
+      {/* Header Inline Full-Width (Mirrors TpGeneratorPanel) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-wan-line">
+        <div className="min-w-0">
+          <h3 className="font-display font-bold text-base sm:text-lg text-[#0A0E16] leading-tight">
+            Susun ATP dari TP — {subject?.name ?? "Mata Pelajaran"}
+          </h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Kelas {activeClass?.name ?? "-"} · Fase {phase} · Alur 2 tahap seperti penyusunan TP dari CP
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onClose}
+          className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Kembali ke Daftar ATP</span>
+        </button>
+      </div>
+
+      <div className="space-y-4">
         {/* 2-Step Indicator (Mirrors TpGeneratorPanel) */}
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -319,7 +332,7 @@ export function AddAtpFromTpModal({
                 </button>
               </div>
 
-              <div className="max-h-[340px] overflow-y-auto space-y-2 pr-1">
+              <div className="max-h-[480px] overflow-y-auto space-y-2 pr-1">
                 {availableTps.map((tp) => {
                   const checked = pickedTpIds.includes(tp.id);
                   const focused = focusedTp?.id === tp.id;
@@ -464,7 +477,7 @@ export function AddAtpFromTpModal({
               </button>
             </div>
 
-            <div className="max-h-[380px] overflow-y-auto space-y-2.5 pr-1">
+            <div className="max-h-[540px] overflow-y-auto space-y-2.5 pr-1">
               {drafts.map((d) => (
                 <div
                   key={d.tp.id}
@@ -636,6 +649,6 @@ export function AddAtpFromTpModal({
           </div>
         </div>
       </div>
-    </ModalDialog>
+    </div>
   );
 }
