@@ -319,6 +319,39 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
   assert.ok(tnrPrompt.includes("PAGE"));
   assert.ok(tnrPrompt.includes("NUMPAGES"));
   assert.ok(tnrPrompt.includes("page_break_before=True"));
+
+  const compactPrintPrompt = buildAiPromptText({
+    kind: "modul_ajar",
+    style: "lengkap",
+    subjectName: "IPAS",
+    phase: "C",
+    options: DEFAULT_AI_PROMPT_OPTIONS,
+    modulConfig: {
+      templateFormat: "pembelajaran_mendalam_baku",
+      includeMaterial: true,
+      includeKisiKisiSoal: true,
+      includeLkpd: true,
+      includeReflection: true,
+      includeAssessmentRubric: true,
+      includeDifferentiation: true,
+      includeGlossary: true,
+      includeStudentNames: false,
+      blankAssessmentRows: 13,
+    },
+    tpItem: {
+      id: "tp5",
+      tp_code: "TP 5.5",
+      material_scope: "Rantai Makanan",
+      description: "Menjelaskan hubungan antarmakhluk hidup.",
+      jp_allocation: 2,
+      target_semester: 1,
+    } as AtpTpItem,
+  });
+  assert.ok(compactPrintPrompt.includes("SIAP FOTOKOPI, TANPA KUNCI JAWABAN"));
+  assert.ok(compactPrintPrompt.includes("akhir halaman Bahan Ajar"));
+  assert.ok(compactPrintPrompt.includes("tepat di bawah Kunci Jawaban"));
+  assert.ok(compactPrintPrompt.includes("gabung Asesmen Formatif & Rubrik"));
+  assert.ok(compactPrintPrompt.includes("di bawah Format Asesmen Sumatif"));
 });
 
 test("effectiveWeeks: loads schoolId-scoped JP overrides from storage when omitted", () => {

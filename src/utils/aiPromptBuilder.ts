@@ -610,6 +610,10 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
 
     const buildBakuLampiranLines = (materiLabel: string): string[] => {
       const lines: string[] = [];
+      const rowCountForSheet = shouldIncludeStudents ? studentList.length : blankRows;
+      const canMergeDiagFormatif = rowCountForSheet <= 20;
+
+      // 1. Bahan Ajar (+ Glosarium & Daftar Pustaka menyatu di akhir agar hemat kertas)
       if (mc.includeMaterial) {
         lines.push(
           "",
@@ -622,7 +626,25 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "D. Contoh Konkret Kehidupan Sehari-hari & Langkah Penyelesaian — minimal 2–3 contoh nyata dekat dunia anak SD yang dibahas step-by-step (selaras aktivitas Mengaplikasikan di Tabel C).",
           "E. Pelurusan Miskonsepsi Umum — Tabel 2 kolom (45% | 55%, border 0.5 pt, tblHeader): `Anggapan Keliru yang Sering Muncul` | `Penjelasan Benar yang Mudah Dipahami` (minimal 3 baris).",
           "F. Rangkuman Inti Siap Catat — 4–5 butir kalimat singkat yang mudah diingat murid.",
-          "G. Sumber Bacaan Pendukung — buku siswa/guru resmi Kemendikdasmen yang relevan (tanpa mengarang ISBN/URL fiktif).",
+          "G. Sumber Bacaan Pendukung — buku siswa/guru resmi Kemendikdasmen yang relevan (tanpa mengarang ISBN/URL fiktif)."
+        );
+      }
+      if (mc.includeGlossary) {
+        lines.push(
+          "",
+          ...(mc.includeMaterial
+            ? ["*(Hemat kertas: langsung sambung di akhir halaman Bahan Ajar dengan jarak atas 12 pt, tanpa Page Break baru.)*"]
+            : ["[PAGE BREAK]"]),
+          `GLOSARIUM & DAFTAR PUSTAKA — ${materiLabel.toUpperCase()}`,
+          "Susun khusus untuk lingkup materi / unit ATP ini (jangan dicampur umum):",
+          "1. Glosarium — Tabel 3 kolom (7% | 28% | 65%, border 0.5 pt, tblHeader): `No.` | `Istilah Penting` | `Arti Sederhana untuk Murid SD` (minimal 6 istilah kunci dari materi ini).",
+          "2. Daftar Pustaka — daftar bernomor sumber buku siswa/guru Kemendikdasmen atau referensi resmi yang relevan dengan lingkup materi ini (tanpa mengarang ISBN/URL fiktif)."
+        );
+      }
+
+      // 2. Media Pembelajaran (+ Ilustrasi menyatu, tanpa halaman terpisah)
+      if (mc.includeMaterial) {
+        lines.push(
           "",
           "[PAGE BREAK]",
           `MEDIA PEMBELAJARAN — ${materiLabel.toUpperCase()}`,
@@ -640,11 +662,63 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
             : [])
         );
       }
+
+      // 3. Lembar Siap Fotokopi Murid (WAJIB masing-masing halaman sendiri & terpisah dari kunci jawaban!)
+      if (mc.includeLkpd) {
+        lines.push(
+          "",
+          "[PAGE BREAK]",
+          "LKM (LEMBAR KERJA MURID — SIAP FOTOKOPI, TANPA KUNCI JAWABAN)",
+          "Tabel Isian Identitas (3 kolom TANPA border: Label 24% | ':' 3% rata tengah | Garis Isian 73% — DILARANG spasi biasa):",
+          "- NAMA | : | ________________________________________",
+          "- NOMOR ABSEN | : | ________________________________________",
+          "- KELAS | : | ________________________________________",
+          "Petunjuk Pengerjaan: 3 butir singkat bernomor native Word.",
+          `Tuliskan ${qCount} soal (${questionTypeLabel}) ${
+            mc.includeKisiKisiSoal
+              ? "yang sama persis dengan Kisi-Kisi Soal (halaman pegangan guru)."
+              : "yang sesuai TP dan materi di atas."
+          }${
+            qType === "isian_singkat" || qType === "pg_dan_isian"
+              ? " Sediakan garis jawaban yang rapi untuk setiap soal Isian Singkat."
+              : ""
+          }`
+        );
+      }
+      if (mc.includeGroupLkm) {
+        lines.push(
+          "",
+          "[PAGE BREAK]",
+          "LKM KELOMPOK (LEMBAR KERJA MURID — SIAP FOTOKOPI)",
+          "Tabel Isian Identitas (3 kolom TANPA border: Label 26% | ':' 3% rata tengah | Garis Isian 71% — DILARANG spasi biasa):",
+          "- NAMA KELOMPOK | : | _________________________________",
+          "- ANGGOTA | : | _________________________________",
+          "- KELAS | : | _________________________________",
+          "1. Alat & Bahan yang disiapkan kelompok (selaras Media Pembelajaran).",
+          "2. Instruksi praktik / eksplorasi kelompok step-by-step bernomor (selaras tahap Mengaplikasikan di Tabel C).",
+          "3. Tabel Hasil Pengamatan / Diskusi Kelompok (border 0.5 pt, 3–4 kolom dengan baris kosong siap tulis).",
+          "4. Pertanyaan penyimpulan kelompok (2–3 butir dengan garis jawaban)."
+        );
+      }
+      if (mc.includeReflection) {
+        lines.push(
+          "",
+          "[PAGE BREAK]",
+          "LEMBAR REFLEKSI (SIAP FOTOKOPI MURID)",
+          "Tabel Isian Identitas (3 kolom TANPA border: Label 24% | ':' 3% rata tengah | Garis Isian 73% — DILARANG spasi biasa):",
+          "- NAMA | : | ________________________________________",
+          "- NOMOR ABSEN | : | ________________________________________",
+          "- KELAS | : | ________________________________________",
+          "Tulis 5 pertanyaan refleksi pemahaman, pengalaman praktik, & kerja kelompok dengan pilihan A, B, C, D."
+        );
+      }
+
+      // 4. Berkas Pegangan Guru: Kisi-Kisi, lalu Kunci Jawaban + Rumus Penilaian Refleksi (digabung 1 halaman!)
       if (mc.includeKisiKisiSoal) {
         lines.push(
           "",
           "[PAGE BREAK]",
-          "KISI-KISI SOAL",
+          "KISI-KISI SOAL (ARSIP PEGANGAN GURU)",
           `Buat ${qCount} tabel kartu terpisah (No. 1 sampai No. ${qCount}) dengan bentuk soal: ${questionTypeLabel}. Spesifikasi wajib tiap tabel: 3 kolom lebar tetap (10% | 24% | 66%), border 0.5 pt, cantSplit, kolom 1 di-merge vertikal 7 baris bertuliskan "No. N" (rata tengah vertikal & horizontal), kolom 2 label bold, kolom 3 isi persis 7 baris berikut:`,
           "- Tujuan Pembelajaran",
           "- Indikator Soal",
@@ -663,54 +737,16 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         lines.push(
           "",
           "[PAGE BREAK]",
-          "LKM (LEMBAR KERJA MURID)",
-          "Tabel Isian Identitas (3 kolom TANPA border: Label 24% | ':' 3% rata tengah | Garis Isian 73% — DILARANG spasi biasa):",
-          "- NAMA | : | ________________________________________",
-          "- NOMOR ABSEN | : | ________________________________________",
-          "- KELAS | : | ________________________________________",
-          "Petunjuk Pengerjaan: 3 butir singkat bernomor native Word.",
-          `Tuliskan ${qCount} soal (${questionTypeLabel}) ${
-            mc.includeKisiKisiSoal
-              ? "yang sama persis dengan Kisi-Kisi Soal di atas."
-              : "yang sesuai TP dan materi di atas."
-          }${
-            qType === "isian_singkat" || qType === "pg_dan_isian"
-              ? " Sediakan garis jawaban yang rapi untuk setiap soal Isian Singkat."
-              : ""
-          }`,
-          "",
-          "[PAGE BREAK]",
-          `KUNCI JAWABAN — ${materiLabel.toUpperCase()}`,
+          `KUNCI JAWABAN — ${materiLabel.toUpperCase()} (ARSIP PEGANGAN GURU)`,
           `Tabel 3 kolom (8% | 74% | 18%, border 0.5 pt, tblHeader): \`No.\` | \`Kunci Jawaban\` | \`Skor\` untuk nomor 1 sampai ${qCount} (Pilihan Ganda: "B. Teks jawaban benar"; Isian Singkat: "Jawaban singkat pasti"), ditutup 1 baris TOTAL SKOR = 100.`
-        );
-      }
-      if (mc.includeGroupLkm) {
-        lines.push(
-          "",
-          "[PAGE BREAK]",
-          "LKM KELOMPOK (LEMBAR KERJA MURID)",
-          "Tabel Isian Identitas (3 kolom TANPA border: Label 26% | ':' 3% rata tengah | Garis Isian 71% — DILARANG spasi biasa):",
-          "- NAMA KELOMPOK | : | _________________________________",
-          "- ANGGOTA | : | _________________________________",
-          "- KELAS | : | _________________________________",
-          "1. Alat & Bahan yang disiapkan kelompok (selaras Media Pembelajaran).",
-          "2. Instruksi praktik / eksplorasi kelompok step-by-step bernomor (selaras tahap Mengaplikasikan di Tabel C).",
-          "3. Tabel Hasil Pengamatan / Diskusi Kelompok (border 0.5 pt, 3–4 kolom dengan baris kosong siap tulis).",
-          "4. Pertanyaan penyimpulan kelompok (2–3 butir dengan garis jawaban)."
         );
       }
       if (mc.includeReflection) {
         lines.push(
           "",
-          "[PAGE BREAK]",
-          "LEMBAR REFLEKSI",
-          "Tabel Isian Identitas (3 kolom TANPA border: Label 24% | ':' 3% rata tengah | Garis Isian 73% — DILARANG spasi biasa):",
-          "- NAMA | : | ________________________________________",
-          "- NOMOR ABSEN | : | ________________________________________",
-          "- KELAS | : | ________________________________________",
-          "Tulis 5 pertanyaan refleksi pemahaman, pengalaman praktik, & kerja kelompok dengan pilihan A, B, C, D.",
-          "",
-          "[PAGE BREAK]",
+          ...(mc.includeLkpd
+            ? ["*(Hemat kertas: gabung di halaman yang sama tepat di bawah Kunci Jawaban dengan jarak atas 12 pt, tanpa Page Break baru.)*"]
+            : ["[PAGE BREAK]"]),
           "RUMUS PENILAIAN REFLEKSI MURID",
           "1. Pemberian Skor Jawaban (A = 1, B = 2, C = 3, D = 4)",
           "2. Rumus Total Skor per Murid = Skor Soal 1 + 2 + 3 + 4 + 5 (Skor maksimal = 20)",
@@ -718,6 +754,8 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "4. Tabel Kategori Interpretasi Skor — 2 kolom (25% | 75%, border 0.5 pt): 5–8 Perlu pendampingan intensif; 9–12 Cukup, perlu latihan lagi; 13–16 Baik, cukup mandiri; 17–20 Sangat baik, siap lanjut materi berikutnya."
         );
       }
+
+      // 5. Instrumen Penilaian Guru (Diagnostik + Formatif/Rubrik digabung 1 halaman bila ≤ 20 baris; Sumatif + Diferensiasi digabung 1 halaman!)
       if (mc.includeAssessmentRubric) {
         lines.push(
           "",
@@ -725,7 +763,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "FORMAT ASESMEN DIAGNOSTIK (AWAL)",
           `Tabel 6 kolom lebar tetap (6% | 26% | 22% | 11% | 11% | 24%, border 0.5 pt, tblHeader): \`No.\` | \`Nama Murid\` | \`Pertanyaan Lisan\` | \`Jawaban Benar\` | \`Jawaban Salah\` | \`Catatan Guru\` (${assessmentRowInstruction}).`,
           "",
-          "[PAGE BREAK]",
+          ...(canMergeDiagFormatif
+            ? [`*(Hemat kertas — ${rowCountForSheet} baris: gabung Asesmen Formatif & Rubrik dalam 1 halaman yang sama di bawah Asesmen Diagnostik dengan jarak atas 12 pt.)*`]
+            : ["[PAGE BREAK]"]),
           "FORMAT ASESMEN FORMATIF (PROSES)",
           `Tabel 6 kolom lebar tetap (6% | 30% | 18% | 18% | 10% | 18%, border 0.5 pt, tblHeader): \`No.\` | \`Nama Murid\` | \`Partisipasi Diskusi\` | \`Kolaborasi\` | \`Skor\` | \`Keterangan\` (${assessmentRowInstruction}).`,
           "",
@@ -743,18 +783,11 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       if (mc.includeDifferentiation) {
         lines.push(
           "",
-          "STRATEGI DIFERENSIASI",
+          ...(mc.includeAssessmentRubric
+            ? ["*(Hemat kertas: langsung sambung di bawah Format Asesmen Sumatif dalam 1 halaman pegangan guru dengan jarak atas 12 pt.)*"]
+            : ["[PAGE BREAK]"]),
+          "STRATEGI DIFERENSIASI (PENDAMPINGAN & PENGAYAAN)",
           "Tabel 3 kolom (22% | 38% | 40%, border 0.5 pt, tblHeader): `Kelompok Kesiapan` | `Ciri Murid` | `Strategi Pendampingan & Tugas Konkret` — 3 baris: Tingkat Awal (Perlu Bimbingan), Tingkat Menengah (Cakap), Tingkat Lanjut (Pengayaan)."
-        );
-      }
-      if (mc.includeGlossary) {
-        lines.push(
-          "",
-          "[PAGE BREAK]",
-          `GLOSARIUM & DAFTAR PUSTAKA — ${materiLabel.toUpperCase()}`,
-          "Susun khusus untuk lingkup materi / unit ATP ini (jangan dicampur umum):",
-          "1. Glosarium — Tabel 3 kolom (7% | 28% | 65%, border 0.5 pt, tblHeader): `No.` | `Istilah Penting` | `Arti Sederhana untuk Murid SD` (minimal 6 istilah kunci dari materi ini).",
-          "2. Daftar Pustaka — daftar bernomor sumber buku siswa/guru Kemendikdasmen atau referensi resmi yang relevan dengan lingkup materi ini (tanpa mengarang ISBN/URL fiktif)."
         );
       }
       return lines;
