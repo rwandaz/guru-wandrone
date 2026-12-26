@@ -814,6 +814,8 @@ export function App() {
                 academicYearId={activeYearId}
                 activeClass={syncedActiveClass}
                 activeYear={activeAcademicYear}
+                school={school}
+                session={session}
                 onRefresh={refresh}
                 onNavigate={requestNavigate}
                 onDirtyChange={setHasUnsavedChanges}
@@ -858,6 +860,7 @@ export function App() {
                 activeClass={syncedActiveClass}
                 activeYear={activeAcademicYear}
                 school={school}
+                session={session}
                 onNavigate={requestNavigate}
                 onRefresh={refresh}
                 onDirtyChange={setHasUnsavedChanges}
@@ -868,6 +871,8 @@ export function App() {
                 academicYearId={activeYearId}
                 activeClass={syncedActiveClass}
                 activeYear={activeAcademicYear}
+                school={school}
+                session={session}
                 onNavigate={requestNavigate}
                 onRefresh={refresh}
                 onDirtyChange={setHasUnsavedChanges}
@@ -878,6 +883,8 @@ export function App() {
                 academicYearId={activeYearId}
                 activeClass={syncedActiveClass}
                 activeYear={activeAcademicYear}
+                school={school}
+                session={session}
                 onNavigate={requestNavigate}
                 onRefresh={refresh}
                 onDirtyChange={setHasUnsavedChanges}

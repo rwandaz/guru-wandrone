@@ -395,3 +395,49 @@ export function buildCatatanSiswaExcelFileName(params: {
   const yr = formatYearSegment(params.academicYear);
   return ensureFileExtension(joinParts(["Catatan_Siswa", cls || null, smt, yr]), ".xlsx");
 }
+
+export function buildCpTpPdfFileName(params: {
+  subjectName?: string | null;
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const subj = sanitizeFileSegment(params.subjectName, "Mapel");
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["Daftar_TP", subj, cls || null, yr]), ".pdf");
+}
+
+export function buildKokurikulerPdfFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["Rekap_Kokurikuler", cls || null, smt, yr]), ".pdf");
+}
+
+export function buildEkstrakurikulerPdfFileName(params: {
+  ekskulName?: string | null;
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const eks = params.ekskulName ? sanitizeFileSegment(params.ekskulName, "Ekskul") : "Semua";
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(
+    joinParts(["Rekap_Ekstrakurikuler", eks, cls || null, smt, yr]),
+    ".pdf"
+  );
+}
+
+export function buildKehadiranNotesPdfFileName(params: {
+  className?: string | null;
+  academicYear?: Pick<AcademicYear, "year_label" | "semester"> | null;
+}): string {
+  const cls = params.className ? `Kelas_${sanitizeFileSegment(params.className, "Kelas")}` : "";
+  const smt = formatSemesterSegment(params.academicYear);
+  const yr = formatYearSegment(params.academicYear);
+  return ensureFileExtension(joinParts(["Rekap_Kehadiran_Catatan", cls || null, smt, yr]), ".pdf");
+}

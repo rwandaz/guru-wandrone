@@ -14,6 +14,7 @@ import {
   type AiPromptStyle,
   type AiWordOutputConfig,
   type ModulLearningModel,
+  type ModulTemplateFormat,
   type WordFontChoice,
   type WordMarginChoice,
   type WordOrientation,
@@ -274,8 +275,31 @@ export function AiPromptModal({
             {kind === "modul_ajar" && (
               <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
                 <div className="font-semibold text-wan-ink">
-                  Pengaturan Modul Ajar (Agar Hasil Lengkap &amp; Siap Pakai):
+                  Format &amp; Pengaturan RPP / Modul Ajar (Output Word):
                 </div>
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-medium text-slate-600 block">
+                    Format Baku Dokumen
+                  </span>
+                  <select
+                    value={modulConfig.templateFormat}
+                    onChange={(e) => {
+                      setEdited(false);
+                      setModulConfig((m) => ({
+                        ...m,
+                        templateFormat: e.target.value as ModulTemplateFormat,
+                      }));
+                    }}
+                    className="w-full h-9 rounded-lg border border-[#0F766E]/50 bg-white px-2.5 text-[11px] font-bold text-[#0A0E16]"
+                  >
+                    <option value="pembelajaran_mendalam_baku">
+                      Format Baku Pembelajaran Mendalam (Persis Contoh RPP + LKM &amp; Instrumen Lengkap)
+                    </option>
+                    <option value="modul_ringkas">
+                      Format Modul Ajar Ringkas Standar
+                    </option>
+                  </select>
+                </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <label className="space-y-1">
                     <span className="text-[11px] font-medium text-slate-600 block">
@@ -311,9 +335,9 @@ export function AiPromptModal({
                       }}
                       className="w-full h-9 rounded-lg border border-wan-line bg-white px-2.5 text-[11px] font-semibold"
                     >
-                      <option value="Discovery Learning (Penemuan)">Discovery (Penemuan)</option>
                       <option value="Problem Based Learning (Berbasis Masalah)">Berbasis Masalah (PBL)</option>
                       <option value="Project Based Learning (Berbasis Proyek)">Berbasis Proyek (PjBL)</option>
+                      <option value="Discovery Learning (Penemuan)">Discovery (Penemuan)</option>
                       <option value="Pembelajaran Kooperatif (Diskusi Kelompok)">Diskusi Kooperatif</option>
                       <option value="Demonstrasi & Praktik Langsung">Demonstrasi &amp; Praktik</option>
                     </select>
@@ -322,15 +346,17 @@ export function AiPromptModal({
 
                 <div className="space-y-1">
                   <div className="text-[11px] font-medium text-slate-600">
-                    Bagian Tambahan yang Diminta:
+                    Lampiran Halaman Baru di Word (.docx):
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
                     {[
-                      { key: "includeLkpd" as const, label: "LKPD siap cetak & ruang jawab" },
-                      { key: "includeMaterial" as const, label: "Materi ajar ringkas + contoh SD" },
-                      { key: "includeAssessmentRubric" as const, label: "Asesmen, kunci & rubrik KKTP" },
+                      { key: "includeMaterial" as const, label: "Bahan Ajar & Media Pembelajaran" },
+                      { key: "includeKisiKisiSoal" as const, label: "Kisi-Kisi Soal (tabel per butir)" },
+                      { key: "includeLkpd" as const, label: "LKM Mandiri & Kunci Jawaban" },
+                      { key: "includeGroupLkm" as const, label: "LKM Kelompok" },
+                      { key: "includeReflection" as const, label: "Lembar Refleksi + Rumus Skor" },
+                      { key: "includeAssessmentRubric" as const, label: "Format & Rubrik Asesmen (Diagnostik/Formatif/Sumatif)" },
                       { key: "includeDifferentiation" as const, label: "Diferensiasi (bimbingan & pengayaan)" },
-                      { key: "includeReflection" as const, label: "Refleksi guru & siswa" },
                       { key: "includeGlossary" as const, label: "Glosarium & daftar pustaka" },
                     ].map((it) => (
                       <label

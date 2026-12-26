@@ -10,8 +10,16 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { GradeGlossaryFooter } from "../components/GradeGlossaryFooter";
 import { GradeImportPreviewModal } from "../components/GradeImportPreviewModal";
-import { openKokurikulerOfficialPrint } from "../components/KokurikulerPrintSheet";
 import { KOKURIKULER_SAMPLE_PROGRAMS } from "../utils/kokurikulerTemplates";
+import {
+  PortalPdfPreviewModal,
+  type PortalPdfDocumentSpec,
+} from "../components/PortalPdfPreviewModal";
+import {
+  buildEkstrakurikulerPdfFileName,
+  buildKehadiranNotesPdfFileName,
+  buildKokurikulerPdfFileName,
+} from "../utils/downloadFilename";
 import {
   AppliedFinalGradePayload,
   GradeProcessingTab,
@@ -39,10 +47,12 @@ import type {
   P5Project,
   PageId,
   PortalSchemaStatus,
+  School,
   Student,
   StudentAnecdoteNote,
   StudentExtracurricularRow,
   Subject,
+  UserSession,
   SubjectGradeRow,
   TujuanPembelajaran,
 } from "../types";
@@ -1284,6 +1294,7 @@ export function KokurikulerPage({
   activeClass,
   activeYear,
   school,
+  session = null,
   onNavigate,
   onRefresh,
   onDirtyChange,
@@ -1291,11 +1302,13 @@ export function KokurikulerPage({
   academicYearId: string;
   activeClass: ClassGroup | null;
   activeYear?: AcademicYear | null;
-  school?: import("../types").School | null;
+  school?: School | null;
+  session?: Pick<UserSession, "full_name" | "nip"> | null;
   onNavigate: (page: PageId) => void;
   onRefresh: () => void;
   onDirtyChange?: (dirty: boolean) => void;
 }) {
+  const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
   const isLocked = Boolean(activeYear?.is_final_locked);
   const [dims, setDims] = useState<P5Dimension[]>([]);
   const [projects, setProjects] = useState<P5Project[]>([]);
@@ -1863,16 +1876,25 @@ export function KokurikulerPage({
                 variant="secondary-white"
                 icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
                 onClick={() =>
-                  openKokurikulerOfficialPrint({
+                  setPdfSpec({
+                    kind: "kokurikuler",
+                    title: `Administrasi & Rekap Kokurikuler — ${activeClass?.name || "Kelas"}`,
+                    fileName: buildKokurikulerPdfFileName({
+                      className: activeClass?.name ?? null,
+                      academicYear: activeYear,
+                    }),
                     school: school ?? null,
                     activeYear,
                     activeClass,
+                    session,
                     projects,
                     dimensions: dims,
+                    activeProject,
+                    studentRows: rows,
                   })
                 }
               >
-                Cetak
+                Cetak / PDF
               </ActionButton>
               <ActionDropdown
                 label="Kegiatan"
@@ -2494,6 +2516,13 @@ export function KokurikulerPage({
         onConfirm={handleDeleteProject}
         onCancel={() => setConfirmDeleteProj(null)}
       />
+
+      <PortalPdfPreviewModal
+        open={Boolean(pdfSpec)}
+        spec={pdfSpec}
+        initialPaperSize="A4"
+        onClose={() => setPdfSpec(null)}
+      />
     </div>
   );
 }
@@ -2516,6 +2545,8 @@ export function EkstrakurikulerPage({
   academicYearId,
   activeClass,
   activeYear,
+  school = null,
+  session = null,
   onNavigate,
   onRefresh,
   onDirtyChange,
@@ -2523,10 +2554,13 @@ export function EkstrakurikulerPage({
   academicYearId: string;
   activeClass: ClassGroup | null;
   activeYear?: AcademicYear | null;
+  school?: School | null;
+  session?: Pick<UserSession, "full_name" | "nip"> | null;
   onNavigate: (page: PageId) => void;
   onRefresh: () => void;
   onDirtyChange?: (dirty: boolean) => void;
 }) {
+  const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
   const isLocked = Boolean(activeYear?.is_final_locked);
   const [students, setStudents] = useState<Student[]>([]);
   const [ekskuls, setEkskuls] = useState<Extracurricular[]>([]);
@@ -2945,7 +2979,34 @@ export function EkstrakurikulerPage({
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                  <ActionButton
+                    variant="secondary-white"
+                    disabled={rows.length === 0}
+                    icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+                    onClick={() => {
+                      const targetRows = activeEkskul
+                        ? rows.filter((r) => r.extracurricular_id === activeEkskul.id)
+                        : rows;
+                      setPdfSpec({
+                        kind: "ekstrakurikuler",
+                        title: `Daftar Nilai Ekstrakurikuler${activeEkskul ? ` — ${activeEkskul.name}` : ""}`,
+                        fileName: buildEkstrakurikulerPdfFileName({
+                          ekskulName: activeEkskul?.name ?? null,
+                          className: activeClass?.name ?? null,
+                          academicYear: activeYear,
+                        }),
+                        school,
+                        activeYear,
+                        activeClass,
+                        session,
+                        ekskulName: activeEkskul?.name ?? null,
+                        rows: targetRows,
+                      });
+                    }}
+                  >
+                    Cetak / PDF
+                  </ActionButton>
                   <ActionDropdown
                     label="Ekskul"
                     icon={<Layers className="w-3.5 h-3.5 text-[#0F766E]" />}
@@ -3550,6 +3611,13 @@ export function EkstrakurikulerPage({
         onConfirm={handleDeleteRow}
         onCancel={() => setConfirmDelete(null)}
       />
+
+      <PortalPdfPreviewModal
+        open={Boolean(pdfSpec)}
+        spec={pdfSpec}
+        initialPaperSize="A4"
+        onClose={() => setPdfSpec(null)}
+      />
     </div>
   );
 }
@@ -3558,6 +3626,8 @@ export function KehadiranNotesPage({
   academicYearId,
   activeClass,
   activeYear,
+  school = null,
+  session = null,
   onNavigate,
   onRefresh,
   onDirtyChange,
@@ -3565,10 +3635,13 @@ export function KehadiranNotesPage({
   academicYearId: string;
   activeClass: ClassGroup | null;
   activeYear?: AcademicYear | null;
+  school?: School | null;
+  session?: Pick<UserSession, "full_name" | "nip"> | null;
   onNavigate: (page: PageId) => void;
   onRefresh: () => void;
   onDirtyChange?: (dirty: boolean) => void;
 }) {
+  const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
   const isLocked = Boolean(activeYear?.is_final_locked);
   const [rows, setRows] = useState<AttendanceAndNoteRow[]>([]);
   const [saving, setSaving] = useState(false);
@@ -3909,6 +3982,30 @@ export function KehadiranNotesPage({
               className="h-10 sm:h-9 flex-1 sm:flex-none"
             >
               Tarik Catatan
+            </ActionButton>
+            <ActionButton
+              variant="secondary-white"
+              size="sm"
+              disabled={loadingAtt || rows.length === 0}
+              icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+              onClick={() =>
+                setPdfSpec({
+                  kind: "kehadiran_notes",
+                  title: `Rekap Kehadiran & Catatan — ${activeClass?.name || "Kelas"}`,
+                  fileName: buildKehadiranNotesPdfFileName({
+                    className: activeClass?.name ?? null,
+                    academicYear: activeYear,
+                  }),
+                  school,
+                  activeYear,
+                  activeClass,
+                  session,
+                  rows,
+                })
+              }
+              className="h-10 sm:h-9 flex-1 sm:flex-none"
+            >
+              Cetak / PDF
             </ActionButton>
             <ActionButton
               variant="primary"
@@ -4419,6 +4516,30 @@ export function KehadiranNotesPage({
               Batal
             </button>
             <ActionButton
+              variant="secondary-white"
+              size="sm"
+              disabled={loadingAtt || rows.length === 0}
+              icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+              onClick={() =>
+                setPdfSpec({
+                  kind: "kehadiran_notes",
+                  title: `Rekap Kehadiran & Catatan — ${activeClass?.name || "Kelas"}`,
+                  fileName: buildKehadiranNotesPdfFileName({
+                    className: activeClass?.name ?? null,
+                    academicYear: activeYear,
+                  }),
+                  school,
+                  activeYear,
+                  activeClass,
+                  session,
+                  rows,
+                })
+              }
+              className="h-10 sm:h-9 flex-1 sm:flex-none"
+            >
+              Cetak / PDF
+            </ActionButton>
+            <ActionButton
               variant="primary"
               disabled={
                 isLocked ||
@@ -4540,6 +4661,30 @@ export function KehadiranNotesPage({
               Batal
             </button>
             <ActionButton
+              variant="secondary-white"
+              size="sm"
+              disabled={loadingAtt || rows.length === 0}
+              icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+              onClick={() =>
+                setPdfSpec({
+                  kind: "kehadiran_notes",
+                  title: `Rekap Kehadiran & Catatan — ${activeClass?.name || "Kelas"}`,
+                  fileName: buildKehadiranNotesPdfFileName({
+                    className: activeClass?.name ?? null,
+                    academicYear: activeYear,
+                  }),
+                  school,
+                  activeYear,
+                  activeClass,
+                  session,
+                  rows,
+                })
+              }
+              className="h-10 sm:h-9 flex-1 sm:flex-none"
+            >
+              Cetak / PDF
+            </ActionButton>
+            <ActionButton
               variant="primary"
               disabled={
                 isLocked ||
@@ -4555,6 +4700,13 @@ export function KehadiranNotesPage({
           </div>
         </div>
       </ModalDialog>
+
+      <PortalPdfPreviewModal
+        open={Boolean(pdfSpec)}
+        spec={pdfSpec}
+        initialPaperSize="A4"
+        onClose={() => setPdfSpec(null)}
+      />
     </div>
   );
 }

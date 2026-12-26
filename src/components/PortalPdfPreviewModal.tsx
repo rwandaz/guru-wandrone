@@ -4,12 +4,18 @@ import type {
   AcademicCalendarEvent,
   AcademicYear,
   AtpTpItem,
+  AttendanceAndNoteRow,
   ClassGroup,
   LessonScheduleItem,
   MonthlyAttendanceStudentRecap,
+  P5AssessmentRow,
+  P5Dimension,
+  P5Project,
   School,
   StudentAnecdoteNote,
+  StudentExtracurricularRow,
   TeachingJournalItem,
+  TujuanPembelajaran,
   UserSession,
 } from "../types";
 import { getTodayIsoLocal, parseIsoDateParts } from "../utils/academicCalendar";
@@ -29,6 +35,12 @@ import {
   ScheduleDocumentBody,
   StudentNotesDocumentBody,
 } from "./Fase3DocumentSheets";
+import {
+  CpTpDocumentBody,
+  EkstrakurikulerDocumentBody,
+  KehadiranNotesDocumentBody,
+  KokurikulerDocumentBody,
+} from "./KemendikdasmenDocSheets";
 import {
   CalendarDocumentBody,
   MonthlyAttendanceDocumentBody,
@@ -113,6 +125,51 @@ export type PortalPdfDocumentSpec =
       activeClass?: ClassGroup | null;
       session?: Pick<UserSession, "full_name" | "nip"> | null;
       items: StudentAnecdoteNote[];
+    }
+  | {
+      kind: "cp_tp";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      subjectName: string;
+      items: TujuanPembelajaran[];
+    }
+  | {
+      kind: "kokurikuler";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      projects: P5Project[];
+      dimensions?: P5Dimension[];
+      activeProject?: P5Project | null;
+      studentRows?: P5AssessmentRow[];
+    }
+  | {
+      kind: "ekstrakurikuler";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      ekskulName?: string | null;
+      rows: StudentExtracurricularRow[];
+    }
+  | {
+      kind: "kehadiran_notes";
+      title: string;
+      fileName: string;
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session?: Pick<UserSession, "full_name" | "nip"> | null;
+      rows: AttendanceAndNoteRow[];
     };
 
 function resolveInitialPrintDate(year?: AcademicYear | null): string {
@@ -164,6 +221,8 @@ export function PortalPdfPreviewModal({
     spec?.kind === "schedule" ||
     spec?.kind === "teaching_journal" ||
     spec?.kind === "student_notes" ||
+    spec?.kind === "cp_tp" ||
+    spec?.kind === "kehadiran_notes" ||
     (spec?.kind === "prota_promes" && spec.mode === "promes")
       ? "landscape"
       : "portrait";
@@ -261,6 +320,76 @@ export function PortalPdfPreviewModal({
       );
     }
 
+    if (
+      currentSpec.kind === "cp_tp" ||
+      currentSpec.kind === "kokurikuler" ||
+      currentSpec.kind === "ekstrakurikuler" ||
+      currentSpec.kind === "kehadiran_notes"
+    ) {
+      return (
+        <A4PreviewCanvas
+          orientation={orientation}
+          portraitMargin="1cm"
+          multiPage={true}
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={forceScaleOne ? undefined : setPaperSize}
+          label={currentSpec.title}
+        >
+          {currentSpec.kind === "cp_tp" && (
+            <CpTpDocumentBody
+              school={currentSpec.school}
+              activeYear={currentSpec.activeYear}
+              activeClass={currentSpec.activeClass}
+              session={currentSpec.session}
+              subjectName={currentSpec.subjectName}
+              items={currentSpec.items}
+              paperSize={paperSize}
+              printDate={currentPrintDate}
+            />
+          )}
+          {currentSpec.kind === "kokurikuler" && (
+            <KokurikulerDocumentBody
+              school={currentSpec.school}
+              activeYear={currentSpec.activeYear}
+              activeClass={currentSpec.activeClass}
+              session={currentSpec.session}
+              projects={currentSpec.projects}
+              dimensions={currentSpec.dimensions}
+              activeProject={currentSpec.activeProject}
+              studentRows={currentSpec.studentRows}
+              includeAppendix={includeRubric}
+              paperSize={paperSize}
+              printDate={currentPrintDate}
+            />
+          )}
+          {currentSpec.kind === "ekstrakurikuler" && (
+            <EkstrakurikulerDocumentBody
+              school={currentSpec.school}
+              activeYear={currentSpec.activeYear}
+              activeClass={currentSpec.activeClass}
+              session={currentSpec.session}
+              ekskulName={currentSpec.ekskulName}
+              rows={currentSpec.rows}
+              paperSize={paperSize}
+              printDate={currentPrintDate}
+            />
+          )}
+          {currentSpec.kind === "kehadiran_notes" && (
+            <KehadiranNotesDocumentBody
+              school={currentSpec.school}
+              activeYear={currentSpec.activeYear}
+              activeClass={currentSpec.activeClass}
+              session={currentSpec.session}
+              rows={currentSpec.rows}
+              paperSize={paperSize}
+              printDate={currentPrintDate}
+            />
+          )}
+        </A4PreviewCanvas>
+      );
+    }
+
     return (
       <A4PreviewCanvas
         orientation={orientation}
@@ -353,20 +482,23 @@ export function PortalPdfPreviewModal({
         />
       );
     }
-    return (
-      <MonthlyAttendanceDocumentBody
-        school={currentSpec.school}
-        activeClass={currentSpec.activeClass}
-        activeYear={currentSpec.activeYear}
-        session={currentSpec.session}
-        year={currentSpec.year}
-        month={currentSpec.month}
-        rows={currentSpec.rows}
-        calendarEvents={currentSpec.calendarEvents}
-        schoolDaysPerWeek={currentSpec.schoolDaysPerWeek}
-        printDate={currentPrintDate}
-      />
-    );
+    if (currentSpec.kind === "monthly_attendance") {
+      return (
+        <MonthlyAttendanceDocumentBody
+          school={currentSpec.school}
+          activeClass={currentSpec.activeClass}
+          activeYear={currentSpec.activeYear}
+          session={currentSpec.session}
+          year={currentSpec.year}
+          month={currentSpec.month}
+          rows={currentSpec.rows}
+          calendarEvents={currentSpec.calendarEvents}
+          schoolDaysPerWeek={currentSpec.schoolDaysPerWeek}
+          printDate={currentPrintDate}
+        />
+      );
+    }
+    return null;
   }
 
   useEffect(() => {
@@ -446,7 +578,7 @@ export function PortalPdfPreviewModal({
 
   const contextControl = (
     <div className="flex flex-wrap items-center gap-2">
-      {spec.kind === "atp" && spec.items.length > 0 && (
+      {(spec.kind === "atp" && spec.items.length > 0) || spec.kind === "kokurikuler" ? (
         <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 h-8 text-[11px] font-semibold text-[#E8EEF4] cursor-pointer select-none">
           <input
             type="checkbox"
@@ -454,9 +586,13 @@ export function PortalPdfPreviewModal({
             onChange={(e) => setIncludeRubric(e.target.checked)}
             className="h-3.5 w-3.5 rounded accent-[#2DD4BF]"
           />
-          <span>Sertakan Lampiran Rubrik</span>
+          <span>
+            {spec.kind === "kokurikuler"
+              ? "Sertakan Lampiran Rubrik & 7 Kebiasaan"
+              : "Sertakan Lampiran Rubrik"}
+          </span>
         </label>
-      )}
+      ) : null}
       <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 h-8 text-xs text-[#E8EEF4]">
         <CalendarDays className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0" />
         <span className="hidden sm:inline text-[11px] font-semibold text-[#CBD5E1]">

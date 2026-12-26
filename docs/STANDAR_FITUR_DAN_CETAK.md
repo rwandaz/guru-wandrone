@@ -57,19 +57,19 @@ Legenda: ✅ Sudah ada · 🟡 Wajib dilengkapi (target Portal Terpadu) · ➖ T
 |---|---|---|---|---|---|---|---|---|---|---|
 | Data Siswa | Existing | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ |
 | Mata Pelajaran | Existing | ➖ | ➖ | ➖ | ➖ | ➖ (Template 1-klik) | ➖ | 🟡 | ✅ | ✅ |
-| **CP & TP** | Existing → Perluas | 🟡 | 🟡 | 🟡 | ✅ (E-Rapor TP) | ✅ | ✅ | 🟡 | ✅ | ✅ |
+| **CP & TP** | Selesai | ✅ | ✅ | ✅ | ✅ (E-Rapor TP) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **ATP (Alur Tujuan)** | Selesai (Fase 2) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Prota & Promes** | Selesai (Fase 2) | ✅ | ✅ | ✅ | ✅ | ➖ (otomatis dari ATP) | ✅ | ➖ (scroll matriks) | ✅ | ✅ |
+| **Prota & Promes** | Selesai (Fase 2) | ✅ | ✅ | ✅ | ✅ | ➖ (otomatis dari ATP) | ✅ | ✅ | ✅ | ✅ |
 | **Kalender Pendidikan** | Selesai (Fase 1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Jadwal Pelajaran** | Selesai (Fase 3) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ |
 | **Absensi Harian & Rekap Bulanan** | Selesai (Fase 1) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ (wajib) | ✅ | ✅ |
 | **Jurnal Mengajar** | Selesai (Fase 3) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ (wajib) | ✅ | ✅ |
 | **Catatan Siswa (Anekdot)** | Selesai (Fase 3) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ (wajib) | ✅ | ✅ |
-| **Modul Ajar / RPP Ringkas** | Rencana Fase 4 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 |
-| Input & Olah Nilai | Existing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ |
-| Kokurikuler SD | Existing | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ✅ |
-| Ekstrakurikuler | Existing | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ |
-| Kehadiran & Catatan | Existing + Tarik Fase 1 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ✅ |
+| **Perangkat Ajar (KKTP / Modul Ajar / Ujian)** | Selesai (Fase 4) | ➖ (Prompt Word & Preview Ujian) | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ |
+| Input & Olah Nilai | Existing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Kokurikuler SD | Selesai | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Ekstrakurikuler | Selesai | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Kehadiran & Catatan | Selesai + Tarik Fase 1 | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ |
 | Rapor Semester & Sampul | Existing | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ | ➖ (viewer A4) | ✅ | ✅ |
 | Rekap Nilai Kelas (Leger) | Existing | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ➖ (scroll matriks) | ✅ | ✅ |
 | Buku Induk | Existing | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ | ➖ (viewer A4) | ✅ | ✅ |

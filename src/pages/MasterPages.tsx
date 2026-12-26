@@ -12,6 +12,7 @@ import {
   Loader2,
   Lock,
   Plus,
+  Printer,
   Save,
   Search,
   Sparkles,
@@ -31,10 +32,15 @@ import { ActionLoadingBar, PageLoadingCard } from "../components/LoadingScreen";
 import { LockBanner } from "../components/LockBanner";
 import { ModalDialog } from "../components/ModalDialog";
 import { PageHeaderCard } from "../components/PageHeaderCard";
+import {
+  PortalPdfPreviewModal,
+  type PortalPdfDocumentSpec,
+} from "../components/PortalPdfPreviewModal";
 import { StudentImportPreviewModal } from "../components/StudentImportPreviewModal";
 import { TpGeneratorPanel } from "../components/TpGeneratorPanel";
 import { TpImportPreviewModal } from "../components/TpImportPreviewModal";
 import { CopyYearSetupModal } from "../components/CopyYearSetupModal";
+import { buildCpTpPdfFileName } from "../utils/downloadFilename";
 import {
   formatSchoolDaysRangeLabel,
   useSchoolDaysPerWeek,
@@ -3075,6 +3081,8 @@ export function CpTpPage({
   academicYearId,
   activeClass,
   activeYear,
+  school = null,
+  session = null,
   onRefresh,
   onNavigate,
   onDirtyChange,
@@ -3082,6 +3090,8 @@ export function CpTpPage({
   academicYearId: string;
   activeClass: ClassGroup | null;
   activeYear?: AcademicYear | null;
+  school?: School | null;
+  session?: Pick<UserSession, "full_name" | "nip"> | null;
   onRefresh: () => void;
   onNavigate: (page: PageId) => void;
   onDirtyChange?: (dirty: boolean) => void;
@@ -3128,6 +3138,7 @@ export function CpTpPage({
   const [deletingCp, setDeletingCp] = useState(false);
   const [busyTpAction, setBusyTpAction] = useState(false);
   const [tpImportPreview, setTpImportPreview] = useState<TpImportPreviewData | null>(null);
+  const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
   const [tpImportSaving, setTpImportSaving] = useState(false);
   const [manualModalErr, setManualModalErr] = useState<string | null>(null);
   const [composeDirty, setComposeDirty] = useState(false);
@@ -3718,6 +3729,32 @@ export function CpTpPage({
                     },
                   ]}
                 />
+                <ActionButton
+                  variant="secondary-white"
+                  size="sm"
+                  disabled={currentSubjectTps.length === 0}
+                  icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+                  onClick={() =>
+                    setPdfSpec({
+                      kind: "cp_tp",
+                      title: `Daftar Tujuan Pembelajaran — ${activeSubject.name}`,
+                      fileName: buildCpTpPdfFileName({
+                        subjectName: activeSubject.name,
+                        className: activeClass?.name ?? null,
+                        academicYear: activeYear,
+                      }),
+                      school,
+                      activeYear,
+                      activeClass,
+                      session,
+                      subjectName: activeSubject.name,
+                      items: currentSubjectTps,
+                    })
+                  }
+                  className="flex-1 sm:flex-none"
+                >
+                  Cetak / PDF
+                </ActionButton>
               </div>
             </div>
 
@@ -4410,6 +4447,13 @@ export function CpTpPage({
           onRefresh();
           return inserted;
         }}
+      />
+
+      <PortalPdfPreviewModal
+        open={Boolean(pdfSpec)}
+        spec={pdfSpec}
+        initialPaperSize="A4"
+        onClose={() => setPdfSpec(null)}
       />
     </div>
   );

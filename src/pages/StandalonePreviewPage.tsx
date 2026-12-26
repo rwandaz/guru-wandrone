@@ -32,6 +32,12 @@ import {
   CalendarDocumentBody,
   MonthlyAttendanceDocumentBody,
 } from "../components/PortalDocumentSheets";
+import {
+  CpTpDocumentBody,
+  EkstrakurikulerDocumentBody,
+  KehadiranNotesDocumentBody,
+  KokurikulerDocumentBody,
+} from "../components/KemendikdasmenDocSheets";
 import { RaporCoverBiodataPages } from "../components/RaporCoverBiodataPrint";
 import {
   BukuIndukDocumentBody,
@@ -42,6 +48,7 @@ import type {
   AcademicCalendarEvent,
   AcademicYear,
   AtpTpItem,
+  AttendanceAndNoteRow,
   BukuIndukRecord,
   ClassGroup,
   ClassRecapRow,
@@ -49,12 +56,17 @@ import type {
   GradebookData,
   LessonScheduleItem,
   MonthlyAttendanceStudentRecap,
+  P5AssessmentRow,
+  P5Dimension,
+  P5Project,
   School,
   Student,
   StudentAnecdoteNote,
+  StudentExtracurricularRow,
   StudentReportCard,
   Subject,
   TeachingJournalItem,
+  TujuanPembelajaran,
   UserSession,
 } from "../types";
 import {
@@ -70,13 +82,17 @@ import {
   buildBukuIndukPdfFileName,
   buildCatatanSiswaExcelFileName,
   buildCatatanSiswaPdfFileName,
+  buildCpTpPdfFileName,
   buildDaftarNilaiPdfFileName,
+  buildEkstrakurikulerPdfFileName,
   buildJadwalPelajaranExcelFileName,
   buildJadwalPelajaranPdfFileName,
   buildJurnalMengajarExcelFileName,
   buildJurnalMengajarPdfFileName,
   buildKalenderPendidikanExcelFileName,
   buildKalenderPendidikanPdfFileName,
+  buildKehadiranNotesPdfFileName,
+  buildKokurikulerPdfFileName,
   buildLegerPdfFileName,
   buildProtaPromesExcelFileName,
   buildProtaPromesPdfFileName,
@@ -258,6 +274,58 @@ export type PdfRenderJob =
       activeClass?: ClassGroup | null;
       session: UserSession;
       items: StudentAnecdoteNote[];
+      printDate: string;
+    }
+  | {
+      kind: "cp_tp";
+      title: string;
+      fileName: string;
+      orientation: "landscape";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      subjectName: string;
+      items: TujuanPembelajaran[];
+      printDate: string;
+    }
+  | {
+      kind: "kokurikuler";
+      title: string;
+      fileName: string;
+      orientation: "portrait";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      projects: P5Project[];
+      dimensions?: P5Dimension[];
+      activeProject?: P5Project | null;
+      studentRows?: P5AssessmentRow[];
+      printDate: string;
+    }
+  | {
+      kind: "ekstrakurikuler";
+      title: string;
+      fileName: string;
+      orientation: "portrait";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      rows: StudentExtracurricularRow[];
+      printDate: string;
+    }
+  | {
+      kind: "kehadiran_notes";
+      title: string;
+      fileName: string;
+      orientation: "landscape";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      rows: AttendanceAndNoteRow[];
       printDate: string;
     };
 
@@ -567,6 +635,96 @@ export function renderPdfJobCanvas(
           />
         </A4PreviewCanvas>
       );
+    case "cp_tp":
+      return (
+        <A4PreviewCanvas
+          orientation="landscape"
+          multiPage
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`Daftar TP · ${job.subjectName}`}
+        >
+          <CpTpDocumentBody
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            subjectName={job.subjectName}
+            items={job.items}
+            paperSize={paperSize}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
+    case "kokurikuler":
+      return (
+        <A4PreviewCanvas
+          orientation="portrait"
+          portraitMargin="1cm"
+          multiPage
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`Kokurikuler · ${job.activeClass?.name ?? ""}`}
+        >
+          <KokurikulerDocumentBody
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            projects={job.projects}
+            dimensions={job.dimensions}
+            activeProject={job.activeProject}
+            studentRows={job.studentRows}
+            paperSize={paperSize}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
+    case "ekstrakurikuler":
+      return (
+        <A4PreviewCanvas
+          orientation="portrait"
+          portraitMargin="1cm"
+          multiPage
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`Ekstrakurikuler · ${job.activeClass?.name ?? ""}`}
+        >
+          <EkstrakurikulerDocumentBody
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            rows={job.rows}
+            paperSize={paperSize}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
+    case "kehadiran_notes":
+      return (
+        <A4PreviewCanvas
+          orientation="landscape"
+          multiPage
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`Kehadiran & Catatan · ${job.activeClass?.name ?? ""}`}
+        >
+          <KehadiranNotesDocumentBody
+            school={job.school}
+            activeYear={job.activeYear}
+            activeClass={job.activeClass}
+            session={job.session}
+            rows={job.rows}
+            paperSize={paperSize}
+            printDate={job.printDate}
+          />
+        </A4PreviewCanvas>
+      );
   }
 }
 
@@ -580,6 +738,7 @@ const SUBJECT_SCOPED_DOCS = new Set([
   "pdf_daftar_nilai_mapel",
   "xlsx_buku_nilai",
   "xlsx_template_nilai",
+  "pdf_cp_tp",
   "xlsx_tp_dapodik",
   "pdf_atp",
   "xlsx_atp",
@@ -603,12 +762,16 @@ const YEAR_SCOPED_DOCS = new Set([
   "pdf_leger",
   "xlsx_leger",
   "xlsx_data_siswa",
+  "pdf_kehadiran_notes",
   "xlsx_kehadiran",
+  "pdf_ekstrakurikuler",
   "xlsx_ekskul",
+  "pdf_kokurikuler",
   "xlsx_kokurikuler",
   "pdf_daftar_nilai_mapel",
   "xlsx_buku_nilai",
   "xlsx_template_nilai",
+  "pdf_cp_tp",
   "xlsx_tp_dapodik",
   "pdf_kalender_pendidikan",
   "xlsx_kalender_pendidikan",
@@ -646,6 +809,10 @@ const MONTH_SCOPED_DOCS = new Set([
 const PORTAL_PRINT_DATE_DOCS = new Set([
   "pdf_kalender_pendidikan",
   "pdf_rekap_absensi_bulanan",
+  "pdf_cp_tp",
+  "pdf_kokurikuler",
+  "pdf_ekstrakurikuler",
+  "pdf_kehadiran_notes",
   "pdf_atp",
   "pdf_promes",
   "pdf_prota",
@@ -1152,6 +1319,104 @@ export function StandalonePreviewPage({
             fileName,
             buffer
           );
+          break;
+        }
+        case "pdf_cp_tp": {
+          if (!activeClass || !yearId || !selectedSubject) {
+            throw new Error("Kelas aktif dan mata pelajaran belum dipilih.");
+          }
+          const tps = await api.listTujuanPembelajaran(
+            yearId,
+            selectedSubject.id,
+            activeClass.grade_level_id
+          );
+          nextPreview = await makePdfPreview({
+            kind: "cp_tp",
+            title: `Daftar Tujuan Pembelajaran — ${selectedSubject.name}`,
+            fileName: buildCpTpPdfFileName({
+              subjectName: selectedSubject.name,
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: "landscape",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            subjectName: selectedSubject.name,
+            items: tps,
+            printDate,
+          });
+          break;
+        }
+        case "pdf_kokurikuler": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum dipilih.");
+          const [dimensions, projects] = await Promise.all([
+            api.listP5Dimensions(),
+            api.listP5Projects(yearId, activeClass.grade_level_id),
+          ]);
+          const activeProject = projects[0] ?? null;
+          const studentRows = activeProject
+            ? await api.listP5Assessments(activeClass.id, activeProject.id)
+            : [];
+          nextPreview = await makePdfPreview({
+            kind: "kokurikuler",
+            title: `Administrasi & Rekap Kokurikuler — ${activeClass.name}`,
+            fileName: buildKokurikulerPdfFileName({
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: "portrait",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            projects,
+            dimensions,
+            activeProject,
+            studentRows,
+            printDate,
+          });
+          break;
+        }
+        case "pdf_ekstrakurikuler": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum dipilih.");
+          const rows = await api.listStudentExtracurriculars(activeClass.id);
+          nextPreview = await makePdfPreview({
+            kind: "ekstrakurikuler",
+            title: `Daftar Nilai Ekstrakurikuler — ${activeClass.name}`,
+            fileName: buildEkstrakurikulerPdfFileName({
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: "portrait",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            rows,
+            printDate,
+          });
+          break;
+        }
+        case "pdf_kehadiran_notes": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum dipilih.");
+          const rows = await api.listAttendanceAndNotes(activeClass.id, "AKHIR_SEMESTER");
+          nextPreview = await makePdfPreview({
+            kind: "kehadiran_notes",
+            title: `Rekap Kehadiran & Catatan — ${activeClass.name}`,
+            fileName: buildKehadiranNotesPdfFileName({
+              className: activeClass.name,
+              academicYear: activeYear,
+            }),
+            orientation: "landscape",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            rows,
+            printDate,
+          });
           break;
         }
         case "xlsx_tp_dapodik": {

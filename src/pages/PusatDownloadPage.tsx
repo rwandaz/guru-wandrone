@@ -38,8 +38,10 @@ import {
   buildBukuNilaiExcelFileName,
   buildCatatanSiswaExcelFileName,
   buildCatatanSiswaPdfFileName,
+  buildCpTpPdfFileName,
   buildDaftarNilaiPdfFileName,
   buildDataSiswaExcelFileName,
+  buildEkstrakurikulerPdfFileName,
   buildEraporTpExcelFileName,
   buildJadwalPelajaranExcelFileName,
   buildJadwalPelajaranPdfFileName,
@@ -47,6 +49,8 @@ import {
   buildJurnalMengajarPdfFileName,
   buildKalenderPendidikanExcelFileName,
   buildKalenderPendidikanPdfFileName,
+  buildKehadiranNotesPdfFileName,
+  buildKokurikulerPdfFileName,
   buildLegerExcelFileName,
   buildLegerPdfFileName,
   buildProtaPromesExcelFileName,
@@ -392,6 +396,21 @@ export function PusatDownloadPage({
         previewInNewTab: true,
       },
       {
+        id: "pdf_kehadiran_notes",
+        group: "kelas",
+        title: "Rekap Kehadiran, Catatan & Keputusan Akhir",
+        description:
+          "Dokumen resmi A4/F4 Landscape berisi Sakit/Izin/Alpa, catatan wali kelas, keputusan akhir (Smt 2), serta TTD Kepala Sekolah & Wali Kelas.",
+        format: "PDF",
+        fileName: buildKehadiranNotesPdfFileName({
+          className,
+          academicYear: activeYear,
+        }),
+        disabled: !hasClass || students.length === 0,
+        disabledHint: "Memerlukan kelas aktif dan data siswa",
+        previewInNewTab: true,
+      },
+      {
         id: "xlsx_kehadiran",
         group: "kelas",
         title: "Rekap Kehadiran & Catatan Wali Kelas",
@@ -407,12 +426,42 @@ export function PusatDownloadPage({
         previewInNewTab: true,
       },
       {
+        id: "pdf_ekstrakurikuler",
+        group: "kelas",
+        title: "Daftar Nilai Ekstrakurikuler Kelas",
+        description:
+          "Dokumen resmi A4/F4 Portrait berisi peserta didik, ekstrakurikuler, predikat, deskripsi, rekap predikat, & TTD resmi.",
+        format: "PDF",
+        fileName: buildEkstrakurikulerPdfFileName({
+          className,
+          academicYear: activeYear,
+        }),
+        disabled: !hasClass || students.length === 0,
+        disabledHint: "Memerlukan kelas aktif dan data siswa",
+        previewInNewTab: true,
+      },
+      {
         id: "xlsx_ekskul",
         group: "kelas",
         title: "Rekap Nilai Ekstrakurikuler Kelas",
         description: "Daftar keaktifan, predikat, dan deskripsi ekstrakurikuler peserta didik.",
         format: "XLSX",
         fileName: buildRekapEkskulExcelFileName({
+          className,
+          academicYear: activeYear,
+        }),
+        disabled: !hasClass || students.length === 0,
+        disabledHint: "Memerlukan kelas aktif dan data siswa",
+        previewInNewTab: true,
+      },
+      {
+        id: "pdf_kokurikuler",
+        group: "kelas",
+        title: "Administrasi & Rekap Kokurikuler SD",
+        description:
+          "Dokumen resmi A4/F4 Portrait pemetaan kegiatan, capaian 8 Dimensi Profil Lulusan siswa, & pengesahan Kepala Sekolah dan Wali Kelas.",
+        format: "PDF",
+        fileName: buildKokurikulerPdfFileName({
           className,
           academicYear: activeYear,
         }),
@@ -634,6 +683,22 @@ export function PusatDownloadPage({
         }),
         disabled: !hasClass || !selectedSubject || students.length === 0,
         disabledHint: "Pilih mata pelajaran dan pastikan kelas memiliki siswa",
+        previewInNewTab: true,
+      },
+      {
+        id: "pdf_cp_tp",
+        group: "mapel",
+        title: `Daftar Tujuan Pembelajaran (CP & TP) — ${subjectName}`,
+        description:
+          "Dokumen resmi A4/F4 Landscape daftar TP lengkap dasar CP asal, kesiapan Dapodik (≤100 kar), & TTD Kepala Sekolah/Wali Kelas.",
+        format: "PDF",
+        fileName: buildCpTpPdfFileName({
+          subjectName,
+          className,
+          academicYear: activeYear,
+        }),
+        disabled: !hasClass || !selectedSubject,
+        disabledHint: "Atur kelas aktif dan pilih mata pelajaran",
         previewInNewTab: true,
       },
       {
