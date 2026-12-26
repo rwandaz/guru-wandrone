@@ -4,6 +4,7 @@ import {
   FileSpreadsheet,
   Plus,
   Printer,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import {
@@ -98,9 +99,129 @@ export function SchedulePage({
   const [notes, setNotes] = useState("");
 
   const [confirmDelete, setConfirmDelete] = useState<LessonScheduleItem | null>(null);
+  const [confirmTemplateOpen, setConfirmTemplateOpen] = useState(false);
+  const [seedingTemplate, setSeedingTemplate] = useState(false);
   const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
 
   const readOnly = isLocked || !schemaStatus.ready;
+
+  function formatSlotClock(startMin: number): string {
+    const h = Math.floor(startMin / 60);
+    const m = startMin % 60;
+    return `${String(h).padStart(2, "0")}.${String(m).padStart(2, "0")}`;
+  }
+
+  function computeSlotTimeRange(slotStart: number, jp: number): { start: string; end: string } {
+    let cursorMin = 7 * 60 + 30;
+    for (let s = 1; s < slotStart; s += 1) {
+      cursorMin += 35;
+      if (s === 3) cursorMin += 15; // istirahat 15 menit setelah jam ke-3
+    }
+    const start = formatSlotClock(cursorMin);
+    let endMin = cursorMin;
+    for (let k = 0; k < jp; k += 1) {
+      endMin += 35;
+      if (slotStart + k === 3 && k < jp - 1) endMin += 15;
+    }
+    return { start, end: formatSlotClock(endMin) };
+  }
+
+  async function handleFillTemplateSchedule() {
+    if (!academicYearId || !classGroupId || readOnly || subjects.length === 0) return;
+    setConfirmTemplateOpen(false);
+    setSeedingTemplate(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      const occupied = new Set<string>();
+      const existingJpBySubj = new Map<string, number>();
+      for (const it of items) {
+        const span = Math.max(1, it.jp_count || 1);
+        for (let k = 0; k < span; k += 1) {
+          occupied.add(`${it.day_of_week}-${it.lesson_slot + k}`);
+        }
+        if ((it.slot_kind ?? "PELAJARAN") === "PELAJARAN") {
+          existingJpBySubj.set(
+            it.subject_id,
+            (existingJpBySubj.get(it.subject_id) ?? 0) + span
+          );
+        }
+      }
+
+      // Antrean blok 2 JP (sisa ganjil 1 JP) sesuai alokasi resmi Permendikdasmen 13/2025
+      const blocks: Array<{ subjectId: string; jp: number }> = [];
+      for (const s of subjects) {
+        const rec = getRecommendedWeeklyJp({
+          subject: s,
+          gradeLabel: activeClass?.grade_label,
+          gradeLevelId: activeClass?.grade_level_id,
+        });
+        let rem = Math.max(0, rec.jpPerWeek - (existingJpBySubj.get(s.id) ?? 0));
+        while (rem >= 2) {
+          blocks.push({ subjectId: s.id, jp: 2 });
+          rem -= 2;
+        }
+        if (rem === 1) blocks.push({ subjectId: s.id, jp: 1 });
+      }
+
+      if (blocks.length === 0) {
+        setMsg("Seluruh mata pelajaran aktif sudah memenuhi target JP mingguan resmi.");
+        return;
+      }
+
+      // Sebarkan merata ke seluruh hari aktif (5/6 hari mengikuti Profil Guru & Kelas)
+      const maxSlotsPerDay = schoolDaysPerWeek === 6 ? 6 : 7;
+      let added = 0;
+      let dayCursor = 0;
+      for (const blk of blocks) {
+        let placed = false;
+        for (let attempt = 0; attempt < activeDays.length && !placed; attempt += 1) {
+          const day = activeDays[(dayCursor + attempt) % activeDays.length];
+          for (let slot = 1; slot <= maxSlotsPerDay - blk.jp + 1; slot += 1) {
+            let fits = true;
+            for (let k = 0; k < blk.jp; k += 1) {
+              if (occupied.has(`${day}-${slot + k}`)) {
+                fits = false;
+                break;
+              }
+            }
+            if (!fits) continue;
+            const range = computeSlotTimeRange(slot, blk.jp);
+            await upsertLessonSchedule({
+              academic_year_id: academicYearId,
+              class_group_id: classGroupId,
+              subject_id: blk.subjectId,
+              day_of_week: day,
+              lesson_slot: slot,
+              start_time: range.start,
+              end_time: range.end,
+              jp_count: blk.jp,
+              slot_kind: "PELAJARAN",
+              notes: "Template standar SD (dapat diubah sesuai jam sekolah)",
+            });
+            for (let k = 0; k < blk.jp; k += 1) occupied.add(`${day}-${slot + k}`);
+            added += 1;
+            dayCursor = (dayCursor + attempt + 1) % activeDays.length;
+            placed = true;
+            break;
+          }
+        }
+      }
+
+      if (added > 0) {
+        setMsg(
+          `Berhasil mengisi ${added} blok sesi jadwal otomatis (${schoolDaysPerWeek} hari sekolah, sesuai alokasi JP resmi). Silakan geser atau edit jam sesuai kebutuhan sekolah.`
+        );
+      } else {
+        setMsg("Seluruh slot jadwal yang tersedia sudah terisi penuh.");
+      }
+      await load();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal mengisi template jadwal.");
+    } finally {
+      setSeedingTemplate(false);
+    }
+  }
 
   useEffect(() => {
     webApi
@@ -292,9 +413,18 @@ export function SchedulePage({
           <>
             <button
               type="button"
+              disabled={readOnly || seedingTemplate || subjects.length === 0}
+              onClick={() => setConfirmTemplateOpen(true)}
+              className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-blue-50 text-[#0E3F82] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>{seedingTemplate ? "Mengisi..." : "Isi Template Jadwal"}</span>
+            </button>
+            <button
+              type="button"
               disabled={readOnly}
               onClick={() => openNew(1, 1)}
-              className="h-10 sm:h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+              className="h-10 sm:h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
             >
               <Plus className="w-4 h-4" />
               <span>Tambah Sesi</span>
@@ -654,6 +784,16 @@ export function SchedulePage({
           </div>
         </div>
       </ModalDialog>
+
+      <ConfirmDialog
+        open={confirmTemplateOpen}
+        title="Isi Template Jadwal Pelajaran SD?"
+        message={`Menambahkan blok sesi otomatis untuk mata pelajaran yang belum memenuhi alokasi JP resmi (${schoolDaysPerWeek} hari sekolah). Slot yang sudah terisi tidak ditimpa.`}
+        confirmLabel="Ya, Isi Template"
+        busy={seedingTemplate}
+        onConfirm={handleFillTemplateSchedule}
+        onCancel={() => !seedingTemplate && setConfirmTemplateOpen(false)}
+      />
 
       <ConfirmDialog
         open={Boolean(confirmDelete)}

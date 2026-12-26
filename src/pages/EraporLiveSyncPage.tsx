@@ -11588,9 +11588,9 @@ export function EraporLiveSyncPage({
                                 {row.targetEraporIdKomp && (
                                   <div className="text-[10px] font-mono text-slate-500">
                                     ID: {row.targetEraporIdKomp.slice(0, 8)}...
-                                    {row.targetEraporMeta?.tingkat ? ` · Kls ${row.targetEraporMeta.tingkat}` : ""}
+                                    {row.targetEraporMeta?.tingkat ? ` · Kelas ${row.targetEraporMeta.tingkat}` : ""}
                                     {row.targetEraporMeta?.fase ? ` · Fase ${row.targetEraporMeta.fase}` : ""}
-                                    {row.targetEraporMeta?.semester ? ` · Sem ${row.targetEraporMeta.semester}` : ""}
+                                    {row.targetEraporMeta?.semester ? ` · Semester ${row.targetEraporMeta.semester}` : ""}
                                   </div>
                                 )}
                               </div>
@@ -11709,9 +11709,9 @@ export function EraporLiveSyncPage({
                               )}
                             </td>
                             <td className="px-3 py-2 text-[11px] text-wan-slate">
-                              {orp.tingkat ? `Kls ${orp.tingkat}` : "-"}
+                              {orp.tingkat ? `Kelas ${orp.tingkat}` : "-"}
                               {orp.fase ? ` · Fase ${orp.fase}` : ""}
-                              {orp.semester ? ` · Sem ${orp.semester}` : ""}
+                              {orp.semester ? ` · Semester ${orp.semester}` : ""}
                               {` · ${orp.status || "Aktif"}`}
                             </td>
                             <td className="px-3 py-2">
@@ -12246,7 +12246,7 @@ export function EraporLiveSyncPage({
                       <th className="px-2 py-2 min-w-[130px]">Status Keluarga</th>
                       <th className="px-2 py-2 w-16">Anak Ke</th>
                       <th className="px-2 py-2 min-w-[130px]">Sekolah Asal</th>
-                      <th className="px-2 py-2 w-24">Diterima Kls</th>
+                      <th className="px-2 py-2 w-24">Diterima Kelas</th>
                       <th className="px-2 py-2 min-w-[160px]">Alamat Ortu</th>
                       <th className="px-2 py-2 min-w-[115px]">Telp Ortu</th>
                       <th className="px-2 py-2 min-w-[150px]">Alamat Wali</th>

@@ -374,6 +374,44 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
       idxDiag < idxSum,
     "Urutan aktual lampiran harus selalu konsisten"
   );
+
+  const kisiPrompt = buildAiPromptText({
+    kind: "kisi_soal",
+    style: "lengkap",
+    subjectName: "Matematika",
+    phase: "C",
+    pgCount: 10,
+    essayCount: 5,
+    options: DEFAULT_AI_PROMPT_OPTIONS,
+    wordOutput: {
+      paperSize: "A4",
+      orientation: "portrait",
+      fontChoice: "Times New Roman 12 pt",
+      marginChoice: "Standar (2 cm)",
+    },
+  });
+  assert.ok(kisiPrompt.includes("w:numPr"));
+  assert.ok(kisiPrompt.includes("PAGE"));
+  assert.ok(kisiPrompt.includes("NUMPAGES"));
+  assert.ok(kisiPrompt.includes("17,0 cm"));
+
+  const kktpPrompt = buildAiPromptText({
+    kind: "rubrik_kktp",
+    style: "lengkap",
+    subjectName: "IPAS",
+    phase: "C",
+    options: DEFAULT_AI_PROMPT_OPTIONS,
+    wordOutput: {
+      paperSize: "A4",
+      orientation: "portrait",
+      fontChoice: "Arial 11 pt",
+      marginChoice: "Standar (2 cm)",
+    },
+  });
+  assert.ok(kktpPrompt.includes("## 4. Target File Output Microsoft Word"));
+  assert.ok(kktpPrompt.includes("17,0 cm"));
+  assert.ok(kktpPrompt.includes("PAGE"));
+  assert.ok(kktpPrompt.includes("NUMPAGES"));
 });
 
 test("effectiveWeeks: loads schoolId-scoped JP overrides from storage when omitted", () => {

@@ -1172,6 +1172,10 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
   }
 
   if (kind === "kisi_soal") {
+    const wm = resolveWordMetrics({
+      ...DEFAULT_WORD_OUTPUT_CONFIG,
+      ...(params.wordOutput ?? {}),
+    });
     const tpList = tpItems.length > 0 ? tpItems : tpItem ? [tpItem] : [];
     const totalQuestions = pgCount + essayCount;
     const kisiPrincipal = params.school?.principal_name?.trim() || "[Nama Kepala Sekolah]";
@@ -1217,6 +1221,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       `- Bahasa sederhana, kontekstual kehidupan sehari-hari siswa ${activeClass?.grade_label || `Fase ${phase}`}.`,
       "- Setiap soal Pilihan Ganda memiliki tepat **1 jawaban benar pasti** dan 3 pengecoh logis.",
       "- **Perataan titik dua (`:`) WAJIB sejajar lurus vertikal di seluruh dokumen:** setiap baris `Label : Nilai` maupun isian identitas (`Nama`, `No. Absen`, `Kelas`, `Hari/Tanggal`, `Nilai`) **WAJIB** menggunakan **tabel 3 kolom lebar tetap** (`Label | ':' | Nilai`, tanpa garis vertikal di sisi `:`) atau **tab stop / hanging indent** — **DILARANG** memakai spasi biasa (*spacebar*).",
+      `- **Standar alat asli MS Word (identik lintas AI):** 1 font global \`${wm.fontFamily}\` (\`Normal\`, \`rFonts\`, heading, tabel, footer — judul \`${wm.titlePt} pt bold\`, isi \`${wm.bodyPt} pt\`, tabel padat \`${wm.denseTablePt} pt\`, footer \`${wm.footerPt} pt\`), 4 margin tepat \`${wm.marginCmLabel} cm\` (lebar area cetak **\`${wm.printableWidthLabel} cm\`**), \`tblLayout=fixed\`, \`autofit=False\`, \`tblGrid\`, \`tblHeader\`, \`cantSplit\`, \`tblCellMar\` (\`80/120 dxa\`), penomoran OOXML \`w:numPr\` (mulai ulang dari \`1\` di tiap daftar) + *hanging indent* \`0,55 cm\`, spasi baris \`1.15\` (sel tabel \`1.10\`), \`keep_with_next=True\` pada judul, \`widow_control=True\`, **` + "`page_break_before=True`" + `** (anti halaman kosong), dan footer memakai field asli **\`PAGE\` / \`NUMPAGES\`**.`,
       "- Gunakan **`[PAGE BREAK]`** agar guru dapat memfotokopi **Naskah Soal** tanpa ikut mencetak Kisi-Kisi maupun Kunci Jawaban.",
       "",
       buildCommonGuardrails(false),
@@ -1287,7 +1292,8 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "```",
       "",
       "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",
-      "- [ ] File `.docx` telah dibuat sesuai kertas, orientasi, font, margin & nama file di Bagian 4 (atau cadangan Markdown bersih).",
+      "- [ ] File `.docx` telah dibuat sesuai kertas, orientasi, font global, margin eksak & lebar area cetak di Bagian 4 (atau cadangan Markdown bersih).",
+      `- [ ] \`tblLayout=fixed\`, \`autofit=False\`, \`tblGrid\`, \`w:numPr\` (restart \`1\`), \`page_break_before=True\`, dan footer \`PAGE\` / \`NUMPAGES\` aktif.`,
       `- [ ] Jumlah nomor Pilihan Ganda tepat **${pgCount}**, Uraian tepat **${essayCount}**, dan total tepat **${totalQuestions}**.`,
       "- [ ] Setiap nomor di Ringkasan Sebaran & Kisi-Kisi cocok 100% dengan nomor di Naskah Soal dan Kunci Jawaban.",
       "- [ ] Seluruh titik dua (`:`) sejajar lurus vertikal tanpa spasi biasa (*spacebar*).",
@@ -1298,6 +1304,10 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
   }
 
   // rubrik_kktp
+  const wmKktp = resolveWordMetrics({
+    ...DEFAULT_WORD_OUTPUT_CONFIG,
+    ...(params.wordOutput ?? {}),
+  });
   const tpCode = tpItem?.tp_code || "TP";
   const tpDesc = tpItem?.description || "-";
   const intervalTable = [
@@ -1327,7 +1337,11 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
     "",
     buildCommonGuardrails(false),
     "",
-    "## 4. Kontrak Format Output (WAJIB Persis)",
+    buildWordSpecSection(params),
+    "",
+    `- **Standar alat asli MS Word:** 1 font global \`${wmKktp.fontFamily}\` (isi \`${wmKktp.bodyPt} pt\`, tabel \`${wmKktp.denseTablePt} pt\`, footer \`${wmKktp.footerPt} pt\`), 4 margin tepat \`${wmKktp.marginCmLabel} cm\` (lebar area cetak **\`${wmKktp.printableWidthLabel} cm\`**), \`tblLayout=fixed\`, \`autofit=False\`, \`tblGrid\`, \`cantSplit\`, \`tblHeader\`, \`tblCellMar\` (\`80/120 dxa\`), \`widow_control=True\`, dan footer field asli \`PAGE\` / \`NUMPAGES\`.`,
+    "",
+    "## 5. Kontrak Format Output (WAJIB Persis)",
     "Kembalikan **tepat 4 baris berlabel berikut** di bagian paling atas (tanpa nomor urut atau bullet):",
     "",
     "```markdown",
