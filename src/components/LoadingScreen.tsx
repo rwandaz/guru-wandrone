@@ -10,7 +10,7 @@ interface LoadingScreenProps {
  * Selaras dengan boot splash di index.html agar transisi dari muat awal ke aplikasi mulus.
  */
 export function LoadingScreen({
-  title = "E-RAPORT",
+  title = "Manajemen Guru Kelas",
   subtitle = "Menyiapkan ruang kerja dan sesi akun Anda...",
 }: LoadingScreenProps) {
   return (
@@ -23,7 +23,7 @@ export function LoadingScreen({
         <div className="w-20 h-20 rounded-2xl bg-white/95 shadow-xl flex items-center justify-center">
           <img
             src="/favicon.png"
-            alt="Logo E-RAPORT WanDrone"
+            alt="Logo Manajemen Guru Kelas by WanDrone APP"
             className="w-14 h-14 object-contain shrink-0"
           />
         </div>

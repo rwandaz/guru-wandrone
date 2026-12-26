@@ -362,6 +362,8 @@ export function PortalHomePage({
   ];
 
   const PriorityIcon = nextPriority.icon;
+  const teacherInitial = (session.full_name || "G").trim().charAt(0).toUpperCase();
+  const isSetupReady = Boolean(activeClass && studentCount > 0 && effectiveWeeks > 0 && tpCount > 0);
 
   return (
     <div className="w-full space-y-5 pb-6">
@@ -376,69 +378,133 @@ export function PortalHomePage({
         />
       )}
 
-      {/* 2 Balanced Hero Bento Cards */}
+      {/* 2 Balanced Hero Bento Cards (SiMenulis Welcome + Featured Banner Style) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Left: Contextual Next Step */}
-        <section className="rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-sky-50/40 to-indigo-50/50 shadow-[0_8px_36px_rgb(0,0,0,0.04)] p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div className="flex items-start gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0F4593] to-[#0E3F82] text-white shadow-sm flex items-center justify-center shrink-0">
-              <PriorityIcon className="w-5 h-5" />
-            </div>
-            <div className="min-w-0 space-y-1">
-              <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#0E3F82]">
-                Halo, {session.full_name} · Langkah Berikutnya
+        {/* Left: Welcome & Contextual Next Step */}
+        <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-sky-50/45 to-indigo-50/55 shadow-[0_8px_40px_rgb(0,0,0,0.05)] p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-sky-200/35 blur-2xl" />
+
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0F4593] to-[#0E3F82] text-white font-display font-extrabold text-base shadow-sm flex items-center justify-center shrink-0">
+                {teacherInitial}
               </div>
-              <h3 className="font-display font-extrabold text-lg sm:text-xl text-wan-ink leading-tight truncate">
-                {nextPriority.title}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {nextPriority.desc}
-              </p>
+              <div className="min-w-0">
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-slate-400">
+                  Selamat Datang
+                </div>
+                <h3 className="font-display font-extrabold text-base sm:text-lg text-wan-ink leading-tight truncate">
+                  {session.full_name}
+                </h3>
+              </div>
             </div>
+
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.06em] shrink-0 ${
+                isSetupReady
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                  : "bg-amber-50 border-amber-200 text-amber-800"
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  isSetupReady ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+              {isSetupReady ? "Data Inti Siap" : "Perlu Dilengkapi"}
+            </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
-            className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold self-start shadow-sm transition-colors"
-          >
-            <span>Buka Sekarang</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="relative rounded-2xl border border-emerald-200/80 bg-white/90 p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+                <PriorityIcon className="w-5 h-5" />
+              </div>
+              <div className="min-w-0 space-y-0.5">
+                <div className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-emerald-700">
+                  Langkah Berikutnya
+                </div>
+                <div className="font-display font-extrabold text-sm sm:text-base text-wan-ink leading-tight truncate">
+                  {nextPriority.title}
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                  {nextPriority.desc}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate(nextPriority.page, nextPriority.shell)}
+              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold shrink-0 self-start sm:self-center shadow-[0_6px_16px_-6px_rgba(14,63,130,0.45)] transition-colors"
+            >
+              <span>Buka</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </section>
 
-        {/* Right: E-Rapor Entry Card */}
-        <section className="rounded-3xl border border-blue-900/30 bg-gradient-to-br from-[#0E3F82] via-[#1D4ED8] to-[#3730A3] text-white shadow-[0_12px_36px_-12px_rgba(14,63,130,0.5)] p-5 sm:p-6 flex flex-col justify-between gap-4 relative overflow-hidden">
-          <div className="flex items-start gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/20 text-[#FBBF24] flex items-center justify-center shrink-0">
-              <FileText className="w-5 h-5" />
+        {/* Right: E-Rapor Entry Card (SiMenulis Deep Blue Banner Style) */}
+        <section className="relative overflow-hidden rounded-3xl border border-blue-900/30 bg-gradient-to-br from-[#0E3F82] via-[#1D4ED8] to-[#3730A3] text-white shadow-[0_12px_40px_-12px_rgba(14,63,130,0.55)] p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-sky-300/20 blur-2xl" />
+          <div className="pointer-events-none absolute -left-8 -bottom-10 h-32 w-32 rounded-full bg-indigo-400/20 blur-2xl" />
+
+          <div className="relative flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-3.5 min-w-0 flex-1">
+              <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 text-[#FBBF24] flex items-center justify-center shrink-0">
+                <FileText className="w-5 h-5" />
+              </div>
+              <div className="min-w-0 space-y-1.5">
+                <span className="inline-flex items-center rounded-full bg-amber-400/20 border border-amber-300/35 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#FDE68A]">
+                  Produk Akhir
+                </span>
+                <h3 className="font-display font-extrabold text-lg sm:text-xl text-white leading-tight truncate">
+                  E-Rapor Semester
+                </h3>
+                <p className="text-xs text-blue-100 leading-relaxed">
+                  Olah nilai akhir, tarik rekap kehadiran, cetak dokumen resmi, dan sinkronisasi ke Dapodik.
+                </p>
+              </div>
             </div>
-            <div className="min-w-0 space-y-1.5">
-              <span className="inline-flex items-center rounded-full bg-amber-400/20 border border-amber-300/35 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#FDE68A]">
-                Produk Akhir
-              </span>
-              <h3 className="font-display font-extrabold text-lg sm:text-xl text-white leading-tight truncate">
-                E-Rapor Semester
-              </h3>
-              <p className="text-xs text-blue-100 leading-relaxed">
-                Olah nilai akhir, tarik rekap absensi, cetak rapor PDF A4/F4, buku induk, dan sinkronisasi Dapodik.
-              </p>
-            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate("dashboard", "erapor")}
+              className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-white hover:bg-blue-50 text-[#0E3F82] text-xs font-bold shrink-0 self-start shadow-sm transition-colors"
+            >
+              <span>Masuk E-Rapor</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate("dashboard", "erapor")}
-            className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-white hover:bg-blue-50 text-[#0E3F82] text-xs font-bold self-start shadow-sm transition-colors"
-          >
-            <span>Masuk E-Rapor</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="relative grid grid-cols-3 gap-2">
+            <div className="rounded-2xl bg-white/10 border border-white/15 px-3 py-2 text-center sm:text-left">
+              <div className="text-[11px] font-bold text-white truncate">Rapor A4/F4</div>
+              <div className="text-[10px] text-blue-100/90 truncate">Siap cetak resmi</div>
+            </div>
+            <div className="rounded-2xl bg-white/10 border border-white/15 px-3 py-2 text-center sm:text-left">
+              <div className="text-[11px] font-bold text-white truncate">Buku Induk</div>
+              <div className="text-[10px] text-blue-100/90 truncate">Rekap &amp; arsip</div>
+            </div>
+            <div className="rounded-2xl bg-white/10 border border-white/15 px-3 py-2 text-center sm:text-left">
+              <div className="text-[11px] font-bold text-white truncate">Dapodik</div>
+              <div className="text-[10px] text-blue-100/90 truncate">
+                {canLiveSync ? "Live Sync & Excel" : "Export Excel"}
+              </div>
+            </div>
+          </div>
         </section>
       </div>
 
       {/* Clean Bento App Grid (6×3 Desktop, 3×6 Mobile — Zero Nested Boxes) */}
       <section className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_24px_rgb(0,0,0,0.04)] p-4 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between gap-2 pb-1">
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+            Menu Utama
+          </div>
+          <span className="h-px flex-1 bg-slate-100" />
+        </div>
+
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3">
           {apps.map((app) => {
             const Icon = app.icon;
@@ -447,7 +513,7 @@ export function PortalHomePage({
                 key={app.key}
                 type="button"
                 onClick={app.onClick}
-                className="group rounded-2xl border border-transparent p-2.5 sm:p-3.5 hover:bg-blue-50/50 hover:border-blue-100 active:bg-blue-50 flex flex-col items-center text-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E3F82]"
+                className="group rounded-2xl border border-transparent p-2.5 sm:p-3.5 hover:bg-blue-50/45 hover:border-blue-100 hover:shadow-[0_6px_18px_-10px_rgba(14,63,130,0.22)] active:bg-blue-50 flex flex-col items-center text-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E3F82]"
               >
                 <div
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:-translate-y-0.5 ${app.iconStyle}`}

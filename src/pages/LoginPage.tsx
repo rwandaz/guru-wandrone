@@ -102,8 +102,14 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
     <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] bg-dot-pattern p-3 sm:p-5">
       <div className="w-full max-w-4xl bg-white rounded-3xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-[0_12px_40px_rgb(15,23,42,0.08)]">
         {/* Left Kemendikdasmen Info Panel (Desktop) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between gap-6 p-7 bg-gradient-to-b from-[#0F4593] via-[#0E3F82] to-[#0A2F66] text-white">
-          <div className="space-y-4">
+        <div className="relative overflow-hidden hidden lg:flex lg:col-span-5 flex-col justify-between gap-6 p-7 bg-gradient-to-b from-[#0F4593] via-[#0E3F82] to-[#0A2F66] text-white">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-sky-400/15 blur-2xl" />
+          <div className="pointer-events-none absolute -left-10 -bottom-12 h-40 w-40 rounded-full bg-indigo-400/20 blur-2xl" />
+          <div className="relative space-y-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#FDE68A]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FBBF24]" />
+              Kurikulum Merdeka · SD
+            </span>
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-white/95 shadow-md flex items-center justify-center shrink-0">
                 <img
@@ -130,7 +136,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
             </p>
           </div>
 
-          <div className="space-y-3 text-xs bg-white/10 border border-white/15 rounded-2xl p-4">
+          <div className="relative space-y-3 text-xs bg-white/10 border border-white/15 rounded-2xl p-4">
             <div className="font-display font-bold text-sm text-[#FBBF24] flex items-center gap-2 pb-2.5 border-b border-white/15">
               <BookOpenCheck className="w-4 h-4 shrink-0" />
               <span>Terpadu &amp; Praktis dalam Satu Alur</span>
@@ -214,7 +220,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
           </div>
 
           {offline ? (
-            <div className="space-y-3">
+            <div className="space-y-3 no-empty-highlight">
               <div>
                 <h2 className="font-display font-bold text-lg text-wan-ink">
                   Pilih Akun E-Raport Offline
@@ -229,7 +235,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                 value={offlineSearch}
                 onChange={(e) => setOfflineSearch(e.target.value)}
                 placeholder="Cari nama sekolah, nama akun, atau username..."
-                className="w-full h-9 rounded-xl border border-slate-300 px-3 text-xs focus:border-[#0E3F82] focus:outline-none"
+                className="w-full h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
               />
 
               <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
@@ -275,11 +281,11 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
               <ActionLoadingBar active={loading} label="Membuka database offline..." compact />
             </div>
           ) : (
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form onSubmit={handleSubmit} className="space-y-3 no-empty-highlight">
             {mode === "LOGIN" ? (
               <>
                 <div className="mb-1">
-                  <h2 className="font-display font-bold text-lg text-wan-ink">
+                  <h2 className="font-display font-extrabold text-lg text-wan-ink">
                     Masuk ke Aplikasi
                   </h2>
                   <p className="text-xs text-wan-slate">
@@ -296,7 +302,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder="username atau guru@sdn.sch.id"
-                    className="w-full h-9 rounded-xl border border-slate-300 px-3 text-xs focus:border-[#0E3F82] focus:outline-none"
+                    className="w-full h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
                     required
                   />
                 </div>
@@ -305,14 +311,15 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-display font-bold text-base text-wan-ink">
+                    <h2 className="font-display font-extrabold text-base text-wan-ink">
                       Buat Akun Guru SD
                     </h2>
                     <p className="text-[11px] text-wan-slate">
                       Kelola rapor kelas SD Anda secara mandiri.
                     </p>
                   </div>
-                  <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-bold text-[#0E3F82]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-bold text-[#0E3F82]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0E3F82]" />
                     Jenjang: SD
                   </span>
                 </div>
@@ -327,7 +334,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Santi Rahayu, S.Pd"
-                      className="w-full h-9 rounded-xl border border-slate-300 px-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
+                      className="block w-full h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
                       required
                     />
                   </div>
@@ -336,13 +343,13 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                       Nama Sekolah (SD)
                     </label>
                     <div className="relative">
-                      <School className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                      <School className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
                         value={schoolName}
                         onChange={(e) => setSchoolName(e.target.value)}
                         placeholder="SDN Harapan 01"
-                        className="w-full h-9 rounded-xl border border-slate-300 pl-8 pr-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
+                        className="w-full h-10 rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
                         required
                       />
                     </div>
@@ -350,7 +357,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div>
+                  <div className="flex flex-col">
                     <label className="block text-[11px] font-semibold text-wan-ink mb-1">
                       Kelas Diampu
                     </label>
@@ -363,7 +370,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                           setClassName(`${gn}A`);
                         }
                       }}
-                      className="w-full h-9 rounded-xl border border-slate-300 px-2 text-xs bg-white focus:border-[#0E3F82] focus:outline-none"
+                      className="flex items-center justify-between w-full h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs text-wan-ink leading-normal focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
                     >
                       {SD_GRADES.map((g) => (
                         <option key={g.grade} value={g.grade}>
@@ -372,7 +379,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                       ))}
                     </select>
                   </div>
-                  <div>
+                  <div className="flex flex-col">
                     <label className="block text-[11px] font-semibold text-wan-ink mb-1">
                       Label Kelas
                     </label>
@@ -384,7 +391,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                         setClassNameEdited(e.target.value.trim().length > 0);
                       }}
                       placeholder="Misalnya: 4A"
-                      className="w-full h-9 rounded-xl border border-slate-300 px-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
+                      className="w-full h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
                       required
                     />
                   </div>
@@ -396,13 +403,13 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                       Email (atau isi No. HP)
                     </label>
                     <div className="relative">
-                      <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                      <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="guru@sdn.id"
-                        className="w-full h-9 rounded-xl border border-slate-300 pl-8 pr-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
+                        className="w-full h-10 rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
                       />
                     </div>
                   </div>
@@ -411,13 +418,13 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                       No. Telepon
                     </label>
                     <div className="relative">
-                      <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                      <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="0812xxxx"
-                        className="w-full h-9 rounded-xl border border-slate-300 pl-8 pr-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
+                        className="w-full h-10 rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
                       />
                     </div>
                   </div>
@@ -428,13 +435,13 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
             <div>
               <label className="block text-xs font-semibold text-wan-ink mb-1">Kata Sandi</label>
               <div className="relative">
-                <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === "SIGNUP" ? "Minimal 6 karakter" : "Masukkan kata sandi"}
-                  className="w-full h-9 rounded-xl border border-slate-300 pl-8 pr-3 text-xs focus:border-[#0E3F82] focus:outline-none"
+                  className="w-full h-10 rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs focus:border-[#0E3F82] focus:ring-2 focus:ring-[#0E3F82]/15 focus:outline-none transition-shadow"
                   required
                   minLength={mode === "SIGNUP" ? 6 : undefined}
                 />
@@ -454,7 +461,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold text-xs shadow-sm transition-colors disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+              className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold text-xs shadow-[0_6px_16px_-6px_rgba(14,63,130,0.45)] transition-colors disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
               <span>
