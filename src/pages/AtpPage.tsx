@@ -1118,13 +1118,9 @@ export function AtpPage({
 
       <ConfirmDialog
         open={Boolean(confirmDeleteTp)}
-        title={`Hapus ATP untuk ${confirmDeleteTp?.tp_code ?? "TP"}?`}
-        message={confirmDeleteTp?.description ?? ""}
-        details={[
-          "Hanya baris ATP ini yang akan dihapus.",
-          "TP induk di menu CP & TP (beserta nilai & deskripsi rapor) maupun ATP saudara lainnya tetap aman dan tidak ikut terhapus.",
-        ]}
-        confirmLabel="Hapus ATP"
+        title={`Hapus ATP ${confirmDeleteTp?.atp_code || confirmDeleteTp?.tp_code || ""}?`}
+        message={confirmDeleteTp?.material_scope || confirmDeleteTp?.description || ""}
+        confirmLabel="Hapus"
         tone="danger"
         busy={deletingTp}
         onCancel={() => setConfirmDeleteTp(null)}
@@ -1138,7 +1134,7 @@ export function AtpPage({
               confirmDeleteTp.id,
               confirmDeleteTp.atp_id
             );
-            setMsg(`ATP untuk ${confirmDeleteTp.tp_code} berhasil dihapus. TP induk tetap utuh.`);
+            setMsg(`ATP ${confirmDeleteTp.tp_code} dihapus.`);
             setConfirmDeleteTp(null);
             await loadAtp();
           } catch (e) {

@@ -18,7 +18,6 @@ import {
   Trash2,
   Unlock,
   Upload,
-  X,
 } from "lucide-react";
 import { api } from "../api/webApi";
 import { CP_PEDOMAN_SUMMARY, formatCpRegulationLabel } from "../lib/cpPedoman";
@@ -3645,14 +3644,14 @@ export function CpTpPage({
             <div className="px-4 py-3 border-b border-wan-line bg-wan-mist rounded-t-lg flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="text-xs font-bold text-wan-ink">
-                  TP Aktif · {activeSubject.name} ({currentSubjectTps.length} TP)
+                  TP Aktif · {activeSubject.name}
                 </div>
                 <div className="h-8 inline-flex items-center gap-0.5 rounded-lg border border-wan-line bg-white p-0.5 text-[11px]">
                   {(
                     [
-                      { val: "ALL", label: "Semester 1 & 2" },
-                      { val: 1, label: "Semester 1" },
-                      { val: 2, label: "Semester 2" },
+                      { val: "ALL", label: "Semua" },
+                      { val: 1, label: "Smt 1" },
+                      { val: 2, label: "Smt 2" },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -3732,318 +3731,269 @@ export function CpTpPage({
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-wan-line">
-                <div className="lg:col-span-7">
-                  {/* Tampilan Kartu Mobile (HP) */}
+                <div className="lg:col-span-7 min-w-0">
+                  {/* Tampilan Kartu Mobile (Ringkas, tanpa duplikasi detail & edit) */}
                   <div className="md:hidden divide-y divide-wan-line">
                     {currentSubjectTps.map((tp) => {
                       const isSelected = selectedTp?.id === tp.id;
-                      const isEditing = editingId === tp.id;
-                      const len = isEditing ? editDesc.length : tp.description.length;
+                      const isOverLimit = tp.description.length > 100;
                       return (
                         <div
                           key={tp.id}
                           onClick={() => {
-                            if (!isEditing) setSelectedTp(tp);
+                            if (editingId && editingId !== tp.id) setEditingId(null);
+                            setSelectedTp(tp);
                           }}
-                          className={`p-3.5 space-y-2.5 text-xs ${
-                            isSelected ? "bg-[#CCFBF1]" : "bg-white"
+                          className={`p-3 space-y-1.5 text-xs ${
+                            isSelected ? "bg-[#CCFBF1]/60" : "bg-white"
                           }`}
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-1.5">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-mono font-bold text-wan-ink bg-white border border-wan-line px-2 py-0.5 rounded">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono font-bold text-[10px]">
+                                S{tp.target_semester}
+                              </span>
+                              <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
                                 {tp.tp_code}
                               </span>
-                              <span className="rounded bg-wan-mist border border-wan-line px-2 py-0.5 text-[10px] font-mono">
-                                Semester {tp.target_semester}
-                              </span>
+                              {isOverLimit && (
+                                <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 font-mono font-bold text-[10px]">
+                                  &gt;100
+                                </span>
+                              )}
                             </div>
-                            {tp.cp_code ? (
-                              <span className="font-mono text-[10px] font-semibold text-[#0F766E] bg-white border border-[#2DD4BF] px-2 py-0.5 rounded">
-                                {tp.cp_code}
-                              </span>
-                            ) : (
-                              <span className="text-[11px] text-slate-500">Mandiri</span>
-                            )}
+                            <button
+                              type="button"
+                              disabled={isLocked}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setConfirmDeleteTp(tp);
+                              }}
+                              className="h-8 w-8 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 inline-flex items-center justify-center shrink-0 disabled:opacity-40"
+                              aria-label={`Hapus ${tp.tp_code}`}
+                              title={`Hapus ${tp.tp_code}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
-
-                          {isEditing ? (
-                            <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
-                              <div className="grid grid-cols-2 gap-2">
-                                <input
-                                  value={editCode}
-                                  onChange={(e) => setEditCode(e.target.value)}
-                                  className="h-9 rounded border border-wan-tealDeep px-2.5 font-mono text-xs bg-white"
-                                />
-                                <select
-                                  value={editSemester}
-                                  onChange={(e) => setEditSemester(Number(e.target.value))}
-                                  className="h-9 rounded border border-wan-tealDeep px-2 text-xs bg-white"
-                                >
-                                  <option value={1}>Semester 1</option>
-                                  <option value={2}>Semester 2</option>
-                                </select>
-                              </div>
-                              <textarea
-                                value={editDesc}
-                                onChange={(e) => setEditDesc(e.target.value)}
-                                rows={3}
-                                className="w-full rounded border border-wan-tealDeep px-2.5 py-2 text-xs bg-white"
-                              />
-                              <div className="grid grid-cols-2 gap-2">
-                                <button
-                                  type="button"
-                                  disabled={savingEdit}
-                                  onClick={() => saveEditTp(tp)}
-                                  className="h-9 inline-flex items-center justify-center gap-1 rounded-lg bg-[#0A0E16] text-[#2DD4BF] font-bold disabled:opacity-50"
-                                >
-                                  {savingEdit ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                  ) : (
-                                    <Check className="w-3.5 h-3.5" />
-                                  )}{" "}
-                                  {savingEdit ? "Menyimpan..." : "Simpan"}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingId(null)}
-                                  className="h-9 inline-flex items-center justify-center gap-1 rounded-lg border border-wan-line bg-white text-slate-700 font-semibold"
-                                >
-                                  <X className="w-3.5 h-3.5" /> Batal
-                                </button>
-                              </div>
-                            </div>
-                          ) : (
-                            <>
-                              <p className="text-wan-ink leading-relaxed">{tp.description}</p>
-                              <div
-                                className={`text-[10px] font-mono ${
-                                  len <= 100 ? "text-emerald-700" : "text-amber-700"
-                                }`}
-                              >
-                                {len}/100 karakter {len <= 100 ? "· Siap E-Raport Dapodik" : "· >100 karakter"}
-                              </div>
-                              <div
-                                className="grid grid-cols-2 gap-2 pt-0.5"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <button
-                                  type="button"
-                                  disabled={isLocked}
-                                  onClick={() => startEditTp(tp)}
-                                  className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-slate-700 font-semibold disabled:bg-slate-200 disabled:text-slate-500"
-                                >
-                                  <Edit3 className="w-3.5 h-3.5" /> Edit
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isLocked}
-                                  onClick={() => setConfirmDeleteTp(tp)}
-                                  className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold disabled:bg-slate-200 disabled:text-slate-500"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" /> Hapus
-                                </button>
-                              </div>
-                            </>
-                          )}
+                          <p className="text-wan-ink leading-snug line-clamp-2">{tp.description}</p>
                         </div>
                       );
                     })}
                   </div>
 
-                  {/* Tampilan Tabel Desktop */}
+                  {/* Tampilan Tabel Desktop (Ringkas, tanpa duplikasi detail & edit) */}
                   <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead className="bg-wan-mist text-wan-slate border-b border-wan-line">
-                      <tr>
-                        <th className="px-3.5 py-2.5 text-left w-32">Kode &amp; Semester</th>
-                        <th className="px-3 py-2.5 text-left">Rumusan TP</th>
-                        <th className="px-3 py-2.5 text-left w-28">Dasar CP</th>
-                        <th className="px-3 py-2.5 text-right w-20">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-wan-line">
-                      {currentSubjectTps.map((tp) => {
-                        const isSelected = selectedTp?.id === tp.id;
-                        const isEditing = editingId === tp.id;
-                        const len = isEditing ? editDesc.length : tp.description.length;
-                        return (
-                          <tr
-                            key={tp.id}
-                            onClick={() => {
-                              if (!isEditing) setSelectedTp(tp);
-                            }}
-                            className={`cursor-pointer transition-colors align-top ${
-                              isSelected ? "bg-[#CCFBF1]" : "hover:bg-wan-mist"
-                            }`}
-                          >
-                            <td className="px-3.5 py-3 space-y-1">
-                              {isEditing ? (
-                                <>
-                                  <input
-                                    value={editCode}
-                                    onClick={(e) => e.stopPropagation()}
-                                    onChange={(e) => setEditCode(e.target.value)}
-                                    className="w-28 h-7 rounded border border-wan-tealDeep px-2 font-mono text-[11px]"
-                                  />
-                                  <select
-                                    value={editSemester}
-                                    onClick={(e) => e.stopPropagation()}
-                                    onChange={(e) => setEditSemester(Number(e.target.value))}
-                                    className="w-28 h-7 rounded border border-wan-tealDeep px-1.5 text-[11px] bg-white"
-                                  >
-                                    <option value={1}>Semester 1</option>
-                                    <option value={2}>Semester 2</option>
-                                  </select>
-                                </>
-                              ) : (
-                                <>
-                                  <div className="font-mono font-bold text-wan-ink">
-                                    {tp.tp_code}
-                                  </div>
-                                  <span className="inline-block rounded bg-wan-mist border border-wan-line px-1.5 py-0.5 text-[10px] font-mono">
-                                    Semester {tp.target_semester}
-                                  </span>
-                                </>
-                              )}
-                            </td>
-                            <td className="px-3 py-3 text-wan-ink leading-relaxed">
-                              {isEditing ? (
-                                <textarea
-                                  value={editDesc}
-                                  onClick={(e) => e.stopPropagation()}
-                                  onChange={(e) => setEditDesc(e.target.value)}
-                                  rows={3}
-                                  className="w-full rounded border border-wan-tealDeep px-2.5 py-1.5 text-xs"
-                                />
-                              ) : (
-                                <>
-                                  <div className="line-clamp-2">{tp.description}</div>
-                                  <div
-                                    className={`text-[10px] font-mono mt-1 ${
-                                      len <= 100 ? "text-emerald-700" : "text-amber-700"
-                                    }`}
-                                  >
-                                    {len}/100 karakter {len <= 100 ? "· Siap E-Raport Dapodik" : "· >100 karakter"}
-                                  </div>
-                                </>
-                              )}
-                            </td>
-                            <td className="px-3 py-3">
-                              {tp.cp_code ? (
-                                <span className="inline-block font-mono text-[10px] font-semibold text-[#0F766E] bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 rounded">
-                                  {tp.cp_code}
-                                </span>
-                              ) : (
-                                <span className="text-[11px] text-slate-400">Mandiri</span>
-                              )}
-                            </td>
-                            <td
-                              className="px-3 py-3 text-right whitespace-nowrap"
-                              onClick={(e) => e.stopPropagation()}
+                    <table className="w-full text-xs border-collapse">
+                      <thead className="bg-[#0A0E16] text-white">
+                        <tr>
+                          <th className="px-2.5 py-2.5 text-center w-14">Smt</th>
+                          <th className="px-2.5 py-2.5 text-center w-24">Kode TP</th>
+                          <th className="px-3 py-2.5 text-left">Rumusan TP</th>
+                          <th className="px-2.5 py-2.5 text-center w-12"></th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {currentSubjectTps.map((tp) => {
+                          const isSelected = selectedTp?.id === tp.id;
+                          const isOverLimit = tp.description.length > 100;
+                          return (
+                            <tr
+                              key={tp.id}
+                              onClick={() => {
+                                if (editingId && editingId !== tp.id) setEditingId(null);
+                                setSelectedTp(tp);
+                              }}
+                              className={`cursor-pointer transition-colors ${
+                                isSelected ? "bg-[#CCFBF1]/60" : "hover:bg-slate-50"
+                              }`}
                             >
-                              {isEditing ? (
-                                <div className="inline-flex items-center justify-end gap-1">
-                                  <button
-                                    type="button"
-                                    disabled={savingEdit || isLocked}
-                                    onClick={() => saveEditTp(tp)}
-                                    className="h-7 w-7 inline-flex items-center justify-center rounded bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] disabled:opacity-50"
-                                    title="Simpan"
-                                  >
-                                    {savingEdit ? (
-                                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                    ) : (
-                                      <Check className="w-3.5 h-3.5" />
-                                    )}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setEditingId(null)}
-                                    className="h-7 w-7 inline-flex items-center justify-center rounded border border-wan-line text-slate-600"
-                                    title="Batal"
-                                  >
-                                    <X className="w-3.5 h-3.5" />
-                                  </button>
+                              <td className="px-2.5 py-2.5 text-center">
+                                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono font-bold text-[11px]">
+                                  S{tp.target_semester}
+                                </span>
+                              </td>
+                              <td className="px-2.5 py-2.5 text-center">
+                                <span className="px-1.5 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
+                                  {tp.tp_code}
+                                </span>
+                              </td>
+                              <td className="px-3 py-2.5 text-wan-ink leading-snug">
+                                <div className="flex items-start justify-between gap-2">
+                                  <span className="line-clamp-2">{tp.description}</span>
+                                  {isOverLimit && (
+                                    <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 font-mono font-bold text-[10px] shrink-0">
+                                      &gt;100
+                                    </span>
+                                  )}
                                 </div>
-                              ) : (
-                                <div className="inline-flex items-center justify-end gap-1">
-                                  <button
-                                    type="button"
-                                    disabled={isLocked}
-                                    onClick={() => startEditTp(tp)}
-                                    className="h-7 w-7 inline-flex items-center justify-center rounded border border-wan-line bg-white hover:bg-wan-mist text-slate-600 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed"
-                                    title="Edit kalimat TP"
-                                  >
-                                    <Edit3 className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={isLocked}
-                                    onClick={() => setConfirmDeleteTp(tp)}
-                                    className="h-7 w-7 inline-flex items-center justify-center rounded border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed"
-                                    title="Hapus TP"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                              </td>
+                              <td
+                                className="px-2.5 py-2.5 text-center"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <button
+                                  type="button"
+                                  disabled={isLocked}
+                                  onClick={() => setConfirmDeleteTp(tp)}
+                                  className="h-8 w-8 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 inline-flex items-center justify-center disabled:opacity-40"
+                                  aria-label={`Hapus ${tp.tp_code}`}
+                                  title={`Hapus ${tp.tp_code}`}
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
 
-                {/* Panel Kanan Detail Klik: TP Lengkap + CP Asal */}
-                <div className="lg:col-span-5 bg-wan-mist p-5 space-y-4">
-                  {selectedTp ? (
-                    <>
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-bold bg-[#CCFBF1] text-[#0F766E] border border-[#0F766E] px-2.5 py-1 rounded">
-                            {selectedTp.tp_code}
-                          </span>
-                          <span className="text-[11px] font-semibold text-wan-slate">
-                            Semester {selectedTp.target_semester} · {selectedTp.description.length} karakter
-                          </span>
-                        </div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-wan-slate pt-1">
-                          Rumusan Tujuan Pembelajaran Lengkap:
-                        </div>
-                        <div className="rounded border border-wan-line bg-white p-3.5 text-xs text-wan-ink leading-relaxed font-medium">
-                          {selectedTp.description}
-                        </div>
-                      </div>
+                {/* Panel Kanan Detail & Edit Langsung Terintegrasi (Alur CP -> TP) */}
+                <div className="lg:col-span-5 bg-slate-50/70 p-4 space-y-3 text-xs">
+                  {selectedTp ? (() => {
+                    const isEditingSelected = editingId === selectedTp.id;
+                    const charCount = isEditingSelected ? editDesc.length : selectedTp.description.length;
+                    const charOk = charCount <= 100;
+                    const cpCode = selectedTp.cp_code || inspectedSourceCp?.cp_code;
+                    const cpElement = selectedTp.cp_element || inspectedSourceCp?.element_name;
+                    const cpDescription = selectedTp.cp_description || inspectedSourceCp?.description;
 
-                      <div className="space-y-1.5 pt-2 border-t border-wan-line">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-wan-tealDeep">
-                          Dasar Capaian Pembelajaran (CP Asal):
+                    return (
+                      <>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-wan-line">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
+                              {selectedTp.tp_code}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded bg-white border border-wan-line font-mono text-[10px] font-bold text-slate-700">
+                              Semester {selectedTp.target_semester}
+                            </span>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${
+                              charOk
+                                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                                : "bg-amber-50 border-amber-200 text-amber-800"
+                            }`}
+                          >
+                            {charCount}/100 karakter {charOk ? "· Siap Dapodik" : ""}
+                          </span>
                         </div>
-                        {selectedTp.cp_code || inspectedSourceCp ? (
-                          <div className="rounded border border-wan-line bg-white p-3.5 space-y-1.5 text-xs">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono font-bold text-wan-ink">
-                                {selectedTp.cp_code || inspectedSourceCp?.cp_code}
-                              </span>
-                              <span className="text-[11px] font-semibold text-wan-tealDeep">
-                                Elemen: {selectedTp.cp_element || inspectedSourceCp?.element_name}
-                              </span>
+
+                        {/* Jejak Lengkap Penurunan: CP -> TP */}
+                        <div className="rounded-lg border border-wan-line bg-white p-3 space-y-2.5">
+                          <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F766E]">
+                            Alur Penurunan (CP → TP)
+                          </div>
+
+                          <div className="border-l-2 border-slate-300 pl-2.5 space-y-0.5">
+                            <div className="text-[10px] font-bold text-slate-600">
+                              1. CP{cpCode ? ` · ${cpCode}` : ""}
+                              {cpElement ? ` (${cpElement})` : ""}
                             </div>
-                            <p className="text-wan-ink leading-relaxed">
-                              {selectedTp.cp_description || inspectedSourceCp?.description}
+                            <p className="text-[11px] text-slate-600 leading-relaxed">
+                              {cpDescription || "TP ini dibuat dari CP Mandiri / Input Cepat."}
                             </p>
                           </div>
+
+                          <div className="border-l-2 border-[#0F766E] pl-2.5 space-y-0.5">
+                            <div className="text-[10px] font-bold text-[#0F766E]">
+                              2. TP · {selectedTp.tp_code}
+                            </div>
+                            <p className="text-xs font-semibold text-[#0A0E16] leading-relaxed">
+                              {selectedTp.description}
+                            </p>
+                          </div>
+                        </div>
+
+                        {isEditingSelected ? (
+                          <div className="rounded-lg border border-[#0F766E]/50 bg-white p-3 space-y-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div>
+                                <label className="block font-semibold text-wan-ink mb-1">
+                                  Kode TP
+                                </label>
+                                <input
+                                  value={editCode}
+                                  onChange={(e) => setEditCode(e.target.value)}
+                                  className="h-9 w-full rounded-lg border border-wan-line px-2.5 font-mono"
+                                />
+                              </div>
+                              <div>
+                                <label className="block font-semibold text-wan-ink mb-1">
+                                  Semester
+                                </label>
+                                <select
+                                  value={editSemester}
+                                  onChange={(e) => setEditSemester(Number(e.target.value))}
+                                  className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white font-semibold"
+                                >
+                                  <option value={1}>Semester 1</option>
+                                  <option value={2}>Semester 2</option>
+                                </select>
+                              </div>
+                            </div>
+                            <div>
+                              <label className="block font-semibold text-wan-ink mb-1">
+                                Rumusan TP
+                              </label>
+                              <textarea
+                                rows={3}
+                                value={editDesc}
+                                onChange={(e) => setEditDesc(e.target.value)}
+                                className="w-full rounded-lg border border-wan-line p-2.5 leading-relaxed"
+                              />
+                            </div>
+                            <div className="flex items-center justify-end gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => setEditingId(null)}
+                                className="h-9 px-3 rounded-lg border border-wan-line bg-white text-xs font-semibold"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="button"
+                                disabled={savingEdit || isLocked}
+                                onClick={() => saveEditTp(selectedTp)}
+                                className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                              >
+                                {savingEdit ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Check className="w-3.5 h-3.5" />
+                                )}
+                                <span>{savingEdit ? "Menyimpan..." : "Simpan"}</span>
+                              </button>
+                            </div>
+                          </div>
                         ) : (
-                          <div className="rounded border border-wan-line bg-white p-3.5 text-xs text-wan-slate">
-                            TP ini dibuat dari <strong>CP Mandiri / Input Cepat</strong>.
+                          <div className="pt-1 flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={isLocked}
+                              onClick={() => startEditTp(selectedTp)}
+                              className="h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onNavigate("atp")}
+                              className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-xs font-semibold text-wan-ink inline-flex items-center gap-1.5"
+                            >
+                              <Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />
+                              <span>Susun ATP</span>
+                            </button>
                           </div>
                         )}
-                      </div>
-                    </>
-                  ) : (
+                      </>
+                    );
+                  })() : (
                     <div className="text-xs text-wan-slate text-center py-8">
                       Klik baris TP di sebelah kiri untuk menampilkan detail beserta CP asalnya.
                     </div>
