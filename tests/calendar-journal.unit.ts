@@ -216,7 +216,11 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
   assert.ok(!/\bPG\b/.test(prompt), "Prompt tidak boleh memakai singkatan PG");
   assert.ok(prompt.includes("15 baris kosong bernomor 1–15"));
   assert.ok(prompt.includes("Ilustrasi & Visual Pembelajaran"));
-  assert.ok(prompt.includes("Catatan khusus di luar file `.docx`"));
+  assert.ok(prompt.includes("12,0 cm × 6,75 cm"));
+  assert.ok(prompt.includes("WD_ROW_HEIGHT_RULE.EXACTLY"));
+  assert.ok(prompt.includes("<w:picture/>"));
+  assert.ok(prompt.includes("Prompt Gambar Siap Salin (Terpisah dari File `.docx`"));
+  assert.ok(prompt.includes("SAMA PERSIS 1-ke-1"));
   assert.ok(prompt.includes("bebas 100%"));
   assert.ok(prompt.includes("GLOSARIUM & DAFTAR PUSTAKA — RANGKAIAN LISTRIK"));
   assert.ok(prompt.includes("BAHAN AJAR — RANGKAIAN LISTRIK"));
@@ -249,6 +253,9 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
   });
   assert.ok(customSplitPrompt.includes("10 soal Pilihan Ganda & 5 soal Isian Singkat"));
   assert.ok(customSplitPrompt.includes("No. 1–10 Pilihan Ganda, No. 11–15 Isian Singkat"));
+  assert.ok(customSplitPrompt.includes("1 LKM tunggal yang menyatu"));
+  assert.ok(customSplitPrompt.includes("Bagian A. Pilihan Ganda (No. 1–10)"));
+  assert.ok(customSplitPrompt.includes("Bagian B. Isian Singkat (No. 11–15)"));
   assert.ok(prompt.includes("`10%` spacer kosong | `36%` rata kiri | `18%` jarak tengah kosong | `36%` rata kiri"));
 
   const ringkasPrompt = buildAiPromptText({

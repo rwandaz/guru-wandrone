@@ -721,10 +721,10 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           ...(mc.includeMaterialImages
             ? [
                 "C. Ilustrasi & Visual Pembelajaran (WAJIB BERSIH & SIAP CETAK — DILARANG menulis teks \"Prompt Gambar AI\" atau istilah teknis AI di dalam file `.docx`):",
-                `   - **Penempatan & format MS Word wajib:** sisipkan sebagai \`In Line with Text\` (DILARANG *floating/absolute anchor* agar tidak loncat), paragraf gambar rata tengah dengan \`keep_with_next=True\`, lebar proporsional terkunci (\`lock_aspect_ratio\`) maksimal **12 cm** (diagram utama) atau **7 cm** (ilustrasi pendamping — tidak pernah melebihi area cetak ${wm.printableWidthLabel} cm), tajam minimal 150–300 DPI.`,
-                `   - **Caption resmi di bawah gambar:** pakai font \`${wm.fontFamily}\` ukuran \`${wm.captionPt} pt\`, rata tengah, \`space_before=3 pt\`, \`space_after=8 pt\`, bernomor urut kontinu (\`Gambar 1. [Judul singkat]\`, \`Gambar 2. ...\`, \`Gambar 3. ...\`).`,
-                "   - Jika platform mendukung pembuatan gambar: langsung buat & sematkan minimal 3 ilustrasi edukatif ramah anak SD (cerah, latar putih bersih, komposisi jelas, tanpa teks kecil/acak) tepat di posisi relevan pada **Bahan Ajar**, **Media Pembelajaran**, atau **LKM**.",
-                "   - Jika platform belum mendukung pembuatan gambar: buat diagram sederhana rapi atau kotak bingkai tabel 1×1 lebar `12 cm` (border tipis `0.5 pt #666666`, tinggi tetap `±5 cm`, `cantSplit`, `keep_with_next=True`, ruang putih bersih siap tempel) dengan caption resmi `Gambar N. [Judul gambar]` tepat di bawahnya. JANGAN menulis perintah/prompt AI di dalam kotak maupun di tabel file `.docx`.",
+                `   - **Ukuran & rasio tunggal seragam (ANTI-ATUR ULANG):** seluruh gambar & kotak ilustrasi memakai **1 rasio baku \`16:9\`** dengan ukuran eksak **\`12,0 cm × 6,75 cm\`** (tidak pernah melebihi area cetak ${wm.printableWidthLabel} cm), tajam minimal 150–300 DPI, disisipkan \`In Line with Text\` (DILARANG *floating/absolute anchor*).`,
+                "   - **Ruang ilustrasi siap *drag & drop* di MS Word (WAJIB persis untuk setiap slot `Gambar 1`, `Gambar 2`, ..., `Gambar N`):** gunakan **tabel 1×1 rata tengah (`WD_TABLE_ALIGNMENT.CENTER`)**, `tblLayout=fixed`, `autofit=False`, `tblGrid` & `tcW` lebar tepat **`12,0 cm`**, tinggi baris eksak **`6,75 cm` (`WD_ROW_HEIGHT_RULE.EXACTLY`)**, `tblCellMar` **`0 dxa`** (nol padding agar gambar `16:9` langsung pas penuh), border tipis `0.5 pt #94A3B8`, `cantSplit`, `keep_with_next=True`. Bila mendukung OOXML `w:sdt`, bungkus isi sel dengan **Picture Content Control (`<w:sdt>` + `<w:picture/>`)**; bila tidak, isi 1 baris tipis abu `#94A3B8` rata tengah vertikal & horizontal `\"[Seret & lepaskan Gambar N di sini — 16:9]\"`. Dengan demikian guru tinggal *drag & drop* gambar hasil generate ke dalam kotak dan ukurannya langsung pas tanpa menggeser margin/teks.",
+                "   - Jika platform mendukung pembuatan gambar langsung: buat & sematkan minimal 3 ilustrasi edukatif SD rasio **`16:9`** tepat di dalam kotak `12,0 cm × 6,75 cm` (`lock_aspect_ratio`, cerah, latar putih bersih, tanpa teks kecil/acak) pada posisi relevan di **Bahan Ajar**, **Media Pembelajaran**, atau **LKM**.",
+                `   - **Caption resmi tepat di bawah tiap kotak/gambar:** font \`${wm.fontFamily}\` ukuran \`${wm.captionPt} pt\`, rata tengah, \`space_before=3 pt\`, \`space_after=8 pt\`, bernomor urut kontinu **\`Gambar 1. [Judul singkat]\`**, **\`Gambar 2. ...\`**, ..., **\`Gambar N. ...\`**. JANGAN menulis teks prompt AI di dalam kotak maupun tabel file \`.docx\`.`,
               ]
             : [])
         );
@@ -741,12 +741,14 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "- NOMOR ABSEN | : | ________________________________________",
           "- KELAS | : | ________________________________________",
           "Petunjuk Pengerjaan: 3 butir singkat bernomor native Word.",
-          `Tuliskan ${qCount} soal (${questionTypeLabel}) ${
+          `Tuliskan seluruh ${qCount} soal (${questionTypeLabel}) dalam **1 LKM tunggal yang menyatu** (1 tabel Identitas saja, TANPA memisah menjadi 2 LKM dan TANPA Page Break di antara bagian soal) ${
             mc.includeKisiKisiSoal
               ? "yang sama persis dengan Kisi-Kisi Soal pada berkas pegangan guru di bagian belakang."
               : "yang sesuai TP dan materi di atas."
           }${
-            qType === "isian_singkat" || qType === "pg_dan_isian"
+            qType === "pg_dan_isian"
+              ? ` Susun persis 2 subbagian berurutan di dalam LKM yang sama: **Bagian A. Pilihan Ganda (No. 1–${pgSplit})** dengan pilihan A, B, C, D, langsung dilanjutkan **Bagian B. Isian Singkat (No. ${pgSplit + 1}–${qCount})** dengan garis jawaban yang rapi (tanpa mengulang header NAMA/KELAS).`
+              : qType === "isian_singkat"
               ? " Sediakan garis jawaban yang rapi untuk setiap soal Isian Singkat."
               : ""
           }`
@@ -1001,12 +1003,12 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "6. **Bahan Ajar** & **Media Pembelajaran** merinci penuh setiap konsep, contoh, miskonsepsi, alat peraga, dan slide yang muncul di Tabel C (tanpa kalimat *\"lanjutkan dengan pola yang sama\"*).",
       ...(hasQuestionBank
         ? [
-            `7. Jumlah soal **Kisi-Kisi = LKM = Kunci Jawaban = sub-kolom Asesmen Sumatif = tepat ${qCount} soal** (${questionTypeLabel}) dengan total skor tepat **100**.`,
+            `7. Jumlah soal **Kisi-Kisi = LKM (1 LKM tunggal tanpa dipisah) = Kunci Jawaban (1 tabel tunggal) = sub-kolom Asesmen Sumatif = tepat ${qCount} soal** (${questionTypeLabel}) dengan total skor tepat **100**.`,
           ]
         : []),
       ...(mc.includeMaterial && mc.includeMaterialImages
         ? [
-            `${hasQuestionBank ? "8" : "7"}. **Gambar & visual:** seluruh gambar berformat \`In Line with Text\`, rasio asli terkunci (maks. 12 cm), \`keep_with_next=True\`, caption \`Gambar 1., Gambar 2., ...\` font \`${wm.fontFamily} ${wm.captionPt} pt\`; file \`.docx\` **bebas 100%** dari teks/tabel *\"Prompt Gambar AI\"*.`,
+            `${hasQuestionBank ? "8" : "7"}. **Gambar & visual:** setiap slot ilustrasi di \`.docx\` memakai ukuran seragam **\`12,0 cm × 6,75 cm\` (rasio \`16:9\`)**, tabel 1×1 \`tblLayout=fixed\` + \`WD_ROW_HEIGHT_RULE.EXACTLY\` + \`tblCellMar=0 dxa\` (siap *drag & drop* langsung pas), \`In Line with Text\`, \`keep_with_next=True\`, caption **\`Gambar 1.\` s.d. \`Gambar N.\`** font \`${wm.fontFamily} ${wm.captionPt} pt\`; file \`.docx\` **bebas 100%** dari teks/tabel *\"Prompt Gambar AI\"*; jumlah & nomor prompt di balasan chat **cocok 1-ke-1** dengan seluruh slot \`Gambar 1..N\` di \`.docx\`.`,
           ]
         : []),
       "",
@@ -1014,8 +1016,12 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       ...(mc.includeMaterial && mc.includeMaterialImages
         ? [
             "",
-            "**Catatan khusus di luar file `.docx` (hanya ditulis di pesan chat, JANGAN dimasukkan ke Word):**",
-            "Jika Anda tidak dapat menyematkan gambar ilustrasi asli langsung ke `.docx`, tuliskan daftar ringkas **3+ prompt gambar siap salin** di akhir balasan chat ini (terpisah dari file `.docx`) agar guru bisa membuat gambarnya dan menempelkan langsung ke kotak `Gambar 1`, `Gambar 2`, `Gambar 3`.",
+            "### Prompt Gambar Siap Salin (Terpisah dari File `.docx` — HANYA ditulis di pesan chat, JANGAN dimasukkan ke Word)",
+            "WAJIB sertakan **1 prompt terpisah untuk SETIAP gambar** yang muncul di dalam `.docx` dengan **nomor yang SAMA PERSIS 1-ke-1** (`Gambar 1`, `Gambar 2`, ..., `Gambar N` — tidak boleh ada gambar di Word yang terlewat atau berbeda nomor) agar guru mudah men-generate lalu langsung *drag & drop* ke kotaknya. Gunakan format baku berikut untuk tiap gambar:",
+            "- **Gambar [N] — [Judul Singkat sama persis dengan caption di Word]**",
+            "  - **Letak di Word:** [Nama bagian & subbagian, mis. Bahan Ajar — Subtopik C / Media Pembelajaran — Slide 3 / LKM — Soal No. 4]",
+            "  - **Rasio & Ukuran Wajib:** `16:9` (otomatis pas pada kotak `12,0 cm × 6,75 cm` di Word — tinggal *drag & drop* tanpa ubah ukuran)",
+            "  - **Prompt Siap Salin:** `[Tulis prompt deskriptif lengkap rasio 16:9, gaya ilustrasi buku pelajaran SD cerah ramah anak, latar putih bersih, objek jelas, TANPA teks acak di dalam gambar]`",
           ]
         : []),
     ];
