@@ -1051,12 +1051,12 @@ export function AtpPage({
         activeYear={activeYear}
         activeClass={activeClass}
         calendarEvents={calendarEvents}
-        onSave={async (input) => {
+        onSaveBatch={async (inputs) => {
           setBulkBusy(true);
           setErr(null);
           try {
-            await updateAtpItem(academicYearId, input);
-            setMsg("ATP baru berhasil dibuat dari TP terpilih.");
+            const res = await bulkUpdateAtpItems(academicYearId, inputs);
+            setMsg(`${res.updated} baris ATP berhasil disusun dari TP terpilih.`);
             setShowAddAtpModal(false);
             await loadAtp();
           } catch (e) {
@@ -1064,10 +1064,6 @@ export function AtpPage({
           } finally {
             setBulkBusy(false);
           }
-        }}
-        onBulkGenerate={() => {
-          setShowAddAtpModal(false);
-          setShowGenerateModal(true);
         }}
         onClose={() => setShowAddAtpModal(false)}
       />

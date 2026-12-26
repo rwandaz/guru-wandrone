@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpenCheck, CheckCircle2, Sparkles } from "lucide-react";
-import { getSemesterMonthsList } from "../api/atpApi";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpenCheck,
+  CheckCircle2,
+  Sparkles,
+} from "lucide-react";
+import { getMonthShortLabel, getSemesterMonthsList } from "../api/atpApi";
 import type {
   AcademicCalendarEvent,
   AcademicYear,
@@ -11,6 +17,7 @@ import type {
   Subject,
 } from "../types";
 import { generateAtpPlan } from "../utils/atpGenerator";
+import { getRecommendedWeeklyJp } from "../utils/kurikulumJp";
 import {
   findBestPedomanTpMatch,
   loadPedomanSubject,
@@ -22,6 +29,23 @@ import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 import { LoadingButton } from "./LoadingButton";
 import { ModalDialog } from "./ModalDialog";
 
+interface DraftAtpItem {
+  tp: AtpTpItem;
+  selected: boolean;
+  atp_order: number;
+  material_scope: string;
+  taxonomy_level: string;
+  jp_allocation: number;
+  planned_month: number;
+  planned_week: number;
+  kktp_criteria: string;
+  status: AtpStatus;
+  matchedOrder?: number | null;
+  matchedGrade?: number | null;
+  matchedSemester?: number | null;
+  regulationLabel?: string | null;
+}
+
 interface AddAtpFromTpModalProps {
   open: boolean;
   busy: boolean;
@@ -32,8 +56,7 @@ interface AddAtpFromTpModalProps {
   activeYear: AcademicYear | null;
   activeClass: ClassGroup | null;
   calendarEvents: AcademicCalendarEvent[];
-  onSave: (input: AtpUpdateInput) => Promise<void>;
-  onBulkGenerate?: () => void;
+  onSaveBatch: (inputs: AtpUpdateInput[]) => Promise<void>;
   onClose: () => void;
 }
 
@@ -47,23 +70,22 @@ export function AddAtpFromTpModal({
   activeYear,
   activeClass,
   calendarEvents,
-  onSave,
-  onBulkGenerate,
+  onSaveBatch,
   onClose,
 }: AddAtpFromTpModalProps) {
   const [schoolDaysPerWeek] = useSchoolDaysPerWeek(activeClass?.school_id);
   const semester = activeYear?.semester === 2 ? 2 : 1;
   const semesterMonths = useMemo(() => getSemesterMonthsList(semester), [semester]);
 
-  const [selectedTpId, setSelectedTpId] = useState("");
-  const [pedoman, setPedoman] = useState<PedomanSubjectData | null>(null);
-  const [scope, setScope] = useState("");
-  const [tax, setTax] = useState("");
-  const [jp, setJp] = useState("");
-  const [month, setMonth] = useState("");
-  const [week, setWeek] = useState("");
-  const [kktp, setKktp] = useState("");
-  const [status, setStatus] = useState<AtpStatus>("PLANNED");
+  const recommended = useMemo(
+    () =>
+      getRecommendedWeeklyJp({
+        subject,
+        gradeLabel: activeClass?.grade_label,
+        gradeLevelId: activeClass?.grade_level_id,
+      }),
+    [subject, activeClass?.grade_label, activeClass?.grade_level_id]
+  );
 
   const phase = useMemo(
     () => resolveSdPhase(activeClass?.grade_label, activeClass?.grade_level_id),
@@ -75,12 +97,25 @@ export function AddAtpFromTpModal({
     return m ? Number(m[0]) : null;
   }, [activeClass?.grade_label, activeClass?.name]);
 
-  const selectedTp = useMemo(
-    () => availableTps.find((t) => t.id === selectedTpId) ?? availableTps[0] ?? null,
-    [availableTps, selectedTpId]
-  );
+  const [stepPage, setStepPage] = useState<1 | 2>(1);
+  const [pedoman, setPedoman] = useState<PedomanSubjectData | null>(null);
+  const [pickedTpIds, setPickedTpIds] = useState<string[]>([]);
+  const [focusedTpId, setFocusedTpId] = useState<string>("");
+  const [weeklyJpText, setWeeklyJpText] = useState("");
+  const [drafts, setDrafts] = useState<DraftAtpItem[]>([]);
 
-  // Load official subject guide once per subject
+  // Reset modal when opened
+  useEffect(() => {
+    if (!open) return;
+    setStepPage(1);
+    const ids = availableTps.map((t) => t.id);
+    setPickedTpIds(ids);
+    setFocusedTpId(ids[0] ?? "");
+    setWeeklyJpText("");
+    setDrafts([]);
+  }, [open, availableTps]);
+
+  // Load official subject guide JSON
   useEffect(() => {
     if (!open || !subject) return;
     let active = true;
@@ -93,31 +128,40 @@ export function AddAtpFromTpModal({
     };
   }, [open, subject?.id]);
 
-  // Default to first TP without ATP row when modal opens
-  useEffect(() => {
-    if (!open) return;
-    if (availableTps.length > 0) {
-      setSelectedTpId((prev) =>
-        availableTps.some((t) => t.id === prev) ? prev : availableTps[0].id
-      );
-    } else {
-      setSelectedTpId("");
-    }
-  }, [open, availableTps]);
+  const focusedTp = useMemo(
+    () =>
+      availableTps.find((t) => t.id === focusedTpId) ??
+      availableTps[0] ??
+      null,
+    [availableTps, focusedTpId]
+  );
 
-  const pedomanMatch = useMemo(() => {
-    if (!selectedTp || !pedoman) return null;
+  const focusedMatch = useMemo(() => {
+    if (!focusedTp || !pedoman) return null;
     return findBestPedomanTpMatch({
       pedoman,
       phase,
-      tpDescription: selectedTp.description,
+      tpDescription: focusedTp.description,
       gradeHint: gradeNum,
     });
-  }, [selectedTp, pedoman, phase, gradeNum]);
+  }, [focusedTp, pedoman, phase, gradeNum]);
 
-  // Compute smart ATP recommendation from official guide & calendar
-  const suggestedRow = useMemo(() => {
-    if (!selectedTp) return null;
+  if (!open) return null;
+
+  const customWeeklyJp = weeklyJpText.trim()
+    ? Number(weeklyJpText)
+    : recommended.jpPerWeek;
+
+  function togglePickTp(id: string) {
+    setPickedTpIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  }
+
+  function handleBuildPreview() {
+    const picked = availableTps.filter((t) => pickedTpIds.includes(t.id));
+    if (picked.length === 0) return;
+
     const plan = generateAtpPlan({
       items: allTpItems,
       subject,
@@ -126,37 +170,69 @@ export function AddAtpFromTpModal({
       calendarEvents,
       schoolDaysPerWeek,
       mode: "overwrite_all",
+      customWeeklyJp:
+        Number.isFinite(customWeeklyJp) && customWeeklyJp > 0
+          ? customWeeklyJp
+          : recommended.jpPerWeek,
     });
-    return plan.rows.find((r) => r.tp.id === selectedTp.id)?.after ?? null;
-  }, [selectedTp, allTpItems, subject, activeYear, activeClass, calendarEvents, schoolDaysPerWeek]);
 
-  // Auto-populate form fields when selected TP or suggestion changes
-  useEffect(() => {
-    if (!open || !selectedTp || !suggestedRow) return;
-    setScope(suggestedRow.material_scope || "");
-    setTax(suggestedRow.taxonomy_level || "C2 Memahami");
-    setJp(String(suggestedRow.jp_allocation || 2));
-    setMonth(String(suggestedRow.planned_month || ""));
-    setWeek(String(suggestedRow.planned_week || ""));
-    setKktp(suggestedRow.kktp_criteria || "");
-    setStatus("PLANNED");
-  }, [open, selectedTp?.id, suggestedRow]);
-
-  if (!open) return null;
-
-  async function handleSubmit() {
-    if (!selectedTp) return;
-    await onSave({
-      id: selectedTp.id,
-      atp_order: pedomanMatch?.sample.order || existingAtpCount + 1,
-      material_scope: scope.trim() || null,
-      taxonomy_level: tax.trim() || null,
-      jp_allocation: jp.trim() ? Number(jp) : null,
-      planned_month: month ? Number(month) : null,
-      planned_week: week ? Number(week) : null,
-      kktp_criteria: kktp.trim() || null,
-      status,
+    const byTp = new Map(plan.rows.map((r) => [r.tp.id, r.after]));
+    const nextDrafts: DraftAtpItem[] = picked.map((tp, idx) => {
+      const sug = byTp.get(tp.id);
+      const match = pedoman
+        ? findBestPedomanTpMatch({
+            pedoman,
+            phase,
+            tpDescription: tp.description,
+            gradeHint: gradeNum,
+          })
+        : null;
+      return {
+        tp,
+        selected: true,
+        atp_order: match?.sample.order ?? sug?.atp_order ?? existingAtpCount + idx + 1,
+        material_scope: sug?.material_scope || tp.description,
+        taxonomy_level: sug?.taxonomy_level || "C2 Memahami",
+        jp_allocation: sug?.jp_allocation || 2,
+        planned_month: sug?.planned_month || semesterMonths[0]?.month || 7,
+        planned_week: sug?.planned_week || 1,
+        kktp_criteria: sug?.kktp_criteria || "",
+        status: "PLANNED",
+        matchedOrder: match?.sample.order ?? null,
+        matchedGrade: match?.sample.gradeHint ?? null,
+        matchedSemester: match?.sample.semester ?? null,
+        regulationLabel: match?.regulationLabel ?? null,
+      };
     });
+
+    nextDrafts.sort((a, b) => a.atp_order - b.atp_order);
+    setDrafts(nextDrafts);
+    setStepPage(2);
+  }
+
+  function updateDraft(tpId: string, patch: Partial<DraftAtpItem>) {
+    setDrafts((prev) =>
+      prev.map((d) => (d.tp.id === tpId ? { ...d, ...patch } : d))
+    );
+  }
+
+  const selectedDrafts = drafts.filter((d) => d.selected);
+
+  async function handleSave() {
+    if (selectedDrafts.length === 0) return;
+    await onSaveBatch(
+      selectedDrafts.map((d, idx) => ({
+        id: d.tp.id,
+        atp_order: d.atp_order || existingAtpCount + idx + 1,
+        material_scope: d.material_scope.trim() || null,
+        taxonomy_level: d.taxonomy_level.trim() || null,
+        jp_allocation: d.jp_allocation > 0 ? d.jp_allocation : null,
+        planned_month: d.planned_month > 0 ? d.planned_month : null,
+        planned_week: d.planned_week > 0 ? d.planned_week : null,
+        kktp_criteria: d.kktp_criteria.trim() || null,
+        status: d.status,
+      }))
+    );
   }
 
   return (
@@ -164,174 +240,362 @@ export function AddAtpFromTpModal({
       open={open}
       onClose={onClose}
       busy={busy}
-      maxWidthClass="max-w-2xl"
+      maxWidthClass="max-w-5xl"
       title={`Susun ATP dari TP — ${subject?.name ?? "Mata Pelajaran"}`}
-      subtitle="Pilih TP induk terlebih dahulu, lalu tinjau rancangan ATP sesuai pedoman mata pelajaran"
+      subtitle={`Kelas ${activeClass?.name ?? "-"} · Fase ${phase} · Alur 2 tahap seperti penyusunan TP dari CP`}
     >
-      <div className="space-y-3.5 text-xs">
+      <div className="space-y-4 text-xs">
+        {/* 2-Step Indicator (Mirrors TpGeneratorPanel) */}
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setStepPage(1)}
+            className={`h-10 px-3 rounded-lg border text-left flex items-center gap-2 transition-colors ${
+              stepPage === 1
+                ? "bg-[#0A0E16] border-[#0A0E16] text-white"
+                : "bg-white border-wan-line text-slate-600 hover:border-[#0F766E]"
+            }`}
+          >
+            <span
+              className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                stepPage === 1 ? "bg-[#2DD4BF] text-[#0A0E16]" : "bg-slate-200 text-slate-700"
+              }`}
+            >
+              1
+            </span>
+            <span className="font-bold truncate">Tahap 1: Pilih TP Asal &amp; Pengaturan</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={drafts.length === 0}
+            onClick={() => setStepPage(2)}
+            className={`h-10 px-3 rounded-lg border text-left flex items-center gap-2 transition-colors disabled:opacity-50 ${
+              stepPage === 2
+                ? "bg-[#0A0E16] border-[#0A0E16] text-white"
+                : "bg-white border-wan-line text-slate-600 hover:border-[#0F766E]"
+            }`}
+          >
+            <span
+              className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                stepPage === 2 ? "bg-[#2DD4BF] text-[#0A0E16]" : "bg-slate-200 text-slate-700"
+              }`}
+            >
+              2
+            </span>
+            <span className="font-bold truncate">Tahap 2: Pratinjau TP &amp; Hasil Susunan ATP</span>
+          </button>
+        </div>
+
+        {/* Empty State */}
         {availableTps.length === 0 ? (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
-            Seluruh TP aktif pada mata pelajaran ini sudah memiliki jadwal ATP.
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 text-center space-y-1">
+            <div className="font-bold text-sm">Semua TP Sudah Memiliki ATP</div>
+            <p className="text-xs">
+              Seluruh TP aktif pada mata pelajaran ini telah disusun ke tabel ATP.
+            </p>
+          </div>
+        ) : stepPage === 1 ? (
+          /* ==================== TAHAP 1: PILIH TP & PENGATURAN ==================== */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {/* Left: TP Checklist */}
+            <div className="lg:col-span-7 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-bold text-wan-ink">
+                  Pilih TP Induk ({pickedTpIds.length}/{availableTps.length} terpilih)
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPickedTpIds(
+                      pickedTpIds.length === availableTps.length
+                        ? []
+                        : availableTps.map((t) => t.id)
+                    )
+                  }
+                  className="h-8 px-2.5 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-[11px] font-semibold"
+                >
+                  {pickedTpIds.length === availableTps.length ? "Kosongkan" : "Pilih Semua"}
+                </button>
+              </div>
+
+              <div className="max-h-[340px] overflow-y-auto space-y-2 pr-1">
+                {availableTps.map((tp) => {
+                  const checked = pickedTpIds.includes(tp.id);
+                  const focused = focusedTp?.id === tp.id;
+                  const match = pedoman
+                    ? findBestPedomanTpMatch({
+                        pedoman,
+                        phase,
+                        tpDescription: tp.description,
+                        gradeHint: gradeNum,
+                      })
+                    : null;
+                  return (
+                    <div
+                      key={tp.id}
+                      onClick={() => setFocusedTpId(tp.id)}
+                      className={`rounded-lg border p-3 cursor-pointer transition-colors flex items-start gap-2.5 ${
+                        focused
+                          ? "border-[#0F766E] bg-[#F0FDFA]"
+                          : "border-wan-line bg-white hover:border-slate-300"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={() => togglePickTp(tp.id)}
+                        className="mt-0.5 w-4 h-4 rounded accent-[#0F766E] shrink-0"
+                      />
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="px-1.5 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[10px]">
+                            {tp.tp_code}
+                          </span>
+                          {(tp.cp_code || tp.cp_element) && (
+                            <span className="text-[10px] font-semibold text-slate-500 truncate">
+                              dari CP {tp.cp_code || ""}
+                              {tp.cp_element ? ` · ${tp.cp_element}` : ""}
+                            </span>
+                          )}
+                          {match && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[10px] font-bold">
+                              Cocok Panduan #{match.sample.order}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-[#0A0E16] leading-snug">{tp.description}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right: Focused TP Preview & Settings */}
+            <div className="lg:col-span-5 space-y-3">
+              <div className="rounded-lg border border-wan-line bg-slate-50 p-3.5 space-y-2.5">
+                <div className="font-bold text-wan-ink flex items-center gap-1.5">
+                  <BookOpenCheck className="w-4 h-4 text-[#0F766E]" />
+                  <span>Pratinjau TP Asal &amp; Acuan Panduan</span>
+                </div>
+
+                {focusedTp ? (
+                  <div className="space-y-2">
+                    <div className="rounded-lg bg-white border border-wan-line p-2.5 space-y-1">
+                      <div className="text-[10px] font-bold text-[#0F766E]">
+                        {focusedTp.cp_code ? `CP ${focusedTp.cp_code}` : "CP Terkait"}
+                        {focusedTp.cp_element ? ` · ${focusedTp.cp_element}` : ""} → TP{" "}
+                        {focusedTp.tp_code}
+                      </div>
+                      <p className="text-xs text-[#0A0E16] leading-relaxed">
+                        {focusedTp.description}
+                      </p>
+                    </div>
+
+                    {focusedMatch ? (
+                      <div className="rounded-lg bg-[#CCFBF1]/60 border border-[#2DD4BF] p-2.5 text-[11px] text-[#0A0E16] space-y-1">
+                        <div className="flex items-center gap-1.5 font-bold text-[#0F766E]">
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                          <span>
+                            Cocok Panduan Resmi · Urutan #{focusedMatch.sample.order}
+                          </span>
+                        </div>
+                        <div className="text-slate-700 leading-snug">
+                          {focusedMatch.sample.text}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {focusedMatch.regulationLabel} · Kelas {focusedMatch.sample.gradeHint}{" "}
+                          Smt {focusedMatch.sample.semester}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-lg bg-white border border-dashed border-slate-300 p-2.5 text-[11px] text-slate-600 flex items-start gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" />
+                        <span>
+                          Akan disusun otomatis dari teks TP, kalender efektif, dan standar JP
+                          Permendikdasmen 13/2025.
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="rounded-lg border border-wan-line bg-white p-3.5 space-y-2">
+                <div className="font-bold text-wan-ink">Pengaturan JP per Minggu</div>
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={weeklyJpText}
+                  onChange={(e) => setWeeklyJpText(e.target.value)}
+                  placeholder={`Rekomendasi: ${recommended.jpPerWeek} JP/minggu`}
+                  className="h-9 w-full rounded-lg border border-wan-line px-2.5 font-mono text-xs"
+                />
+                <div className="text-[11px] text-slate-500 leading-snug">
+                  {recommended.note}. Kosongkan untuk memakai rekomendasi resmi.
+                </div>
+              </div>
+            </div>
           </div>
         ) : (
-          <>
-            <div>
-              <label className="block font-semibold text-wan-ink mb-1">
-                1. Pilih TP Induk ({availableTps.length} belum memiliki ATP)
-              </label>
-              <select
-                value={selectedTp?.id ?? ""}
-                onChange={(e) => setSelectedTpId(e.target.value)}
-                className="w-full h-10 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold focus:outline-none focus:border-[#0F766E]"
+          /* ==================== TAHAP 2: PRATINJAU & EDIT HASIL ATP ==================== */
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs text-slate-600">
+                Terpilih <strong className="text-[#0A0E16]">{selectedDrafts.length}</strong> dari{" "}
+                {drafts.length} baris ATP siap disimpan ke tabel <strong>ATP</strong>.
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const selectAll = selectedDrafts.length !== drafts.length;
+                  setDrafts((prev) => prev.map((d) => ({ ...d, selected: selectAll })));
+                }}
+                className="h-8 px-2.5 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-[11px] font-semibold"
               >
-                {availableTps.map((tp) => (
-                  <option key={tp.id} value={tp.id}>
-                    {tp.tp_code} — {tp.description.slice(0, 95)}
-                    {tp.description.length > 95 ? "..." : ""}
-                  </option>
-                ))}
-              </select>
+                {selectedDrafts.length === drafts.length ? "Kosongkan" : "Pilih Semua"}
+              </button>
             </div>
 
-            {selectedTp && (
-              <div className="rounded-lg border border-[#2DD4BF]/70 bg-[#F0FDFA] p-3 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <BookOpenCheck className="w-4 h-4 text-[#0F766E] shrink-0" />
-                  <span className="font-bold text-[#0A0E16]">
-                    {selectedTp.cp_code ? `CP ${selectedTp.cp_code}` : "CP Terkait"}
-                    {selectedTp.cp_element ? ` · ${selectedTp.cp_element}` : ""}
-                  </span>
-                  <span className="text-slate-400">→</span>
-                  <span className="font-bold text-[#0F766E]">TP {selectedTp.tp_code}</span>
-                </div>
-                <p className="text-xs text-[#0A0E16] leading-relaxed">{selectedTp.description}</p>
-
-                {pedomanMatch ? (
-                  <div className="pt-1.5 border-t border-[#2DD4BF]/40 flex flex-wrap items-center gap-1.5 text-[11px] text-[#0F766E]">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span className="font-semibold">
-                      Cocok dengan Panduan Resmi · Urutan #{pedomanMatch.sample.order} · Kelas{" "}
-                      {pedomanMatch.sample.gradeHint} Smt {pedomanMatch.sample.semester}
-                    </span>
-                    <span className="text-slate-500">({pedomanMatch.regulationLabel})</span>
+            <div className="max-h-[380px] overflow-y-auto space-y-2.5 pr-1">
+              {drafts.map((d) => (
+                <div
+                  key={d.tp.id}
+                  className={`rounded-lg border p-3 space-y-2.5 ${
+                    d.selected ? "border-[#0F766E] bg-white" : "border-slate-200 bg-slate-50 opacity-75"
+                  }`}
+                >
+                  <div className="flex items-start gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={d.selected}
+                      onChange={() => updateDraft(d.tp.id, { selected: !d.selected })}
+                      className="mt-0.5 w-4 h-4 rounded accent-[#0F766E] shrink-0"
+                    />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-1.5 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[10px]">
+                          #{d.atp_order} · {d.tp.tp_code}
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-500">
+                          {d.taxonomy_level}
+                        </span>
+                        {d.matchedOrder && (
+                          <span className="px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[10px] font-bold">
+                            Panduan #{d.matchedOrder}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-600 leading-snug">
+                        {d.tp.description}
+                      </p>
+                    </div>
                   </div>
-                ) : (
-                  <div className="pt-1.5 border-t border-[#2DD4BF]/40 flex items-center gap-1.5 text-[11px] text-slate-600">
-                    <Sparkles className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-                    <span>
-                      Rancangan ATP diisi otomatis dari TP, kalender efektif, dan standar JP
-                      Permendikdasmen 13/2025.
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
 
-            <div className="space-y-2.5 pt-1">
-              <div className="font-semibold text-wan-ink">
-                2. Tinjau &amp; Sesuaikan Rincian ATP
-              </div>
-              <div>
-                <label className="block font-medium text-slate-600 mb-1">Lingkup Materi</label>
-                <input
-                  value={scope}
-                  onChange={(e) => setScope(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-wan-line px-2.5"
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label className="block font-medium text-slate-600 mb-1">Alokasi JP</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={200}
-                    value={jp}
-                    onChange={(e) => setJp(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-wan-line px-2.5 font-mono"
-                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pl-6">
+                    <div className="sm:col-span-5">
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
+                        Lingkup Materi
+                      </label>
+                      <input
+                        value={d.material_scope}
+                        onChange={(e) =>
+                          updateDraft(d.tp.id, { material_scope: e.target.value })
+                        }
+                        className="h-8 w-full rounded border border-wan-line px-2 text-[11px]"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
+                        JP
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={200}
+                        value={d.jp_allocation}
+                        onChange={(e) =>
+                          updateDraft(d.tp.id, {
+                            jp_allocation: Math.max(1, Number(e.target.value) || 1),
+                          })
+                        }
+                        className="h-8 w-full rounded border border-wan-line px-2 font-mono text-[11px]"
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
+                        Bulan
+                      </label>
+                      <select
+                        value={d.planned_month}
+                        onChange={(e) =>
+                          updateDraft(d.tp.id, { planned_month: Number(e.target.value) })
+                        }
+                        className="h-8 w-full rounded border border-wan-line px-1.5 text-[11px]"
+                      >
+                        {semesterMonths.map((m) => (
+                          <option key={m.month} value={m.month}>
+                            {getMonthShortLabel(m.month)} ({m.month})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
+                        Minggu
+                      </label>
+                      <select
+                        value={d.planned_week}
+                        onChange={(e) =>
+                          updateDraft(d.tp.id, { planned_week: Number(e.target.value) })
+                        }
+                        className="h-8 w-full rounded border border-wan-line px-1.5 text-[11px]"
+                      >
+                        {[1, 2, 3, 4, 5].map((w) => (
+                          <option key={w} value={w}>
+                            M{w}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="sm:col-span-12">
+                      <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">
+                        KKTP / Kriteria Ketercapaian
+                      </label>
+                      <input
+                        value={d.kktp_criteria}
+                        onChange={(e) =>
+                          updateDraft(d.tp.id, { kktp_criteria: e.target.value })
+                        }
+                        className="h-8 w-full rounded border border-wan-line px-2 text-[11px]"
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label className="block font-medium text-slate-600 mb-1">Bulan Target</label>
-                  <select
-                    value={month}
-                    onChange={(e) => setMonth(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-wan-line px-2"
-                  >
-                    <option value="">-- Pilih --</option>
-                    {semesterMonths.map((m) => (
-                      <option key={m.month} value={String(m.month)}>
-                        {m.label} ({m.month})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-medium text-slate-600 mb-1">Minggu Ke-</label>
-                  <select
-                    value={week}
-                    onChange={(e) => setWeek(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-wan-line px-2"
-                  >
-                    <option value="">-- Pilih --</option>
-                    {[1, 2, 3, 4, 5].map((w) => (
-                      <option key={w} value={String(w)}>
-                        Minggu ke-{w}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block font-medium text-slate-600 mb-1">Level Kognitif</label>
-                  <input
-                    value={tax}
-                    onChange={(e) => setTax(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-wan-line px-2.5"
-                  />
-                </div>
-                <div>
-                  <label className="block font-medium text-slate-600 mb-1">Status</label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as AtpStatus)}
-                    className="h-9 w-full rounded-lg border border-wan-line px-2"
-                  >
-                    <option value="PLANNED">Terjadwal</option>
-                    <option value="IN_PROGRESS">Berjalan</option>
-                    <option value="COMPLETED">Selesai</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block font-medium text-slate-600 mb-1">
-                  KKTP / Kriteria Ketercapaian
-                </label>
-                <textarea
-                  rows={2}
-                  value={kktp}
-                  onChange={(e) => setKktp(e.target.value)}
-                  className="w-full rounded-lg border border-wan-line p-2.5"
-                />
-              </div>
+              ))}
             </div>
-          </>
+          </div>
         )}
 
+        {/* Footer Actions */}
         <div className="pt-2.5 border-t border-wan-line flex flex-wrap items-center justify-between gap-2">
           <div>
-            {onBulkGenerate && allTpItems.length > 0 && (
+            {stepPage === 2 && (
               <button
                 type="button"
                 disabled={busy}
-                onClick={onBulkGenerate}
-                className="h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-semibold"
+                onClick={() => setStepPage(1)}
+                className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-xs font-semibold inline-flex items-center gap-1.5"
               >
-                Susun Semua Sekaligus
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Kembali ke Tahap 1</span>
               </button>
             )}
           </div>
+
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -341,11 +605,25 @@ export function AddAtpFromTpModal({
             >
               Batal
             </button>
-            {availableTps.length > 0 && (
+
+            {availableTps.length > 0 && stepPage === 1 && (
+              <button
+                type="button"
+                disabled={pickedTpIds.length === 0}
+                onClick={handleBuildPreview}
+                className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <span>Lanjut Pratinjau ATP</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            {stepPage === 2 && (
               <LoadingButton
                 type="button"
                 loading={busy}
-                onClick={() => void handleSubmit()}
+                disabled={selectedDrafts.length === 0}
+                onClick={() => void handleSave()}
                 className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold"
               >
                 Simpan ATP
