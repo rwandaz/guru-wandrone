@@ -690,7 +690,7 @@ export const GradeProcessingTab = forwardRef<
             size="sm"
             disabled={isLocked || loading}
             title="Tambah kolom penilaian baru"
-            icon={<Plus className="w-3.5 h-3.5 text-[#0F766E]" />}
+            icon={<Plus className="w-3.5 h-3.5 text-[#0E3F82]" />}
             onClick={() => {
               setNewCategory("SUMATIF_TP");
               setNewTpId(displayedTps[0]?.id ?? tps[0]?.id ?? "");
@@ -721,7 +721,7 @@ export const GradeProcessingTab = forwardRef<
           <ActionDropdown
             label={busyExcel ? "Memproses..." : "Excel & Cetak"}
             size="sm"
-            icon={<FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />}
+            icon={<FileSpreadsheet className="w-3.5 h-3.5 text-[#0E3F82]" />}
             busy={busyExcel}
             menuWidthClass="w-60"
             items={[
@@ -735,7 +735,7 @@ export const GradeProcessingTab = forwardRef<
               {
                 key: "import-excel",
                 label: "Impor Excel Buku Nilai",
-                icon: <Upload className="w-3.5 h-3.5 text-[#0F766E]" />,
+                icon: <Upload className="w-3.5 h-3.5 text-[#0E3F82]" />,
                 disabled: isLocked || rows.length === 0 || assessments.length === 0 || busyExcel,
                 onClick: requestImportExcel,
               },
@@ -743,7 +743,7 @@ export const GradeProcessingTab = forwardRef<
               {
                 key: "print-a4",
                 label: "Cetak Daftar Nilai A4",
-                icon: <Printer className="w-3.5 h-3.5 text-[#0F766E]" />,
+                icon: <Printer className="w-3.5 h-3.5 text-[#0E3F82]" />,
                 disabled: rows.length === 0 || assessments.length === 0,
                 tone: "accent",
                 onClick: () => setShowPrint(true),
@@ -758,7 +758,7 @@ export const GradeProcessingTab = forwardRef<
             loading={saving}
             loadingText="Menyimpan..."
             title="Simpan Buku Nilai"
-            icon={<Save className="w-3.5 h-3.5 text-[#0F766E]" />}
+            icon={<Save className="w-3.5 h-3.5 text-[#0E3F82]" />}
             onClick={() => void saveAll()}
           >
             Simpan
@@ -788,22 +788,22 @@ export const GradeProcessingTab = forwardRef<
       <details open className="bg-white rounded-lg border border-wan-line shadow-sm px-3.5 py-2.5 text-xs">
         <summary className="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 font-bold text-wan-ink">
           <span className="inline-flex items-center gap-2">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#0F766E]" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#0E3F82]" />
             <span>Pengaturan Rumus &amp; Interval KKTP</span>
           </span>
           <span className="text-[11px] font-semibold text-wan-slate">
             Rumus:{" "}
-            <strong className="text-[#0F766E]">
+            <strong className="text-[#0E3F82]">
               {config.calculation_mode === "WEIGHTED_COMPONENTS"
                 ? `Bobot ${config.weight_slm}/${config.weight_sts}/${config.weight_sas}%`
                 : "Rata-rata Sumatif"}
             </strong>{" "}
             · Acuan KKTP:{" "}
-            <strong className="font-mono text-[#0F766E]">
+            <strong className="font-mono text-[#0E3F82]">
               {config.kktp_threshold}–{config.kktp_high_threshold ?? computeKktpOptimalCutoff(config.kktp_threshold)}
             </strong>{" "}
             · Mode:{" "}
-            <strong className="text-[#0F766E]">
+            <strong className="text-[#0E3F82]">
               {config.require_min_one_r !== false ? "Wajib min. 1 R" : "R Boleh Kosong"}
             </strong>{" "}
             <span className="text-slate-400">(Klik untuk buka/tutup)</span>
@@ -918,7 +918,7 @@ export const GradeProcessingTab = forwardRef<
                     <span className="inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded bg-slate-100 border border-wan-line">
                       <span className="text-amber-700">{lowVal}</span>
                       <span className="text-slate-400">–</span>
-                      <span className="text-[#0F766E]">{highVal}</span>
+                      <span className="text-[#0E3F82]">{highVal}</span>
                     </span>
                   </div>
 
@@ -934,7 +934,7 @@ export const GradeProcessingTab = forwardRef<
                         style={{ left: `${lowPct}%`, width: `${Math.max(0, highPct - lowPct)}%` }}
                       />
                       <div
-                        className="absolute inset-y-0 right-0 bg-[#0F766E]"
+                        className="absolute inset-y-0 right-0 bg-[#0E3F82]"
                         style={{ left: `${highPct}%` }}
                       />
                     </div>
@@ -1004,7 +1004,7 @@ export const GradeProcessingTab = forwardRef<
                         onClick={() => updateConfigPatch({ require_min_one_r: true })}
                         className={`h-7 rounded-md px-2 text-[11px] font-semibold transition-colors disabled:opacity-60 ${
                           requireMinOneR
-                            ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                            ? "bg-[#0E3F82] text-white shadow-sm"
                             : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
@@ -1016,7 +1016,7 @@ export const GradeProcessingTab = forwardRef<
                         onClick={() => updateConfigPatch({ require_min_one_r: false })}
                         className={`h-7 rounded-md px-2 text-[11px] font-semibold transition-colors disabled:opacity-60 ${
                           !requireMinOneR
-                            ? "bg-[#0F766E] text-white shadow-sm"
+                            ? "bg-[#0E3F82] text-white shadow-sm"
                             : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
@@ -1061,7 +1061,7 @@ export const GradeProcessingTab = forwardRef<
           <button
             type="button"
             onClick={() => void loadGradebook()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] px-3.5 font-bold"
+            className="h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3.5 font-bold"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Muat Ulang Buku Nilai
           </button>
@@ -1090,7 +1090,7 @@ export const GradeProcessingTab = forwardRef<
             <button
               type="button"
               onClick={() => onNavigate("cp_tp")}
-              className="h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 text-xs font-bold"
+              className="h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 text-xs font-bold"
             >
               <Sparkles className="w-3.5 h-3.5" /> Kelola TP di Menu CP &amp; TP
             </button>
@@ -1128,7 +1128,7 @@ export const GradeProcessingTab = forwardRef<
                         NISN: {r.nisn || "-"}
                       </div>
                     </div>
-                    <span className="px-2.5 py-1 rounded-md font-mono font-bold text-sm bg-[#CCFBF1] border border-[#0F766E] text-[#0A0E16]">
+                    <span className="px-2.5 py-1 rounded-md font-mono font-bold text-sm bg-blue-50 border border-[#0E3F82] text-[#0F172A]">
                       {comp.finalScore ?? "-"}
                     </span>
                   </div>
@@ -1237,7 +1237,7 @@ export const GradeProcessingTab = forwardRef<
                             <span className="text-slate-500">Formatif</span>
                           ) : tp ? (
                             <WanTooltip title={tp.tp_code} content={tp.description}>
-                              <span className="font-mono text-[#0F766E] font-bold cursor-help">
+                              <span className="font-mono text-[#0E3F82] font-bold cursor-help">
                                 {tp.tp_code}
                               </span>
                             </WanTooltip>
@@ -1248,7 +1248,7 @@ export const GradeProcessingTab = forwardRef<
                       </th>
                     );
                   })}
-                  <th className="border-b-2 border-slate-300 border-l border-l-slate-300 px-1.5 py-2.5 text-center bg-[#CCFBF1] text-[#0A0E16] w-[70px] min-w-[70px]">
+                  <th className="border-b-2 border-slate-300 border-l border-l-slate-300 px-1.5 py-2.5 text-center bg-blue-50 text-[#0F172A] w-[70px] min-w-[70px]">
                     <WanTooltip
                       title="Nilai Akhir (0–100)"
                       content="Hasil pembulatan otomatis nilai sumatif sesuai rumus & bobot yang dipilih."
@@ -1313,8 +1313,8 @@ export const GradeProcessingTab = forwardRef<
                           </td>
                         );
                       })}
-                      <td className="border-b border-slate-200 border-l border-l-slate-300 px-1.5 py-2 text-center bg-[#CCFBF1]/35">
-                        <span className="inline-block min-w-[2.2rem] px-1.5 py-1 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-xs">
+                      <td className="border-b border-slate-200 border-l border-l-slate-300 px-1.5 py-2 text-center bg-blue-50/35">
+                        <span className="inline-block min-w-[2.2rem] px-1.5 py-1 rounded bg-[#0E3F82] text-white font-mono font-bold text-xs">
                           {comp.finalScore ?? "-"}
                         </span>
                       </td>
@@ -1379,7 +1379,7 @@ export const GradeProcessingTab = forwardRef<
       ) : null}
 
       {isDirty && !isLocked && rows.length > 0 && (
-        <div className="sticky bottom-2 z-20 rounded-lg border-2 border-amber-400 bg-[#0A0E16] text-[#E8EEF4] px-3.5 sm:px-4 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div className="sticky bottom-2 z-20 rounded-lg border-2 border-amber-400 bg-[#0E3F82] text-white px-3.5 sm:px-4 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
           <span className="font-bold flex items-center gap-2 text-amber-300">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             Ada perubahan skor atau rumus pada Buku Nilai yang belum disimpan.
@@ -1388,7 +1388,7 @@ export const GradeProcessingTab = forwardRef<
             type="button"
             disabled={saving}
             onClick={() => void saveAll()}
-            className="w-full sm:w-auto h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 font-bold"
+            className="w-full sm:w-auto h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 font-bold"
           >
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             <span>Simpan Buku Nilai</span>
@@ -1483,7 +1483,7 @@ export const GradeProcessingTab = forwardRef<
               type="button"
               disabled={creatingCol || (newCategory === "SUMATIF_TP" && !newTpId)}
               onClick={() => void handleCreateColumn()}
-              className="h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] font-bold disabled:bg-slate-200 disabled:text-slate-500"
+              className="h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold disabled:bg-slate-200 disabled:text-slate-500"
             >
               {creatingCol ? "Menambahkan..." : "Tambahkan Kolom"}
             </button>

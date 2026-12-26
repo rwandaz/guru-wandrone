@@ -306,7 +306,7 @@ export function TeachingJournalPage({
         subtitle="Catat pelaksanaan pembelajaran harian. Otomatis menarik ringkasan absensi hari tersebut & menautkan progres TP di ATP."
         icon={<NotebookPen className="w-5 h-5" />}
         badges={
-          <span className="px-2 py-0.5 rounded bg-[#CCFBF1] border border-[#2DD4BF] text-[#0F766E] text-[10px] font-bold font-mono">
+          <span className="px-2 py-0.5 rounded bg-blue-50 border border-blue-300 text-[#0E3F82] text-[10px] font-bold font-mono">
             {items.length} Pertemuan
           </span>
         }
@@ -316,7 +316,7 @@ export function TeachingJournalPage({
               type="button"
               disabled={readOnly}
               onClick={handleFillFromSchedule}
-              className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+              className="h-10 sm:h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
             >
               <NotebookPen className="w-4 h-4" />
               <span>Isi dari Jadwal</span>
@@ -361,7 +361,7 @@ export function TeachingJournalPage({
           <div className="flex items-center justify-between border-b border-wan-line pb-2">
             <h4 className="font-display font-bold text-sm text-wan-ink">Form Jurnal Baru</h4>
             {attSnap && (
-              <span className="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[10px] font-mono font-bold">
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-[#0E3F82] text-[10px] font-mono font-bold">
                 H:{attSnap.H} S:{attSnap.S} I:{attSnap.I} A:{attSnap.A}
               </span>
             )}
@@ -425,7 +425,7 @@ export function TeachingJournalPage({
                 <button
                   type="button"
                   onClick={() => onNavigate("atp")}
-                  className="font-bold text-[#0F766E] hover:underline shrink-0"
+                  className="font-bold text-[#0E3F82] hover:underline shrink-0"
                 >
                   Susun ATP
                 </button>
@@ -476,7 +476,7 @@ export function TeachingJournalPage({
             type="submit"
             loading={saving}
             disabled={readOnly}
-            className="w-full h-10 sm:h-9 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold disabled:opacity-40"
+            className="w-full h-10 sm:h-9 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold disabled:opacity-40"
           >
             Simpan Jurnal Hari Ini
           </LoadingButton>
@@ -499,10 +499,10 @@ export function TeachingJournalPage({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-white text-[11px] font-mono font-bold">
+                    <span className="px-2 py-0.5 rounded bg-[#0E3F82] text-white text-[11px] font-mono font-bold">
                       {formatDateShortId(j.journal_date)}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[11px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-blue-50 text-[#0E3F82] text-[11px] font-bold">
                       {j.subject_name || "-"}
                       {j.lesson_hours ? ` · Jam ${j.lesson_hours}` : ""}
                     </span>

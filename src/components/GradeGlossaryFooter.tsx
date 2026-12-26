@@ -26,10 +26,10 @@ export function GradeGlossaryFooter({ defaultOpen = false }: { defaultOpen?: boo
     >
       <summary className="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 font-bold text-wan-ink">
         <span className="inline-flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-[#0F766E]" />
+          <BookOpen className="w-4 h-4 text-[#0E3F82]" />
           <span>Keterangan Singkatan &amp; Istilah Penilaian (Klik untuk buka/tutup)</span>
         </span>
-        <span className="text-[11px] font-semibold text-[#0F766E]">
+        <span className="text-[11px] font-semibold text-[#0E3F82]">
           Glosarium Standar Kemendikdasmen
         </span>
       </summary>
@@ -40,7 +40,7 @@ export function GradeGlossaryFooter({ defaultOpen = false }: { defaultOpen?: boo
               ? "text-emerald-700"
               : item.tone === "imp"
               ? "text-amber-700"
-              : "text-[#0F766E]";
+              : "text-[#0E3F82]";
           return (
             <div key={item.code} className="leading-snug">
               <strong className={`font-mono ${codeClass}`}>{item.code}</strong> :{" "}

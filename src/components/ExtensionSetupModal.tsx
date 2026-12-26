@@ -186,22 +186,22 @@ export function ExtensionSetupModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0A0E16]/80 p-3 sm:p-4"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0A2F66]/80 p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ext-setup-modal-title"
     >
-      <div className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-xl bg-white border border-[#D6DCE5] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-3.5 border-b border-[#232B38] bg-[#0A0E16] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-3.5 border-b border-blue-900/40 bg-gradient-to-r from-[#0F4593] via-[#0E3F82] to-[#0A2F66] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#2DD4BF] text-[#0A0E16] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[#FBBF24] text-[#0A2F66] flex items-center justify-center shrink-0">
               <Puzzle className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <h3
                 id="ext-setup-modal-title"
-                className="font-display font-bold text-sm sm:text-base text-[#E8EEF4] truncate"
+                className="font-display font-bold text-sm sm:text-base text-white truncate"
               >
                 {isOutdated
                   ? `Samakan Ekstensi ke v${REQUIRED_EXTENSION_VERSION}`
@@ -232,7 +232,7 @@ export function ExtensionSetupModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded text-[#9FB0C4] hover:text-[#E8EEF4] hover:bg-[#1E293B] transition-colors shrink-0"
+            className="p-1.5 rounded text-blue-200 hover:text-white hover:bg-[#1E293B] transition-colors shrink-0"
             aria-label="Tutup panduan ekstensi"
           >
             <X className="w-4 h-4" />
@@ -286,9 +286,9 @@ export function ExtensionSetupModal({
               </p>
             </div>
           ) : (
-            <div className="rounded-xl bg-[#0A0E16]/5 border border-[#D6DCE5] p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="rounded-xl bg-[#0A2F66]/5 border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-wan-ink">
-                <Radio className="w-4 h-4 text-[#0F766E] animate-pulse shrink-0" />
+                <Radio className="w-4 h-4 text-[#0E3F82] animate-pulse shrink-0" />
                 <span>
                   <strong>Detektor Live Aktif:</strong> Begitu Anda selesai memuat folder ekstensi
                   dan kembali ke tab ini, status di atas akan otomatis berubah hijau.
@@ -298,17 +298,17 @@ export function ExtensionSetupModal({
           )}
 
           {/* Browser selector */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F3F5F8] border border-[#D6DCE5] p-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8FAFC] border border-slate-200 p-2.5">
             <span className="font-semibold text-wan-ink">
               Browser yang Anda pakai:
             </span>
-            <div className="h-9 inline-flex items-center gap-0.5 rounded-lg bg-white border border-[#D6DCE5] p-0.5">
+            <div className="h-9 inline-flex items-center gap-0.5 rounded-lg bg-white border border-slate-200 p-0.5">
               <button
                 type="button"
                 onClick={() => setBrowserTab("chrome")}
                 className={`h-full inline-flex items-center px-3 rounded-md text-xs font-bold transition-colors ${
                   browserTab === "chrome"
-                    ? "bg-[#0A0E16] text-[#2DD4BF]"
+                    ? "bg-[#0E3F82] text-white"
                     : "text-wan-slate hover:bg-slate-100"
                 }`}
               >
@@ -319,7 +319,7 @@ export function ExtensionSetupModal({
                 onClick={() => setBrowserTab("edge")}
                 className={`h-full inline-flex items-center px-3 rounded-md text-xs font-bold transition-colors ${
                   browserTab === "edge"
-                    ? "bg-[#0A0E16] text-[#2DD4BF]"
+                    ? "bg-[#0E3F82] text-white"
                     : "text-wan-slate hover:bg-slate-100"
                 }`}
               >
@@ -331,7 +331,7 @@ export function ExtensionSetupModal({
           {/* Step 1 */}
           <div
             className={`rounded-lg border p-3.5 space-y-2 transition-colors ${
-              downloadedZip ? "border-emerald-300 bg-emerald-50/40" : "border-[#D6DCE5]"
+              downloadedZip ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200"
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -347,7 +347,7 @@ export function ExtensionSetupModal({
                 href={EXTENSION_DOWNLOAD_URL}
                 download="wandrone-erapor-bridge.zip"
                 onClick={() => setDownloadedZip(true)}
-                className="inline-flex items-center gap-1.5 h-9 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white px-3.5 text-xs font-bold transition-colors shadow-sm"
+                className="inline-flex items-center gap-1.5 h-9 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3.5 text-xs font-bold transition-colors shadow-sm"
               >
                 <Download className="w-4 h-4" />
                 Download v{REQUIRED_EXTENSION_VERSION} (.zip)
@@ -363,12 +363,12 @@ export function ExtensionSetupModal({
           {/* Step 2 */}
           <div
             className={`rounded-lg border p-3.5 space-y-1.5 transition-colors ${
-              extractedConfirmed ? "border-emerald-300 bg-emerald-50/40" : "border-[#D6DCE5]"
+              extractedConfirmed ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200"
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-bold text-wan-ink text-sm flex items-center gap-1.5">
-                <FolderOpen className="w-4 h-4 text-[#0F766E]" />
+                <FolderOpen className="w-4 h-4 text-[#0E3F82]" />
                 <span>
                   {isOutdated
                     ? "2. Ekstrak & Timpa Folder Lama (atau Buat Folder Baru)"
@@ -381,7 +381,7 @@ export function ExtensionSetupModal({
                 className={`inline-flex items-center gap-1 h-7 rounded-full border px-2.5 text-[11px] font-bold transition-colors ${
                   extractedConfirmed
                     ? "border-emerald-400 bg-emerald-100 text-emerald-900"
-                    : "border-[#D6DCE5] bg-[#F3F5F8] hover:bg-slate-200 text-wan-ink"
+                    : "border-slate-200 bg-[#F8FAFC] hover:bg-slate-200 text-wan-ink"
                 }`}
               >
                 <Check className="w-3 h-3" />
@@ -418,7 +418,7 @@ export function ExtensionSetupModal({
           {/* Step 3 */}
           <div
             className={`rounded-lg border p-3.5 space-y-2 transition-colors ${
-              copiedUrl ? "border-emerald-300 bg-emerald-50/40" : "border-[#D6DCE5]"
+              copiedUrl ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200"
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -433,7 +433,7 @@ export function ExtensionSetupModal({
               <button
                 type="button"
                 onClick={handleCopyExtensionsUrl}
-                className="inline-flex items-center gap-1.5 h-8 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] px-3 text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-1.5 h-8 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 text-[#0E3F82] px-3 text-xs font-bold transition-colors"
               >
                 {copiedUrl ? (
                   <>
@@ -460,7 +460,7 @@ export function ExtensionSetupModal({
           </div>
 
           {/* Step 4 */}
-          <div className="rounded-lg border border-[#D6DCE5] p-3.5 space-y-1.5">
+          <div className="rounded-lg border border-slate-200 p-3.5 space-y-1.5">
             <div className="font-bold text-wan-ink text-sm">
               {isOutdated
                 ? "4. Muat Ulang Ekstensi (Klik Ikon Refresh ↻)"
@@ -497,17 +497,17 @@ export function ExtensionSetupModal({
           </div>
 
           {/* Interactive 3-Check Diagnostic Result */}
-          <div className="rounded-lg bg-[#F3F5F8] border border-[#D6DCE5] p-3.5 space-y-2">
+          <div className="rounded-lg bg-[#F8FAFC] border border-slate-200 p-3.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-bold text-wan-ink text-xs flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#0F766E]" />
+                <ShieldCheck className="w-4 h-4 text-[#0E3F82]" />
                 Hasil Uji Detektor Interaktif
               </div>
               <button
                 type="button"
                 onClick={handleFullDiagnosticTest}
                 disabled={testingConn || checking}
-                className="inline-flex items-center gap-1 h-7 rounded border border-[#0F766E] bg-white hover:bg-[#CCFBF1] px-2.5 text-[11px] font-bold text-[#0F766E] disabled:opacity-60"
+                className="inline-flex items-center gap-1 h-7 rounded border border-[#0E3F82] bg-white hover:bg-blue-50 px-2.5 text-[11px] font-bold text-[#0E3F82] disabled:opacity-60"
               >
                 <RefreshCw
                   className={`w-3 h-3 ${testingConn || checking ? "animate-spin" : ""}`}
@@ -517,7 +517,7 @@ export function ExtensionSetupModal({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-              <div className="rounded border border-[#D6DCE5] bg-white p-2">
+              <div className="rounded border border-slate-200 bg-white p-2">
                 <div className="font-bold text-wan-ink">1. Sinyal Ekstensi</div>
                 <div className={extStatus.installed ? "text-emerald-700 font-semibold" : "text-rose-700"}>
                   {extStatus.installed
@@ -525,7 +525,7 @@ export function ExtensionSetupModal({
                     : "Belum terhubung"}
                 </div>
               </div>
-              <div className="rounded border border-[#D6DCE5] bg-white p-2">
+              <div className="rounded border border-slate-200 bg-white p-2">
                 <div className="font-bold text-wan-ink">2. Versi Ekstensi</div>
                 <div
                   className={
@@ -543,7 +543,7 @@ export function ExtensionSetupModal({
                     : "-"}
                 </div>
               </div>
-              <div className="rounded border border-[#D6DCE5] bg-white p-2">
+              <div className="rounded border border-slate-200 bg-white p-2">
                 <div className="font-bold text-wan-ink">3. Tab E-Raport Dapodik</div>
                 {firstEraporTab ? (
                   <div className="flex items-center justify-between gap-1 text-emerald-700 font-semibold">
@@ -555,7 +555,7 @@ export function ExtensionSetupModal({
                       type="button"
                       onClick={() => focusEraporTab(firstEraporTab.tabId)}
                       title="Lihat Tab E-Raport Dapodik"
-                      className="text-[#0F766E] hover:underline shrink-0"
+                      className="text-[#0E3F82] hover:underline shrink-0"
                     >
                       <ExternalLink className="w-3 h-3" />
                     </button>
@@ -570,8 +570,8 @@ export function ExtensionSetupModal({
           </div>
 
           {/* Daily usage */}
-          <div className="rounded-lg bg-[#CCFBF1]/45 border border-[#2DD4BF] p-3.5 space-y-1.5">
-            <div className="font-bold text-[#0F766E] text-sm flex items-center gap-1.5">
+          <div className="rounded-lg bg-blue-50/45 border border-blue-300 p-3.5 space-y-1.5">
+            <div className="font-bold text-[#0E3F82] text-sm flex items-center gap-1.5">
               <ArrowRight className="w-4 h-4" />
               Cara Pakai Harian
             </div>
@@ -594,12 +594,12 @@ export function ExtensionSetupModal({
         </div>
 
         {/* Footer */}
-        <div className="px-4 sm:px-5 py-3 bg-[#F3F5F8] border-t border-[#D6DCE5] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="px-4 sm:px-5 py-3 bg-[#F8FAFC] border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => reloadReturningToPage(returnPage)}
-              className="inline-flex items-center gap-1.5 h-9 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-3.5 text-xs font-bold transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 h-9 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3.5 text-xs font-bold transition-colors shadow-sm"
             >
               <RotateCw className="w-3.5 h-3.5" />
               Refresh Halaman Sekarang
@@ -608,7 +608,7 @@ export function ExtensionSetupModal({
               type="button"
               onClick={handleFullDiagnosticTest}
               disabled={checking || testingConn}
-              className="inline-flex items-center gap-1.5 h-9 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] px-3.5 text-xs font-bold transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 h-9 rounded-lg border border-[#0E3F82] bg-white hover:bg-blue-50 text-[#0E3F82] px-3.5 text-xs font-bold transition-colors disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${checking || testingConn ? "animate-spin" : ""}`} />
               {checking || testingConn ? "Memeriksa..." : "Cek Ulang Koneksi"}
@@ -618,7 +618,7 @@ export function ExtensionSetupModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#E8EEF4] px-4 text-xs font-bold transition-colors"
+            className="h-9 rounded-lg bg-[#0E3F82] hover:bg-[#1E293B] text-white px-4 text-xs font-bold transition-colors"
           >
             Tutup
           </button>

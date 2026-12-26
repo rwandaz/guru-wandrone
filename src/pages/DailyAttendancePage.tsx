@@ -79,7 +79,7 @@ const STATUS_OPTIONS: Array<{
   {
     code: "H",
     label: "Hadir",
-    activeClass: "bg-[#0F766E] text-white border-[#0F766E]",
+    activeClass: "bg-[#0E3F82] text-white border-[#0E3F82]",
     badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
   },
   {
@@ -460,7 +460,7 @@ export function DailyAttendancePage({
         icon={<CheckSquare className="w-4 h-4" />}
         badges={
           dailyRows.length > 0 ? (
-            <span className="rounded-md bg-[#CCFBF1] border border-[#0F766E]/30 px-2 py-0.5 text-[11px] font-bold text-[#0F766E]">
+            <span className="rounded-md bg-blue-50 border border-[#0E3F82]/30 px-2 py-0.5 text-[11px] font-bold text-[#0E3F82]">
               {dailyRows.length} Siswa
             </span>
           ) : undefined
@@ -493,7 +493,7 @@ export function DailyAttendancePage({
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <ActionButton
                 variant="secondary-white"
-                icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+                icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
                 disabled={loadingRecap || recapRows.length === 0}
                 onClick={() => {
                   setPdfPaperSize("A4");
@@ -553,7 +553,7 @@ export function DailyAttendancePage({
                 onClick={() => setActiveTab(tab.id)}
                 className={`h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-bold border transition-colors shrink-0 text-center ${
                   active
-                    ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                    ? "bg-[#0E3F82] border-[#0E3F82] text-white shadow-sm"
                     : "bg-white border-wan-line text-wan-slate hover:text-wan-ink hover:bg-slate-50"
                 }`}
               >
@@ -568,7 +568,7 @@ export function DailyAttendancePage({
           <button
             type="button"
             onClick={() => onNavigate("kehadiran", "erapor")}
-            className="h-9 px-3 rounded-lg border border-[#0F766E]/40 bg-[#F0FDFA] hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+            className="h-9 px-3 rounded-lg border border-[#0E3F82]/40 bg-blue-50/70 hover:bg-blue-50 text-[#0E3F82] text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
           >
             <span>Tarik di Kehadiran E-Rapor</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -591,7 +591,7 @@ export function DailyAttendancePage({
           <div className="bg-white rounded-lg border border-wan-line p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <label className="inline-flex items-center gap-2 text-xs font-semibold text-wan-ink">
-                <CalendarCheck2 className="w-4 h-4 text-[#0F766E] shrink-0" />
+                <CalendarCheck2 className="w-4 h-4 text-[#0E3F82] shrink-0" />
                 <span>Tanggal:</span>
                 <DateInputId
                   value={selectedDate}
@@ -715,7 +715,7 @@ export function DailyAttendancePage({
                           updateStudentNote(row.student_enrollment_id, e.target.value)
                         }
                         placeholder="Catatan singkat (opsional)..."
-                        className="flex-1 min-w-0 h-9 rounded-lg border border-wan-line px-2.5 text-xs focus:outline-none focus:border-[#0F766E] disabled:bg-slate-100"
+                        className="flex-1 min-w-0 h-9 rounded-lg border border-wan-line px-2.5 text-xs focus:outline-none focus:border-[#0E3F82] disabled:bg-slate-100"
                       />
                       {row.status && row.status !== "H" && (
                         <button
@@ -737,7 +737,7 @@ export function DailyAttendancePage({
                               setErr("Gagal menyalin pesan WA.");
                             }
                           }}
-                          className="h-9 px-2.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] text-[#0A0E16] text-[11px] font-bold shrink-0"
+                          className="h-9 px-2.5 rounded-lg border border-[#0E3F82] bg-blue-50 text-[#0F172A] text-[11px] font-bold shrink-0"
                         >
                           Salin WA
                         </button>
@@ -750,7 +750,7 @@ export function DailyAttendancePage({
               {/* Desktop Table (hidden md:block) */}
               <div className="hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-[#0A0E16] text-white">
+                  <thead className="bg-[#0E3F82] text-white">
                     <tr>
                       <th className="px-3 py-2.5 text-left w-12">No</th>
                       <th className="px-3 py-2.5 text-left min-w-[210px]">Nama Siswa</th>
@@ -816,7 +816,7 @@ export function DailyAttendancePage({
                               )
                             }
                             placeholder="Catatan singkat (opsional)..."
-                            className="w-full h-8 rounded-md border border-wan-line px-2.5 text-xs focus:outline-none focus:border-[#0F766E] disabled:bg-slate-100"
+                            className="w-full h-8 rounded-md border border-wan-line px-2.5 text-xs focus:outline-none focus:border-[#0E3F82] disabled:bg-slate-100"
                           />
                         </td>
                       </tr>
@@ -826,12 +826,12 @@ export function DailyAttendancePage({
               </div>
 
               {/* Sticky Mobile Action Bar */}
-              <div className="sticky bottom-0 md:hidden z-20 -mx-4 px-4 py-2.5 bg-[#0A0E16]/95 backdrop-blur border-t border-[#232B38] flex items-center gap-2 shadow-lg">
+              <div className="sticky bottom-0 md:hidden z-20 -mx-4 px-4 py-2.5 bg-[#0A2F66]/95 backdrop-blur border-t border-blue-900/40 flex items-center gap-2 shadow-lg">
                 <button
                   type="button"
                   disabled={!canMutateDaily || loadingDaily}
                   onClick={handleMarkAllPresent}
-                  className="h-10 flex-1 rounded-lg border border-[#0F766E] bg-[#161F2E] text-[#2DD4BF] text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
+                  className="h-10 flex-1 rounded-lg border border-[#0E3F82] bg-[#0A2F66] text-[#FBBF24] text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
                 >
                   <CheckCheck className="w-4 h-4" />
                   <span>Semua Hadir</span>
@@ -840,7 +840,7 @@ export function DailyAttendancePage({
                   type="button"
                   disabled={!canMutateDaily || loadingDaily || savingDaily}
                   onClick={handleSaveDaily}
-                  className="h-10 flex-1 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
+                  className="h-10 flex-1 rounded-lg bg-[#0E3F82] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
                 >
                   <Save className="w-4 h-4" />
                   <span>{savingDaily ? "Menyimpan..." : "Simpan Absensi"}</span>
@@ -867,7 +867,7 @@ export function DailyAttendancePage({
                       setRecapMonth(m);
                     }
                   }}
-                  className="h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold focus:outline-none focus:border-[#0F766E]"
+                  className="h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold focus:outline-none focus:border-[#0E3F82]"
                 >
                   {semesterMonths.map((m) => (
                     <option
@@ -880,7 +880,7 @@ export function DailyAttendancePage({
                 </select>
               </label>
 
-              <span className="rounded-md bg-[#CCFBF1] border border-[#0F766E]/30 px-2.5 py-1 text-[11px] font-bold text-[#0F766E]">
+              <span className="rounded-md bg-blue-50 border border-[#0E3F82]/30 px-2.5 py-1 text-[11px] font-bold text-[#0E3F82]">
                 Hari Efektif Bulan Ini: {effectiveDaysInMonth} Hari
               </span>
             </div>
@@ -907,12 +907,12 @@ export function DailyAttendancePage({
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-[11px] border-collapse">
-                  <thead className="bg-[#0A0E16] text-white">
+                  <thead className="bg-[#0E3F82] text-white">
                     <tr>
-                      <th className="px-2 py-2 text-center border-r border-[#232B38] w-9">
+                      <th className="px-2 py-2 text-center border-r border-blue-900/40 w-9">
                         No
                       </th>
-                      <th className="sticky left-0 z-10 bg-[#0A0E16] px-3 py-2 text-left border-r border-[#232B38] min-w-[165px]">
+                      <th className="sticky left-0 z-10 bg-[#0E3F82] px-3 py-2 text-left border-r border-blue-900/40 min-w-[165px]">
                         Nama Siswa
                       </th>
                       {Array.from({ length: daysInRecapMonth }, (_, idx) => {
@@ -925,7 +925,7 @@ export function DailyAttendancePage({
                         return (
                           <th
                             key={day}
-                            className={`px-1 py-2 text-center min-w-[26px] font-mono border-r border-[#232B38] ${
+                            className={`px-1 py-2 text-center min-w-[26px] font-mono border-r border-blue-900/40 ${
                               st.isHoliday
                                 ? "bg-rose-900/70 text-rose-100"
                                 : st.isWeekend
@@ -937,7 +937,7 @@ export function DailyAttendancePage({
                           </th>
                         );
                       })}
-                      <th className="px-2 py-2 text-center bg-[#0F766E] min-w-[32px]">H</th>
+                      <th className="px-2 py-2 text-center bg-[#0E3F82] min-w-[32px]">H</th>
                       <th className="px-2 py-2 text-center bg-amber-700 min-w-[32px]">S</th>
                       <th className="px-2 py-2 text-center bg-blue-700 min-w-[32px]">I</th>
                       <th className="px-2 py-2 text-center bg-rose-700 min-w-[32px]">A</th>

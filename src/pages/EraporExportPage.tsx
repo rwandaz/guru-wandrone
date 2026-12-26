@@ -1563,10 +1563,10 @@ export function EraporExportPage({
           className={`flex-1 h-8 inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 text-[11px] font-bold transition-colors ${
             isDone && !nextKey
               ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-              : "bg-[#0A0E16] hover:bg-[#1E293B] text-white"
+              : "bg-[#0E3F82] hover:bg-[#1E293B] text-white"
           }`}
         >
-          <CheckCircle2 className="w-3.5 h-3.5 text-[#2DD4BF]" />
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#FBBF24]" />
           <span>
             {nextKey
               ? isDone
@@ -1576,7 +1576,7 @@ export function EraporExportPage({
               ? "Semua Selesai ✓"
               : "Tandai Selesai ✓"}
           </span>
-          {nextKey && <ArrowRight className="w-3.5 h-3.5 text-[#2DD4BF]" />}
+          {nextKey && <ArrowRight className="w-3.5 h-3.5 text-[#FBBF24]" />}
         </button>
       </div>
     );
@@ -1590,14 +1590,14 @@ export function EraporExportPage({
       : `f_nilai_ekskulwalas_${classSlug}_SIAP_IMPORT.xlsx`;
 
     return (
-      <div className="rounded-lg border border-[#0F766E]/25 bg-[#F0FDFA]/60 p-3 space-y-2.5 text-xs">
+      <div className="rounded-lg border border-[#0E3F82]/25 bg-blue-50/70/60 p-3 space-y-2.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded bg-[#0A0E16] text-[#2DD4BF] px-2 py-0.5 font-mono font-bold text-[10px]">
+            <span className="rounded bg-[#0E3F82] text-white px-2 py-0.5 font-mono font-bold text-[10px]">
               {meta.stepNumber}/5
             </span>
             <span className="font-bold text-slate-800 text-[11px]">
-              Menu E-Raport Dapodik: <span className="text-[#0F766E]">{meta.dapodikMenu}</span>
+              Menu E-Raport Dapodik: <span className="text-[#0E3F82]">{meta.dapodikMenu}</span>
             </span>
             <span className="rounded bg-white border border-slate-300 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">
               {meta.fileHint}
@@ -1621,7 +1621,7 @@ export function EraporExportPage({
               <div className="rounded-lg border border-slate-200 bg-white p-2.5 flex flex-col justify-between space-y-1.5">
                 <div className="flex items-center justify-between gap-1">
                   <span className="font-bold text-slate-900 text-[11px]">① Unduh Excel TP (Langsung)</span>
-                  <span className="font-mono text-[10px] font-bold text-[#0F766E]">
+                  <span className="font-mono text-[10px] font-bold text-[#0E3F82]">
                     {readyTpSubjectsCount}/{subjects.length} siap
                   </span>
                 </div>
@@ -1638,7 +1638,7 @@ export function EraporExportPage({
                     type="button"
                     disabled={readyTpSubjectsCount === 0 || zipBusy !== null}
                     onClick={handleDownloadAllTpZip}
-                    className="h-8 flex-1 inline-flex items-center justify-center gap-1.5 rounded bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-3 text-[11px] font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+                    className="h-8 flex-1 inline-flex items-center justify-center gap-1.5 rounded bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3 text-[11px] font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
                   >
                     {zipBusy === "tp" ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1690,7 +1690,7 @@ export function EraporExportPage({
                 }}
                 className={`rounded-lg border p-2.5 flex flex-col justify-between space-y-1.5 transition-colors ${
                   dragTarget === "nilai"
-                    ? "border-[#0F766E] bg-[#CCFBF1] ring-2 ring-[#2DD4BF]/60"
+                    ? "border-[#0E3F82] bg-blue-50 ring-2 ring-[#0E3F82]/60"
                     : "border-slate-200 bg-white"
                 }`}
               >
@@ -1712,8 +1712,8 @@ export function EraporExportPage({
                   <em>(tersimpan otomatis)</em>.
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <label className="h-8 flex-1 inline-flex items-center justify-center gap-1.5 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 text-[11px] font-bold text-[#0A0E16] cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#0F766E]" />
+                  <label className="h-8 flex-1 inline-flex items-center justify-center gap-1.5 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 text-[11px] font-bold text-[#0F172A] cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#0E3F82]" />
                     <span>Jatuhkan / Pilih f_nilai_*.xlsx</span>
                     <input
                       type="file"
@@ -1739,7 +1739,7 @@ export function EraporExportPage({
               <div className="rounded-lg border border-slate-200 bg-white p-2.5 flex flex-col justify-between space-y-1.5">
                 <div className="flex items-center justify-between gap-1">
                   <span className="font-bold text-slate-900 text-[11px]">② Cek Valid &amp; Unduh</span>
-                  <span className="font-mono text-[10px] font-bold text-[#0F766E]">
+                  <span className="font-mono text-[10px] font-bold text-[#0E3F82]">
                     {readyNilaiSubjectsCount}/{subjects.length} siap
                   </span>
                 </div>
@@ -1755,7 +1755,7 @@ export function EraporExportPage({
                   type="button"
                   disabled={readyNilaiSubjectsCount === 0 || zipBusy !== null}
                   onClick={handleDownloadAllNilaiZip}
-                  className="h-8 w-full inline-flex items-center justify-center gap-1.5 rounded bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-3 text-[11px] font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+                  className="h-8 w-full inline-flex items-center justify-center gap-1.5 rounded bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3 text-[11px] font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
                 >
                   {zipBusy === "nilai" ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1793,7 +1793,7 @@ export function EraporExportPage({
                 }}
                 className={`rounded-lg border p-2.5 flex flex-col justify-between space-y-1.5 transition-colors ${
                   dragTarget === "ekskul"
-                    ? "border-[#0F766E] bg-[#CCFBF1] ring-2 ring-[#2DD4BF]/60"
+                    ? "border-[#0E3F82] bg-blue-50 ring-2 ring-[#0E3F82]/60"
                     : "border-slate-200 bg-white"
                 }`}
               >
@@ -1815,8 +1815,8 @@ export function EraporExportPage({
                   <strong>Pembina → Input Nilai Ekskul</strong> (<code>f_nilai_ekskulguru_*.xlsx</code>) → klik <strong>Format Nilai</strong>, lalu muat ke sini.
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <label className="h-8 flex-1 min-w-0 inline-flex items-center gap-1.5 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 text-[11px] font-bold text-[#0A0E16] cursor-pointer">
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                  <label className="h-8 flex-1 min-w-0 inline-flex items-center gap-1.5 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 text-[11px] font-bold text-[#0F172A] cursor-pointer">
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-[#0E3F82] shrink-0" />
                     <span className="truncate">
                       {ekskulFileName || "Jatuhkan / Pilih f_nilai_ekskul*.xlsx"}
                     </span>
@@ -1844,7 +1844,7 @@ export function EraporExportPage({
               <div className="rounded-lg border border-slate-200 bg-white p-2.5 flex flex-col justify-between space-y-1.5">
                 <div className="flex items-center justify-between gap-1">
                   <span className="font-bold text-slate-900 text-[11px]">② Unduh File Ekskul</span>
-                  <span className={`font-mono text-[10px] font-bold ${ekskulReady ? "text-[#0F766E]" : "text-amber-700"}`}>
+                  <span className={`font-mono text-[10px] font-bold ${ekskulReady ? "text-[#0E3F82]" : "text-amber-700"}`}>
                     {ekskulReady ? `${matchedEkskulRows.length} siap` : "Butuh template"}
                   </span>
                 </div>
@@ -1861,7 +1861,7 @@ export function EraporExportPage({
                   type="button"
                   disabled={!ekskulReady || dlKey === "ekskul_single"}
                   onClick={handleDownloadEkskul}
-                  className="h-8 w-full inline-flex items-center justify-center gap-1.5 rounded bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-3 text-[11px] font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+                  className="h-8 w-full inline-flex items-center justify-center gap-1.5 rounded bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3 text-[11px] font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
                   title={ekskulReady ? `Unduh ${ekskulOutName}` : "Muat template f_nilai_ekskulwalas_*.xlsx dari E-Raport Dapodik terlebih dahulu"}
                 >
                   {dlKey === "ekskul_single" ? (
@@ -1889,7 +1889,7 @@ export function EraporExportPage({
               <div className="rounded-lg border border-slate-200 bg-white p-2.5 flex flex-col justify-between space-y-1.5">
                 <div className="flex items-center justify-between gap-1">
                   <span className="font-bold text-slate-900 text-[11px]">① Salin Data (Tanpa Excel)</span>
-                  <span className="font-mono text-[10px] font-bold text-[#0F766E]">
+                  <span className="font-mono text-[10px] font-bold text-[#0E3F82]">
                     {filledAttCount}/{attRows.length} terisi
                   </span>
                 </div>
@@ -1910,7 +1910,7 @@ export function EraporExportPage({
                         })
                       )
                     }
-                    className="h-8 flex-1 inline-flex items-center justify-center gap-1 rounded bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-2.5 text-[11px] font-bold disabled:opacity-50"
+                    className="h-8 flex-1 inline-flex items-center justify-center gap-1 rounded bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-2.5 text-[11px] font-bold disabled:opacity-50"
                   >
                     {copiedId === "att_all_notes" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedId === "att_all_notes" ? "Tersalin" : "Salin Semua Catatan"}</span>
@@ -1965,7 +1965,7 @@ export function EraporExportPage({
                 }}
                 className={`rounded-lg border p-2.5 flex flex-col justify-between space-y-1.5 transition-colors ${
                   dragTarget === "kokurikuler"
-                    ? "border-[#0F766E] bg-[#CCFBF1] ring-2 ring-[#2DD4BF]/60"
+                    ? "border-[#0E3F82] bg-blue-50 ring-2 ring-[#0E3F82]/60"
                     : "border-slate-200 bg-white"
                 }`}
               >
@@ -1986,8 +1986,8 @@ export function EraporExportPage({
                   <strong>Download Format Kelompok ini</strong> (<code>f_nilko_*.xlsx</code>), lalu muat ke sini <em>(bisa banyak kegiatan &amp; tersimpan otomatis)</em>.
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <label className="h-8 flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 text-[11px] font-bold text-[#0A0E16] cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                  <label className="h-8 flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 text-[11px] font-bold text-[#0F172A] cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#0E3F82] shrink-0" />
                     <span className="truncate">Jatuhkan / Pilih f_nilko_*.xlsx</span>
                     <input
                       type="file"
@@ -2013,7 +2013,7 @@ export function EraporExportPage({
               <div className="rounded-lg border border-slate-200 bg-white p-2.5 flex flex-col justify-between space-y-1.5">
                 <div className="flex items-center justify-between gap-1">
                   <span className="font-bold text-slate-900 text-[11px]">② Unduh File Import / Salin</span>
-                  <span className={`font-mono text-[10px] font-bold ${kokurikulerReadyCount > 0 ? "text-[#0F766E]" : "text-amber-700"}`}>
+                  <span className={`font-mono text-[10px] font-bold ${kokurikulerReadyCount > 0 ? "text-[#0E3F82]" : "text-amber-700"}`}>
                     {kokurikulerReadyCount > 0 ? `${kokurikulerReadyCount} siap` : "Butuh f_nilko"}
                   </span>
                 </div>
@@ -2027,7 +2027,7 @@ export function EraporExportPage({
                     type="button"
                     disabled={kokurikulerReadyCount === 0 || zipBusy !== null}
                     onClick={handleDownloadAllKokurikulerZip}
-                    className="h-8 flex-1 inline-flex items-center justify-center gap-1.5 rounded bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-2.5 text-[11px] font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+                    className="h-8 flex-1 inline-flex items-center justify-center gap-1.5 rounded bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-2.5 text-[11px] font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
                   >
                     {zipBusy === "kokurikuler" ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2078,14 +2078,14 @@ export function EraporExportPage({
       <div className="bg-white rounded-lg border border-wan-line shadow-sm p-3 sm:p-3.5 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#0A0E16] text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#0E3F82] text-white flex items-center justify-center shrink-0">
               <FileUp className="w-4 h-4" />
             </div>
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <h3 className="font-display font-bold text-sm sm:text-base text-wan-ink truncate">
                 Ekspor ke E-Raport Dapodik
               </h3>
-              <span className="rounded-md bg-[#CCFBF1] border border-[#0F766E]/30 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E]">
+              <span className="rounded-md bg-blue-50 border border-[#0E3F82]/30 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0E3F82]">
                 {completedStepsCount}/5 Selesai
               </span>
             </div>
@@ -2106,7 +2106,7 @@ export function EraporExportPage({
 
         <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
           <div
-            className="h-full bg-[#2DD4BF] transition-all duration-300"
+            className="h-full bg-[#0E3F82] transition-all duration-300"
             style={{ width: `${(completedStepsCount / 5) * 100}%` }}
           />
         </div>
@@ -2153,17 +2153,17 @@ export function EraporExportPage({
                 onClick={() => goToStep(item.key)}
                 className={`rounded-lg border px-2.5 py-2 transition-colors flex items-center justify-between gap-1.5 ${
                   isCurrent
-                    ? "border-[#0F766E] bg-[#CCFBF1] ring-2 ring-[#2DD4BF]/50"
+                    ? "border-[#0E3F82] bg-blue-50 ring-2 ring-[#0E3F82]/50"
                     : isDone
                     ? "border-emerald-300 bg-emerald-50 hover:bg-emerald-100/70"
-                    : "border-wan-line bg-wan-mist hover:border-[#0F766E] hover:bg-[#CCFBF1]/60"
+                    : "border-wan-line bg-wan-mist hover:border-[#0E3F82] hover:bg-blue-50/60"
                 }`}
               >
                 <span className="font-bold text-wan-ink inline-flex items-center gap-1 truncate">
                   {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
                   <span className="truncate">{item.label}</span>
                 </span>
-                <span className="font-mono text-[10px] font-bold text-[#0F766E] shrink-0">
+                <span className="font-mono text-[10px] font-bold text-[#0E3F82] shrink-0">
                   {item.badge}
                 </span>
               </button>
@@ -2194,7 +2194,7 @@ export function EraporExportPage({
       >
         <div className="px-3.5 sm:px-4 py-2.5 bg-wan-mist border-b border-wan-line flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#0F766E] shrink-0" />
+            <Sparkles className="w-4 h-4 text-[#0E3F82] shrink-0" />
             <span className="font-display font-bold text-sm text-slate-900">
               1. Tujuan Pembelajaran per Mata Pelajaran (f_tp_*.xlsx)
             </span>
@@ -2225,7 +2225,7 @@ export function EraporExportPage({
                   return (
                     <span
                       key={subId}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#0F766E]/40 bg-[#CCFBF1]/60 px-2 py-0.5 font-semibold text-[#0A0E16]"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#0E3F82]/40 bg-blue-50/60 px-2 py-0.5 font-semibold text-[#0F172A]"
                     >
                       <span>
                         {sub?.short_name || sub?.code || "Mapel"}: {tpl.name}
@@ -2264,7 +2264,7 @@ export function EraporExportPage({
                         key={`mtp-${sub.id}`}
                         className={`rounded-lg border p-3 space-y-2.5 text-xs ${
                           isPreview
-                            ? "border-[#0F766E] bg-[#CCFBF1]"
+                            ? "border-[#0E3F82] bg-blue-50"
                             : "border-slate-300 bg-white"
                         }`}
                       >
@@ -2277,7 +2277,7 @@ export function EraporExportPage({
                               <span className="rounded bg-slate-100 border border-slate-300 px-1.5 py-0.5 text-slate-700">
                                 {sub.code}
                               </span>
-                              <span className="rounded bg-wan-mist border border-wan-line px-1.5 py-0.5 font-semibold text-[#0F766E]">
+                              <span className="rounded bg-wan-mist border border-wan-line px-1.5 py-0.5 font-semibold text-[#0E3F82]">
                                 Dapodik: {dapCode || "-"}
                               </span>
                             </div>
@@ -2302,7 +2302,7 @@ export function EraporExportPage({
                               }
                               className={`h-9 inline-flex items-center justify-center rounded-lg border px-2.5 font-semibold ${
                                 isPreview
-                                  ? "border-[#0F766E] bg-white text-[#0A0E16]"
+                                  ? "border-[#0E3F82] bg-white text-[#0F172A]"
                                   : "border-slate-300 bg-white hover:bg-slate-100 text-slate-700"
                               }`}
                             >
@@ -2313,7 +2313,7 @@ export function EraporExportPage({
                                 type="button"
                                 disabled={dlKey === `tp:${sub.id}`}
                                 onClick={() => handleDownloadTpForSubject(sub)}
-                                className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-3 font-bold disabled:opacity-60"
+                                className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3 font-bold disabled:opacity-60"
                               >
                                 {dlKey === `tp:${sub.id}` ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2351,7 +2351,7 @@ export function EraporExportPage({
 
                         {isPreview && subTps.length > 0 && (
                           <div className="rounded-lg border border-wan-line bg-white overflow-hidden">
-                            <div className="px-3 py-2 bg-wan-mist border-b border-wan-line font-bold text-[#0A0E16]">
+                            <div className="px-3 py-2 bg-wan-mist border-b border-wan-line font-bold text-[#0F172A]">
                               Pratinjau Teks Ekspor TP ({subTps.length} TP)
                             </div>
                             <div className="divide-y divide-slate-200">
@@ -2398,7 +2398,7 @@ export function EraporExportPage({
                           <tr
                             className={`transition-colors ${
                               isPreview
-                                ? "bg-[#CCFBF1]"
+                                ? "bg-blue-50"
                                 : "even:bg-slate-50 hover:bg-wan-mist"
                             }`}
                           >
@@ -2409,12 +2409,12 @@ export function EraporExportPage({
                                 <span className="font-mono text-[11px] text-slate-500">({sub.code})</span>
                               </div>
                               {subTps.length > 0 && (
-                                <div className="text-[10px] font-mono text-[#0F766E] truncate max-w-[300px]">
+                                <div className="text-[10px] font-mono text-[#0E3F82] truncate max-w-[300px]">
                                   File: f_tp__{sub.name.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")}_.xlsx
                                 </div>
                               )}
                             </td>
-                            <td className="px-3 py-2 font-mono font-semibold text-[#0F766E] bg-wan-mist">
+                            <td className="px-3 py-2 font-mono font-semibold text-[#0E3F82] bg-wan-mist">
                               {dapCode || <span className="text-slate-400">-</span>}
                             </td>
                             <td className="px-3 py-2 text-center">
@@ -2438,7 +2438,7 @@ export function EraporExportPage({
                                     }
                                     className={`h-8 inline-flex items-center gap-1 rounded-md border px-2.5 font-semibold ${
                                       isPreview
-                                        ? "border-[#0F766E] bg-[#CCFBF1] text-[#0A0E16]"
+                                        ? "border-[#0E3F82] bg-blue-50 text-[#0F172A]"
                                         : "border-slate-300 bg-white hover:bg-slate-100 text-slate-700"
                                     }`}
                                   >
@@ -2449,7 +2449,7 @@ export function EraporExportPage({
                                       type="button"
                                       disabled={dlKey === `tp:${sub.id}`}
                                       onClick={() => handleDownloadTpForSubject(sub)}
-                                      className="h-8 inline-flex items-center gap-1 rounded-md bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-3 font-bold shadow-sm disabled:opacity-60"
+                                      className="h-8 inline-flex items-center gap-1 rounded-md bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3 font-bold shadow-sm disabled:opacity-60"
                                     >
                                       {dlKey === `tp:${sub.id}` ? (
                                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2494,14 +2494,14 @@ export function EraporExportPage({
                             <tr className="bg-wan-mist">
                               <td colSpan={5} className="px-3 py-2.5 border-t border-wan-line">
                                 <div className="rounded-lg border border-wan-line bg-white overflow-hidden shadow-sm">
-                                  <div className="px-3 py-2 bg-[#CCFBF1] border-b border-[#0F766E] flex items-center justify-between text-xs">
-                                    <span className="font-bold text-[#0A0E16]">
+                                  <div className="px-3 py-2 bg-blue-50 border-b border-[#0E3F82] flex items-center justify-between text-xs">
+                                    <span className="font-bold text-[#0F172A]">
                                       Pratinjau Teks Ekspor TP · {sub.name} ({subTps.length} TP)
                                     </span>
                                     <button
                                       type="button"
                                       onClick={() => setPreviewTpSubjectId(null)}
-                                      className="text-[#0F766E] hover:underline font-bold"
+                                      className="text-[#0E3F82] hover:underline font-bold"
                                     >
                                       Tutup Pratinjau
                                     </button>
@@ -2561,7 +2561,7 @@ export function EraporExportPage({
       >
         <div className="px-3.5 sm:px-4 py-2.5 bg-wan-mist border-b border-wan-line flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <ClipboardCheck className="w-4 h-4 text-[#0F766E] shrink-0" />
+            <ClipboardCheck className="w-4 h-4 text-[#0E3F82] shrink-0" />
             <span className="font-display font-bold text-sm text-slate-900">
               2. Nilai Rapor per Mata Pelajaran (f_nilai_*.xlsx)
             </span>
@@ -2668,7 +2668,7 @@ export function EraporExportPage({
                         key={`mnilai-${sub.id}`}
                         className={`rounded-lg border p-3 space-y-2.5 text-xs ${
                           isPreview
-                            ? "border-[#0F766E] bg-[#CCFBF1]"
+                            ? "border-[#0E3F82] bg-blue-50"
                             : "border-slate-300 bg-white"
                         }`}
                       >
@@ -2681,7 +2681,7 @@ export function EraporExportPage({
                               <span className="rounded bg-slate-100 border border-slate-300 px-1.5 py-0.5 text-slate-700">
                                 {sub.code}
                               </span>
-                              <span className="rounded bg-wan-mist border border-wan-line px-1.5 py-0.5 font-semibold text-[#0F766E]">
+                              <span className="rounded bg-wan-mist border border-wan-line px-1.5 py-0.5 font-semibold text-[#0E3F82]">
                                 Dapodik: {dapCode || "-"}
                               </span>
                               <span className="rounded bg-slate-100 border border-slate-300 px-1.5 py-0.5 text-slate-700">
@@ -2713,7 +2713,7 @@ export function EraporExportPage({
                               }
                               className={`h-9 inline-flex items-center justify-center rounded-lg border px-2.5 font-semibold ${
                                 isPreview
-                                  ? "border-[#0F766E] bg-white text-[#0A0E16]"
+                                  ? "border-[#0E3F82] bg-white text-[#0F172A]"
                                   : invalidRowsCount > 0
                                   ? "border-rose-400 bg-rose-50 text-rose-900"
                                   : "border-slate-300 bg-white hover:bg-slate-100 text-slate-700"
@@ -2725,7 +2725,7 @@ export function EraporExportPage({
                               type="button"
                               disabled={!canDownloadNilai || dlKey === `nilai:${sub.id}`}
                               onClick={() => handleDownloadNilaiForSubject(sub)}
-                              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-3 font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+                              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3 font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
                             >
                               {dlKey === `nilai:${sub.id}` ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2742,8 +2742,8 @@ export function EraporExportPage({
                             </button>
                           </div>
                         ) : (
-                          <label className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0A0E16] px-3 font-bold cursor-pointer">
-                            <Upload className="w-3.5 h-3.5 text-[#0F766E]" />
+                          <label className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 text-[#0F172A] px-3 font-bold cursor-pointer">
+                            <Upload className="w-3.5 h-3.5 text-[#0E3F82]" />
                             <span>Muat f_nilai_*.xlsx dari E-Raport Dapodik</span>
                             <input
                               type="file"
@@ -2757,7 +2757,7 @@ export function EraporExportPage({
                         {isPreview && entry && (
                           <div className="rounded-lg border border-wan-line bg-white overflow-hidden">
                             <div className="px-3 py-2 bg-wan-mist border-b border-wan-line flex items-center justify-between gap-2">
-                              <span className="font-bold text-[#0A0E16] truncate">
+                              <span className="font-bold text-[#0F172A] truncate">
                                 {tpl.fileName} ({validRowsCount} Valid
                                 {invalidRowsCount > 0 ? `, ${invalidRowsCount} Cek` : ""})
                               </span>
@@ -2876,7 +2876,7 @@ export function EraporExportPage({
                             <tr
                               className={`transition-colors ${
                                 isPreview
-                                  ? "bg-[#CCFBF1]"
+                                  ? "bg-blue-50"
                                   : "even:bg-slate-50 hover:bg-wan-mist"
                               }`}
                             >
@@ -2891,12 +2891,12 @@ export function EraporExportPage({
                                   </span>
                                 </div>
                                 {tpl && (
-                                  <div className="text-[10px] font-mono text-[#0F766E] truncate max-w-[320px]">
+                                  <div className="text-[10px] font-mono text-[#0E3F82] truncate max-w-[320px]">
                                     File: {tpl.fileName.replace(/\.xlsx$/i, "_SIAP_IMPORT.xlsx")}
                                   </div>
                                 )}
                               </td>
-                              <td className="px-3 py-2 font-mono font-semibold text-[#0F766E] bg-wan-mist">
+                              <td className="px-3 py-2 font-mono font-semibold text-[#0E3F82] bg-wan-mist">
                                 {dapCode || <span className="text-slate-400">-</span>}
                               </td>
                               <td className="px-3 py-2 text-center">
@@ -2922,7 +2922,7 @@ export function EraporExportPage({
                                         {invalidRowsCount > 0 ? ` · ${invalidRowsCount} Tidak Valid` : ""}
                                       </span>
                                       <span
-                                        className="inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] font-bold bg-[#CCFBF1] border border-[#0F766E]/40 text-[#0F766E]"
+                                        className="inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] font-bold bg-blue-50 border border-[#0E3F82]/40 text-[#0E3F82]"
                                         title="Memiliki UUID siswa, rombel, dan TP asli dari E-Raport Dapodik"
                                       >
                                         UUID Asli ✓
@@ -2945,7 +2945,7 @@ export function EraporExportPage({
                                       }
                                       className={`h-8 inline-flex items-center gap-1 rounded-md border px-2.5 font-semibold ${
                                         isPreview
-                                          ? "border-[#0F766E] bg-[#CCFBF1] text-[#0A0E16]"
+                                          ? "border-[#0E3F82] bg-blue-50 text-[#0F172A]"
                                           : invalidRowsCount > 0
                                           ? "border-rose-400 bg-rose-50 hover:bg-rose-100 text-rose-900"
                                           : "border-slate-300 bg-white hover:bg-slate-100 text-slate-700"
@@ -2966,7 +2966,7 @@ export function EraporExportPage({
                                           ? "Unduh f_nilai.xlsx siap import ke E-Raport Dapodik"
                                           : "Perbaiki baris Tidak Valid pada Pratinjau sebelum mengunduh"
                                       }
-                                      className="h-8 inline-flex items-center gap-1 rounded-md bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-3 font-bold shadow-sm disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+                                      className="h-8 inline-flex items-center gap-1 rounded-md bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3 font-bold shadow-sm disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
                                     >
                                       {dlKey === `nilai:${sub.id}` ? (
                                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2983,8 +2983,8 @@ export function EraporExportPage({
                                     </button>
                                   </>
                                 ) : (
-                                  <label className="h-8 inline-flex items-center gap-1.5 rounded-md border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0A0E16] px-3 font-bold cursor-pointer">
-                                    <Upload className="w-3.5 h-3.5 text-[#0F766E]" />
+                                  <label className="h-8 inline-flex items-center gap-1.5 rounded-md border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 text-[#0F172A] px-3 font-bold cursor-pointer">
+                                    <Upload className="w-3.5 h-3.5 text-[#0E3F82]" />
                                     <span>Muat f_nilai_*.xlsx</span>
                                     <input
                                       type="file"
@@ -3001,8 +3001,8 @@ export function EraporExportPage({
                               <tr className="bg-wan-mist">
                                 <td colSpan={5} className="px-3 py-2.5 border-t border-wan-line">
                                   <div className="rounded-lg border border-wan-line bg-white overflow-hidden shadow-sm">
-                                    <div className="px-3 py-2 bg-[#CCFBF1] border-b border-[#0F766E] flex flex-wrap items-center justify-between gap-2 text-xs">
-                                      <span className="font-bold text-[#0A0E16]">
+                                    <div className="px-3 py-2 bg-blue-50 border-b border-[#0E3F82] flex flex-wrap items-center justify-between gap-2 text-xs">
+                                      <span className="font-bold text-[#0F172A]">
                                         Pratinjau &amp; Edit Nilai · {sub.name} ({entry.rows.length}{" "}
                                         siswa · {validRowsCount} Valid
                                         {invalidRowsCount > 0
@@ -3011,8 +3011,8 @@ export function EraporExportPage({
                                         {tpl.fileName})
                                       </span>
                                       <div className="flex flex-wrap items-center gap-2">
-                                        <label className="inline-flex items-center gap-1 rounded border border-[#0F766E] bg-white px-2 py-0.5 font-semibold text-[#0A0E16] cursor-pointer hover:bg-slate-50">
-                                          <Upload className="w-3 h-3 text-[#0F766E]" />
+                                        <label className="inline-flex items-center gap-1 rounded border border-[#0E3F82] bg-white px-2 py-0.5 font-semibold text-[#0F172A] cursor-pointer hover:bg-slate-50">
+                                          <Upload className="w-3 h-3 text-[#0E3F82]" />
                                           <span>
                                             {tpl ? "Ganti Template" : "(Opsional) Muat f_nilai.xlsx"}
                                           </span>
@@ -3035,7 +3035,7 @@ export function EraporExportPage({
                                         <button
                                           type="button"
                                           onClick={() => setPreviewNilaiSubjectId(null)}
-                                          className="text-[#0F766E] hover:underline font-bold"
+                                          className="text-[#0E3F82] hover:underline font-bold"
                                         >
                                           Tutup Pratinjau
                                         </button>
@@ -3051,7 +3051,7 @@ export function EraporExportPage({
                                               Nama Siswa
                                             </th>
                                             <th className="px-2.5 py-2 text-center w-20">Cocok</th>
-                                            <th className="px-2.5 py-2 text-center w-20 bg-[#CCFBF1] text-[#0A0E16]">
+                                            <th className="px-2.5 py-2 text-center w-20 bg-blue-50 text-[#0F172A]">
                                               Nilai
                                             </th>
                                             {entry.parsed.tpColumns.map((col) => (
@@ -3085,7 +3085,7 @@ export function EraporExportPage({
                                                     r.matchedBy === "NISN"
                                                       ? "bg-emerald-100 text-emerald-900"
                                                       : r.matchedBy === "NAMA"
-                                                      ? "bg-[#CCFBF1] text-[#0F766E]"
+                                                      ? "bg-blue-50 text-[#0E3F82]"
                                                       : "bg-slate-200 text-slate-700"
                                                   }`}
                                                 >
@@ -3191,7 +3191,7 @@ export function EraporExportPage({
       >
         <div className="px-3.5 sm:px-4 py-2.5 bg-wan-mist border-b border-wan-line flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Award className="w-4 h-4 text-[#0F766E] shrink-0" />
+            <Award className="w-4 h-4 text-[#0E3F82] shrink-0" />
             <span className="font-display font-bold text-sm text-slate-900">
               3. Format Ekstrakurikuler (f_nilai_ekskulwalas_*.xlsx / f_nilai_ekskulguru_*.xlsx)
             </span>
@@ -3233,7 +3233,7 @@ export function EraporExportPage({
                         <td className="px-3 py-1.5 font-mono">{r.no}</td>
                         <td className="px-3 py-1.5 font-semibold text-slate-900">{r.studentName}</td>
                         <td className="px-3 py-1.5">{r.ekskulName}</td>
-                        <td className="px-3 py-1.5 font-bold text-[#0F766E]">
+                        <td className="px-3 py-1.5 font-bold text-[#0E3F82]">
                           {(() => {
                             const code = ekskulPredicateToEraporCode(r.predicate);
                             return code ? (
@@ -3267,7 +3267,7 @@ export function EraporExportPage({
       >
         <div className="px-3.5 sm:px-4 py-2.5 bg-wan-mist border-b border-wan-line flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <GraduationCap className="w-4 h-4 text-[#0F766E] shrink-0" />
+            <GraduationCap className="w-4 h-4 text-[#0E3F82] shrink-0" />
             <span className="font-display font-bold text-sm text-slate-900">
               4. Absensi &amp; Catatan Wali Kelas (Salin ke E-Raport Dapodik)
             </span>
@@ -3338,7 +3338,7 @@ export function EraporExportPage({
                             type="button"
                             disabled={!noteText}
                             onClick={() => handleCopyText(r.student_enrollment_id, noteText)}
-                            className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-3 font-semibold text-[#0A0E16] disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-3 font-semibold text-[#0F172A] disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {isNoteCopied ? (
                               <>
@@ -3391,7 +3391,7 @@ export function EraporExportPage({
                                 handleCopyText(`s:${r.student_enrollment_id}`, String(r.sick_days))
                               }
                               title="Klik untuk salin jumlah Sakit"
-                              className={`px-2 py-0.5 rounded hover:bg-[#CCFBF1] ${
+                              className={`px-2 py-0.5 rounded hover:bg-blue-50 ${
                                 copiedId === `s:${r.student_enrollment_id}`
                                   ? "bg-emerald-100 text-emerald-800 font-bold"
                                   : ""
@@ -3410,7 +3410,7 @@ export function EraporExportPage({
                                 )
                               }
                               title="Klik untuk salin jumlah Izin"
-                              className={`px-2 py-0.5 rounded hover:bg-[#CCFBF1] ${
+                              className={`px-2 py-0.5 rounded hover:bg-blue-50 ${
                                 copiedId === `i:${r.student_enrollment_id}`
                                   ? "bg-emerald-100 text-emerald-800 font-bold"
                                   : ""
@@ -3429,7 +3429,7 @@ export function EraporExportPage({
                                 )
                               }
                               title="Klik untuk salin jumlah Alpa"
-                              className={`px-2 py-0.5 rounded hover:bg-[#CCFBF1] ${
+                              className={`px-2 py-0.5 rounded hover:bg-blue-50 ${
                                 copiedId === `a:${r.student_enrollment_id}`
                                   ? "bg-emerald-100 text-emerald-800 font-bold"
                                   : ""
@@ -3464,7 +3464,7 @@ export function EraporExportPage({
                               type="button"
                               disabled={!noteText}
                               onClick={() => handleCopyText(r.student_enrollment_id, noteText)}
-                              className="h-7 inline-flex items-center gap-1 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 font-semibold text-[#0A0E16] disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="h-7 inline-flex items-center gap-1 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 font-semibold text-[#0F172A] disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               {isCopied ? (
                                 <>
@@ -3499,7 +3499,7 @@ export function EraporExportPage({
       >
         <div className="px-3.5 sm:px-4 py-2.5 bg-wan-mist border-b border-wan-line flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Compass className="w-4 h-4 text-[#0F766E] shrink-0" />
+            <Compass className="w-4 h-4 text-[#0E3F82] shrink-0" />
             <span className="font-display font-bold text-sm text-slate-900">
               5. Kokurikuler SD — Import Excel (f_nilko_*.xlsx) &amp; Salin Deskripsi
             </span>
@@ -3534,12 +3534,12 @@ export function EraporExportPage({
                   return (
                     <div
                       key={tpl.id}
-                      className="rounded-lg border border-[#0F766E]/40 bg-white overflow-hidden shadow-sm"
+                      className="rounded-lg border border-[#0E3F82]/40 bg-white overflow-hidden shadow-sm"
                     >
-                      <div className="px-3 py-2.5 bg-[#F0FDFA] border-b border-[#0F766E]/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="px-3 py-2.5 bg-blue-50/70 border-b border-[#0E3F82]/25 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <FileSpreadsheet className="w-4 h-4 text-[#0F766E] shrink-0" />
+                            <FileSpreadsheet className="w-4 h-4 text-[#0E3F82] shrink-0" />
                             <span className="font-bold text-slate-900 truncate">
                               {tpl.parsed.activityTitle}
                             </span>
@@ -3591,7 +3591,7 @@ export function EraporExportPage({
                             type="button"
                             disabled={dlKey === `koku_${tpl.id}` || tpl.parsed.rows.length === 0}
                             onClick={() => void handleDownloadKokurikulerSingle(tpl)}
-                            className="h-8 inline-flex items-center gap-1.5 rounded bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-3 text-[11px] font-bold disabled:bg-slate-200 disabled:text-slate-500"
+                            className="h-8 inline-flex items-center gap-1.5 rounded bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3 text-[11px] font-bold disabled:bg-slate-200 disabled:text-slate-500"
                             title={`Unduh ${outName}`}
                           >
                             {dlKey === `koku_${tpl.id}` ? (
@@ -3743,7 +3743,7 @@ export function EraporExportPage({
                                         {row.achievement_level}
                                       </span>
                                     </div>
-                                    <div className="text-[11px] font-semibold text-[#0F766E]">
+                                    <div className="text-[11px] font-semibold text-[#0E3F82]">
                                       {row.dimension_name}
                                     </div>
                                     <p className="text-[11px] text-slate-700 leading-relaxed">
@@ -3752,7 +3752,7 @@ export function EraporExportPage({
                                     <button
                                       type="button"
                                       onClick={() => handleCopyText(copyKey, copyPayload)}
-                                      className="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] font-semibold text-[#0A0E16]"
+                                      className="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 font-semibold text-[#0F172A]"
                                     >
                                       {isCopied ? (
                                         <>
@@ -3814,7 +3814,7 @@ export function EraporExportPage({
                                           <button
                                             type="button"
                                             onClick={() => handleCopyText(copyKey, copyPayload)}
-                                            className="h-7 inline-flex items-center gap-1 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 font-semibold text-[#0A0E16]"
+                                            className="h-7 inline-flex items-center gap-1 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 font-semibold text-[#0F172A]"
                                           >
                                             {isCopied ? (
                                               <>

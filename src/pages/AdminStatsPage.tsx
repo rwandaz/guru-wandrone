@@ -80,7 +80,7 @@ function BreakdownBars({
   title,
   items,
   emptyText,
-  barColor = "bg-[#0F766E]",
+  barColor = "bg-[#0E3F82]",
 }: {
   title: string;
   items: AdminBreakdownItem[];
@@ -233,10 +233,10 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
             ? "Pantau trafik pengunjung web (halaman login hingga menu aktif), pengguna aktif, pertumbuhan pendaftaran, serta adopsi data sekolah secara real-time."
             : "Pantau trafik pengunjung web, pengguna Guru aktif, pertumbuhan akun Guru, dan ringkasan pemakaian aplikasi."
         }
-        icon={<BarChart3 className="w-5 h-5 text-[#2DD4BF]" />}
+        icon={<BarChart3 className="w-5 h-5 text-[#FBBF24]" />}
         badges={
           stats ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#161F2E] border border-[#232B38] px-2.5 py-0.5 text-[11px] font-semibold text-[#2DD4BF]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0A2F66] border border-blue-900/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#FBBF24]">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               {formatNumber(v?.online_visitors_15m ?? 0)} Online (15m)
             </span>
@@ -244,16 +244,16 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-[#232B38] bg-[#111827] p-0.5 text-xs">
+            <div className="inline-flex rounded-xl border border-white/20 bg-white/10 p-0.5 text-xs">
               {([7, 14, 30, 90] as const).map((opt) => (
                 <button
                   key={opt}
                   type="button"
                   onClick={() => setDays(opt)}
-                  className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                  className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
                     days === opt
-                      ? "bg-[#2DD4BF] text-[#0A0E16]"
-                      : "text-[#CBD5E1] hover:text-white"
+                      ? "bg-white text-[#0E3F82]"
+                      : "text-blue-100 hover:text-white"
                   }`}
                 >
                   {opt}H
@@ -264,7 +264,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
               type="button"
               disabled={loading}
               onClick={() => void loadStats(days)}
-              className="h-8 inline-flex items-center gap-1.5 rounded-lg border border-[#2DD4BF]/50 bg-[#132229] hover:bg-[#2DD4BF] text-[#2DD4BF] hover:text-[#0A0E16] px-3 text-xs font-bold transition-colors disabled:opacity-50"
+              className="h-8 inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 hover:bg-white text-white hover:text-[#0E3F82] px-3 text-xs font-bold transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               <span>Muat Ulang</span>
@@ -298,7 +298,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-wan-slate">
-            <Globe className="w-4 h-4 text-[#0F766E]" />
+            <Globe className="w-4 h-4 text-[#0E3F82]" />
             <span>Statistik Pengunjung Web</span>
           </div>
           {stats?.generated_at && (
@@ -309,26 +309,26 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-          <div className="bg-[#0A0E16] rounded-lg border border-[#232B38] p-4 text-[#E8EEF4]">
+          <div className="bg-[#0E3F82] rounded-lg border border-blue-900/40 p-4 text-white">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#9FB0C4]">Online Sekarang (15 Menit)</span>
-              <span className="w-8 h-8 rounded-lg bg-[#161F2E] border border-[#232B38] text-[#2DD4BF] flex items-center justify-center">
+              <span className="text-xs font-semibold text-blue-200">Online Sekarang (15 Menit)</span>
+              <span className="w-8 h-8 rounded-lg bg-[#0A2F66] border border-blue-900/40 text-[#FBBF24] flex items-center justify-center">
                 <Activity className="w-4 h-4" />
               </span>
             </div>
             <div className="font-display font-bold text-2xl text-white mt-2">
               {formatNumber(v?.online_visitors_15m ?? 0)}{" "}
-              <span className="text-sm font-medium text-[#9FB0C4]">Pengunjung</span>
+              <span className="text-sm font-medium text-blue-200">Pengunjung</span>
             </div>
-            <div className="text-[11px] text-[#2DD4BF] font-semibold mt-1">
+            <div className="text-[11px] text-[#FBBF24] font-semibold mt-1">
               {formatNumber(v?.online_users_15m ?? 0)} akun login sedang aktif
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-[#D6DCE5] p-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-wan-slate">Pengunjung Hari Ini</span>
-              <span className="w-8 h-8 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#0E3F82] flex items-center justify-center">
                 <Eye className="w-4 h-4" />
               </span>
             </div>
@@ -341,7 +341,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-[#D6DCE5] p-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-wan-slate">
                 Pengunjung ({days} Hari Terakhir)
@@ -355,7 +355,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
               <span className="text-sm font-medium text-wan-slate">Unik</span>
             </div>
             <div className="text-[11px] text-wan-slate mt-1">
-              <span className="text-[#0F766E] font-semibold">
+              <span className="text-[#0E3F82] font-semibold">
                 {formatNumber(v?.period_new_visitors ?? 0)} baru
               </span>{" "}
               · {formatNumber(v?.period_returning_visitors ?? 0)} kembali ·{" "}
@@ -363,7 +363,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-[#D6DCE5] p-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-wan-slate">Total Sepanjang Waktu</span>
               <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
@@ -383,7 +383,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
       </div>
 
       {/* Grafik Tren Harian */}
-      <div className="bg-white rounded-lg border border-[#D6DCE5] p-4 space-y-3">
+      <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E9F0] pb-3">
           <div>
             <h4 className="font-display font-bold text-sm sm:text-base text-wan-ink">
@@ -407,7 +407,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
                 onClick={() => setChartMetric(tab.id)}
                 className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
                   chartMetric === tab.id
-                    ? "bg-[#0A0E16] text-[#2DD4BF]"
+                    ? "bg-[#0E3F82] text-white"
                     : "text-wan-slate hover:text-wan-ink"
                 }`}
               >
@@ -441,7 +441,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
               </span>
               <span>
                 Login Aktif:{" "}
-                <strong className="text-[#0F766E]">
+                <strong className="text-[#0E3F82]">
                   {formatNumber(activeDaySummary.row.active_users)}
                 </strong>
               </span>
@@ -480,20 +480,20 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
                   onFocus={() => setHoveredDay(row)}
                   onClick={() => setHoveredDay(row)}
                   className={`flex-1 min-w-[10px] h-full flex flex-col justify-end items-center gap-1 rounded-t px-0.5 transition-colors ${
-                    isSelected ? "bg-[#CCFBF1]/50" : "hover:bg-slate-100"
+                    isSelected ? "bg-blue-50/50" : "hover:bg-slate-100"
                   }`}
                   title={`${formatDateShortId(row.date)}: ${primary} / ${secondary}`}
                 >
                   <div className="w-full flex-1 flex items-end justify-center gap-0.5">
                     <div
                       className={`w-1/2 max-w-[12px] rounded-t transition-all ${
-                        chartMetric === "users" ? "bg-[#0F766E]" : "bg-[#2DD4BF]"
+                        chartMetric === "users" ? "bg-[#0E3F82]" : "bg-[#0E3F82]"
                       }`}
                       style={{ height: `${primaryH}%` }}
                     />
                     <div
                       className={`w-1/2 max-w-[12px] rounded-t transition-all ${
-                        chartMetric === "users" ? "bg-indigo-500" : "bg-[#0A0E16]"
+                        chartMetric === "users" ? "bg-indigo-500" : "bg-[#0E3F82]"
                       }`}
                       style={{ height: `${secondaryH}%` }}
                     />
@@ -511,7 +511,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
           <span className="inline-flex items-center gap-1.5">
             <span
               className={`w-2.5 h-2.5 rounded-sm ${
-                chartMetric === "users" ? "bg-[#0F766E]" : "bg-[#2DD4BF]"
+                chartMetric === "users" ? "bg-[#0E3F82]" : "bg-[#0E3F82]"
               }`}
             />
             {chartSeries[0]?.primaryLabel ?? "Utama"}
@@ -519,7 +519,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
           <span className="inline-flex items-center gap-1.5">
             <span
               className={`w-2.5 h-2.5 rounded-sm ${
-                chartMetric === "users" ? "bg-indigo-500" : "bg-[#0A0E16]"
+                chartMetric === "users" ? "bg-indigo-500" : "bg-[#0E3F82]"
               }`}
             />
             {chartSeries[0]?.secondaryLabel ?? "Pembanding"}
@@ -530,17 +530,17 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
       {/* Bagian 2: Statistik Pengguna & Adopsi Aplikasi */}
       <div className="space-y-2.5">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-wan-slate px-0.5">
-          <Users className="w-4 h-4 text-[#0F766E]" />
+          <Users className="w-4 h-4 text-[#0E3F82]" />
           <span>Statistik Pengguna &amp; Adopsi Aplikasi</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-          <div className="bg-white rounded-lg border border-[#D6DCE5] p-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-wan-slate">
                 {isSuperAdmin ? "Total Akun Terdaftar" : "Total Akun Guru"}
               </span>
-              <span className="w-8 h-8 rounded-lg bg-[#0A0E16] text-[#2DD4BF] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-lg bg-[#0E3F82] text-white flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4" />
               </span>
             </div>
@@ -553,11 +553,11 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
                 {formatNumber(u?.active_accounts ?? 0)} aktif
               </span>{" "}
               · {formatNumber(u?.inactive_accounts ?? 0)} non-aktif ·{" "}
-              <span className="text-[#0F766E] font-semibold">+{formatNumber(u?.new_30d ?? 0)} (30H)</span>
+              <span className="text-[#0E3F82] font-semibold">+{formatNumber(u?.new_30d ?? 0)} (30H)</span>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-[#D6DCE5] p-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-wan-slate">Pengguna Aktif Login</span>
               <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
@@ -575,10 +575,10 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-[#D6DCE5] p-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-wan-slate">Sekolah &amp; Peserta Didik</span>
-              <span className="w-8 h-8 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#0E3F82] flex items-center justify-center">
                 <School className="w-4 h-4" />
               </span>
             </div>
@@ -592,7 +592,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-[#D6DCE5] p-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-wan-slate">Produktivitas Rapor</span>
               <span className="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center">
@@ -613,7 +613,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
 
       {/* Analitik Rinci: Menu Populer & Perangkat/Platform */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
-        <div className="lg:col-span-2 bg-white rounded-lg border border-[#D6DCE5] p-4 space-y-3">
+        <div className="lg:col-span-2 bg-white rounded-lg border border-slate-200 p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-[#E5E9F0] pb-2.5">
             <div>
               <h4 className="font-display font-bold text-sm text-wan-ink">
@@ -623,7 +623,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
                 Menunjukkan halaman mana yang paling aktif dibuka oleh tamu maupun pengguna login.
               </p>
             </div>
-            <span className="text-xs font-mono font-semibold text-[#0F766E]">
+            <span className="text-xs font-mono font-semibold text-[#0E3F82]">
               {formatNumber(v?.period_page_views ?? 0)} tayangan
             </span>
           </div>
@@ -656,7 +656,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#0F766E]"
+                        className="h-full rounded-full bg-[#0E3F82]"
                         style={{ width: `${Math.max(4, pct)}%` }}
                       />
                     </div>
@@ -667,7 +667,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
           )}
         </div>
 
-        <div className="bg-white rounded-lg border border-[#D6DCE5] p-4 space-y-4">
+        <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
           <div className="border-b border-[#E5E9F0] pb-2.5 flex items-center justify-between">
             <h4 className="font-display font-bold text-sm text-wan-ink">
               Perangkat, Sesi &amp; Peran
@@ -688,7 +688,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
               <>
                 <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
                   <div
-                    className="h-full bg-[#0F766E]"
+                    className="h-full bg-[#0E3F82]"
                     style={{ width: `${authPct}%` }}
                     title={`Login: ${authPct}%`}
                   />
@@ -700,7 +700,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-wan-slate">
                   <span>
-                    Login: <strong className="text-[#0F766E]">{formatNumber(v?.period_auth_sessions ?? 0)} ({authPct}%)</strong>
+                    Login: <strong className="text-[#0E3F82]">{formatNumber(v?.period_auth_sessions ?? 0)} ({authPct}%)</strong>
                   </span>
                   <span>
                     Tamu: <strong className="text-amber-700">{formatNumber(v?.period_guest_sessions ?? 0)} ({guestPct}%)</strong>
@@ -714,14 +714,14 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
             title="Perangkat"
             items={v?.device_breakdown ?? []}
             emptyText="Belum ada data perangkat."
-            barColor="bg-[#0F766E]"
+            barColor="bg-[#0E3F82]"
           />
 
           <BreakdownBars
             title="Browser"
             items={v?.browser_breakdown ?? []}
             emptyText="Belum ada data browser."
-            barColor="bg-[#0A0E16]"
+            barColor="bg-[#0E3F82]"
           />
 
           <BreakdownBars
@@ -751,12 +751,12 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
                   <span className="rounded bg-indigo-100 border border-indigo-200 px-2 py-0.5 text-[11px] font-semibold text-indigo-900">
                     Admin: {formatNumber(u?.admin_count ?? 0)}
                   </span>
-                  <span className="rounded bg-[#0A0E16] px-2 py-0.5 text-[11px] font-semibold text-[#2DD4BF]">
+                  <span className="rounded bg-[#0E3F82] px-2 py-0.5 text-[11px] font-semibold text-white">
                     Super Admin: {formatNumber(u?.super_admin_count ?? 0)}
                   </span>
                 </>
               )}
-              <span className="rounded bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[11px] font-semibold text-[#0F766E] inline-flex items-center gap-1">
+              <span className="rounded bg-blue-50 border border-blue-300 px-2 py-0.5 text-[11px] font-semibold text-[#0E3F82] inline-flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
                 Live Sync: {formatNumber(u?.live_sync_enabled_count ?? 0)}
               </span>
@@ -767,10 +767,10 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
 
       {/* Bagian 3: Pengguna Aktif Terbaru & Pendaftaran Terbaru */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
-        <div className="bg-white rounded-lg border border-[#D6DCE5] overflow-hidden">
+        <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
           <div className="px-4 py-3 border-b border-[#E5E9F0] bg-wan-mist flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-wan-ink">
-              <UserCheck className="w-4 h-4 text-[#0F766E]" />
+              <UserCheck className="w-4 h-4 text-[#0E3F82]" />
               <span>Aktivitas Pengguna Terbaru</span>
             </div>
             <span className="text-[11px] text-wan-slate">
@@ -805,7 +805,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-[11px] font-semibold text-[#0F766E]">
+                    <div className="text-[11px] font-semibold text-[#0E3F82]">
                       {formatDateTimeId(item.last_activity_at)}
                     </div>
                     <div className="text-[10px] text-slate-500">
@@ -820,7 +820,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
           )}
         </div>
 
-        <div className="bg-white rounded-lg border border-[#D6DCE5] overflow-hidden">
+        <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
           <div className="px-4 py-3 border-b border-[#E5E9F0] bg-wan-mist flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-wan-ink">
               <UserPlus className="w-4 h-4 text-indigo-600" />

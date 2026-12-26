@@ -227,13 +227,13 @@ export function AdminFeaturesPage({
       <PageHeaderCard
         title="Manajemen Rilis Fitur Aplikasi"
         subtitle="Rilis atau sembunyikan fitur uji coba untuk Super Admin, Admin, maupun Guru (Pengguna). Semua fitur uji coba otomatis disembunyikan hingga Anda tambahkan di sini."
-        icon={<SlidersHorizontal className="w-5 h-5 text-[#2DD4BF]" />}
+        icon={<SlidersHorizontal className="w-5 h-5 text-[#FBBF24]" />}
         actions={
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="h-8 inline-flex items-center gap-1 rounded-md bg-emerald-100 border border-emerald-300 px-3 font-semibold text-emerald-900">
               Dirilis: <strong>{enabledTotal}</strong> / {users.length}
             </span>
-            <span className="h-8 inline-flex items-center gap-1 rounded-md bg-[#0A0E16] border border-[#0A0E16] px-3 font-semibold text-[#2DD4BF]">
+            <span className="h-8 inline-flex items-center gap-1 rounded-md bg-[#0E3F82] border border-[#0E3F82] px-3 font-semibold text-white">
               Super Admin: <strong>{enabledSuperAdmins}</strong>/{superAdminTotal}
             </span>
             <span className="h-8 inline-flex items-center gap-1 rounded-md bg-indigo-100 border border-indigo-300 px-3 font-semibold text-indigo-900">
@@ -268,7 +268,7 @@ export function AdminFeaturesPage({
                 onClick={() => setSelectedFeatureKey(feat.key)}
                 className={`text-left rounded-lg border p-3.5 transition-colors ${
                   selected
-                    ? "border-[#0F766E] bg-[#CCFBF1]/40 ring-1 ring-[#0F766E]"
+                    ? "border-[#0E3F82] bg-blue-50/40 ring-1 ring-[#0E3F82]"
                     : "border-wan-line bg-wan-mist hover:bg-slate-100"
                 }`}
               >
@@ -281,7 +281,7 @@ export function AdminFeaturesPage({
                       {feat.badge}
                     </span>
                   </div>
-                  <span className="text-[11px] font-semibold text-[#0F766E] shrink-0">
+                  <span className="text-[11px] font-semibold text-[#0E3F82] shrink-0">
                     {countOn}/{users.length} akun
                   </span>
                 </div>
@@ -321,7 +321,7 @@ export function AdminFeaturesPage({
                 type="button"
                 disabled={loading || confirmBusy || users.length === 0}
                 onClick={() => askBulkToggleFeature(true)}
-                className="flex-1 h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-50 text-white px-3 text-xs font-semibold"
+                className="flex-1 h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#115E59] disabled:opacity-50 text-white px-3 text-xs font-semibold"
               >
                 {confirmBusy && confirmState?.actionKey === "bulk:enable" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -352,7 +352,7 @@ export function AdminFeaturesPage({
       <div className="bg-white rounded-lg border border-wan-line shadow-sm overflow-hidden">
         <div className="px-3.5 sm:px-4 py-3 border-b border-wan-line bg-wan-mist flex flex-col md:flex-row md:flex-wrap md:items-center gap-2.5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-wan-ink md:mr-auto">
-            <Users className="w-4 h-4 text-[#0F766E]" />
+            <Users className="w-4 h-4 text-[#0E3F82]" />
             <span>
               Daftar Akses Akun untuk {activeFeature.shortLabel} ({filtered.length})
             </span>
@@ -388,7 +388,7 @@ export function AdminFeaturesPage({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama, username, sekolah..."
-              className="w-full h-9 rounded-lg border border-wan-line bg-white pl-8 pr-3 text-xs focus:border-[#0F766E] focus:outline-none"
+              className="w-full h-9 rounded-lg border border-wan-line bg-white pl-8 pr-3 text-xs focus:border-[#0E3F82] focus:outline-none"
             />
           </div>
         </div>
@@ -398,7 +398,7 @@ export function AdminFeaturesPage({
           {loading ? (
             <div className="px-4 py-8 text-center">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-wan-slate">
-                <Loader2 className="w-4 h-4 text-[#0F766E] animate-spin" />
+                <Loader2 className="w-4 h-4 text-[#0E3F82] animate-spin" />
                 <span>Memuat daftar akun...</span>
               </div>
             </div>
@@ -417,7 +417,7 @@ export function AdminFeaturesPage({
                       <div className="font-bold text-slate-900 flex flex-wrap items-center gap-1.5">
                         <span>{u.full_name}</span>
                         {isSelf && (
-                          <span className="rounded bg-[#CCFBF1] border border-[#0F766E] px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                          <span className="rounded bg-blue-50 border border-[#0E3F82] px-1.5 py-0.5 text-[10px] font-bold text-[#0E3F82]">
                             Akun Anda
                           </span>
                         )}
@@ -452,7 +452,7 @@ export function AdminFeaturesPage({
                       className={`h-8 inline-flex items-center gap-1 rounded-lg border px-3 text-xs font-semibold disabled:opacity-50 ${
                         isOn
                           ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
-                          : "border-[#0F766E] bg-[#0F766E] text-white hover:bg-[#115E59]"
+                          : "border-[#0E3F82] bg-[#0E3F82] text-white hover:bg-[#115E59]"
                       }`}
                     >
                       {confirmBusy && confirmState?.actionKey === `user:${u.id}` ? (
@@ -493,7 +493,7 @@ export function AdminFeaturesPage({
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center">
                     <div className="inline-flex items-center gap-2 text-xs font-semibold text-wan-slate">
-                      <Loader2 className="w-4 h-4 text-[#0F766E] animate-spin" />
+                      <Loader2 className="w-4 h-4 text-[#0E3F82] animate-spin" />
                       <span>Memuat daftar akun...</span>
                     </div>
                   </td>
@@ -514,7 +514,7 @@ export function AdminFeaturesPage({
                         <div className="font-semibold text-slate-900 flex items-center gap-1.5">
                           <span>{u.full_name}</span>
                           {isSelf && (
-                            <span className="rounded bg-[#CCFBF1] border border-[#0F766E] px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                            <span className="rounded bg-blue-50 border border-[#0E3F82] px-1.5 py-0.5 text-[10px] font-bold text-[#0E3F82]">
                               Akun Anda
                             </span>
                           )}
@@ -526,7 +526,7 @@ export function AdminFeaturesPage({
                       </td>
                       <td className="px-3.5 py-2.5">
                         <div className="font-semibold text-slate-900">{u.school_name}</div>
-                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-[#CCFBF1] border border-[#0F766E] text-[10px] font-mono font-semibold text-[#0A0E16]">
+                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-blue-50 border border-[#0E3F82] text-[10px] font-mono font-semibold text-[#0F172A]">
                           {u.education_level_code}
                         </span>
                       </td>
@@ -558,7 +558,7 @@ export function AdminFeaturesPage({
                           className={`inline-flex items-center gap-1 rounded px-3 py-1.5 text-xs font-semibold border transition-colors disabled:opacity-50 ${
                             isOn
                               ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
-                              : "border-[#0F766E] bg-[#0F766E] text-white hover:bg-[#115E59]"
+                              : "border-[#0E3F82] bg-[#0E3F82] text-white hover:bg-[#115E59]"
                           }`}
                         >
                           {confirmBusy && confirmState?.actionKey === `user:${u.id}` ? (

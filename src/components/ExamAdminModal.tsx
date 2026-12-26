@@ -187,9 +187,9 @@ export function ExamAdminModal({
           <button
             type="button"
             onClick={() => setPromptOpen(true)}
-            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1]/60 hover:bg-[#CCFBF1] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 mr-auto"
+            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0E3F82] bg-blue-50/60 hover:bg-blue-50 text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 mr-auto"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#0E3F82]" />
             <span>Prompt AI</span>
           </button>
           <button
@@ -203,7 +203,7 @@ export function ExamAdminModal({
             type="button"
             disabled={busy || items.length === 0}
             onClick={handleDownloadExcel}
-            className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span>{busy ? "Membuat..." : "Unduh Excel"}</span>

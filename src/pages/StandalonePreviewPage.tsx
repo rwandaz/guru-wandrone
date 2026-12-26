@@ -1957,7 +1957,7 @@ export function StandalonePreviewPage({
             value={studentId}
             onChange={(e) => setStudentId(e.target.value)}
             aria-label="Pilih Siswa"
-            className="h-8 max-w-[230px] rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 text-xs font-semibold text-[#E8EEF4] focus:outline-none focus:border-[#2DD4BF]"
+            className="h-8 max-w-[230px] rounded-lg border border-white/20 bg-white/10 px-2.5 text-xs font-semibold text-white focus:outline-none focus:border-[#FBBF24] [&>option]:text-slate-900"
           >
             {studentPool.map((s) => (
               <option key={s.id} value={s.id}>
@@ -1972,7 +1972,7 @@ export function StandalonePreviewPage({
             value={subjectId}
             onChange={(e) => setSubjectId(e.target.value)}
             aria-label="Pilih Mata Pelajaran"
-            className="h-8 max-w-[220px] rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 text-xs font-semibold text-[#E8EEF4] focus:outline-none focus:border-[#2DD4BF]"
+            className="h-8 max-w-[220px] rounded-lg border border-white/20 bg-white/10 px-2.5 text-xs font-semibold text-white focus:outline-none focus:border-[#FBBF24] [&>option]:text-slate-900"
           >
             {subjects.map((sub) => (
               <option key={sub.id} value={sub.id}>
@@ -1993,7 +1993,7 @@ export function StandalonePreviewPage({
               }
             }}
             aria-label="Pilih Bulan Rekap Absensi"
-            className="h-8 max-w-[180px] rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 text-xs font-semibold text-[#E8EEF4] focus:outline-none focus:border-[#2DD4BF]"
+            className="h-8 max-w-[180px] rounded-lg border border-white/20 bg-white/10 px-2.5 text-xs font-semibold text-white focus:outline-none focus:border-[#FBBF24] [&>option]:text-slate-900"
           >
             {semesterMonths.map((m) => (
               <option key={`${m.year}-${m.month}`} value={`${m.year}-${m.month}`}>
@@ -2007,7 +2007,7 @@ export function StandalonePreviewPage({
             value={yearId}
             onChange={(e) => setYearId(e.target.value)}
             aria-label="Pilih Tahun Ajaran"
-            className="h-8 max-w-[190px] rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 text-xs font-semibold text-[#E8EEF4] focus:outline-none focus:border-[#2DD4BF]"
+            className="h-8 max-w-[190px] rounded-lg border border-white/20 bg-white/10 px-2.5 text-xs font-semibold text-white focus:outline-none focus:border-[#FBBF24] [&>option]:text-slate-900"
           >
             {academicYears.map((y) => (
               <option key={y.id} value={y.id}>
@@ -2051,7 +2051,7 @@ export function StandalonePreviewPage({
               <button
                 type="button"
                 onClick={handleCloseTab}
-                className="h-9 rounded-lg bg-[#0A0E16] text-[#2DD4BF] px-4 text-xs font-bold"
+                className="h-9 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 text-xs font-bold"
               >
                 Tutup Tab
               </button>

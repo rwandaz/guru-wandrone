@@ -93,15 +93,15 @@ export function CopyYearSetupModal({
 
         <div className="space-y-2 rounded-lg bg-wan-mist border border-wan-line p-3">
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={includeCalendar} onChange={(e) => setIncludeCalendar(e.target.checked)} className="accent-[#0F766E]" />
+            <input type="checkbox" checked={includeCalendar} onChange={(e) => setIncludeCalendar(e.target.checked)} className="accent-[#0E3F82]" />
             <span>Agenda Kalender Pendidikan</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={includeSchedule} onChange={(e) => setIncludeSchedule(e.target.checked)} className="accent-[#0F766E]" />
+            <input type="checkbox" checked={includeSchedule} onChange={(e) => setIncludeSchedule(e.target.checked)} className="accent-[#0E3F82]" />
             <span>Jadwal Pelajaran Mingguan</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={includeTp} onChange={(e) => setIncludeTp(e.target.checked)} className="accent-[#0F766E]" />
+            <input type="checkbox" checked={includeTp} onChange={(e) => setIncludeTp(e.target.checked)} className="accent-[#0E3F82]" />
             <span>TP &amp; ATP (diatur ulang ke status Terjadwal)</span>
           </label>
         </div>
@@ -114,7 +114,7 @@ export function CopyYearSetupModal({
             loading={busy}
             disabled={!sourceYearId || (!includeCalendar && !includeSchedule && !includeTp)}
             onClick={handleCopy}
-            className="h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] font-bold inline-flex items-center gap-1.5"
+            className="h-9 px-4 rounded-lg bg-[#0E3F82] text-white font-bold inline-flex items-center gap-1.5"
           >
             <Copy className="w-3.5 h-3.5" />
             <span>Salin Sekarang</span>

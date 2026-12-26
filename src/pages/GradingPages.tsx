@@ -531,7 +531,7 @@ export function InputNilaiPage({
         onClick={() => handleSelectTab("final")}
         className={`h-full inline-flex items-center gap-1.5 rounded-md px-2.5 text-xs font-bold transition-colors ${
           activeTab === "final"
-            ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+            ? "bg-[#0E3F82] text-white shadow-sm"
             : "text-wan-slate hover:text-wan-ink"
         }`}
       >
@@ -543,7 +543,7 @@ export function InputNilaiPage({
         onClick={() => handleSelectTab("process")}
         className={`h-full inline-flex items-center gap-1.5 rounded-md px-2.5 text-xs font-bold transition-colors ${
           activeTab === "process"
-            ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+            ? "bg-[#0E3F82] text-white shadow-sm"
             : "text-wan-slate hover:text-wan-ink"
         }`}
       >
@@ -635,7 +635,7 @@ export function InputNilaiPage({
               className={`h-8 inline-flex items-center gap-1.5 text-[11px] font-semibold rounded-lg border px-2.5 whitespace-nowrap transition-colors disabled:opacity-50 ${
                 requireMinOneR
                   ? "bg-wan-mist border-wan-line text-wan-ink hover:bg-slate-100"
-                  : "bg-[#CCFBF1] border-[#0F766E] text-[#0A0E16] hover:bg-[#99F6E4]"
+                  : "bg-blue-50 border-[#0E3F82] text-[#0F172A] hover:bg-blue-100"
               }`}
             >
               <span>{requireMinOneR ? "Mode: Wajib min. 1 R" : "Mode: R Boleh Kosong"}</span>
@@ -648,14 +648,14 @@ export function InputNilaiPage({
             type="button"
             disabled={rows.length === 0}
             onClick={() => setAnalysisOpen(true)}
-            className="h-9 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            className="h-9 px-3 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-[#0E3F82] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <span>Analisis</span>
           </button>
           <ActionDropdown
             label={importingExcel ? "Memproses..." : "Excel"}
             size="sm"
-            icon={<FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />}
+            icon={<FileSpreadsheet className="w-3.5 h-3.5 text-[#0E3F82]" />}
             busy={importingExcel}
             disabled={rows.length === 0 || importingExcel}
             menuWidthClass="w-56"
@@ -670,7 +670,7 @@ export function InputNilaiPage({
               {
                 key: "import-excel",
                 label: "Impor Nilai dari Excel (.xlsx)",
-                icon: <Upload className="w-3.5 h-3.5 text-[#0F766E]" />,
+                icon: <Upload className="w-3.5 h-3.5 text-[#0E3F82]" />,
                 disabled: isLocked || rows.length === 0 || importingExcel,
                 tone: "accent",
                 onClick: () => void handleImportExcel(),
@@ -948,7 +948,7 @@ export function InputNilaiPage({
                 <th className="sticky left-[36px] z-20 bg-slate-100 border-b-2 border-r border-slate-300 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] px-2.5 py-2.5 text-left w-[160px] min-w-[160px] max-w-[180px]">
                   Nama Siswa
                 </th>
-                <th className="border-b-2 border-slate-300 px-2 py-2.5 text-center w-[78px] min-w-[78px] bg-[#CCFBF1] text-[#0A0E16]">
+                <th className="border-b-2 border-slate-300 px-2 py-2.5 text-center w-[78px] min-w-[78px] bg-blue-50 text-[#0F172A]">
                   Nilai (0–100)
                 </th>
                 <th className="border-b-2 border-slate-300 px-2.5 py-2.5 text-left min-w-[205px] bg-emerald-100 text-emerald-950">
@@ -957,7 +957,7 @@ export function InputNilaiPage({
                 <th className="border-b-2 border-slate-300 px-2.5 py-2.5 text-left min-w-[205px] bg-amber-100 text-amber-950">
                   TP Perlu Peningkatan (R)
                 </th>
-                <th className="border-b-2 border-slate-300 px-3 py-2.5 text-left min-w-[280px] bg-wan-mist text-[#0A0E16]">
+                <th className="border-b-2 border-slate-300 px-3 py-2.5 text-left min-w-[280px] bg-wan-mist text-[#0F172A]">
                   Deskripsi Rapor
                 </th>
               </tr>
@@ -1133,7 +1133,7 @@ export function InputNilaiPage({
       )}
 
       {isDirty && !isLocked && rows.length > 0 && (
-        <div className="sticky bottom-2 z-20 rounded-lg border-2 border-amber-400 bg-[#0A0E16] text-[#E8EEF4] px-3.5 sm:px-4 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div className="sticky bottom-2 z-20 rounded-lg border-2 border-amber-400 bg-[#0E3F82] text-white px-3.5 sm:px-4 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
           <span className="font-bold flex items-center gap-2 text-amber-300">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             Ada perubahan nilai yang belum disimpan.
@@ -1142,7 +1142,7 @@ export function InputNilaiPage({
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="w-full sm:w-auto h-10 sm:h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 font-bold transition-colors disabled:bg-slate-400"
+            className="w-full sm:w-auto h-10 sm:h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 font-bold transition-colors disabled:bg-slate-400"
           >
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             <span>{saving ? "Menyimpan..." : "Simpan Semua Nilai"}</span>
@@ -1775,7 +1775,7 @@ export function KokurikulerPage({
   return (
     <div className="space-y-3 w-full">
       {/* Panduan Acuan Kemendikdasmen 2025/2026 */}
-      <div className="rounded-lg bg-[#CCFBF1] border border-[#2DD4BF] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#0A0E16]">
+      <div className="rounded-lg bg-blue-50 border border-blue-300 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#0F172A]">
         <Info className="w-4 h-4 text-wan-tealDeep mt-0.5 shrink-0" />
         <div>
           <strong>Kokurikuler SD · Panduan BSKAP Kemendikdasmen 2025/2026:</strong> Berfokus pada{" "}
@@ -1813,9 +1813,9 @@ export function KokurikulerPage({
         <>
           <PageHeaderCard
             title="Kegiatan Kokurikuler"
-            icon={<Layers className="w-4 h-4 text-[#2DD4BF]" />}
+            icon={<Layers className="w-4 h-4 text-[#FBBF24]" />}
             badges={
-              <span className="rounded-md bg-[#CCFBF1] border border-[#0F766E] px-2 py-0.5 text-[11px] font-bold text-[#0A0E16]">
+              <span className="rounded-md bg-blue-50 border border-[#0E3F82] px-2 py-0.5 text-[11px] font-bold text-[#0F172A]">
                 0 Kegiatan
               </span>
             }
@@ -1858,7 +1858,7 @@ export function KokurikulerPage({
                   );
                 })}
               </select>
-              <span className="h-9 inline-flex items-center rounded-lg bg-[#CCFBF1] border border-[#0F766E] px-2.5 text-[11px] font-bold text-[#0A0E16] whitespace-nowrap">
+              <span className="h-9 inline-flex items-center rounded-lg bg-blue-50 border border-[#0E3F82] px-2.5 text-[11px] font-bold text-[#0F172A] whitespace-nowrap">
                 {projects.length} Kegiatan
               </span>
               {rows.length > 0 && (
@@ -1878,14 +1878,14 @@ export function KokurikulerPage({
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
               <ActionDropdown
                 label="Kegiatan"
-                icon={<Layers className="w-3.5 h-3.5 text-[#0F766E]" />}
+                icon={<Layers className="w-3.5 h-3.5 text-[#0E3F82]" />}
                 disabled={isLocked}
                 menuWidthClass="w-56"
                 items={[
                   {
                     key: "add-proj",
                     label: "Tambah Kegiatan Baru",
-                    icon: <Plus className="w-3.5 h-3.5 text-[#0F766E]" />,
+                    icon: <Plus className="w-3.5 h-3.5 text-[#0E3F82]" />,
                     disabled: isLocked,
                     tone: "accent",
                     onClick: openCreateModal,
@@ -1907,7 +1907,7 @@ export function KokurikulerPage({
               />
               <ActionButton
                 variant="secondary-white"
-                icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+                icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
                 onClick={() =>
                   setPdfSpec({
                     kind: "kokurikuler",
@@ -1961,7 +1961,7 @@ export function KokurikulerPage({
                 <button
                   type="button"
                   onClick={() => openEditModal(activeProject)}
-                  className="inline-flex items-center gap-1 rounded border border-[#0F766E]/40 bg-white hover:bg-[#CCFBF1] px-2.5 py-1 text-[11px] font-bold text-[#0F766E] shrink-0"
+                  className="inline-flex items-center gap-1 rounded border border-[#0E3F82]/40 bg-white hover:bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#0E3F82] shrink-0"
                 >
                   <Pencil className="w-3 h-3" /> Edit Kegiatan
                 </button>
@@ -2002,7 +2002,7 @@ export function KokurikulerPage({
                         onClick={() => setActiveDimId(g.dimensionId)}
                         className={`h-8 inline-flex items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
                           isActive
-                            ? "bg-[#0F766E] border-[#0F766E] text-white"
+                            ? "bg-[#0E3F82] border-[#0E3F82] text-white"
                             : "bg-slate-50 border-wan-line text-wan-ink hover:bg-slate-100"
                         }`}
                       >
@@ -2026,7 +2026,7 @@ export function KokurikulerPage({
                     onClick={() => setActiveDimId("__ALL__")}
                     className={`h-8 inline-flex items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
                       activeDimId === "__ALL__"
-                        ? "bg-[#0A0E16] border-[#0A0E16] text-white"
+                        ? "bg-[#0E3F82] border-[#0E3F82] text-white"
                         : "bg-white border-wan-line text-wan-slate hover:bg-slate-50"
                     }`}
                   >
@@ -2053,7 +2053,7 @@ export function KokurikulerPage({
                           <span className="font-display font-bold text-xs sm:text-sm text-wan-ink">
                             Dimensi: {group.dimensionName}
                           </span>
-                          <span className="rounded bg-[#CCFBF1] border border-[#0F766E] px-2 py-0.5 text-[10px] font-bold text-[#0A0E16]">
+                          <span className="rounded bg-blue-50 border border-[#0E3F82] px-2 py-0.5 text-[10px] font-bold text-[#0F172A]">
                             Catatan terisi: {group.filledNotes}/{group.rows.length}
                           </span>
                         </div>
@@ -2085,7 +2085,7 @@ export function KokurikulerPage({
                           type="button"
                           disabled={isLocked}
                           onClick={() => applyBulkToDimension(group.dimensionId, "level")}
-                          className="h-8 rounded border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] px-2.5 font-bold disabled:opacity-50"
+                          className="h-8 rounded border border-[#0E3F82] bg-white hover:bg-blue-50 text-[#0E3F82] px-2.5 font-bold disabled:opacity-50"
                         >
                           Terapkan Capaian ke Semua
                         </button>
@@ -2258,7 +2258,7 @@ export function KokurikulerPage({
       )}
 
       {isDirty && !isLocked && rows.length > 0 && (
-        <div className="sticky bottom-2 z-20 rounded-lg border-2 border-amber-400 bg-[#0A0E16] text-[#E8EEF4] px-3.5 sm:px-4 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div className="sticky bottom-2 z-20 rounded-lg border-2 border-amber-400 bg-[#0E3F82] text-white px-3.5 sm:px-4 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
           <span className="font-bold flex items-center gap-2 text-amber-300">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             Ada perubahan asesmen kokurikuler yang belum disimpan.
@@ -2267,7 +2267,7 @@ export function KokurikulerPage({
             type="button"
             disabled={saving}
             onClick={handleSaveScores}
-            className="w-full sm:w-auto h-10 sm:h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 font-bold transition-colors disabled:bg-slate-400"
+            className="w-full sm:w-auto h-10 sm:h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 font-bold transition-colors disabled:bg-slate-400"
           >
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             <span>{saving ? "Menyimpan..." : "Simpan Asesmen Kokurikuler"}</span>
@@ -2297,7 +2297,7 @@ export function KokurikulerPage({
           )}
 
           {!editingProj && (
-            <div className="rounded-lg border border-[#2DD4BF]/50 bg-[#CCFBF1]/30 p-3 space-y-1.5">
+            <div className="rounded-lg border border-blue-300/50 bg-blue-50/30 p-3 space-y-1.5">
               <label className="block font-semibold text-wan-ink">
                 Gunakan Contoh Program (Opsional)
               </label>
@@ -2411,7 +2411,7 @@ export function KokurikulerPage({
                       isLocked || creatingProj ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
                     } ${
                       checked
-                        ? "bg-[#CCFBF1] border-[#0F766E] text-wan-ink"
+                        ? "bg-blue-50 border-[#0E3F82] text-wan-ink"
                         : "bg-white border-wan-line text-wan-slate hover:bg-wan-mist"
                     }`}
                   >
@@ -2454,7 +2454,7 @@ export function KokurikulerPage({
             <button
               type="submit"
               disabled={isLocked || creatingProj}
-              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
             >
               {creatingProj ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2918,9 +2918,9 @@ export function EkstrakurikulerPage({
             <>
               <PageHeaderCard
                 title="Jenis Ekstrakurikuler"
-                icon={<Layers className="w-4 h-4 text-[#2DD4BF]" />}
+                icon={<Layers className="w-4 h-4 text-[#FBBF24]" />}
                 badges={
-                  <span className="rounded-md bg-[#CCFBF1] border border-[#0F766E] px-2 py-0.5 text-[11px] font-bold text-[#0A0E16]">
+                  <span className="rounded-md bg-blue-50 border border-[#0E3F82] px-2 py-0.5 text-[11px] font-bold text-[#0F172A]">
                     0 Ekskul
                   </span>
                 }
@@ -2968,7 +2968,7 @@ export function EkstrakurikulerPage({
                       </option>
                     ))}
                   </select>
-                  <span className="h-9 inline-flex items-center rounded-lg bg-[#CCFBF1] border border-[#0F766E] px-2.5 text-[11px] font-bold text-[#0A0E16] whitespace-nowrap">
+                  <span className="h-9 inline-flex items-center rounded-lg bg-blue-50 border border-[#0E3F82] px-2.5 text-[11px] font-bold text-[#0F172A] whitespace-nowrap">
                     {ekskuls.length} Ekskul
                   </span>
                   <span
@@ -2985,14 +2985,14 @@ export function EkstrakurikulerPage({
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                   <ActionDropdown
                     label="Ekskul"
-                    icon={<Layers className="w-3.5 h-3.5 text-[#0F766E]" />}
+                    icon={<Layers className="w-3.5 h-3.5 text-[#0E3F82]" />}
                     disabled={isLocked || saving || deletingEkskul}
                     menuWidthClass="w-56"
                     items={[
                       {
                         key: "add-ekskul",
                         label: "Tambah Jenis Ekskul",
-                        icon: <Plus className="w-3.5 h-3.5 text-[#0F766E]" />,
+                        icon: <Plus className="w-3.5 h-3.5 text-[#0E3F82]" />,
                         disabled: isLocked || saving || deletingEkskul,
                         tone: "accent",
                         onClick: () => {
@@ -3018,7 +3018,7 @@ export function EkstrakurikulerPage({
                   <ActionButton
                     variant="secondary-white"
                     disabled={rows.length === 0}
-                    icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+                    icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
                     onClick={() => {
                       const targetRows = activeEkskul
                         ? rows.filter((r) => r.extracurricular_id === activeEkskul.id)
@@ -3078,7 +3078,7 @@ export function EkstrakurikulerPage({
                         onClick={() => setFilterMode(tab.id)}
                         className={`h-full inline-flex items-center px-2.5 rounded font-semibold transition-colors ${
                           filterMode === tab.id
-                            ? "bg-[#0F766E] text-white"
+                            ? "bg-[#0E3F82] text-white"
                             : "text-wan-slate hover:text-wan-ink"
                         }`}
                       >
@@ -3117,7 +3117,7 @@ export function EkstrakurikulerPage({
                       type="button"
                       disabled={isLocked || saving || filteredDraftRows.length === 0}
                       onClick={() => handleApplyBulk("empty")}
-                      className="flex-1 h-9 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] px-2.5 text-[11px] font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex-1 h-9 rounded-lg border border-[#0E3F82] bg-white hover:bg-blue-50 text-[#0E3F82] px-2.5 text-[11px] font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Isi yang Kosong
                     </button>
@@ -3323,7 +3323,7 @@ export function EkstrakurikulerPage({
                                     missingPred
                                       ? "border-rose-400 bg-rose-50"
                                       : d.predicate
-                                      ? "border-[#0F766E]/40"
+                                      ? "border-[#0E3F82]/40"
                                       : "border-wan-line text-wan-slate"
                                   }`}
                                 >
@@ -3408,7 +3408,7 @@ export function EkstrakurikulerPage({
                           <div className="font-bold text-sm text-wan-ink">{r.student_name}</div>
                           <div className="text-wan-slate mt-0.5">{r.extracurricular_name}</div>
                         </div>
-                        <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E] font-bold">
+                        <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0E3F82] font-bold">
                           {r.predicate}
                         </span>
                       </div>
@@ -3444,7 +3444,7 @@ export function EkstrakurikulerPage({
                           <td className="px-4 py-3 font-semibold text-wan-ink">{r.student_name}</td>
                           <td className="px-4 py-3">{r.extracurricular_name}</td>
                           <td className="px-4 py-3">
-                            <span className="px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E] font-semibold">
+                            <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[#0E3F82] font-semibold">
                               {r.predicate}
                             </span>
                           </td>
@@ -3474,7 +3474,7 @@ export function EkstrakurikulerPage({
       )}
 
       {isDirty && !isLocked && draftRows.length > 0 && (
-        <div className="sticky bottom-2 z-20 rounded-lg border-2 border-amber-400 bg-[#0A0E16] text-[#E8EEF4] px-3.5 sm:px-4 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div className="sticky bottom-2 z-20 rounded-lg border-2 border-amber-400 bg-[#0E3F82] text-white px-3.5 sm:px-4 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
           <span className="font-bold flex items-center gap-2 text-amber-300">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             Ada {changedDraftRows.length} perubahan nilai ekstrakurikuler yang belum disimpan.
@@ -3483,7 +3483,7 @@ export function EkstrakurikulerPage({
             type="button"
             disabled={saving}
             onClick={handleSaveBatch}
-            className="w-full sm:w-auto h-10 sm:h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 font-bold transition-colors disabled:bg-slate-400"
+            className="w-full sm:w-auto h-10 sm:h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 font-bold transition-colors disabled:bg-slate-400"
           >
             {saving && savingTarget === "score" ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -3543,7 +3543,7 @@ export function EkstrakurikulerPage({
             <button
               type="submit"
               disabled={isLocked || (saving && savingTarget === "master") || !newEksName.trim()}
-              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
             >
               {saving && savingTarget === "master" ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -3989,7 +3989,7 @@ export function KehadiranNotesPage({
               variant="secondary-white"
               size="sm"
               disabled={loadingAtt || rows.length === 0}
-              icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+              icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
               onClick={() =>
                 setPdfSpec({
                   kind: "kehadiran_notes",
@@ -4033,7 +4033,7 @@ export function KehadiranNotesPage({
       )}
 
       {activeYear && (
-        <div className="rounded-lg bg-[#CCFBF1] border border-[#2DD4BF] px-3.5 py-2 text-[11px] text-[#0A0E16]">
+        <div className="rounded-lg bg-blue-50 border border-blue-300 px-3.5 py-2 text-[11px] text-[#0F172A]">
           <strong>Info Semester {activeYear.semester}:</strong>{" "}
           {activeYear.semester === 1
             ? "Pada Semester 1 (Ganjil), rapor hanya mencetak ketidakhadiran & catatan wali kelas (keputusan kenaikan kelas/kelulusan hanya aktif pada Semester 2)."
@@ -4327,7 +4327,7 @@ export function KehadiranNotesPage({
       )}
 
       {isDirty && !isLocked && rows.length > 0 && (
-        <div className="sticky bottom-2 z-20 rounded-lg border-2 border-amber-400 bg-[#0A0E16] text-[#E8EEF4] px-3.5 sm:px-4 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div className="sticky bottom-2 z-20 rounded-lg border-2 border-amber-400 bg-[#0E3F82] text-white px-3.5 sm:px-4 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
           <span className="font-bold flex items-center gap-2 text-amber-300">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             Ada perubahan kehadiran/catatan wali kelas yang belum disimpan.
@@ -4336,7 +4336,7 @@ export function KehadiranNotesPage({
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="w-full sm:w-auto h-10 sm:h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 font-bold transition-colors disabled:bg-slate-400"
+            className="w-full sm:w-auto h-10 sm:h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 font-bold transition-colors disabled:bg-slate-400"
           >
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             <span>{saving ? "Menyimpan..." : "Simpan Kehadiran & Catatan"}</span>
@@ -4390,7 +4390,7 @@ export function KehadiranNotesPage({
             <div className="rounded-lg border border-wan-line overflow-hidden">
               <div className="px-3.5 py-2 bg-slate-50 border-b border-wan-line flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-wan-ink">
-                  Dipilih: <strong className="text-[#0F766E]">{selectedPullIds.size}</strong> dari{" "}
+                  Dipilih: <strong className="text-[#0E3F82]">{selectedPullIds.size}</strong> dari{" "}
                   {pullDiffs.length} siswa
                 </span>
                 <div className="flex items-center gap-2">
@@ -4406,7 +4406,7 @@ export function KehadiranNotesPage({
                         )
                       )
                     }
-                    className="font-bold text-[#0F766E] hover:underline disabled:opacity-40"
+                    className="font-bold text-[#0E3F82] hover:underline disabled:opacity-40"
                   >
                     Pilih Semua yang Ada Data
                   </button>
@@ -4423,7 +4423,7 @@ export function KehadiranNotesPage({
 
               <div className="overflow-x-auto max-h-[50vh]">
                 <table className="w-full text-xs">
-                  <thead className="bg-[#0A0E16] text-white sticky top-0">
+                  <thead className="bg-[#0E3F82] text-white sticky top-0">
                     <tr>
                       <th className="px-3 py-2 text-center w-12">Pilih</th>
                       <th className="px-3 py-2 text-left min-w-[180px]">Siswa</th>
@@ -4461,7 +4461,7 @@ export function KehadiranNotesPage({
                                 });
                               }}
                               aria-label={`Pilih ${d.student_name}`}
-                              className="w-4 h-4 accent-[#0F766E] rounded cursor-pointer"
+                              className="w-4 h-4 accent-[#0E3F82] rounded cursor-pointer"
                             />
                           </td>
                           <td className="px-3 py-2">
@@ -4481,7 +4481,7 @@ export function KehadiranNotesPage({
                           <td className="px-3 py-2 text-center font-mono">
                             {d.current_s} / {d.current_i} / {d.current_a}
                           </td>
-                          <td className="px-3 py-2 text-center font-mono font-bold text-[#0F766E]">
+                          <td className="px-3 py-2 text-center font-mono font-bold text-[#0E3F82]">
                             {d.daily_s} / {d.daily_i} / {d.daily_a}
                           </td>
                           <td className="px-3 py-2 text-center">
@@ -4521,7 +4521,7 @@ export function KehadiranNotesPage({
               variant="secondary-white"
               size="sm"
               disabled={loadingAtt || rows.length === 0}
-              icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+              icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
               onClick={() =>
                 setPdfSpec({
                   kind: "kehadiran_notes",
@@ -4602,7 +4602,7 @@ export function KehadiranNotesPage({
 
               <div className="rounded-lg border border-wan-line overflow-x-auto max-h-[340px]">
                 <table className="w-full text-xs border-collapse min-w-[520px]">
-                  <thead className="bg-[#0A0E16] text-white sticky top-0">
+                  <thead className="bg-[#0E3F82] text-white sticky top-0">
                     <tr>
                       <th className="px-2.5 py-2 text-center w-10">Pilih</th>
                       <th className="px-2.5 py-2 text-left w-40">Siswa</th>
@@ -4666,7 +4666,7 @@ export function KehadiranNotesPage({
               variant="secondary-white"
               size="sm"
               disabled={loadingAtt || rows.length === 0}
-              icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+              icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
               onClick={() =>
                 setPdfSpec({
                   kind: "kehadiran_notes",

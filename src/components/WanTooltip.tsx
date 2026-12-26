@@ -118,14 +118,14 @@ export function WanTooltip({
               left: `${coords.left}px`,
               zIndex: 9999,
             }}
-            className="pointer-events-none max-w-[290px] rounded-lg border border-[#0F766E] bg-[#0A0E16] px-3 py-2 text-[11px] leading-snug text-[#E8EEF4] shadow-xl"
+            className="pointer-events-none max-w-[290px] rounded-lg border border-[#0E3F82] bg-[#0E3F82] px-3 py-2 text-[11px] leading-snug text-white shadow-xl"
           >
             {title && (
-              <div className="font-mono font-bold text-[#2DD4BF] mb-0.5">
+              <div className="font-mono font-bold text-[#FBBF24] mb-0.5">
                 {title}
               </div>
             )}
-            <div className="text-[#E8EEF4] font-normal">{content}</div>
+            <div className="text-white font-normal">{content}</div>
           </div>,
           document.body
         )}

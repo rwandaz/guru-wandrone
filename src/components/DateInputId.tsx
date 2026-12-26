@@ -70,10 +70,10 @@ export function DateInputId({
         disabled ? "cursor-not-allowed" : "cursor-pointer"
       } ${
         isDark
-          ? "border-[#334155] bg-[#161F2E] text-[#E8EEF4] focus:border-[#2DD4BF] focus-within:border-[#2DD4BF]"
+          ? "border-[#334155] bg-[#0A2F66] text-white focus:border-blue-300 focus-within:border-blue-300"
           : disabled
           ? "border-slate-200 bg-slate-100 text-slate-500"
-          : "border-wan-line bg-white text-wan-ink hover:border-[#0F766E]/60 focus:border-[#0F766E] focus-within:border-[#0F766E]"
+          : "border-wan-line bg-white text-wan-ink hover:border-[#0E3F82]/60 focus:border-[#0E3F82] focus-within:border-[#0E3F82]"
       } ${className || "h-10 sm:h-9 w-full"}`}
     >
       <span
@@ -89,7 +89,7 @@ export function DateInputId({
       </span>
       <CalendarDays
         className={`w-3.5 h-3.5 shrink-0 pointer-events-none ${
-          isDark ? "text-[#2DD4BF]" : "text-[#0F766E]"
+          isDark ? "text-[#FBBF24]" : "text-[#0E3F82]"
         }`}
         aria-hidden="true"
       />

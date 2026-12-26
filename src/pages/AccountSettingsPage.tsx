@@ -68,7 +68,7 @@ function PasswordInput({
           placeholder={placeholder}
           minLength={minLength}
           required={required}
-          className="w-full h-10 rounded-lg border border-wan-line bg-white pl-3 pr-10 text-xs focus:border-[#0F766E] focus:outline-none"
+          className="w-full h-10 rounded-lg border border-wan-line bg-white pl-3 pr-10 text-xs focus:border-[#0E3F82] focus:outline-none"
         />
         <button
           type="button"
@@ -341,7 +341,7 @@ export function AccountSettingsPage({
       <PageHeaderCard
         title="Pengaturan Akun"
         subtitle="Kelola identitas login (Username, Email, No. HP), kata sandi, sesi perangkat, dan status akun Anda."
-        icon={<UserCog className="w-5 h-5 text-[#2DD4BF]" />}
+        icon={<UserCog className="w-5 h-5 text-[#FBBF24]" />}
         badges={
           <div className="flex flex-wrap items-center gap-1.5">
             <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${roleBadgeClass(profile.role)}`}>
@@ -399,7 +399,7 @@ export function AccountSettingsPage({
               onClick={() => setActiveTab(tab.id)}
               className={`h-9 px-3.5 rounded-md text-xs font-bold transition-colors ${
                 active
-                  ? "bg-[#0A0E16] text-[#2DD4BF]"
+                  ? "bg-[#0E3F82] text-white"
                   : "text-wan-slate hover:bg-wan-mist hover:text-wan-ink"
               }`}
             >
@@ -442,7 +442,7 @@ export function AccountSettingsPage({
             </div>
 
             {profile.is_synthetic_email && !email.trim() && (
-              <div className="rounded-lg border border-teal-300 bg-[#CCFBF1]/50 px-3.5 py-2.5 text-xs text-[#0A0E16]">
+              <div className="rounded-lg border border-teal-300 bg-blue-50/50 px-3.5 py-2.5 text-xs text-[#0F172A]">
                 Akun ini terdaftar menggunakan <strong>Nomor HP</strong> dan belum menautkan email pribadi. Anda dapat mengisi kolom Email di bawah kapan saja jika ingin bisa masuk dengan email.
               </div>
             )}
@@ -463,7 +463,7 @@ export function AccountSettingsPage({
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="mis. santi.rahayu"
-                    className="w-full h-10 rounded-lg border border-wan-line bg-white pl-7 pr-3 text-xs font-mono focus:border-[#0F766E] focus:outline-none"
+                    className="w-full h-10 rounded-lg border border-wan-line bg-white pl-7 pr-3 text-xs font-mono focus:border-[#0E3F82] focus:outline-none"
                   />
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">
@@ -484,7 +484,7 @@ export function AccountSettingsPage({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="guru@sdn.sch.id"
-                    className="w-full h-10 rounded-lg border border-wan-line bg-white pl-8 pr-3 text-xs focus:border-[#0F766E] focus:outline-none"
+                    className="w-full h-10 rounded-lg border border-wan-line bg-white pl-8 pr-3 text-xs focus:border-[#0E3F82] focus:outline-none"
                   />
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">
@@ -505,7 +505,7 @@ export function AccountSettingsPage({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="0812xxxxxxxx"
-                    className="w-full h-10 rounded-lg border border-wan-line bg-white pl-8 pr-3 text-xs font-mono focus:border-[#0F766E] focus:outline-none"
+                    className="w-full h-10 rounded-lg border border-wan-line bg-white pl-8 pr-3 text-xs font-mono focus:border-[#0E3F82] focus:outline-none"
                   />
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">
@@ -542,7 +542,7 @@ export function AccountSettingsPage({
             className="lg:col-span-7 bg-white rounded-lg border border-wan-line shadow-sm p-4 space-y-3.5"
           >
             <div className="pb-2.5 border-b border-wan-line flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-[#0F766E]" />
+              <KeyRound className="w-4 h-4 text-[#0E3F82]" />
               <div>
                 <h3 className="font-display font-bold text-sm sm:text-base text-wan-ink">
                   Ubah Kata Sandi
@@ -600,7 +600,7 @@ export function AccountSettingsPage({
           <div className="lg:col-span-5 bg-white rounded-lg border border-wan-line shadow-sm p-4 flex flex-col justify-between space-y-4">
             <div className="space-y-2.5">
               <div className="pb-2.5 border-b border-wan-line flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#0F766E]" />
+                <ShieldCheck className="w-4 h-4 text-[#0E3F82]" />
                 <div>
                   <h3 className="font-display font-bold text-sm sm:text-base text-wan-ink">
                     Keamanan Sesi Perangkat
@@ -636,7 +636,7 @@ export function AccountSettingsPage({
             <div className="bg-white rounded-lg border border-wan-line shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1">
                 <h3 className="font-display font-bold text-sm text-wan-ink flex items-center gap-1.5">
-                  <DatabaseBackup className="w-4 h-4 text-[#0F766E]" />
+                  <DatabaseBackup className="w-4 h-4 text-[#0E3F82]" />
                   <span>Cadangkan Data Sebelum Menutup Akun</span>
                 </h3>
                 <p className="text-xs text-wan-slate">
@@ -657,8 +657,8 @@ export function AccountSettingsPage({
           )}
 
           {profile.is_protected && (
-            <div className="rounded-lg border border-teal-300 bg-[#CCFBF1]/60 p-4 text-xs text-[#0A0E16] flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
+            <div className="rounded-lg border border-teal-300 bg-blue-50/60 p-4 text-xs text-[#0F172A] flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-[#0E3F82] shrink-0 mt-0.5" />
               <div>
                 <strong>Akun Utama Dilindungi Sistem:</strong> Akun ini berstatus dilindungi sehingga tidak dapat dinonaktifkan atau dihapus untuk menjaga ketersediaan administrator inti aplikasi.
               </div>

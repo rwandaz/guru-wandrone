@@ -134,12 +134,12 @@ export function ReportReadinessModal({
           <div className="py-8 text-center text-wan-slate">Memeriksa kelengkapan data kelas...</div>
         ) : (
           <>
-            <div className="rounded-lg bg-[#0A0E16] text-white px-3.5 py-2.5 flex items-center justify-between">
+            <div className="rounded-xl bg-gradient-to-r from-[#0F4593] to-[#0E3F82] text-white px-4 py-2.5 flex items-center justify-between shadow-sm">
               <div className="flex items-center gap-2 font-bold">
-                <ClipboardCheck className="w-4 h-4 text-[#2DD4BF]" />
+                <ClipboardCheck className="w-4 h-4 text-[#FBBF24]" />
                 <span>Skor Kesiapan</span>
               </div>
-              <span className="font-mono font-bold text-[#2DD4BF]">
+              <span className="font-mono font-bold text-[#FBBF24]">
                 {okCount}/{checks.length} Siap
               </span>
             </div>
@@ -185,7 +185,7 @@ export function ReportReadinessModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-lg bg-[#0A0E16] text-[#2DD4BF] text-xs font-bold"
+            className="h-9 px-4 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold"
           >
             Tutup
           </button>

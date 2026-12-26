@@ -153,7 +153,7 @@ export function AtpRubricModal({
 
         <div className="rounded-lg border border-wan-line bg-wan-mist p-3 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
+            <span className="px-2 py-0.5 rounded bg-[#0E3F82] text-white font-mono font-bold text-[11px]">
               {item.tp_code}
             </span>
             {item.cp_element && (
@@ -161,13 +161,13 @@ export function AtpRubricModal({
                 Elemen: {item.cp_element}
               </span>
             )}
-            <span className="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] font-semibold text-[11px]">
+            <span className="px-2 py-0.5 rounded bg-blue-50 text-[#0E3F82] font-semibold text-[11px]">
               {rubric.taxonomyLevel}
             </span>
           </div>
           <p className="text-wan-ink leading-relaxed font-medium">{item.description}</p>
           {item.kktp_criteria && (
-            <div className="flex items-start gap-1.5 text-[11px] text-[#0F766E]">
+            <div className="flex items-start gap-1.5 text-[11px] text-[#0E3F82]">
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
                 <strong>Deskripsi KKTP:</strong> {item.kktp_criteria}
@@ -176,7 +176,7 @@ export function AtpRubricModal({
           )}
           <div className="flex flex-wrap items-center gap-1.5 pt-1">
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
-              <Sparkles className="w-3 h-3 text-[#0F766E]" />
+              <Sparkles className="w-3 h-3 text-[#0E3F82]" />
               Dimensi Profil Lulusan:
             </span>
             {editing
@@ -189,7 +189,7 @@ export function AtpRubricModal({
                       onClick={() => toggleDim(dim)}
                       className={`px-2 py-0.5 rounded-full border font-semibold text-[10.5px] transition-colors ${
                         active
-                          ? "bg-[#0F766E] border-[#0F766E] text-white"
+                          ? "bg-[#0E3F82] border-[#0E3F82] text-white"
                           : "bg-white border-slate-300 text-slate-600"
                       }`}
                     >
@@ -200,7 +200,7 @@ export function AtpRubricModal({
               : rubric.dimensions.map((dim) => (
                   <span
                     key={dim}
-                    className="px-2 py-0.5 rounded-full bg-white border border-[#0F766E]/30 text-[#0F766E] font-semibold text-[10.5px]"
+                    className="px-2 py-0.5 rounded-full bg-white border border-[#0E3F82]/30 text-[#0E3F82] font-semibold text-[10.5px]"
                   >
                     {dim}
                   </span>
@@ -217,7 +217,7 @@ export function AtpRubricModal({
               <button
                 type="button"
                 onClick={() => setPromptOpen(true)}
-                className="h-8 px-2.5 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center gap-1"
+                className="h-8 px-2.5 rounded-lg border border-[#0E3F82] bg-white hover:bg-blue-50 text-[#0E3F82] text-xs font-bold inline-flex items-center gap-1"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Prompt AI</span>
@@ -226,7 +226,7 @@ export function AtpRubricModal({
                 <button
                   type="button"
                   onClick={() => setEditing(true)}
-                  className="h-8 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1"
+                  className="h-8 px-3 rounded-lg border border-[#0E3F82] bg-blue-50 text-[#0F172A] text-xs font-bold inline-flex items-center gap-1"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Edit Rubrik</span>
@@ -245,7 +245,7 @@ export function AtpRubricModal({
                   <LoadingButton
                     loading={saving}
                     onClick={handleSave}
-                    className="h-8 px-3 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold"
+                    className="h-8 px-3 rounded-lg bg-[#0E3F82] text-white text-xs font-bold"
                   >
                     Simpan
                   </LoadingButton>
@@ -286,7 +286,7 @@ export function AtpRubricModal({
           </h4>
           <div className="overflow-x-auto rounded-lg border border-wan-line">
             <table className="w-full text-[11.5px]">
-              <thead className="bg-[#0A0E16] text-white">
+              <thead className="bg-[#0E3F82] text-white">
                 <tr>
                   <th className="px-2.5 py-2 text-center w-24">Interval</th>
                   <th className="px-2.5 py-2 text-left w-32">Kategori</th>
@@ -317,7 +317,7 @@ export function AtpRubricModal({
         </div>
 
         <div className="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-600">
-          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#0F766E]" />
+          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#0E3F82]" />
           <span>
             Anda dapat menyesuaikan redaksi rubrik dan dimensi profil lulusan sesuai kebutuhan kelas.
             Hasil otomatis maupun suntingan kustom ikut terlampir saat dicetak atau diekspor Excel.
@@ -328,7 +328,7 @@ export function AtpRubricModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] text-xs font-bold"
+            className="h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold"
           >
             Tutup
           </button>

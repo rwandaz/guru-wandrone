@@ -15,32 +15,34 @@ export function LoadingScreen({
 }: LoadingScreenProps) {
   return (
     <div
-      className="min-h-screen w-full bg-[#0A0E16] text-[#E8EEF4] flex flex-col items-center justify-center p-6"
+      className="min-h-screen w-full bg-gradient-to-br from-[#0F4593] via-[#0E3F82] to-[#0A2F66] text-white flex flex-col items-center justify-center p-6"
       role="status"
       aria-live="polite"
     >
       <div className="w-full max-w-sm flex flex-col items-center text-center gap-5">
-        <img
-          src="/favicon.png"
-          alt="Logo E-RAPORT WanDrone"
-          className="w-16 h-16 object-contain shrink-0"
-        />
+        <div className="w-20 h-20 rounded-2xl bg-white/95 shadow-xl flex items-center justify-center">
+          <img
+            src="/favicon.png"
+            alt="Logo E-RAPORT WanDrone"
+            className="w-14 h-14 object-contain shrink-0"
+          />
+        </div>
 
         <div className="space-y-1">
-          <h1 className="font-display font-bold text-2xl tracking-tight text-[#E8EEF4]">
+          <h1 className="font-display font-extrabold text-2xl tracking-tight text-white">
             {title}
           </h1>
-          <p className="text-xs font-bold tracking-wider uppercase text-[#2DD4BF]">
+          <p className="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#FBBF24]">
             By WanDrone APP
           </p>
         </div>
 
-        <div className="w-56 h-1.5 rounded-full bg-[#232B38] overflow-hidden">
-          <div className="wan-loading-bar-fill h-full w-2/5 rounded-full bg-[#2DD4BF]" />
+        <div className="w-56 h-1.5 rounded-full bg-white/20 overflow-hidden">
+          <div className="wan-loading-bar-fill h-full w-2/5 rounded-full bg-gradient-to-r from-[#FBBF24] to-white" />
         </div>
 
-        <div className="inline-flex items-center gap-2 rounded-lg bg-[#131B29] border border-[#232B38] px-4 py-2 text-xs text-[#CBD5E1]">
-          <Loader2 className="w-3.5 h-3.5 text-[#2DD4BF] animate-spin shrink-0" />
+        <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-2 text-xs text-blue-100">
+          <Loader2 className="w-3.5 h-3.5 text-[#FBBF24] animate-spin shrink-0" />
           <span>{subtitle}</span>
         </div>
       </div>
@@ -60,19 +62,19 @@ export function PageLoadingCard({
 }) {
   return (
     <div
-      className="bg-white rounded-lg border border-wan-line p-8 flex flex-col items-center justify-center text-center gap-3"
+      className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 flex flex-col items-center justify-center text-center gap-3"
       role="status"
       aria-live="polite"
     >
-      <div className="w-10 h-10 rounded-lg bg-[#0A0E16] flex items-center justify-center">
-        <Loader2 className="w-5 h-5 text-[#2DD4BF] animate-spin" />
+      <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0F4593] to-[#0E3F82] flex items-center justify-center shadow-sm">
+        <Loader2 className="w-5 h-5 text-white animate-spin" />
       </div>
       <div className="space-y-1">
         <div className="font-display font-bold text-sm text-wan-ink">{title}</div>
         <div className="text-xs text-wan-slate">{subtitle}</div>
       </div>
       <div className="w-44 h-1.5 rounded-full bg-slate-200 overflow-hidden mt-1">
-        <div className="wan-loading-bar-fill h-full w-2/5 rounded-full bg-[#0F766E]" />
+        <div className="wan-loading-bar-fill h-full w-2/5 rounded-full bg-[#0E3F82]" />
       </div>
     </div>
   );
@@ -101,35 +103,35 @@ export function ActionLoadingBar({
 
   const boxClass =
     tone === "dark"
-      ? "bg-[#0A0E16] border-[#1E293B] text-[#E8EEF4]"
+      ? "bg-[#0E3F82] border-[#0A2F66] text-white"
       : tone === "amber"
-      ? "bg-amber-50 border-amber-300 text-amber-950"
-      : "bg-[#F0FDFA] border-[#2DD4BF] text-[#0F766E]";
+      ? "bg-amber-50 border-amber-200 text-amber-950"
+      : "bg-blue-50 border-blue-200 text-[#0E3F82]";
 
   const trackClass =
     tone === "dark"
-      ? "bg-[#232B38]"
+      ? "bg-white/20"
       : tone === "amber"
       ? "bg-amber-200"
-      : "bg-[#CCFBF1]";
+      : "bg-blue-200";
 
   const fillClass =
     tone === "dark"
-      ? "bg-[#2DD4BF]"
+      ? "bg-[#FBBF24]"
       : tone === "amber"
       ? "bg-amber-600"
-      : "bg-[#0F766E]";
+      : "bg-[#0E3F82]";
 
   const iconClass =
     tone === "dark"
-      ? "text-[#2DD4BF]"
+      ? "text-[#FBBF24]"
       : tone === "amber"
       ? "text-amber-700"
-      : "text-[#0F766E]";
+      : "text-[#0E3F82]";
 
   return (
     <div
-      className={`rounded-lg border ${boxClass} ${
+      className={`rounded-xl border ${boxClass} ${
         compact ? "px-3 py-2 space-y-1.5" : "px-3.5 py-2.5 space-y-2"
       }`}
       role="status"

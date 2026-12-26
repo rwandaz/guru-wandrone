@@ -183,16 +183,16 @@ export function ModulAjarModal({
           rows={18}
           value={draftText}
           onChange={(e) => setDraftText(e.target.value)}
-          className="w-full rounded-lg border border-wan-line bg-white p-3 font-sans text-[11.5px] leading-relaxed focus:outline-none focus:border-[#0F766E]"
+          className="w-full rounded-lg border border-wan-line bg-white p-3 font-sans text-[11.5px] leading-relaxed focus:outline-none focus:border-[#0E3F82]"
         />
 
         <div className="pt-2 border-t border-wan-line flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => setPromptOpen(true)}
-            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1]/60 hover:bg-[#CCFBF1] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 mr-auto"
+            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0E3F82] bg-blue-50/60 hover:bg-blue-50 text-[#0F172A] text-xs font-bold inline-flex items-center gap-1.5 mr-auto"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#0E3F82]" />
             <span>Prompt AI</span>
           </button>
           <button
@@ -206,7 +206,7 @@ export function ModulAjarModal({
           <button
             type="button"
             onClick={handleDownloadWord}
-            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center gap-1.5"
+            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0E3F82] bg-white hover:bg-blue-50 text-[#0E3F82] text-xs font-bold inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Unduh Word</span>
@@ -214,7 +214,7 @@ export function ModulAjarModal({
           <button
             type="button"
             onClick={handleOfficialPrint}
-            className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5"
+            className="h-10 sm:h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Cetak Resmi</span>
@@ -222,7 +222,7 @@ export function ModulAjarModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 sm:h-9 px-4 rounded-lg bg-[#0A0E16] text-[#2DD4BF] text-xs font-bold inline-flex items-center gap-1.5"
+            className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] text-white text-xs font-bold inline-flex items-center gap-1.5"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Tutup</span>

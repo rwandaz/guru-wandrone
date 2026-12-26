@@ -82,30 +82,30 @@ export function AtpAutoGenerateModal({
     >
       <div className="space-y-3.5 text-xs">
         {/* Ringkasan acuan regulasi & kalender */}
-        <div className="rounded-lg border border-[#2DD4BF] bg-[#CCFBF1]/55 p-3 space-y-1.5 text-[#0A0E16]">
+        <div className="rounded-lg border border-blue-300 bg-blue-50/55 p-3 space-y-1.5 text-[#0F172A]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 font-bold">
-              <Sparkles className="w-4 h-4 text-[#0F766E] shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#0E3F82] shrink-0" />
               <span>
                 Acuan: {plan.summary.weeklyJp} JP/minggu × {plan.summary.effectiveWeeks} minggu ={" "}
                 {plan.summary.totalJp} JP
               </span>
             </div>
-            <span className="text-[11px] font-semibold text-[#0F766E]">
+            <span className="text-[11px] font-semibold text-[#0E3F82]">
               {plan.summary.weeksSource === "calendar"
                 ? "Sumber: Kalender Pendidikan Sekolah"
                 : "Sumber: Asumsi Standar Kurikulum"}
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-[11px] text-[#3A4657] leading-snug">
+            <div className="text-[11px] text-[#475569] leading-snug">
               {recommended.note} · {plan.summary.regulationLabel}
             </div>
             {onPullFromGuide && (
               <button
                 type="button"
                 onClick={onPullFromGuide}
-                className="h-8 px-2.5 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-[11px] font-bold shrink-0"
+                className="h-8 px-2.5 rounded-lg border border-[#0E3F82] bg-white hover:bg-blue-50 text-[#0E3F82] text-[11px] font-bold shrink-0"
               >
                 Tambah dari Panduan
               </button>
@@ -162,7 +162,7 @@ export function AtpAutoGenerateModal({
                 <button
                   type="button"
                   onClick={() => setWeeklyJpText("")}
-                  className="h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold whitespace-nowrap"
+                  className="h-9 px-3 rounded-lg border border-[#0E3F82] bg-white hover:bg-blue-50 text-[#0E3F82] text-xs font-bold whitespace-nowrap"
                 >
                   Pakai Rekomendasi
                 </button>
@@ -174,7 +174,7 @@ export function AtpAutoGenerateModal({
         {/* Tabel Pratinjau */}
         <div className="border border-wan-line rounded-lg overflow-x-auto max-h-[340px]">
           <table className="w-full text-xs border-collapse min-w-[740px]">
-            <thead className="bg-[#0A0E16] text-white sticky top-0">
+            <thead className="bg-[#0E3F82] text-white sticky top-0">
               <tr>
                 <th className="px-2 py-2 text-center w-12">No</th>
                 <th className="px-2 py-2 text-center w-20">Kode TP</th>
@@ -187,7 +187,7 @@ export function AtpAutoGenerateModal({
             </thead>
             <tbody className="divide-y divide-slate-200">
               {plan.rows.map((r) => (
-                <tr key={r.tp.id} className={r.hasChanges ? "bg-[#CCFBF1]/25" : "bg-white"}>
+                <tr key={r.tp.id} className={r.hasChanges ? "bg-blue-50/25" : "bg-white"}>
                   <td className="px-2 py-2 text-center font-mono font-bold">
                     {r.after.atp_order}
                   </td>
@@ -207,7 +207,7 @@ export function AtpAutoGenerateModal({
                   </td>
                   <td className="px-2 py-2 text-center">
                     {r.hasChanges ? (
-                      <span className="px-1.5 py-0.5 rounded bg-[#0F766E] text-white text-[10px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-[#0E3F82] text-white text-[10px] font-bold">
                         Berubah
                       </span>
                     ) : (
@@ -239,7 +239,7 @@ export function AtpAutoGenerateModal({
               loading={busy}
               disabled={plan.updates.length === 0}
               onClick={() => onConfirm(plan.updates)}
-              className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:bg-slate-200 disabled:text-slate-500"
+              className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:bg-slate-200 disabled:text-slate-500"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>Terapkan ATP</span>

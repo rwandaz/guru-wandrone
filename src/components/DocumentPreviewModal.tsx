@@ -398,17 +398,17 @@ export function DocumentPreviewModal({
   return (
     <div className="fixed inset-0 z-50 w-screen h-screen flex flex-col bg-white print-root-unlock print:static print:inset-auto print:block print:w-full print:h-auto print:bg-white">
       {/* Toolbar Tunggal Ramping Fullscreen */}
-      <div className="no-print px-3 sm:px-4 py-2 bg-[#0A0E16] text-white flex flex-wrap items-center justify-between gap-2 shrink-0 border-b border-[#232B38]">
+      <div className="no-print px-3 sm:px-4 py-2 bg-gradient-to-r from-[#0F4593] via-[#0E3F82] to-[#0A2F66] text-white flex flex-wrap items-center justify-between gap-2 shrink-0 border-b border-blue-950/60">
         {/* Kiri: Identitas File */}
         <div className="min-w-0 flex items-center gap-2 flex-1">
           {preview ? (
             isPdf ? (
-              <FileText className="w-4 h-4 text-rose-400 shrink-0" />
+              <FileText className="w-4 h-4 text-rose-300 shrink-0" />
             ) : (
-              <FileSpreadsheet className="w-4 h-4 text-emerald-400 shrink-0" />
+              <FileSpreadsheet className="w-4 h-4 text-emerald-300 shrink-0" />
             )
           ) : (
-            <Loader2 className="w-4 h-4 text-[#2DD4BF] animate-spin shrink-0" />
+            <Loader2 className="w-4 h-4 text-[#FBBF24] animate-spin shrink-0" />
           )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -427,18 +427,18 @@ export function DocumentPreviewModal({
                 </span>
               )}
               {preview?.kind === "generated_pdf" && (
-                <span className="hidden md:inline rounded px-1.5 py-0.5 text-[10px] font-semibold bg-[#161F2E] text-[#CBD5E1] border border-[#232B38]">
+                <span className="hidden md:inline rounded px-1.5 py-0.5 text-[10px] font-semibold bg-white/10 text-blue-100 border border-white/15">
                   {preview.pageCount} Hal · {formatBytes(preview.blob.size)}
                 </span>
               )}
               {preview?.kind === "excel" && (
-                <span className="hidden md:inline rounded px-1.5 py-0.5 text-[10px] font-semibold bg-[#161F2E] text-[#CBD5E1] border border-[#232B38]">
+                <span className="hidden md:inline rounded px-1.5 py-0.5 text-[10px] font-semibold bg-white/10 text-blue-100 border border-white/15">
                   {formatBytes(preview.buffer.byteLength)}
                 </span>
               )}
             </div>
             {preview && (
-              <div className="text-[10.5px] text-[#9FB0C4] font-mono truncate max-w-[320px] sm:max-w-[520px]">
+              <div className="text-[10.5px] text-blue-200 font-mono truncate max-w-[320px] sm:max-w-[520px]">
                 {preview.fileName}
               </div>
             )}
@@ -450,7 +450,7 @@ export function DocumentPreviewModal({
           {contextControl}
 
           {preview?.kind === "excel" && excelSheets.length > 1 && (
-            <div className="inline-flex items-center gap-0.5 rounded-lg bg-[#161F2E] p-0.5 border border-[#232B38]">
+            <div className="inline-flex items-center gap-0.5 rounded-lg bg-white/10 p-0.5 border border-white/15">
               {excelSheets.map((sh, idx) => (
                 <button
                   key={sh.name}
@@ -458,8 +458,8 @@ export function DocumentPreviewModal({
                   onClick={() => setActiveSheetIdx(idx)}
                   className={`h-7 px-2 rounded-md text-[10.5px] font-bold transition-colors ${
                     idx === activeSheetIdx
-                      ? "bg-[#2DD4BF] text-[#0A0E16]"
-                      : "text-slate-300 hover:text-white"
+                      ? "bg-white text-[#0E3F82]"
+                      : "text-blue-100 hover:text-white"
                   }`}
                 >
                   {sh.name}
@@ -472,7 +472,7 @@ export function DocumentPreviewModal({
             <div
               role="group"
               aria-label="Pilih ukuran kertas PDF"
-              className="inline-flex items-center gap-0.5 rounded-lg bg-[#161F2E] p-0.5 border border-[#232B38]"
+              className="inline-flex items-center gap-0.5 rounded-lg bg-white/10 p-0.5 border border-white/15"
             >
               {(["A4", "F4"] as const).map((sz) => (
                 <button
@@ -482,8 +482,8 @@ export function DocumentPreviewModal({
                   title={sz === "F4" ? "Ukuran F4 / Folio (215 × 330 mm)" : "Ukuran A4 (210 × 297 mm)"}
                   className={`h-7 px-2 rounded-md text-[10.5px] font-bold transition-colors ${
                     (paperSize ?? "A4") === sz
-                      ? "bg-[#2DD4BF] text-[#0A0E16]"
-                      : "text-slate-300 hover:text-white"
+                      ? "bg-white text-[#0E3F82]"
+                      : "text-blue-100 hover:text-white"
                   }`}
                 >
                   {sz}
@@ -493,15 +493,15 @@ export function DocumentPreviewModal({
           )}
 
           {preview?.kind === "generated_pdf" && (
-            <div className="inline-flex items-center gap-0.5 rounded-lg bg-[#161F2E] p-0.5 border border-[#232B38]">
+            <div className="inline-flex items-center gap-0.5 rounded-lg bg-white/10 p-0.5 border border-white/15">
               <button
                 type="button"
                 onClick={() => setPdfTab("a4_layout")}
                 title="Tampilkan pratinjau lembar siap cetak"
                 className={`h-7 inline-flex items-center gap-1 px-2 rounded-md text-[10.5px] font-bold transition-colors ${
                   pdfTab === "a4_layout"
-                    ? "bg-[#2DD4BF] text-[#0A0E16]"
-                    : "text-slate-300 hover:text-white"
+                    ? "bg-white text-[#0E3F82]"
+                    : "text-blue-100 hover:text-white"
                 }`}
               >
                 <Eye className="w-3 h-3" /> {paperSize ?? "A4"}
@@ -512,8 +512,8 @@ export function DocumentPreviewModal({
                 title="Tampilkan file PDF asli"
                 className={`h-7 inline-flex items-center gap-1 px-2 rounded-md text-[10.5px] font-bold transition-colors ${
                   pdfTab === "pdf_blob"
-                    ? "bg-[#2DD4BF] text-[#0A0E16]"
-                    : "text-slate-300 hover:text-white"
+                    ? "bg-white text-[#0E3F82]"
+                    : "text-blue-100 hover:text-white"
                 }`}
               >
                 <FileText className="w-3 h-3" /> PDF
@@ -526,9 +526,9 @@ export function DocumentPreviewModal({
               type="button"
               onClick={() => void triggerA4Print(preview.fileName)}
               title={`Cetak / Simpan PDF (${paperSize ?? "A4"})`}
-              className="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[#161F2E] hover:bg-slate-700 border border-[#334155] text-slate-100 text-xs font-semibold transition-colors"
+              className="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-colors"
             >
-              <Printer className="w-3.5 h-3.5 text-[#2DD4BF]" />
+              <Printer className="w-3.5 h-3.5 text-[#FBBF24]" />
               <span className="hidden sm:inline">Cetak ({paperSize ?? "A4"})</span>
             </button>
           )}
@@ -567,7 +567,7 @@ export function DocumentPreviewModal({
       <div className="flex-1 min-h-0 flex flex-col bg-slate-200 print-root-unlock print:bg-white print:block print:overflow-visible">
         {loadingPreview ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-2.5 bg-slate-50 text-xs font-semibold text-wan-slate">
-            <Loader2 className="w-6 h-6 animate-spin text-[#0F766E]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#0E3F82]" />
             <span>{loadingLabel || "Menyiapkan pratinjau dokumen..."}</span>
           </div>
         ) : preview?.kind === "generated_pdf" ? (
@@ -595,7 +595,7 @@ export function DocumentPreviewModal({
         ) : preview?.kind === "excel" ? (
           loadingExcel ? (
             <div className="flex-1 flex items-center justify-center gap-2 bg-white text-xs font-semibold text-wan-slate">
-              <Loader2 className="w-5 h-5 animate-spin text-[#0F766E]" />
+              <Loader2 className="w-5 h-5 animate-spin text-[#0E3F82]" />
               <span>Membaca lembar kerja Excel...</span>
             </div>
           ) : excelErr ? (

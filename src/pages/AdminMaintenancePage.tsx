@@ -148,16 +148,16 @@ export function AdminMaintenancePage() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl bg-[#0A0E16] border border-[#232B38] p-5 text-[#E8EEF4] flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-xl bg-[#0E3F82] border border-blue-900/40 p-5 text-white flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#161F2E] border border-[#232B38] px-2.5 py-0.5 text-[11px] font-bold text-[#2DD4BF]">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0A2F66] border border-blue-900/40 px-2.5 py-0.5 text-[11px] font-bold text-[#FBBF24]">
             <Wrench className="w-3.5 h-3.5" />
             PEMELIHARAAN SISTEM · KHUSUS SUPER ADMIN
           </div>
           <h2 className="font-display font-bold text-lg text-white">
             Diagnostik Struktur E-Raport Dapodik
           </h2>
-          <p className="text-xs text-[#9FB0C4] leading-relaxed">
+          <p className="text-xs text-blue-200 leading-relaxed">
             Alat teknis untuk memetakan rute menu, dropdown, kolom tabel, form input, serta endpoint AJAX pada server E-Raport Dapodik tanpa mengambil password atau data nilai sensitif siswa.
           </p>
         </div>
@@ -196,7 +196,7 @@ export function AdminMaintenancePage() {
             <a
               href={EXTENSION_DOWNLOAD_URL}
               download="wandrone-erapor-bridge.zip"
-              className="inline-flex items-center gap-1.5 h-9 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white px-3.5 text-xs font-bold"
+              className="inline-flex items-center gap-1.5 h-9 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-3.5 text-xs font-bold"
             >
               <Download className="w-3.5 h-3.5" />
               Unduh Ekstensi v{REQUIRED_EXTENSION_VERSION}
@@ -204,15 +204,15 @@ export function AdminMaintenancePage() {
             <button
               type="button"
               onClick={() => setSetupModalOpen(true)}
-              className="inline-flex items-center gap-1.5 h-9 rounded-lg border border-[#D6DCE5] bg-white hover:bg-slate-100 px-3.5 text-xs font-bold text-wan-ink"
+              className="inline-flex items-center gap-1.5 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 px-3.5 text-xs font-bold text-wan-ink"
             >
-              <Puzzle className="w-3.5 h-3.5 text-[#0F766E]" />
+              <Puzzle className="w-3.5 h-3.5 text-[#0E3F82]" />
               Panduan Pasang
             </button>
             <button
               type="button"
               onClick={() => reloadReturningToPage("admin_maintenance")}
-              className="inline-flex items-center gap-1.5 h-9 rounded-lg bg-[#0A0E16] text-[#2DD4BF] px-3.5 text-xs font-bold"
+              className="inline-flex items-center gap-1.5 h-9 rounded-lg bg-[#0E3F82] text-white px-3.5 text-xs font-bold"
             >
               <RotateCw className="w-3.5 h-3.5" />
               Refresh Halaman
@@ -220,7 +220,7 @@ export function AdminMaintenancePage() {
           </div>
         </div>
       ) : (
-        <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-4">
+        <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-4">
           {isExtensionVersionMismatch(extStatus.version, REQUIRED_EXTENSION_VERSION) && (
             <div className="rounded-lg bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
               <span>
@@ -249,7 +249,7 @@ export function AdminMaintenancePage() {
                   setSelectedTabId(val === "" ? null : Number(val));
                 }}
                 disabled={tabs.length === 0 || scanning || diagBusy}
-                className="w-full h-9 rounded-lg border border-[#D6DCE5] bg-white px-2.5 text-xs font-semibold text-wan-ink"
+                className="w-full h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-wan-ink"
               >
                 {tabs.length === 0 ? (
                   <option value="">Belum ada tab E-Raport Dapodik terbuka</option>
@@ -273,7 +273,7 @@ export function AdminMaintenancePage() {
                 onChange={(e) => setClassNameHint(e.target.value)}
                 placeholder="Mis. Kelas 6B atau 6B"
                 disabled={diagBusy}
-                className="w-full h-9 rounded-lg border border-[#D6DCE5] px-3 text-xs"
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-xs"
               />
             </div>
             <div className="space-y-1">
@@ -286,7 +286,7 @@ export function AdminMaintenancePage() {
                 onChange={(e) => setSubjectNameHint(e.target.value)}
                 placeholder="Mis. Matematika"
                 disabled={diagBusy}
-                className="w-full h-9 rounded-lg border border-[#D6DCE5] px-3 text-xs"
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-xs"
               />
             </div>
           </div>
@@ -309,7 +309,7 @@ export function AdminMaintenancePage() {
               type="button"
               onClick={refreshTabs}
               disabled={scanning || diagBusy}
-              className="inline-flex items-center gap-1.5 h-9 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-3.5 text-xs font-bold text-[#0F766E] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 h-9 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-3.5 text-xs font-bold text-[#0E3F82] disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${scanning ? "animate-spin" : ""}`} />
               Pindai Tab
@@ -318,7 +318,7 @@ export function AdminMaintenancePage() {
               <button
                 type="button"
                 onClick={() => focusEraporTab(selectedTab.tabId)}
-                className="inline-flex items-center gap-1.5 h-9 rounded-lg border border-[#D6DCE5] bg-[#F3F5F8] hover:bg-slate-200 px-3 text-xs font-semibold text-wan-ink"
+                className="inline-flex items-center gap-1.5 h-9 rounded-lg border border-slate-200 bg-[#F8FAFC] hover:bg-slate-200 px-3 text-xs font-semibold text-wan-ink"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 Lihat Tab E-Raport Dapodik
@@ -353,7 +353,7 @@ export function AdminMaintenancePage() {
               <button
                 type="button"
                 onClick={() => setDiagReport(null)}
-                className="inline-flex items-center h-8 rounded-lg border border-[#D6DCE5] bg-white hover:bg-slate-100 px-3 text-xs font-semibold text-wan-slate"
+                className="inline-flex items-center h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 px-3 text-xs font-semibold text-wan-slate"
               >
                 Tutup
               </button>

@@ -459,12 +459,12 @@ export function AtpPage({
 
   function statusBadgeClass(status: AtpStatus): string {
     if (status === "COMPLETED") {
-      return "bg-[#0F766E] border-[#0F766E] text-white";
+      return "bg-[#0E3F82] border-[#0E3F82] text-white";
     }
     if (status === "IN_PROGRESS") {
       return "bg-amber-100 border-amber-400 text-amber-900";
     }
-    return "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]";
+    return "bg-white border-wan-line text-wan-slate hover:border-[#0E3F82]";
   }
 
   if (!academicYearId) {
@@ -539,8 +539,8 @@ export function AtpPage({
                 onClick={() => setSemesterFilter(opt.val)}
                 className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
                   semesterFilter === opt.val
-                    ? "bg-[#0A0E16] text-[#2DD4BF]"
-                    : "text-slate-600 hover:text-[#0A0E16]"
+                    ? "bg-[#0E3F82] text-white"
+                    : "text-slate-600 hover:text-[#0F172A]"
                 }`}
               >
                 {opt.label}
@@ -597,19 +597,19 @@ export function AtpPage({
 
       {/* Ringkasan KPI */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <div className="bg-[#0A0E16] rounded-lg border border-[#232B38] p-3">
-          <div className="text-[11px] font-semibold text-[#9FB0C4]">Total Alokasi Waktu</div>
-          <div className="font-display font-bold text-xl text-[#2DD4BF] mt-0.5 tabular-nums">
+        <div className="bg-[#0E3F82] rounded-lg border border-blue-900/40 p-3">
+          <div className="text-[11px] font-semibold text-blue-200">Total Alokasi Waktu</div>
+          <div className="font-display font-bold text-xl text-[#FBBF24] mt-0.5 tabular-nums">
             {summary.totalJp} JP
           </div>
-          <div className="text-[11px] text-[#9FB0C4]">
+          <div className="text-[11px] text-blue-200">
             Target {semesterFilter === "all" ? recommendedJp.jpPerYear : recommendedJp.jpPerSemester} JP ·{" "}
             {items.length} unit ATP
           </div>
         </div>
         <div className="bg-white rounded-lg border border-wan-line p-3">
           <div className="text-[11px] font-semibold text-wan-slate">Selesai</div>
-          <div className="font-display font-bold text-xl text-[#0F766E] mt-0.5 tabular-nums">
+          <div className="font-display font-bold text-xl text-[#0E3F82] mt-0.5 tabular-nums">
             {summary.completedJp} JP
           </div>
           <div className="text-[11px] text-slate-500">Klik status untuk ubah</div>
@@ -694,7 +694,7 @@ export function AtpPage({
           {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-xs border-collapse">
-              <thead className="bg-[#0A0E16] text-white">
+              <thead className="bg-[#0E3F82] text-white">
                 <tr>
                   <th className="px-2 py-2.5 text-center w-20">Urutan</th>
                   <th className="px-2 py-2.5 text-center w-12">Smt</th>
@@ -718,7 +718,7 @@ export function AtpPage({
                       setSelectedAtpKey(rowKey);
                     }}
                     className={`cursor-pointer transition-colors ${
-                      isSelected ? "bg-[#CCFBF1]/60" : "hover:bg-slate-50"
+                      isSelected ? "bg-blue-50/60" : "hover:bg-slate-50"
                     }`}
                   >
                     <td className="px-2 py-2 text-center" onClick={(e) => e.stopPropagation()}>
@@ -750,7 +750,7 @@ export function AtpPage({
                       </span>
                     </td>
                     <td className="px-2 py-2 text-center">
-                      <span className="px-1.5 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
+                      <span className="px-1.5 py-0.5 rounded bg-[#0E3F82] text-white font-mono font-bold text-[11px]">
                         {item.tp_code}
                       </span>
                     </td>
@@ -806,7 +806,7 @@ export function AtpPage({
                   if (editing && (editing.atp_id ?? editing.id) !== rowKey) setEditing(null);
                   setSelectedAtpKey(rowKey);
                 }}
-                className={`p-3 space-y-2 ${isSelected ? "bg-[#CCFBF1]/50" : "bg-white"}`}
+                className={`p-3 space-y-2 ${isSelected ? "bg-blue-50/50" : "bg-white"}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -816,10 +816,10 @@ export function AtpPage({
                     <span className="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] font-bold text-slate-700 shrink-0">
                       S{item.target_semester}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono text-[11px] font-bold shrink-0">
+                    <span className="px-2 py-0.5 rounded bg-[#0E3F82] text-white font-mono text-[11px] font-bold shrink-0">
                       {item.tp_code}
                     </span>
-                    <span className="text-[11px] font-mono font-bold text-[#0F766E] truncate">
+                    <span className="text-[11px] font-mono font-bold text-[#0E3F82] truncate">
                       {item.jp_allocation ? `${item.jp_allocation} JP` : "JP -"}
                     </span>
                   </div>
@@ -895,7 +895,7 @@ export function AtpPage({
                   <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-wan-line">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
+                        <span className="px-2 py-0.5 rounded bg-[#0E3F82] text-white font-mono font-bold text-[11px]">
                           {selectedAtp.atp_code || selectedAtp.tp_code}
                         </span>
                         <span className="px-1.5 py-0.5 rounded bg-white border border-wan-line font-mono text-[10px] font-bold text-slate-700">
@@ -907,24 +907,24 @@ export function AtpPage({
                               ? "bg-amber-50 border-amber-200 text-amber-800"
                               : selectedAtp.source_type === "manual"
                               ? "bg-white border-slate-200 text-slate-600"
-                              : "bg-[#CCFBF1] border-[#2DD4BF] text-[#0F766E]"
+                              : "bg-blue-50 border-blue-300 text-[#0E3F82]"
                           }`}
                         >
                           {formatAtpSourceLabel(selectedAtp.source_type)}
                         </span>
                       </div>
-                      <h4 className="font-display font-bold text-sm text-[#0A0E16] leading-snug">
+                      <h4 className="font-display font-bold text-sm text-[#0F172A] leading-snug">
                         {selectedAtp.material_scope || selectedAtp.description}
                       </h4>
                     </div>
-                    <span className="px-2 py-1 rounded-lg bg-[#CCFBF1] text-[#0F766E] font-mono font-bold text-xs shrink-0">
+                    <span className="px-2 py-1 rounded-lg bg-blue-50 text-[#0E3F82] font-mono font-bold text-xs shrink-0">
                       {selectedAtp.jp_allocation ?? "-"} JP
                     </span>
                   </div>
 
                   {/* Jejak Lengkap Penurunan: CP -> TP -> ATP (Isi Teks Utuh, Bukan Kode Saja) */}
                   <div className="rounded-lg border border-wan-line bg-white p-3 space-y-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F766E]">
+                    <div className="text-[10px] font-bold uppercase tracking-wide text-[#0E3F82]">
                       Alur Penurunan (CP → TP → ATP)
                     </div>
 
@@ -938,27 +938,27 @@ export function AtpPage({
                       </p>
                     </div>
 
-                    <div className="border-l-2 border-[#2DD4BF] pl-2.5 space-y-0.5">
-                      <div className="text-[10px] font-bold text-[#0F766E]">
+                    <div className="border-l-2 border-blue-300 pl-2.5 space-y-0.5">
+                      <div className="text-[10px] font-bold text-[#0E3F82]">
                         2. TP · {selectedAtp.tp_code}
                       </div>
-                      <p className="text-xs text-[#0A0E16] leading-relaxed">
+                      <p className="text-xs text-[#0F172A] leading-relaxed">
                         {selectedAtp.description}
                       </p>
                     </div>
 
-                    <div className="border-l-2 border-[#0A0E16] pl-2.5 space-y-0.5">
-                      <div className="text-[10px] font-bold text-[#0A0E16]">
+                    <div className="border-l-2 border-[#0E3F82] pl-2.5 space-y-0.5">
+                      <div className="text-[10px] font-bold text-[#0F172A]">
                         3. ATP{selectedAtp.atp_code ? ` · ${selectedAtp.atp_code}` : ""}
                       </div>
-                      <p className="text-xs font-semibold text-[#0A0E16] leading-relaxed">
+                      <p className="text-xs font-semibold text-[#0F172A] leading-relaxed">
                         {selectedAtp.material_scope || selectedAtp.description}
                       </p>
                     </div>
                   </div>
 
                   {isEditingSelected ? (
-                    <div className="rounded-lg border border-[#0F766E]/50 bg-white p-3 space-y-2.5">
+                    <div className="rounded-lg border border-[#0E3F82]/50 bg-white p-3 space-y-2.5">
                       <div>
                         <label className="block font-semibold text-wan-ink mb-1">Lingkup Materi</label>
                         <input
@@ -1024,7 +1024,7 @@ export function AtpPage({
                         <LoadingButton
                           loading={savingId === (selectedAtp.atp_id ?? selectedAtp.id)}
                           onClick={handleSaveEdit}
-                          className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold"
+                          className="h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold"
                         >
                           Simpan
                         </LoadingButton>
@@ -1035,24 +1035,24 @@ export function AtpPage({
                       <div className="grid grid-cols-2 gap-2">
                         <div className="rounded-lg border border-wan-line bg-white p-2.5">
                           <div className="text-[10px] font-semibold text-slate-500">Level Kognitif</div>
-                          <div className="font-bold text-[#0A0E16] mt-0.5">
+                          <div className="font-bold text-[#0F172A] mt-0.5">
                             {selectedAtp.taxonomy_level || "-"}
                           </div>
                         </div>
                         <div className="rounded-lg border border-wan-line bg-white p-2.5">
                           <div className="text-[10px] font-semibold text-slate-500">Status</div>
-                          <div className="font-bold text-[#0F766E] mt-0.5">
+                          <div className="font-bold text-[#0E3F82] mt-0.5">
                             {formatAtpStatusLabel(selectedAtp.status)}
                           </div>
                         </div>
                       </div>
 
                       {selectedAtp.kktp_criteria && (
-                        <div className="rounded-lg border border-[#2DD4BF]/60 bg-[#F0FDFA] p-3 space-y-1">
-                          <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F766E]">
+                        <div className="rounded-lg border border-blue-300/60 bg-blue-50/70 p-3 space-y-1">
+                          <div className="text-[10px] font-bold uppercase tracking-wide text-[#0E3F82]">
                             Ringkasan KKTP
                           </div>
-                          <p className="text-xs text-[#0A0E16] leading-relaxed">
+                          <p className="text-xs text-[#0F172A] leading-relaxed">
                             {selectedAtp.kktp_criteria}
                           </p>
                         </div>
@@ -1063,7 +1063,7 @@ export function AtpPage({
                           type="button"
                           disabled={selectedLocked}
                           onClick={() => openEdit(selectedAtp)}
-                          className="h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                          className="h-9 px-3.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>Atur</span>
@@ -1071,9 +1071,9 @@ export function AtpPage({
                         <button
                           type="button"
                           onClick={() => onNavigate("prota_promes")}
-                          className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-xs font-semibold text-wan-ink inline-flex items-center gap-1.5"
+                          className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-[#0E3F82] text-xs font-semibold text-wan-ink inline-flex items-center gap-1.5"
                         >
-                          <CalendarRange className="w-3.5 h-3.5 text-[#0F766E]" />
+                          <CalendarRange className="w-3.5 h-3.5 text-[#0E3F82]" />
                           <span>Jadwal Promes</span>
                         </button>
                       </div>

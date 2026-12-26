@@ -501,8 +501,8 @@ export function ProtaPromesPage({
                     onClick={() => setPromesSemester(sem)}
                     className={`h-8 px-3 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
                       promesSemester === sem
-                        ? "bg-[#0A0E16] text-[#2DD4BF]"
-                        : "text-slate-600 hover:text-[#0A0E16]"
+                        ? "bg-[#0E3F82] text-white"
+                        : "text-slate-600 hover:text-[#0F172A]"
                     }`}
                   >
                     Smt {sem}
@@ -524,8 +524,8 @@ export function ProtaPromesPage({
                     onClick={() => setProtaSemFilter(opt.val)}
                     className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
                       protaSemFilter === opt.val
-                        ? "bg-[#0A0E16] text-[#2DD4BF]"
-                        : "text-slate-600 hover:text-[#0A0E16]"
+                        ? "bg-[#0E3F82] text-white"
+                        : "text-slate-600 hover:text-[#0F172A]"
                     }`}
                   >
                     {opt.label}
@@ -541,7 +541,7 @@ export function ProtaPromesPage({
               onClick={() => setTab("promes")}
               className={`h-8 sm:h-full inline-flex items-center px-3 rounded-md font-bold transition-colors whitespace-nowrap ${
                 tab === "promes"
-                  ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                  ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >
@@ -553,7 +553,7 @@ export function ProtaPromesPage({
               onClick={() => setTab("prota")}
               className={`h-8 sm:h-full inline-flex items-center px-3 rounded-md font-bold transition-colors whitespace-nowrap ${
                 tab === "prota"
-                  ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                  ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >
@@ -652,10 +652,10 @@ export function ProtaPromesPage({
             ? `Kurang ${Math.abs(diff)} JP`
             : `Lebih ${diff} JP`;
         return (
-          <div className="rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1]/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="rounded-lg border border-[#0E3F82]/30 bg-blue-50/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="text-slate-800">
               <strong>Promes Semester {promesSemester}</strong> — Klik sel bulan di matriks untuk mengubah jadwal.
-              Total: <strong className="font-mono text-[#0F766E]">{semesterTotalJp} JP</strong> vs target{" "}
+              Total: <strong className="font-mono text-[#0E3F82]">{semesterTotalJp} JP</strong> vs target{" "}
               <strong className="font-mono">{recommendedJp.jpPerSemester} JP</strong>.
             </div>
             <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}`}>
@@ -682,7 +682,7 @@ export function ProtaPromesPage({
             ? `Kurang ${Math.abs(diff)} JP`
             : `Lebih ${diff} JP`;
         return (
-          <div className="rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1]/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="rounded-lg border border-[#0E3F82]/30 bg-blue-50/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="text-slate-800">
               <strong>
                 Prota ({activeYear?.year_label || "-"}) ·{" "}
@@ -692,7 +692,7 @@ export function ProtaPromesPage({
                     : `Semester ${yearSemesters[0] ?? activeSemester}`
                   : `Semester ${protaSemFilter}`}
               </strong>{" "}
-              — Total: <strong className="font-mono text-[#0F766E]">{yearTotalJp} JP</strong> vs target{" "}
+              — Total: <strong className="font-mono text-[#0E3F82]">{yearTotalJp} JP</strong> vs target{" "}
               <strong className="font-mono">{target} JP</strong>.
             </div>
             <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}`}>
@@ -722,7 +722,7 @@ export function ProtaPromesPage({
           {/* Desktop Interactive Promes Matrix */}
           <div className="hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto">
             <table className="w-full text-xs border-collapse min-w-[760px]">
-              <thead className="bg-[#0A0E16] text-white">
+              <thead className="bg-[#0E3F82] text-white">
                 <tr>
                   <th className="px-2.5 py-2.5 text-center w-10">No</th>
                   <th className="px-2.5 py-2.5 text-center w-20">Kode TP</th>
@@ -743,7 +743,7 @@ export function ProtaPromesPage({
                   return (
                     <tr key={rowKey} className="hover:bg-slate-50">
                       <td className="px-2.5 py-2 text-center font-mono">{idx + 1}</td>
-                      <td className="px-2.5 py-2 text-center font-mono font-bold text-[#0A0E16]">
+                      <td className="px-2.5 py-2 text-center font-mono font-bold text-[#0F172A]">
                         {item.tp_code}
                       </td>
                       <td className="px-3 py-2">
@@ -776,11 +776,11 @@ export function ProtaPromesPage({
                               className={`w-full h-7 rounded font-mono text-[11px] font-bold transition-colors disabled:opacity-50 ${
                                 hit
                                   ? item.status === "COMPLETED"
-                                    ? "bg-[#0F766E] text-white"
+                                    ? "bg-[#0E3F82] text-white"
                                     : item.status === "IN_PROGRESS"
-                                    ? "bg-amber-300 text-[#0A0E16]"
-                                    : "bg-[#2DD4BF] text-[#0A0E16]"
-                                  : "bg-slate-50 hover:bg-[#CCFBF1] text-slate-300 hover:text-[#0F766E] border border-transparent hover:border-[#2DD4BF]"
+                                    ? "bg-amber-300 text-[#0F172A]"
+                                    : "bg-[#0E3F82] text-white"
+                                  : "bg-slate-50 hover:bg-blue-50 text-slate-300 hover:text-[#0E3F82] border border-transparent hover:border-blue-300"
                               }`}
                             >
                               {hit ? `${item.jp_allocation ?? "✓"}` : "+"}
@@ -813,7 +813,7 @@ export function ProtaPromesPage({
                     </tr>
                   );
                 })}
-                <tr className="bg-[#CCFBF1] font-bold text-[#0A0E16]">
+                <tr className="bg-blue-50 font-bold text-[#0F172A]">
                   <td colSpan={3} className="px-3 py-2 text-right">
                     TOTAL JP PER BULAN
                   </td>
@@ -844,11 +844,11 @@ export function ProtaPromesPage({
                       <span className="w-6 h-6 rounded bg-slate-100 font-mono text-xs font-bold flex items-center justify-center shrink-0">
                         #{idx + 1}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono text-[11px] font-bold shrink-0">
+                      <span className="px-2 py-0.5 rounded bg-[#0E3F82] text-white font-mono text-[11px] font-bold shrink-0">
                         {item.tp_code}
                       </span>
                     </div>
-                    <span className="text-xs font-mono font-bold text-[#0F766E]">
+                    <span className="text-xs font-mono font-bold text-[#0E3F82]">
                       {item.jp_allocation ?? "-"} JP
                     </span>
                   </div>
@@ -904,7 +904,7 @@ export function ProtaPromesPage({
         /* Interactive Prota Table (Default Cross-Semester + Inline JP & Status) */
         <div className="bg-white rounded-lg border border-wan-line overflow-x-auto">
           <table className="w-full text-xs border-collapse min-w-[640px]">
-            <thead className="bg-[#0A0E16] text-white">
+            <thead className="bg-[#0E3F82] text-white">
               <tr>
                 <th className="px-2.5 py-2.5 text-center w-12">No</th>
                 <th className="px-2.5 py-2.5 text-center w-14">Smt</th>
@@ -955,7 +955,7 @@ export function ProtaPromesPage({
                           type="button"
                           disabled={rowLocked || savingKey === rowKey}
                           onClick={() => void handleProtaCycleStatus(item)}
-                          className="px-2 py-0.5 rounded-full border border-[#0F766E]/40 bg-[#CCFBF1]/60 hover:bg-[#CCFBF1] text-[#0F766E] text-[10px] font-bold disabled:opacity-50"
+                          className="px-2 py-0.5 rounded-full border border-[#0E3F82]/40 bg-blue-50/60 hover:bg-blue-50 text-[#0E3F82] text-[10px] font-bold disabled:opacity-50"
                         >
                           {formatAtpStatusLabel(item.status)}
                         </button>

@@ -17,7 +17,7 @@ export function LockBanner({
 }: LockBannerProps) {
   return (
     <div
-      className={`rounded-lg bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs text-rose-800 flex items-center gap-2 font-medium ${className}`}
+      className={`rounded-2xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs text-rose-800 flex items-center gap-2 font-medium shadow-sm ${className}`}
     >
       <Lock className="w-4 h-4 text-rose-600 shrink-0" />
       <span>

@@ -13,11 +13,11 @@ export type ActionButtonSize = "sm" | "md";
 
 const VARIANT_CLASSES: Record<ActionButtonVariant, string> = {
   primary:
-    "bg-[#0F766E] hover:bg-[#0D655E] text-white border border-transparent shadow-sm",
-  dark: "bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] border border-transparent shadow-sm",
-  soft: "border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0A0E16]",
-  secondary: "border border-wan-line bg-wan-mist hover:bg-slate-200 text-wan-ink",
-  "secondary-white": "border border-wan-line bg-white hover:bg-wan-mist text-wan-ink",
+    "bg-[#0E3F82] hover:bg-[#0A2F66] text-white border border-transparent shadow-sm",
+  dark: "bg-gradient-to-r from-[#0F4593] to-[#0E3F82] hover:from-[#0E3F82] hover:to-[#0A2F66] text-white border border-transparent shadow-sm",
+  soft: "border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0E3F82]",
+  secondary: "border border-slate-200 bg-slate-50 hover:bg-slate-100 text-wan-ink",
+  "secondary-white": "border border-slate-200 bg-white hover:bg-slate-50 text-wan-ink",
   danger: "border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700",
 };
 
@@ -27,7 +27,7 @@ const SIZE_CLASSES: Record<ActionButtonSize, string> = {
 };
 
 const BASE_ACTION_CLASSES =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg font-bold transition-colors whitespace-nowrap disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-1.5 rounded-xl font-bold transition-colors whitespace-nowrap disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed";
 
 export interface LoadingButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;

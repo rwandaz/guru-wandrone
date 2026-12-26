@@ -160,7 +160,7 @@ export function TpImportPreviewModal({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
             <div className="text-[11px] font-medium text-slate-500">Total di File</div>
-            <div className="text-lg font-bold text-[#0A0E16]">{counts.total}</div>
+            <div className="text-lg font-bold text-[#0F172A]">{counts.total}</div>
           </div>
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
             <div className="text-[11px] font-medium text-emerald-700">TP Baru</div>
@@ -170,9 +170,9 @@ export function TpImportPreviewModal({
             <div className="text-[11px] font-medium text-slate-500">Sudah Ada (Duplikat)</div>
             <div className="text-lg font-bold text-slate-700">{counts.dup}</div>
           </div>
-          <div className="rounded-lg border border-[#0F766E]/30 bg-[#0F766E]/5 px-3 py-2">
-            <div className="text-[11px] font-medium text-[#0F766E]">Dipilih Disimpan</div>
-            <div className="text-lg font-bold text-[#0F766E]">{selectedRows.length}</div>
+          <div className="rounded-lg border border-[#0E3F82]/30 bg-[#0E3F82]/5 px-3 py-2">
+            <div className="text-[11px] font-medium text-[#0E3F82]">Dipilih Disimpan</div>
+            <div className="text-lg font-bold text-[#0E3F82]">{selectedRows.length}</div>
           </div>
         </div>
 
@@ -191,7 +191,7 @@ export function TpImportPreviewModal({
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 mr-1">
-              <Filter className="w-3.5 h-3.5 text-[#0F766E]" />
+              <Filter className="w-3.5 h-3.5 text-[#0E3F82]" />
               Filter Data:
             </div>
 
@@ -202,7 +202,7 @@ export function TpImportPreviewModal({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari deskripsi TP atau kode..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30"
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0E3F82]/30"
               />
             </div>
 
@@ -210,7 +210,7 @@ export function TpImportPreviewModal({
               <select
                 value={tingkatFilter}
                 onChange={(e) => setTingkatFilter(e.target.value)}
-                className="text-xs rounded-md border border-slate-300 bg-white px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30"
+                className="text-xs rounded-md border border-slate-300 bg-white px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0E3F82]/30"
               >
                 <option value="all">Semua Tingkat ({preview.rows.length})</option>
                 {distinctTingkats.map((t) => (
@@ -224,7 +224,7 @@ export function TpImportPreviewModal({
             <select
               value={semesterFilter}
               onChange={(e) => setSemesterFilter(e.target.value as "all" | "1" | "2")}
-              className="text-xs rounded-md border border-slate-300 bg-white px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30"
+              className="text-xs rounded-md border border-slate-300 bg-white px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0E3F82]/30"
             >
               <option value="all">Semua Semester</option>
               <option value="1">Semester 1 (Ganjil)</option>
@@ -234,7 +234,7 @@ export function TpImportPreviewModal({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as "all" | "new" | "duplicate")}
-              className="text-xs rounded-md border border-slate-300 bg-white px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30"
+              className="text-xs rounded-md border border-slate-300 bg-white px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0E3F82]/30"
             >
               <option value="all">Semua Status ({counts.total})</option>
               <option value="new">TP Baru ({counts.fresh})</option>
@@ -309,7 +309,7 @@ export function TpImportPreviewModal({
                           checked={checked}
                           disabled={row.isDuplicate || busy}
                           onChange={() => toggleRow(row.rowKey)}
-                          className="h-4 w-4 accent-[#0F766E] rounded cursor-pointer disabled:cursor-not-allowed"
+                          className="h-4 w-4 accent-[#0E3F82] rounded cursor-pointer disabled:cursor-not-allowed"
                         />
                       </td>
                       <td className="px-3 py-2 font-mono font-semibold text-slate-700">
@@ -367,7 +367,7 @@ export function TpImportPreviewModal({
               type="button"
               onClick={() => void onConfirm(selectedRows)}
               disabled={busy || selectedRows.length === 0}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#0D655E] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0E3F82] text-white hover:bg-[#0A2F66] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {busy
                 ? "Menyimpan Impor..."

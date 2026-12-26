@@ -8398,26 +8398,26 @@ export function EraporLiveSyncPage({
   return (
     <div className="space-y-4">
       {/* Top Header & View Toggle (Wizard vs History Console) */}
-      <div className="rounded-xl bg-[#0A0E16] border border-[#232B38] p-4 sm:p-5 text-[#E8EEF4] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="rounded-2xl bg-gradient-to-r from-[#0F4593] via-[#0E3F82] to-[#0A2F66] border border-blue-900/40 p-4 sm:p-5 text-white shadow-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="h-6 inline-flex items-center gap-1.5 rounded-full bg-[#132229] border border-[#0F766E] px-2.5 text-[11px] font-bold text-[#2DD4BF]">
+            <span className="h-6 inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-2.5 text-[11px] font-bold text-[#FDE68A]">
               <Puzzle className="w-3.5 h-3.5" />
               Sinkronisasi 2-Tab Terpandu
             </span>
             {extStatus.installed ? (
-              <span className="h-6 inline-flex items-center gap-1 rounded-full bg-emerald-950 border border-emerald-500/40 px-2.5 text-[11px] font-bold text-emerald-300">
+              <span className="h-6 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-300/40 px-2.5 text-[11px] font-bold text-emerald-100">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Ekstensi Aktif (v{extStatus.version || REQUIRED_EXTENSION_VERSION})
               </span>
             ) : (
-              <span className="h-6 inline-flex items-center gap-1 rounded-full bg-rose-950 border border-rose-500/40 px-2.5 text-[11px] font-bold text-rose-300">
+              <span className="h-6 inline-flex items-center gap-1 rounded-full bg-rose-500/25 border border-rose-300/40 px-2.5 text-[11px] font-bold text-rose-100">
                 <XCircle className="w-3.5 h-3.5" />
                 Ekstensi Belum Terpasang
               </span>
             )}
           </div>
-          <h2 className="font-display font-bold text-base sm:text-lg text-[#E8EEF4]">
+          <h2 className="font-display font-extrabold text-base sm:text-lg text-white">
             E-Raport WanDrone ↔ E-Raport Dapodik ({activeClass.name})
           </h2>
         </div>
@@ -8428,10 +8428,10 @@ export function EraporLiveSyncPage({
             disabled={headerSyncDisabled}
             title={!extStatus.installed ? "Pasang ekstensi terlebih dahulu" : undefined}
             onClick={() => setActiveMode("pull")}
-            className={`inline-flex items-center gap-1.5 h-9 rounded-lg px-3 text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`inline-flex items-center gap-1.5 h-9 rounded-xl px-3 text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               activeMode === "pull"
-                ? "bg-[#2DD4BF] text-[#0A0E16]"
-                : "border border-[#334155] bg-[#161F2E] text-[#E8EEF4] hover:bg-[#1E293B]"
+                ? "bg-white text-[#0E3F82] shadow-sm"
+                : "border border-white/20 bg-white/10 text-white hover:bg-white/20"
             }`}
           >
             <ArrowDownToLine className="w-3.5 h-3.5" />
@@ -8442,10 +8442,10 @@ export function EraporLiveSyncPage({
             disabled={headerSyncDisabled}
             title={!extStatus.installed ? "Pasang ekstensi terlebih dahulu" : undefined}
             onClick={() => setActiveMode("push")}
-            className={`inline-flex items-center gap-1.5 h-9 rounded-lg px-3 text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`inline-flex items-center gap-1.5 h-9 rounded-xl px-3 text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               activeMode === "push"
-                ? "bg-[#2DD4BF] text-[#0A0E16]"
-                : "border border-[#334155] bg-[#161F2E] text-[#E8EEF4] hover:bg-[#1E293B]"
+                ? "bg-white text-[#0E3F82] shadow-sm"
+                : "border border-white/20 bg-white/10 text-white hover:bg-white/20"
             }`}
           >
             <ArrowUpFromLine className="w-3.5 h-3.5" />
@@ -8456,10 +8456,10 @@ export function EraporLiveSyncPage({
             disabled={headerSyncDisabled}
             title={!extStatus.installed ? "Pasang ekstensi terlebih dahulu" : undefined}
             onClick={() => setActiveMode("audit")}
-            className={`inline-flex items-center gap-1.5 h-9 rounded-lg px-3 text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`inline-flex items-center gap-1.5 h-9 rounded-xl px-3 text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               activeMode === "audit"
-                ? "bg-[#2DD4BF] text-[#0A0E16]"
-                : "border border-[#334155] bg-[#161F2E] text-[#E8EEF4] hover:bg-[#1E293B]"
+                ? "bg-white text-[#0E3F82] shadow-sm"
+                : "border border-white/20 bg-white/10 text-white hover:bg-white/20"
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -8469,7 +8469,7 @@ export function EraporLiveSyncPage({
                 className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-mono font-bold ${
                   auditReport.overallSynced
                     ? "bg-emerald-500 text-white"
-                    : "bg-amber-400 text-[#0A0E16]"
+                    : "bg-amber-400 text-[#0A2F66]"
                 }`}
               >
                 {auditReport.overallSynced ? "OK" : `${auditReport.totalDiffs}`}
@@ -8480,10 +8480,10 @@ export function EraporLiveSyncPage({
             type="button"
             disabled={controlsLocked}
             onClick={() => setActiveMode("history")}
-            className={`inline-flex items-center gap-1.5 h-9 rounded-lg px-3 text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`inline-flex items-center gap-1.5 h-9 rounded-xl px-3 text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               activeMode === "history"
-                ? "bg-[#2DD4BF] text-[#0A0E16]"
-                : "border border-[#334155] bg-[#161F2E] text-[#E8EEF4] hover:bg-[#1E293B]"
+                ? "bg-white text-[#0E3F82] shadow-sm"
+                : "border border-white/20 bg-white/10 text-white hover:bg-white/20"
             }`}
           >
             <History className="w-3.5 h-3.5" />
@@ -8599,9 +8599,9 @@ export function EraporLiveSyncPage({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white border-2 border-[#0F766E] p-5 sm:p-6 space-y-4">
+          <div className="rounded-xl bg-white border-2 border-[#0E3F82] p-5 sm:p-6 space-y-4">
             <div className="space-y-1">
-              <span className="inline-flex rounded-full bg-[#CCFBF1] text-[#0F766E] px-2.5 py-0.5 text-[11px] font-bold">
+              <span className="inline-flex rounded-full bg-blue-50 text-[#0E3F82] px-2.5 py-0.5 text-[11px] font-bold">
                 Syarat 1 · Pasang Ekstensi Bridge v{REQUIRED_EXTENSION_VERSION} (1 Kali Saja)
               </span>
               <h3 className="font-display font-bold text-base sm:text-lg text-wan-ink">
@@ -8616,7 +8616,7 @@ export function EraporLiveSyncPage({
               <a
                 href={EXTENSION_DOWNLOAD_URL}
                 download="wandrone-erapor-bridge.zip"
-                className="flex flex-col justify-between rounded-xl bg-[#0F766E] hover:bg-[#0D625B] text-white p-4 transition-colors"
+                className="flex flex-col justify-between rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white p-4 transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold opacity-80">TOMBOL 1</span>
@@ -8631,11 +8631,11 @@ export function EraporLiveSyncPage({
               <button
                 type="button"
                 onClick={() => setSetupModalOpen(true)}
-                className="flex flex-col justify-between text-left rounded-xl border border-[#D6DCE5] bg-[#F3F5F8] hover:bg-slate-200 text-wan-ink p-4 transition-colors"
+                className="flex flex-col justify-between text-left rounded-xl border border-slate-200 bg-[#F8FAFC] hover:bg-slate-200 text-wan-ink p-4 transition-colors"
               >
                 <div className="flex items-center justify-between w-full">
-                  <span className="text-[11px] font-bold text-[#0F766E]">TOMBOL 2</span>
-                  <Puzzle className="w-5 h-5 text-[#0F766E]" />
+                  <span className="text-[11px] font-bold text-[#0E3F82]">TOMBOL 2</span>
+                  <Puzzle className="w-5 h-5 text-[#0E3F82]" />
                 </div>
                 <div className="mt-3">
                   <div className="font-bold text-sm">Lihat Panduan Pasang</div>
@@ -8648,15 +8648,15 @@ export function EraporLiveSyncPage({
               <button
                 type="button"
                 onClick={() => reloadReturningToPage("erapor_live_sync")}
-                className="flex flex-col justify-between text-left rounded-xl bg-[#0A0E16] hover:bg-[#1E293B] text-[#E8EEF4] p-4 transition-colors"
+                className="flex flex-col justify-between text-left rounded-xl bg-[#0E3F82] hover:bg-[#1E293B] text-white p-4 transition-colors"
               >
                 <div className="flex items-center justify-between w-full">
-                  <span className="text-[11px] font-bold text-[#2DD4BF]">TOMBOL 3</span>
-                  <RotateCw className="w-5 h-5 text-[#2DD4BF]" />
+                  <span className="text-[11px] font-bold text-[#FBBF24]">TOMBOL 3</span>
+                  <RotateCw className="w-5 h-5 text-[#FBBF24]" />
                 </div>
                 <div className="mt-3">
                   <div className="font-bold text-sm">Refresh Halaman Ini</div>
-                  <div className="text-[11px] text-[#9FB0C4] mt-0.5">
+                  <div className="text-[11px] text-blue-200 mt-0.5">
                     Klik setelah selesai pasang ekstensi
                   </div>
                 </div>
@@ -8668,10 +8668,10 @@ export function EraporLiveSyncPage({
         /* WIZARD TERPANDU LANGKAH 1 -> 2 -> 3 -> 4 */
         <div className="space-y-4">
           {/* LANGKAH 1: SYARAT WAJIB & KONEKSI TAB SEBELAH */}
-          <div className={`rounded-xl bg-white border ${preflight.canOperate ? "border-[#D6DCE5]" : "border-rose-300"} p-4 space-y-3`}>
+          <div className={`rounded-xl bg-white border ${preflight.canOperate ? "border-slate-200" : "border-rose-300"} p-4 space-y-3`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0A0E16] text-[#2DD4BF] text-xs font-bold">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0E3F82] text-white text-xs font-bold">
                   1
                 </span>
                 <h3 className="font-display font-bold text-sm text-wan-ink">
@@ -8695,7 +8695,7 @@ export function EraporLiveSyncPage({
                     {preflight.indicators.filter((i) => i.passed).length}/{preflight.indicators.length} Syarat · Dikunci
                   </span>
                 )}
-                <span className="h-6 inline-flex items-center gap-1 rounded-full bg-[#CCFBF1] text-[#0F766E] border border-[#0F766E]/30 px-2.5 text-[11px] font-bold">
+                <span className="h-6 inline-flex items-center gap-1 rounded-full bg-blue-50 text-[#0E3F82] border border-[#0E3F82]/30 px-2.5 text-[11px] font-bold">
                   {useShadowTab ? "Mode: Tab Bayangan (Otomatis)" : "Mode: Tab E-Raport Dapodik Utama"}
                 </span>
               </div>
@@ -8713,7 +8713,7 @@ export function EraporLiveSyncPage({
                       const chosen = tabs.find((t) => t.tabId === nextId);
                       if (chosen?.loggedIn) runSiteMapDiscovery(chosen.tabId);
                     }}
-                    className="h-8 rounded-lg border border-[#D6DCE5] bg-white px-2.5 text-xs font-semibold text-wan-ink disabled:opacity-60"
+                    className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-wan-ink disabled:opacity-60"
                   >
                     {tabs.map((t) => (
                       <option key={t.tabId} value={t.tabId}>
@@ -8726,7 +8726,7 @@ export function EraporLiveSyncPage({
                   <button
                     type="button"
                     onClick={() => focusEraporTab(selectedTab.tabId)}
-                    className="inline-flex items-center gap-1 h-8 rounded-lg border border-[#D6DCE5] bg-[#F3F5F8] hover:bg-slate-200 px-2.5 text-xs font-semibold text-wan-ink"
+                    className="inline-flex items-center gap-1 h-8 rounded-lg border border-slate-200 bg-[#F8FAFC] hover:bg-slate-200 px-2.5 text-xs font-semibold text-wan-ink"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     Lihat Tab E-Raport Dapodik
@@ -8736,7 +8736,7 @@ export function EraporLiveSyncPage({
                   type="button"
                   onClick={refreshExtensionAndTabs}
                   disabled={checkingExt || scanningTabs || controlsLocked}
-                  className="inline-flex items-center gap-1 h-8 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 text-xs font-bold text-[#0F766E] disabled:opacity-60"
+                  className="inline-flex items-center gap-1 h-8 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 text-xs font-bold text-[#0E3F82] disabled:opacity-60"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${checkingExt || scanningTabs ? "animate-spin" : ""}`}
@@ -8747,10 +8747,10 @@ export function EraporLiveSyncPage({
                   type="button"
                   onClick={handleRunHealthAndDiagnostics}
                   disabled={healthLoading || controlsLocked || !selectedTab || !extStatus.installed}
-                  className="inline-flex items-center gap-1 h-8 rounded-lg border border-[#D6DCE5] bg-white hover:bg-slate-100 px-2.5 text-xs font-bold text-wan-ink disabled:opacity-60"
+                  className="inline-flex items-center gap-1 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 px-2.5 text-xs font-bold text-wan-ink disabled:opacity-60"
                   title="Cek latensi koneksi, status sesi, dan struktur halaman E-Raport Dapodik"
                 >
-                  <Wifi className={`w-3.5 h-3.5 ${healthLoading ? "animate-pulse text-[#0F766E]" : ""}`} />
+                  <Wifi className={`w-3.5 h-3.5 ${healthLoading ? "animate-pulse text-[#0E3F82]" : ""}`} />
                   {healthLoading ? "Mengecek..." : "Cek Kesehatan"}
                 </button>
                 {(!extStatus.installed ||
@@ -8759,7 +8759,7 @@ export function EraporLiveSyncPage({
                     type="button"
                     onClick={() => reloadReturningToPage("erapor_live_sync")}
                     disabled={controlsLocked}
-                    className="inline-flex items-center gap-1 h-8 rounded-lg border border-[#D6DCE5] bg-white hover:bg-slate-100 px-2.5 text-xs font-semibold text-wan-slate disabled:opacity-60"
+                    className="inline-flex items-center gap-1 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 px-2.5 text-xs font-semibold text-wan-slate disabled:opacity-60"
                   >
                     <RotateCw className="w-3.5 h-3.5" />
                     Refresh
@@ -8797,7 +8797,7 @@ export function EraporLiveSyncPage({
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-[11px] text-wan-slate bg-[#F3F5F8] border border-[#D6DCE5] rounded-lg px-3 py-1.5">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-wan-slate bg-[#F8FAFC] border border-slate-200 rounded-lg px-3 py-1.5">
               <span className="font-bold text-wan-ink">Aturan Keamanan:</span>
               <span>🟢 <strong>Lulus</strong> (syarat terpenuhi)</span>
               <span>🟡 <strong>Cek Manual</strong> (pastikan sesuai)</span>
@@ -8861,11 +8861,11 @@ export function EraporLiveSyncPage({
 
           {/* PEMILIH KONTEN BERDASARKAN TAB AKTIF: CEK KESESUAIAN / AMBIL DATA / KIRIM DATA */}
           {activeMode === "audit" ? (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-4">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="font-display font-bold text-sm text-wan-ink flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[#0F766E]" />
+                    <ShieldCheck className="w-4 h-4 text-[#0E3F82]" />
                     Cek Kesesuaian Data (E-Raport WanDrone ↔ E-Raport Dapodik)
                   </h3>
                   <p className="text-xs text-wan-slate">
@@ -8876,7 +8876,7 @@ export function EraporLiveSyncPage({
                   type="button"
                   disabled={auditBusy || busyAction || !preflight.canOperate}
                   onClick={runFullSyncAudit}
-                  className="h-10 inline-flex items-center gap-2 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] px-4 text-xs font-bold disabled:opacity-50"
+                  className="h-10 inline-flex items-center gap-2 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 text-xs font-bold disabled:opacity-50"
                 >
                   <RefreshCw className={`w-4 h-4 ${auditBusy ? "animate-spin" : ""}`} />
                   {auditBusy ? "Memeriksa Data..." : "Periksa Kesesuaian Data"}
@@ -8917,7 +8917,7 @@ export function EraporLiveSyncPage({
                           ? "border-emerald-200 bg-white"
                           : sec.status === "diff"
                           ? "border-amber-300 bg-amber-50/30"
-                          : "border-[#D6DCE5] bg-[#F8FAFC]"
+                          : "border-slate-200 bg-[#F8FAFC]"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -8945,9 +8945,9 @@ export function EraporLiveSyncPage({
                       </div>
 
                       {sec.diffs.length > 0 && (
-                        <div className="overflow-x-auto rounded-lg border border-[#D6DCE5] bg-white">
+                        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
                           <table className="w-full text-xs text-left">
-                            <thead className="bg-[#0A0E16] text-[#E8EEF4]">
+                            <thead className="bg-[#0E3F82] text-white">
                               <tr>
                                 <th className="px-3 py-2">Item / Siswa</th>
                                 <th className="px-3 py-2">Data E-Raport WanDrone</th>
@@ -8958,7 +8958,7 @@ export function EraporLiveSyncPage({
                             </thead>
                             <tbody className="divide-y divide-[#D6DCE5]">
                               {sec.diffs.slice(0, 40).map((d) => (
-                                <tr key={d.id} className="hover:bg-[#F3F5F8]">
+                                <tr key={d.id} className="hover:bg-[#F8FAFC]">
                                   <td className="px-3 py-2 font-semibold text-wan-ink">{d.label}</td>
                                   <td className="px-3 py-2">{d.wandroneValue}</td>
                                   <td className="px-3 py-2">{d.eraporValue}</td>
@@ -8981,7 +8981,7 @@ export function EraporLiveSyncPage({
                                           else if (d.fixKind === "push_absensi") handleInspectForPush(undefined, "absensi");
                                           else if (d.fixKind === "pull_kelengkapan") handleInspectForPush(undefined, "siswa");
                                         }}
-                                        className="rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] px-2.5 py-1 text-[11px] font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 text-[#0E3F82] px-2.5 py-1 text-[11px] font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                                       >
                                         Perbaiki
                                       </button>
@@ -8992,7 +8992,7 @@ export function EraporLiveSyncPage({
                             </tbody>
                           </table>
                           {sec.diffs.length > 40 && (
-                            <div className="px-3 py-1.5 bg-[#F8FAFC] border-t border-[#D6DCE5] text-[11px] text-wan-slate font-medium">
+                            <div className="px-3 py-1.5 bg-[#F8FAFC] border-t border-slate-200 text-[11px] text-wan-slate font-medium">
                               Menampilkan 40 dari {sec.diffs.length} selisih (+{sec.diffs.length - 40} lainnya). Klik Perbaiki untuk melihat &amp; memproses seluruh baris.
                             </div>
                           )}
@@ -9002,17 +9002,17 @@ export function EraporLiveSyncPage({
                   ))}
                 </div>
               ) : (
-                <div className="rounded-lg border border-dashed border-[#D6DCE5] p-6 text-center text-xs text-wan-slate">
+                <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-xs text-wan-slate">
                   Klik tombol <strong>Periksa Kesesuaian Data</strong> di kanan atas untuk melihat perbandingan lengkap dan daftar selisih jika ada data yang belum sinkron.
                 </div>
               )}
             </div>
           ) : (
           <>
-          <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3.5">
+          <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0A0E16] text-[#2DD4BF] text-xs font-bold">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0E3F82] text-white text-xs font-bold">
                   2
                 </span>
                 <h3 className="font-display font-bold text-sm text-wan-ink">
@@ -9028,8 +9028,8 @@ export function EraporLiveSyncPage({
                 onClick={() => setShowSyncOptions((v) => !v)}
                 className={`inline-flex items-center gap-1.5 h-8 rounded-lg border px-2.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
                   showSyncOptions
-                    ? "border-[#0F766E] bg-[#CCFBF1] text-[#0A0E16]"
-                    : "border-[#D6DCE5] bg-[#F8FAFC] hover:bg-slate-200 text-wan-slate"
+                    ? "border-[#0E3F82] bg-blue-50 text-[#0F172A]"
+                    : "border-slate-200 bg-[#F8FAFC] hover:bg-slate-200 text-wan-slate"
                 }`}
               >
                 <Settings2 className="w-3.5 h-3.5" />
@@ -9069,8 +9069,8 @@ export function EraporLiveSyncPage({
                         onClick={() => setPullKind(item.key)}
                         className={`rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-50 ${
                           active
-                            ? "border-[#0F766E] bg-[#0F766E] text-white shadow-sm"
-                            : "border-[#D6DCE5] bg-[#F8FAFC] hover:bg-slate-100 text-wan-ink"
+                            ? "border-[#0E3F82] bg-[#0E3F82] text-white shadow-sm"
+                            : "border-slate-200 bg-[#F8FAFC] hover:bg-slate-100 text-wan-ink"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
@@ -9086,14 +9086,14 @@ export function EraporLiveSyncPage({
                 </div>
 
                 {/* PANEL AKSI TUNGGAL AMBIL DATA */}
-                <div className="rounded-xl border border-[#D6DCE5] bg-[#F8FAFC] p-3.5 space-y-3">
+                <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                     {(pullKind === "tp" || pullKind === "nilai") && (
                       <select
                         value={pullSubjectId}
                         disabled={controlsLocked}
                         onChange={(e) => setPullSubjectId(e.target.value)}
-                        className="h-10 rounded-lg border border-[#D6DCE5] bg-white px-3 text-xs font-bold text-wan-ink sm:min-w-[240px] disabled:opacity-50"
+                        className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-wan-ink sm:min-w-[240px] disabled:opacity-50"
                       >
                         {subjects.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -9112,7 +9112,7 @@ export function EraporLiveSyncPage({
                           pullKind === "tp" || pullKind === "nilai" ? pullSubjectId : undefined
                         )
                       }
-                      className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white px-4 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                      className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                     >
                       {activeBtnKey === "inspect_pull" ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -9147,14 +9147,14 @@ export function EraporLiveSyncPage({
                   )}
 
                   {showSyncOptions && (
-                    <div className="rounded-lg bg-white border border-[#D6DCE5] p-3 text-xs flex flex-wrap items-center gap-3">
+                    <div className="rounded-lg bg-white border border-slate-200 p-3 text-xs flex flex-wrap items-center gap-3">
                       <label className="inline-flex items-center gap-2 font-semibold text-wan-slate">
                         <span>Mode navigasi E-Raport Dapodik:</span>
                         <select
                           value={useShadowTab ? "shadow" : "active"}
                           disabled={controlsLocked}
                           onChange={(e) => handleToggleShadowTabMode(e.target.value === "shadow")}
-                          className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                          className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                         >
                           <option value="shadow">Tab Bayangan di latar belakang (disarankan)</option>
                           <option value="active">Buka langsung di Tab E-Raport Dapodik utama</option>
@@ -9169,7 +9169,7 @@ export function EraporLiveSyncPage({
                             onChange={(e) =>
                               setPullStudentMode(e.target.value as "all" | "fill_empty" | "only_new")
                             }
-                            className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                            className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                           >
                             <option value="fill_empty">Lengkapi biodata yang kosong saja (aman)</option>
                             <option value="all">Samakan semua biodata sesuai E-Raport Dapodik</option>
@@ -9189,7 +9189,7 @@ export function EraporLiveSyncPage({
                                   e.target.value === "ALL" ? "ALL" : (Number(e.target.value) as 1 | 2)
                                 )
                               }
-                              className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                              className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                             >
                               <option value="ALL">Semua Semester</option>
                               <option value="1">Semester 1</option>
@@ -9202,7 +9202,7 @@ export function EraporLiveSyncPage({
                               value={pullTpMode}
                               disabled={controlsLocked}
                               onChange={(e) => setPullTpMode(e.target.value as "add_new" | "replace")}
-                              className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                              className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                             >
                               <option value="add_new">Tambahkan TP baru saja (aman)</option>
                               <option value="replace">Ganti daftar TP mapel ini</option>
@@ -9220,7 +9220,7 @@ export function EraporLiveSyncPage({
                               onChange={(e) =>
                                 setPullNilaiMode(e.target.value as "fill_empty" | "overwrite")
                               }
-                              className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                              className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                             >
                               <option value="fill_empty">Isi nilai E-Raport WanDrone yang kosong saja (aman)</option>
                               <option value="overwrite">Timpa nilai E-Raport WanDrone dengan E-Raport Dapodik</option>
@@ -9236,7 +9236,7 @@ export function EraporLiveSyncPage({
                             <span>Sertakan penanda T/R otomatis</span>
                           </label>
                           {pullIncludeTr && pullNilaiMode === "fill_empty" && (
-                            <label className="inline-flex items-center gap-1.5 font-semibold text-[#0F766E] cursor-pointer">
+                            <label className="inline-flex items-center gap-1.5 font-semibold text-[#0E3F82] cursor-pointer">
                               <input
                                 type="checkbox"
                                 disabled={controlsLocked}
@@ -9257,7 +9257,7 @@ export function EraporLiveSyncPage({
                             onChange={(e) =>
                               setPullEkskulMode(e.target.value as "fill_empty" | "overwrite")
                             }
-                            className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                            className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                           >
                             <option value="fill_empty">Isi siswa yang belum punya ekskul ini (aman)</option>
                             <option value="overwrite">Perbarui predikat &amp; deskripsi semua baris</option>
@@ -9273,7 +9273,7 @@ export function EraporLiveSyncPage({
                             onChange={(e) =>
                               setPullAbsensiMode(e.target.value as "fill_empty" | "overwrite")
                             }
-                            className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                            className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                           >
                             <option value="fill_empty">Isi data E-Raport WanDrone yang kosong saja (aman)</option>
                             <option value="overwrite">Timpa kehadiran &amp; catatan dari E-Raport Dapodik</option>
@@ -9332,12 +9332,12 @@ export function EraporLiveSyncPage({
                         onClick={() => setPushKind(item.key)}
                         className={`rounded-lg border p-2.5 text-left transition-colors disabled:opacity-50 ${
                           active
-                            ? "border-[#0F766E] bg-[#0A0E16] text-[#E8EEF4] shadow-sm"
-                            : "border-[#D6DCE5] bg-[#F8FAFC] hover:bg-slate-100 text-wan-ink"
+                            ? "border-[#0E3F82] bg-[#0E3F82] text-white shadow-sm"
+                            : "border-slate-200 bg-[#F8FAFC] hover:bg-slate-100 text-wan-ink"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className={`text-[10px] font-bold uppercase tracking-wide ${active ? "text-[#2DD4BF]" : "text-[#0F766E]"}`}>
+                          <span className={`text-[10px] font-bold uppercase tracking-wide ${active ? "text-[#FBBF24]" : "text-[#0E3F82]"}`}>
                             {item.key === "tp" || item.key === "nilai" ? "Per Mapel" : "Per Kelas"}
                           </span>
                           {itemLock && <Lock className="w-3 h-3 text-slate-400 shrink-0" />}
@@ -9352,14 +9352,14 @@ export function EraporLiveSyncPage({
                 </div>
 
                 {/* PANEL AKSI TUNGGAL KIRIM DATA */}
-                <div className="rounded-xl border border-[#D6DCE5] bg-[#F8FAFC] p-3.5 space-y-3">
+                <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                     {(pushKind === "tp" || pushKind === "nilai") && (
                       <select
                         value={selectedSubjectId}
                         disabled={controlsLocked}
                         onChange={(e) => setSelectedSubjectId(e.target.value)}
-                        className="h-10 rounded-lg border border-[#D6DCE5] bg-white px-3 text-xs font-bold text-wan-ink sm:min-w-[260px] disabled:opacity-50"
+                        className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-wan-ink sm:min-w-[260px] disabled:opacity-50"
                       >
                         {subjects.map((s) => {
                           const tpDone = subjectTpStatuses[s.id] === "synced";
@@ -9386,7 +9386,7 @@ export function EraporLiveSyncPage({
                       type="button"
                       disabled={controlsLocked || Boolean(getPushLockReason(pushKind))}
                       onClick={() => handleInspectForPush()}
-                      className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] px-4 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                      className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                     >
                       {activeBtnKey === "inspect_push" ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -9417,7 +9417,7 @@ export function EraporLiveSyncPage({
                         disabled={controlsLocked || !preflight.canOperate || students.length === 0}
                         onClick={inspectBatchPushAllSubjectsNilai}
                         title="Periksa & review Nilai & T/R seluruh mata pelajaran sebelum dikirim lewat 1 Tab Bayangan"
-                        className="h-10 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] px-3.5 text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="h-10 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 text-[#0E3F82] px-3.5 text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {activeBtnKey === "batch_inspect_nilai" || activeBtnKey === "batch_push_nilai" ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -9434,7 +9434,7 @@ export function EraporLiveSyncPage({
                   </div>
 
                   {(healthResult || structureDiag) && (
-                    <div className="rounded-lg border border-[#D6DCE5] bg-white px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2 text-wan-slate">
+                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2 text-wan-slate">
                       <span>
                         <strong>Diagnostik Koneksi:</strong>{" "}
                         {healthResult
@@ -9458,7 +9458,7 @@ export function EraporLiveSyncPage({
                   )}
 
                   {batchPushReport && (
-                    <div className="rounded-lg border border-[#0F766E]/30 bg-white p-3 space-y-2 text-xs">
+                    <div className="rounded-lg border border-[#0E3F82]/30 bg-white p-3 space-y-2 text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <strong className="text-wan-ink">
                           Ringkasan Kirim Semua Mapel ({batchPushReport.done}/{batchPushReport.total})
@@ -9522,7 +9522,7 @@ export function EraporLiveSyncPage({
 
                   {/* OPSI TAMBAHAN TERLIPAT UNTUK KIRIM DATA */}
                   {showSyncOptions && (
-                    <div className="rounded-lg bg-white border border-[#D6DCE5] p-3 text-xs flex flex-wrap items-center gap-3">
+                    <div className="rounded-lg bg-white border border-slate-200 p-3 text-xs flex flex-wrap items-center gap-3">
                       {pushKind === "tp" && (
                         <>
                           <label className="inline-flex items-center gap-1.5 font-semibold text-wan-slate">
@@ -9535,7 +9535,7 @@ export function EraporLiveSyncPage({
                                   e.target.value === "ALL" ? "ALL" : (Number(e.target.value) as 1 | 2)
                                 )
                               }
-                              className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                              className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                             >
                               <option value="ALL">Sesuai Semester Aktif</option>
                               <option value="1">Semester 1</option>
@@ -9565,7 +9565,7 @@ export function EraporLiveSyncPage({
                                   e.target.value as "only_empty" | "overwrite_all_diff"
                                 )
                               }
-                              className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                              className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                             >
                               <option value="only_empty">Isi yang kosong saja (aman)</option>
                               <option value="overwrite_all_diff">Pilih timpa nilai yang berbeda</option>
@@ -9600,7 +9600,7 @@ export function EraporLiveSyncPage({
                             onChange={(e) =>
                               setPushEkskulMode(e.target.value as "fill_empty" | "overwrite_all")
                             }
-                            className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                            className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                           >
                             <option value="fill_empty">Isi baris kosong di E-Raport Dapodik saja (aman)</option>
                             <option value="overwrite_all">Timpa semua data yang cocok</option>
@@ -9618,7 +9618,7 @@ export function EraporLiveSyncPage({
                                 e.target.value as "both" | "attendance_only" | "note_only"
                               )
                             }
-                            className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                            className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                           >
                             <option value="both">Kehadiran &amp; Catatan Wali Kelas</option>
                             <option value="attendance_only">Kehadiran (Sakit/Izin/Alpa) saja</option>
@@ -9638,7 +9638,7 @@ export function EraporLiveSyncPage({
                                   e.target.value as "fill_empty" | "overwrite_from_wandrone"
                                 )
                               }
-                              className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                              className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                             >
                               <option value="fill_empty">Isi kolom kosong saja (aman)</option>
                               <option value="overwrite_from_wandrone">Timpa Alamat &amp; HP dari WanDrone</option>
@@ -9661,7 +9661,7 @@ export function EraporLiveSyncPage({
                           value={useShadowTab ? "shadow" : "active"}
                           disabled={controlsLocked}
                           onChange={(e) => handleToggleShadowTabMode(e.target.value === "shadow")}
-                          className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs text-wan-ink"
+                          className="h-8 rounded border border-slate-200 bg-white px-2 text-xs text-wan-ink"
                         >
                           <option value="shadow">Tab Bayangan di latar belakang (disarankan)</option>
                           <option value="active">Buka langsung di Tab E-Raport Dapodik utama</option>
@@ -9754,9 +9754,9 @@ export function EraporLiveSyncPage({
           {/* LANGKAH 3: HASIL PEMERIKSAAN & PENYELESAIAN KONFLIK */}
           <div ref={pullReviewSectionRef} className="space-y-4 scroll-mt-4">
           {direction === "pull" && pullAnalyzedKind === "siswa" && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0A0E16] text-[#2DD4BF] text-xs font-bold">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0E3F82] text-white text-xs font-bold">
                   3
                 </span>
                 <h3 className="font-display font-bold text-sm text-wan-ink">
@@ -9769,12 +9769,12 @@ export function EraporLiveSyncPage({
                   className={`rounded-lg border p-3 space-y-2 ${
                     pullRombelNeedsSelection
                       ? "bg-amber-50 border-amber-300"
-                      : "bg-[#F0FDFA] border-[#0F766E]/30"
+                      : "bg-blue-50/70 border-[#0E3F82]/30"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs font-bold text-wan-ink flex items-center gap-1.5">
-                      <Filter className="w-3.5 h-3.5 text-[#0F766E]" />
+                      <Filter className="w-3.5 h-3.5 text-[#0E3F82]" />
                       Filter Kelas / Rombel (Target Kelas Aktif: {activeClass?.name || "-"})
                     </div>
                     <select
@@ -9783,7 +9783,7 @@ export function EraporLiveSyncPage({
                         setPullStudentRombelFilter(e.target.value);
                         setPullStudentRombelConfirmAll(false);
                       }}
-                      className="h-8 rounded-lg border border-[#D6DCE5] bg-white px-2.5 text-xs font-semibold text-wan-ink"
+                      className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-wan-ink"
                     >
                       {pullHasMultipleRombels && (
                         <option value="">-- Wajib Pilih Kelas / Rombel --</option>
@@ -9811,7 +9811,7 @@ export function EraporLiveSyncPage({
                         type="checkbox"
                         checked={pullStudentRombelConfirmAll}
                         onChange={(e) => setPullStudentRombelConfirmAll(e.target.checked)}
-                        className="mt-0.5 h-3.5 w-3.5 accent-[#0F766E]"
+                        className="mt-0.5 h-3.5 w-3.5 accent-[#0E3F82]"
                       />
                       <span>
                         Saya yakin ingin memproses SEMUA rombel ({pullStudentRows.length} siswa) ke kelas {activeClass?.name || "aktif"}.
@@ -9821,7 +9821,7 @@ export function EraporLiveSyncPage({
                 </div>
               )}
 
-              <div className="rounded-lg border border-[#D6DCE5] bg-[#F8FAFC] p-3 space-y-2">
+              <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 min-w-[200px]">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -9830,7 +9830,7 @@ export function EraporLiveSyncPage({
                       value={pullStudentSearch}
                       onChange={(e) => setPullStudentSearch(e.target.value)}
                       placeholder="Cari nama siswa, NIS, NISN, atau rombel..."
-                      className="w-full h-8 pl-8 pr-3 rounded-lg border border-[#D6DCE5] bg-white text-xs"
+                      className="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 bg-white text-xs"
                     />
                   </div>
                   <select
@@ -9846,7 +9846,7 @@ export function EraporLiveSyncPage({
                           | "AMBIGUOUS"
                       )
                     }
-                    className="h-8 rounded-lg border border-[#D6DCE5] bg-white px-2.5 text-xs font-semibold"
+                    className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold"
                   >
                     <option value="all">Semua Status ({pullScopedStudentRows.length})</option>
                     <option value="actionable">Akan Disimpan</option>
@@ -9857,7 +9857,7 @@ export function EraporLiveSyncPage({
                   </select>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#D6DCE5]/80 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 text-[11px]">
                   <span className="text-wan-slate">
                     Menampilkan <strong>{pullFilteredStudentRows.length}</strong> dari{" "}
                     {pullScopedStudentRows.length} siswa pada cakupan filter
@@ -9881,7 +9881,7 @@ export function EraporLiveSyncPage({
                           })
                         );
                       }}
-                      className="h-7 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 font-bold text-[#0F766E] disabled:opacity-40"
+                      className="h-7 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 font-bold text-[#0E3F82] disabled:opacity-40"
                     >
                       Pilih Semua Tampil
                     </button>
@@ -9894,7 +9894,7 @@ export function EraporLiveSyncPage({
                           prev.map((r) => (visible.has(r.rowKey) ? { ...r, decision: "skip" } : r))
                         );
                       }}
-                      className="h-7 rounded border border-[#D6DCE5] bg-white hover:bg-slate-100 px-2.5 font-semibold text-slate-700 disabled:opacity-40"
+                      className="h-7 rounded border border-slate-200 bg-white hover:bg-slate-100 px-2.5 font-semibold text-slate-700 disabled:opacity-40"
                     >
                       Lewati Semua Tampil
                     </button>
@@ -9911,7 +9911,7 @@ export function EraporLiveSyncPage({
                             )
                           );
                         }}
-                        className="h-7 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 font-bold text-[#0F766E]"
+                        className="h-7 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 font-bold text-[#0E3F82]"
                       >
                         Samakan Semua Biodata
                       </button>
@@ -9920,7 +9920,7 @@ export function EraporLiveSyncPage({
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3 text-[11px] text-wan-slate bg-[#F3F5F8] border border-[#D6DCE5] rounded-lg px-3 py-2">
+              <div className="flex flex-wrap gap-3 text-[11px] text-wan-slate bg-[#F8FAFC] border border-slate-200 rounded-lg px-3 py-2">
                 <span>🟢 <strong>Siswa Baru:</strong> Belum ada di E-Raport WanDrone, siap ditambahkan.</span>
                 <span>⚪ <strong>Cocok NISN/Nama:</strong> Sudah ada di E-Raport WanDrone.</span>
                 <span>🟡 <strong>Mirip / Konfirmasi Manual:</strong> Nama mirip tapi NISN beda/kosong — pasangkan manual atau lewati.</span>
@@ -9940,9 +9940,9 @@ export function EraporLiveSyncPage({
                 </div>
               )}
 
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4] sticky top-0">
+                  <thead className="bg-[#0E3F82] text-white sticky top-0">
                     <tr>
                       <th className="px-3 py-2 w-12">No</th>
                       <th className="px-3 py-2">Nama di E-Raport Dapodik</th>
@@ -9968,7 +9968,7 @@ export function EraporLiveSyncPage({
                       </tr>
                     ) : (
                       pullFilteredStudentRows.map((row) => (
-                        <tr key={row.rowKey} className="bg-white hover:bg-[#F3F5F8]">
+                        <tr key={row.rowKey} className="bg-white hover:bg-[#F8FAFC]">
                           <td className="px-3 py-2 font-mono">{row.incoming.attendance_number ?? "-"}</td>
                           <td className="px-3 py-2 font-semibold text-wan-ink">
                             {row.incoming.full_name}
@@ -10022,7 +10022,7 @@ export function EraporLiveSyncPage({
                                   e.target.value as PullStudentDecision
                                 )
                               }
-                              className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs font-semibold"
+                              className="h-8 rounded border border-slate-200 bg-white px-2 text-xs font-semibold"
                             >
                               <option value="skip">Lewati (Pertahankan E-Raport WanDrone)</option>
                               {(row.matchKind === "NEW_IN_ERAPOR" || row.matchKind === "AMBIGUOUS") && (
@@ -10070,7 +10070,7 @@ export function EraporLiveSyncPage({
                     pullRombelNeedsSelection ||
                     pullStudentActionableCount === 0
                   }
-                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "apply_pull" && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>
@@ -10084,17 +10084,17 @@ export function EraporLiveSyncPage({
           )}
 
           {direction === "pull" && pullAnalyzedKind === "tp" && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display font-bold text-sm text-wan-ink">
                   Langkah 3 · Review, Filter &amp; Pilih TP ({pullSubject?.name ?? "-"})
                 </h3>
-                <span className="rounded bg-[#CCFBF1] border border-[#0F766E]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
+                <span className="rounded bg-blue-50 border border-[#0E3F82]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0E3F82]">
                   Terpilih {pullTpSelectedCount} dari {pullTpItems.length} TP
                 </span>
               </div>
 
-              <div className="rounded-lg border border-[#D6DCE5] bg-[#F8FAFC] p-3 space-y-2">
+              <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 min-w-[200px]">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -10103,7 +10103,7 @@ export function EraporLiveSyncPage({
                       value={pullTpSearch}
                       onChange={(e) => setPullTpSearch(e.target.value)}
                       placeholder="Cari teks rumusan TP..."
-                      className="w-full h-8 pl-8 pr-3 rounded-lg border border-[#D6DCE5] bg-white text-xs"
+                      className="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 bg-white text-xs"
                     />
                   </div>
                   <select
@@ -10112,14 +10112,14 @@ export function EraporLiveSyncPage({
                       const val = e.target.value;
                       setPullTpPreviewSemFilter(val === "1" ? 1 : val === "2" ? 2 : "ALL");
                     }}
-                    className="h-8 rounded-lg border border-[#D6DCE5] bg-white px-2.5 text-xs font-semibold"
+                    className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold"
                   >
                     <option value="ALL">Semua Semester ({pullTpItems.length})</option>
                     <option value="1">Semester 1 (Ganjil)</option>
                     <option value="2">Semester 2 (Genap)</option>
                   </select>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#D6DCE5]/80 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 text-[11px]">
                   <span className="text-wan-slate">
                     Menampilkan <strong>{pullFilteredTpItems.length}</strong> dari {pullTpItems.length} TP
                   </span>
@@ -10133,7 +10133,7 @@ export function EraporLiveSyncPage({
                           prev.map((x, i) => (visibleIdxs.has(i) ? { ...x, selected: true } : x))
                         );
                       }}
-                      className="h-7 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 font-bold text-[#0F766E] disabled:opacity-40"
+                      className="h-7 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 font-bold text-[#0E3F82] disabled:opacity-40"
                     >
                       Pilih Semua Tampil
                     </button>
@@ -10146,7 +10146,7 @@ export function EraporLiveSyncPage({
                           prev.map((x, i) => (visibleIdxs.has(i) ? { ...x, selected: false } : x))
                         );
                       }}
-                      className="h-7 rounded border border-[#D6DCE5] bg-white hover:bg-slate-100 px-2.5 font-semibold text-slate-700 disabled:opacity-40"
+                      className="h-7 rounded border border-slate-200 bg-white hover:bg-slate-100 px-2.5 font-semibold text-slate-700 disabled:opacity-40"
                     >
                       Lewati Semua Tampil
                     </button>
@@ -10154,9 +10154,9 @@ export function EraporLiveSyncPage({
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4] sticky top-0">
+                  <thead className="bg-[#0E3F82] text-white sticky top-0">
                     <tr>
                       <th className="px-3 py-2 w-10">Pilih</th>
                       <th className="px-3 py-2">Rumusan TP di E-Raport Dapodik</th>
@@ -10172,7 +10172,7 @@ export function EraporLiveSyncPage({
                       </tr>
                     ) : (
                       pullFilteredTpItems.map(({ item, idx }) => (
-                        <tr key={idx} className="bg-white hover:bg-[#F3F5F8]">
+                        <tr key={idx} className="bg-white hover:bg-[#F8FAFC]">
                           <td className="px-3 py-2">
                             <input
                               type="checkbox"
@@ -10202,7 +10202,7 @@ export function EraporLiveSyncPage({
                     !preflight.canOperate ||
                     pullTpSelectedCount === 0
                   }
-                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "apply_pull" && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>
@@ -10216,12 +10216,12 @@ export function EraporLiveSyncPage({
           )}
 
           {direction === "pull" && pullAnalyzedKind === "nilai" && pullGradeRows.length > 0 && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display font-bold text-sm text-wan-ink">
                   Langkah 3 · Review, Filter &amp; Pilih Nilai dari E-Raport Dapodik ({pullSubject?.name ?? "-"})
                 </h3>
-                <span className="rounded bg-[#CCFBF1] border border-[#0F766E]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
+                <span className="rounded bg-blue-50 border border-[#0E3F82]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0E3F82]">
                   Terpilih {pullNilaiActionableCount} nilai ·{" "}
                   {pullNilaiMode === "fill_empty" ? "Isi Kosong Saja" : "Timpa Nilai Ada"}
                 </span>
@@ -10244,9 +10244,9 @@ export function EraporLiveSyncPage({
                 )}
 
               {pullIncludeTr && pullTpPreviewMapping.length > 0 && (
-                <div className="rounded-lg border border-[#99F6E4] bg-[#F0FDFA] p-3 space-y-2">
+                <div className="rounded-lg border border-[#99F6E4] bg-blue-50/70 p-3 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-xs font-bold text-[#0F766E]">
+                    <div className="text-xs font-bold text-[#0E3F82]">
                       Pemetaan TP E-Raport Dapodik → TP WanDrone (Semester {activeYear?.semester ?? 1})
                     </div>
                     <button
@@ -10259,7 +10259,7 @@ export function EraporLiveSyncPage({
                         setPullTrRowOverrides(resetMap);
                         setPullTpColTargetOverrides({});
                       }}
-                      className="h-7 rounded border border-[#0F766E]/40 bg-white hover:bg-[#CCFBF1] px-2.5 text-[11px] font-semibold text-[#0F766E]"
+                      className="h-7 rounded border border-[#0E3F82]/40 bg-white hover:bg-blue-50 px-2.5 text-[11px] font-semibold text-[#0E3F82]"
                     >
                       Reset T/R &amp; Pemetaan Sesuai Dapodik
                     </button>
@@ -10268,7 +10268,7 @@ export function EraporLiveSyncPage({
                     {pullTpPreviewMapping.map((m) => (
                       <div
                         key={m.col.colIndex}
-                        className="rounded border border-[#D6DCE5] bg-white p-2 flex flex-col gap-1.5 text-[11px]"
+                        className="rounded border border-slate-200 bg-white p-2 flex flex-col gap-1.5 text-[11px]"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-semibold text-wan-ink leading-snug">
@@ -10301,7 +10301,7 @@ export function EraporLiveSyncPage({
                                 [m.col.colIndex]: val,
                               }));
                             }}
-                            className="ml-auto h-6 max-w-[230px] rounded border border-[#D6DCE5] bg-white px-1.5 text-[10px] text-wan-ink"
+                            className="ml-auto h-6 max-w-[230px] rounded border border-slate-200 bg-white px-1.5 text-[10px] text-wan-ink"
                           >
                             <option value="__AUTO__">
                               Otomatis ({m.matchedTp ? `Cocok: ${m.matchedTp.tp_code}` : "Buat TP baru"})
@@ -10320,7 +10320,7 @@ export function EraporLiveSyncPage({
                 </div>
               )}
 
-              <div className="rounded-lg border border-[#D6DCE5] bg-[#F8FAFC] p-3 space-y-2">
+              <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 min-w-[200px]">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -10329,7 +10329,7 @@ export function EraporLiveSyncPage({
                       value={pullNilaiSearch}
                       onChange={(e) => setPullNilaiSearch(e.target.value)}
                       placeholder="Cari nama siswa atau NISN..."
-                      className="w-full h-8 pl-8 pr-3 rounded-lg border border-[#D6DCE5] bg-white text-xs"
+                      className="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 bg-white text-xs"
                     />
                   </div>
                   <select
@@ -10339,7 +10339,7 @@ export function EraporLiveSyncPage({
                         e.target.value as "all" | "ready" | "diff" | "empty_erapor" | "unmatched"
                       )
                     }
-                    className="h-8 rounded-lg border border-[#D6DCE5] bg-white px-2.5 text-xs font-semibold"
+                    className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold"
                   >
                     <option value="all">Semua Baris ({pullGradeRows.length})</option>
                     <option value="ready">Siap Diambil Sesuai Mode</option>
@@ -10348,7 +10348,7 @@ export function EraporLiveSyncPage({
                     <option value="unmatched">Tidak Cocok Siswa Aktif</option>
                   </select>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#D6DCE5]/80 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 text-[11px]">
                   <span className="text-wan-slate">
                     Menampilkan <strong>{pullFilteredGradeRows.length}</strong> dari {pullGradeRows.length} siswa
                   </span>
@@ -10365,7 +10365,7 @@ export function EraporLiveSyncPage({
                           return next;
                         });
                       }}
-                      className="h-7 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 font-bold text-[#0F766E] disabled:opacity-40"
+                      className="h-7 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 font-bold text-[#0E3F82] disabled:opacity-40"
                     >
                       Pilih Semua Tampil
                     </button>
@@ -10381,7 +10381,7 @@ export function EraporLiveSyncPage({
                           return next;
                         });
                       }}
-                      className="h-7 rounded border border-[#D6DCE5] bg-white hover:bg-slate-100 px-2.5 font-semibold text-slate-700 disabled:opacity-40"
+                      className="h-7 rounded border border-slate-200 bg-white hover:bg-slate-100 px-2.5 font-semibold text-slate-700 disabled:opacity-40"
                     >
                       Lewati Semua Tampil
                     </button>
@@ -10389,9 +10389,9 @@ export function EraporLiveSyncPage({
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4] sticky top-0 z-10">
+                  <thead className="bg-[#0E3F82] text-white sticky top-0 z-10">
                     <tr>
                       <th className="px-3 py-2 w-10 text-center">Pilih</th>
                       <th className="px-3 py-2 w-12">No</th>
@@ -10421,7 +10421,7 @@ export function EraporLiveSyncPage({
                             : r.wandroneScore ?? r.eraporScore;
                         const is100 = targetScore === 100;
                         return (
-                          <tr key={r.rowIndex} className="bg-white hover:bg-[#F3F5F8] align-top">
+                          <tr key={r.rowIndex} className="bg-white hover:bg-[#F8FAFC] align-top">
                             <td className="px-3 py-2 text-center">
                               <input
                                 type="checkbox"
@@ -10447,13 +10447,13 @@ export function EraporLiveSyncPage({
                                 </div>
                               )}
                             </td>
-                            <td className="px-3 py-2 font-mono font-bold text-[#0F766E]">
+                            <td className="px-3 py-2 font-mono font-bold text-[#0E3F82]">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span>
                                   {r.eraporScore !== null ? r.eraporScore : <span className="text-slate-400 italic font-normal">Kosong</span>}
                                 </span>
                                 {r.eraporTpSummary && r.eraporTpSummary !== "-" && (
-                                  <span className="rounded bg-[#CCFBF1] border border-[#0F766E]/30 px-1.5 py-0.5 text-[10px] text-[#0F766E]">
+                                  <span className="rounded bg-blue-50 border border-[#0E3F82]/30 px-1.5 py-0.5 text-[10px] text-[#0E3F82]">
                                     {r.eraporTpSummary}
                                   </span>
                                 )}
@@ -10499,7 +10499,7 @@ export function EraporLiveSyncPage({
                                       <div
                                         key={m.col.colIndex}
                                         title={m.rawText || m.shortCode}
-                                        className="inline-flex items-center gap-1 rounded border border-[#D6DCE5] bg-slate-50 px-1.5 py-0.5 text-[10px]"
+                                        className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px]"
                                       >
                                         <span className="font-mono font-bold text-slate-700 mr-0.5">
                                           {m.shortCode}
@@ -10551,7 +10551,7 @@ export function EraporLiveSyncPage({
                     !preflight.canOperate ||
                     pullNilaiActionableCount === 0
                   }
-                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "apply_pull" && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>
@@ -10565,17 +10565,17 @@ export function EraporLiveSyncPage({
           )}
 
           {direction === "pull" && pullAnalyzedKind === "ekskul" && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display font-bold text-sm text-wan-ink">
                   Langkah 3 · Review, Filter &amp; Pilih Ekstrakurikuler ({pullEkskulItems.length} baris terisi)
                 </h3>
-                <span className="rounded bg-[#CCFBF1] border border-[#0F766E]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
+                <span className="rounded bg-blue-50 border border-[#0E3F82]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0E3F82]">
                   Terpilih {pullEkskulActionableCount} baris
                 </span>
               </div>
 
-              <div className="rounded-lg border border-[#D6DCE5] bg-[#F8FAFC] p-3 space-y-2">
+              <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 min-w-[200px]">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -10584,14 +10584,14 @@ export function EraporLiveSyncPage({
                       value={pullEkskulSearch}
                       onChange={(e) => setPullEkskulSearch(e.target.value)}
                       placeholder="Cari nama siswa, ekskul, predikat, atau deskripsi..."
-                      className="w-full h-8 pl-8 pr-3 rounded-lg border border-[#D6DCE5] bg-white text-xs"
+                      className="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 bg-white text-xs"
                     />
                   </div>
                   {pullEkskulNames.length > 1 && (
                     <select
                       value={pullEkskulNameFilter}
                       onChange={(e) => setPullEkskulNameFilter(e.target.value)}
-                      className="h-8 rounded-lg border border-[#D6DCE5] bg-white px-2.5 text-xs font-semibold"
+                      className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold"
                     >
                       <option value="all">Semua Ekstrakurikuler ({pullEkskulNames.length})</option>
                       {pullEkskulNames.map((name) => (
@@ -10602,7 +10602,7 @@ export function EraporLiveSyncPage({
                     </select>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#D6DCE5]/80 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 text-[11px]">
                   <span className="text-wan-slate">
                     Menampilkan <strong>{pullFilteredEkskulItems.length}</strong> dari {pullEkskulItems.length} baris
                   </span>
@@ -10617,7 +10617,7 @@ export function EraporLiveSyncPage({
                           return next;
                         });
                       }}
-                      className="h-7 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 font-bold text-[#0F766E] disabled:opacity-40"
+                      className="h-7 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 font-bold text-[#0E3F82] disabled:opacity-40"
                     >
                       Pilih Semua Tampil
                     </button>
@@ -10631,7 +10631,7 @@ export function EraporLiveSyncPage({
                           return next;
                         });
                       }}
-                      className="h-7 rounded border border-[#D6DCE5] bg-white hover:bg-slate-100 px-2.5 font-semibold text-slate-700 disabled:opacity-40"
+                      className="h-7 rounded border border-slate-200 bg-white hover:bg-slate-100 px-2.5 font-semibold text-slate-700 disabled:opacity-40"
                     >
                       Lewati Semua Tampil
                     </button>
@@ -10639,9 +10639,9 @@ export function EraporLiveSyncPage({
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4] sticky top-0">
+                  <thead className="bg-[#0E3F82] text-white sticky top-0">
                     <tr>
                       <th className="px-3 py-2 w-10 text-center">Pilih</th>
                       <th className="px-3 py-2">Nama Siswa</th>
@@ -10659,7 +10659,7 @@ export function EraporLiveSyncPage({
                       </tr>
                     ) : (
                       pullFilteredEkskulItems.map((r) => (
-                        <tr key={r.rowIndex} className="bg-white hover:bg-[#F3F5F8]">
+                        <tr key={r.rowIndex} className="bg-white hover:bg-[#F8FAFC]">
                           <td className="px-3 py-2 text-center">
                             <input
                               type="checkbox"
@@ -10694,7 +10694,7 @@ export function EraporLiveSyncPage({
                     !preflight.canOperate ||
                     pullEkskulActionableCount === 0
                   }
-                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "apply_pull" && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>
@@ -10708,17 +10708,17 @@ export function EraporLiveSyncPage({
           )}
 
           {direction === "pull" && pullAnalyzedKind === "absensi" && pullAttendanceRows.length > 0 && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display font-bold text-sm text-wan-ink">
                   Langkah 3 · Review, Filter &amp; Pilih Kehadiran/Catatan dari E-Raport Dapodik
                 </h3>
-                <span className="rounded bg-[#CCFBF1] border border-[#0F766E]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
+                <span className="rounded bg-blue-50 border border-[#0E3F82]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0E3F82]">
                   Terpilih {pullAbsensiActionableCount} dari {pullAttendanceRows.length} siswa
                 </span>
               </div>
 
-              <div className="rounded-lg border border-[#D6DCE5] bg-[#F8FAFC] p-3 space-y-2">
+              <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 min-w-[200px]">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -10727,7 +10727,7 @@ export function EraporLiveSyncPage({
                       value={pullAbsensiSearch}
                       onChange={(e) => setPullAbsensiSearch(e.target.value)}
                       placeholder="Cari nama siswa, NISN, atau catatan..."
-                      className="w-full h-8 pl-8 pr-3 rounded-lg border border-[#D6DCE5] bg-white text-xs"
+                      className="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 bg-white text-xs"
                     />
                   </div>
                   <select
@@ -10735,14 +10735,14 @@ export function EraporLiveSyncPage({
                     onChange={(e) =>
                       setPullAbsensiStatusFilter(e.target.value as "all" | "ready" | "empty_erapor")
                     }
-                    className="h-8 rounded-lg border border-[#D6DCE5] bg-white px-2.5 text-xs font-semibold"
+                    className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold"
                   >
                     <option value="all">Semua Baris ({pullAttendanceRows.length})</option>
                     <option value="ready">Siap Diambil Sesuai Mode</option>
                     <option value="empty_erapor">Kosong di Dapodik</option>
                   </select>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#D6DCE5]/80 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 text-[11px]">
                   <span className="text-wan-slate">
                     Mode: <strong>{pullAbsensiMode === "fill_empty" ? "Isi kosong saja" : "Timpa (status kenaikan kelas tetap utuh)"}</strong> · Tampil <strong>{pullFilteredAttendanceRows.length}</strong> siswa
                   </span>
@@ -10759,7 +10759,7 @@ export function EraporLiveSyncPage({
                           return next;
                         });
                       }}
-                      className="h-7 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 font-bold text-[#0F766E] disabled:opacity-40"
+                      className="h-7 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 font-bold text-[#0E3F82] disabled:opacity-40"
                     >
                       Pilih Semua Tampil
                     </button>
@@ -10773,7 +10773,7 @@ export function EraporLiveSyncPage({
                           return next;
                         });
                       }}
-                      className="h-7 rounded border border-[#D6DCE5] bg-white hover:bg-slate-100 px-2.5 font-semibold text-slate-700 disabled:opacity-40"
+                      className="h-7 rounded border border-slate-200 bg-white hover:bg-slate-100 px-2.5 font-semibold text-slate-700 disabled:opacity-40"
                     >
                       Lewati Semua Tampil
                     </button>
@@ -10781,9 +10781,9 @@ export function EraporLiveSyncPage({
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4] sticky top-0">
+                  <thead className="bg-[#0E3F82] text-white sticky top-0">
                     <tr>
                       <th className="px-3 py-2 w-10 text-center">Pilih</th>
                       <th className="px-3 py-2">Siswa</th>
@@ -10803,7 +10803,7 @@ export function EraporLiveSyncPage({
                         const eligible = isPullAbsensiEligible(row);
                         const checked = eligible && pullSelectedAbsensiKeys.has(row.rowKey);
                         return (
-                          <tr key={row.rowKey} className="bg-white hover:bg-[#F3F5F8]">
+                          <tr key={row.rowKey} className="bg-white hover:bg-[#F8FAFC]">
                             <td className="px-3 py-2 text-center">
                               <input
                                 type="checkbox"
@@ -10826,7 +10826,7 @@ export function EraporLiveSyncPage({
                               </div>
                             </td>
                             <td className="px-3 py-2">
-                              <div className="font-mono font-bold text-[#0F766E]">
+                              <div className="font-mono font-bold text-[#0E3F82]">
                                 {row.eraporSick !== null ||
                                 row.eraporPermission !== null ||
                                 row.eraporAbsent !== null
@@ -10866,7 +10866,7 @@ export function EraporLiveSyncPage({
                     !preflight.canOperate ||
                     pullAbsensiActionableCount === 0
                   }
-                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "apply_pull" && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>
@@ -10882,7 +10882,7 @@ export function EraporLiveSyncPage({
           {direction === "pull" &&
             pullAnalyzedKind === "kokurikuler" &&
             (pullKokurikulerActivities.length > 0 || pullKokurikulerRows.length > 0) && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-4">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-display font-bold text-sm text-wan-ink">
@@ -10894,20 +10894,20 @@ export function EraporLiveSyncPage({
                     dan <strong>Mahir</strong> beserta <strong>Catatan / Deskripsi Perkembangan</strong>.
                   </div>
                 </div>
-                <span className="rounded bg-[#CCFBF1] border border-[#0F766E]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
+                <span className="rounded bg-blue-50 border border-[#0E3F82]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0E3F82]">
                   {pullKokurikulerActivities.filter((a) => a.selected).length}/{pullKokurikulerActivities.length} kegiatan ·{" "}
                   {pullKokurikulerRows.filter((r) => r.selected && r.studentEnrollmentId).length} nilai dipilih
                 </span>
               </div>
 
               {pullKokurikulerActivities.length > 0 && (
-                <div className="rounded-lg border border-[#99F6E4] bg-[#F0FDFA] p-3 space-y-2">
-                  <div className="text-xs font-bold text-[#0F766E]">
+                <div className="rounded-lg border border-[#99F6E4] bg-blue-50/70 p-3 space-y-2">
+                  <div className="text-xs font-bold text-[#0E3F82]">
                     Daftar Kegiatan Kokurikuler di E-Raport Dapodik ({pullKokurikulerActivities.length} Kegiatan · Sinkron Lengkap ke WanDrone)
                   </div>
-                  <div className="overflow-x-auto rounded border border-[#D6DCE5] bg-white">
+                  <div className="overflow-x-auto rounded border border-slate-200 bg-white">
                     <table className="w-full text-xs text-left">
-                      <thead className="bg-[#0A0E16] text-[#E8EEF4]">
+                      <thead className="bg-[#0E3F82] text-white">
                         <tr>
                           <th className="px-3 py-2 w-10 text-center">Pilih</th>
                           <th className="px-3 py-2">Nama Kegiatan Kokurikuler</th>
@@ -10917,7 +10917,7 @@ export function EraporLiveSyncPage({
                       </thead>
                       <tbody className="divide-y divide-[#D6DCE5]">
                         {pullKokurikulerActivities.map((act) => (
-                          <tr key={act.activityId} className="hover:bg-[#F3F5F8]">
+                          <tr key={act.activityId} className="hover:bg-[#F8FAFC]">
                             <td className="px-3 py-2 text-center">
                               <input
                                 type="checkbox"
@@ -10941,7 +10941,7 @@ export function EraporLiveSyncPage({
                                 {act.dimensions.map((d) => (
                                   <span
                                     key={`${act.activityId}-${d.eRaporId}`}
-                                    className="rounded border border-[#D6DCE5] bg-slate-50 px-1.5 py-0.5 text-[10px]"
+                                    className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px]"
                                   >
                                     <strong>{d.wandroneDimName}</strong>{" "}
                                     <span className="text-slate-500">
@@ -10990,7 +10990,7 @@ export function EraporLiveSyncPage({
                             prev.map((r) => (r.studentEnrollmentId ? { ...r, selected: true } : r))
                           )
                         }
-                        className="h-7 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 text-[11px] font-bold text-[#0F766E]"
+                        className="h-7 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 text-[11px] font-bold text-[#0E3F82]"
                       >
                         Pilih Semua Cocok
                       </button>
@@ -10999,15 +10999,15 @@ export function EraporLiveSyncPage({
                         onClick={() =>
                           setPullKokurikulerRows((prev) => prev.map((r) => ({ ...r, selected: false })))
                         }
-                        className="h-7 rounded border border-[#D6DCE5] bg-white hover:bg-slate-100 px-2.5 text-[11px] font-semibold text-wan-slate"
+                        className="h-7 rounded border border-slate-200 bg-white hover:bg-slate-100 px-2.5 text-[11px] font-semibold text-wan-slate"
                       >
                         Kosongkan Pilihan
                       </button>
                     </div>
                   </div>
-                  <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+                  <div className="overflow-x-auto rounded-lg border border-slate-200">
                     <table className="w-full text-xs text-left">
-                      <thead className="bg-[#0A0E16] text-[#E8EEF4] sticky top-0 z-10">
+                      <thead className="bg-[#0E3F82] text-white sticky top-0 z-10">
                         <tr>
                           <th className="px-3 py-2 w-10 text-center">Pilih</th>
                           <th className="px-3 py-2">Siswa</th>
@@ -11026,7 +11026,7 @@ export function EraporLiveSyncPage({
                               ? "Cakap"
                               : "Berkembang";
                           return (
-                          <tr key={row.rowKey} className="hover:bg-[#F3F5F8] align-top">
+                          <tr key={row.rowKey} className="hover:bg-[#F8FAFC] align-top">
                             <td className="px-3 py-2 text-center">
                               <input
                                 type="checkbox"
@@ -11054,7 +11054,7 @@ export function EraporLiveSyncPage({
                               <div className="font-semibold text-wan-ink">{row.activityName}</div>
                               <div className="text-[11px] text-wan-slate">{row.dimensionName}</div>
                             </td>
-                            <td className="px-3 py-2 font-bold text-[#0F766E]">
+                            <td className="px-3 py-2 font-bold text-[#0E3F82]">
                               <div>{formatLevelLabel(row.level)}</div>
                               {row.fromDescOnly && (
                                 <div className="text-[10px] font-medium text-amber-700 mt-0.5">
@@ -11094,7 +11094,7 @@ export function EraporLiveSyncPage({
                                     )
                                   );
                                 }}
-                                className="w-full min-h-[68px] rounded border border-[#D6DCE5] bg-white px-2 py-1 text-[11px] leading-relaxed resize-y"
+                                className="w-full min-h-[68px] rounded border border-slate-200 bg-white px-2 py-1 text-[11px] leading-relaxed resize-y"
                               />
                             </td>
                           </tr>
@@ -11122,7 +11122,7 @@ export function EraporLiveSyncPage({
                     (pullKokurikulerActivities.filter((a) => a.selected).length === 0 &&
                       pullKokurikulerRows.filter((r) => r.selected && r.studentEnrollmentId).length === 0)
                   }
-                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "apply_pull" && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>
@@ -11140,10 +11140,10 @@ export function EraporLiveSyncPage({
 
           <div ref={pushReviewSectionRef} className="space-y-4 scroll-mt-4">
           {direction === "push" && pushAnalyzedKind === "nilai" && pushGradeRows.length > 0 && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-4">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0A0E16] text-[#2DD4BF] text-xs font-bold">
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0E3F82] text-white text-xs font-bold">
                     3
                   </span>
                   <h3 className="font-display font-bold text-sm text-wan-ink">
@@ -11155,7 +11155,7 @@ export function EraporLiveSyncPage({
                   <button
                     type="button"
                     onClick={() => applyPushBulkMode("only_empty")}
-                    className="h-8 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-3 text-xs font-bold text-[#0F766E]"
+                    className="h-8 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-3 text-xs font-bold text-[#0E3F82]"
                   >
                     Mode Aman: Isi yang Kosong Saja
                   </button>
@@ -11243,9 +11243,9 @@ export function EraporLiveSyncPage({
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4]">
+                  <thead className="bg-[#0E3F82] text-white">
                     <tr>
                       <th className="px-3 py-2">No</th>
                       <th className="px-3 py-2">Siswa (Konflik Ditaruh Paling Atas)</th>
@@ -11265,7 +11265,7 @@ export function EraporLiveSyncPage({
                             ? "bg-amber-50/70"
                             : row.category === "BLOCKED"
                             ? "bg-rose-50/60"
-                            : "bg-white hover:bg-[#F3F5F8]"
+                            : "bg-white hover:bg-[#F8FAFC]"
                         }
                       >
                         <td className="px-3 py-2 align-top">{row.no}</td>
@@ -11297,7 +11297,7 @@ export function EraporLiveSyncPage({
                         <td className="px-3 py-2 align-top">
                           {row.wandroneScore !== null ? (
                             <div className="space-y-0.5">
-                              <span className="font-mono font-bold text-[#0F766E]">
+                              <span className="font-mono font-bold text-[#0E3F82]">
                                 {row.wandroneScore} ({row.wandroneTpSummary})
                               </span>
                               {row.wandroneTpDetail !== "-" && (
@@ -11325,7 +11325,7 @@ export function EraporLiveSyncPage({
                           {row.wandroneScore !== null ? (
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-1">
-                                <span className="inline-flex rounded bg-[#CCFBF1] border border-[#0F766E]/30 px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                                <span className="inline-flex rounded bg-blue-50 border border-[#0E3F82]/30 px-1.5 py-0.5 text-[10px] font-bold text-[#0E3F82]">
                                   {row.wandronePredicateLabel}
                                 </span>
                                 {row.isManualDescription && (
@@ -11395,7 +11395,7 @@ export function EraporLiveSyncPage({
                                   e.target.value as PushConflictChoice
                                 )
                               }
-                              className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs font-semibold"
+                              className="h-8 rounded border border-slate-200 bg-white px-2 text-xs font-semibold"
                             >
                               <option value="keep_erapor">Pertahankan E-Raport Dapodik (Jangan Kirim)</option>
                               <option value="overwrite_erapor">
@@ -11437,7 +11437,7 @@ export function EraporLiveSyncPage({
                     pushRombelMismatch ||
                     (actionablePushRows.length === 0 && pullBackConflictRows.length === 0)
                   }
-                  className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "exec_push" ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -11457,7 +11457,7 @@ export function EraporLiveSyncPage({
           )}
 
           {direction === "push" && pushAnalyzedKind === "tp" && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display font-bold text-sm text-wan-ink">
                   Langkah 3 · Review Rencana Sinkronisasi TP ke E-Raport Dapodik ({selectedSubject?.name})
@@ -11477,7 +11477,7 @@ export function EraporLiveSyncPage({
                           )
                         )
                       }
-                      className="text-xs font-semibold px-2.5 py-1 rounded border border-[#0F766E] bg-[#CCFBF1] text-[#0A0E16] hover:bg-[#99F6E4]"
+                      className="text-xs font-semibold px-2.5 py-1 rounded border border-[#0E3F82] bg-blue-50 text-[#0F172A] hover:bg-blue-100"
                     >
                       Pilih Semua Perubahan
                     </button>
@@ -11496,16 +11496,16 @@ export function EraporLiveSyncPage({
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-3 text-[11px] text-wan-slate bg-[#F3F5F8] border border-[#D6DCE5] rounded-lg px-3 py-2">
+              <div className="flex flex-wrap gap-3 text-[11px] text-wan-slate bg-[#F8FAFC] border border-slate-200 rounded-lg px-3 py-2">
                 <span>🔵 <strong>Edit di Tempat ({pushTpActionSummary.editRows.length}):</strong> Menimpa teks TP lama pada ID yang sama — <strong>tidak menumpuk</strong>.</span>
                 <span>🟢 <strong>Tambah Baru ({pushTpActionSummary.addRows.length}):</strong> Dimasukkan sebagai TP baru.</span>
                 <span>⚪ <strong>Sudah Sama ({pushTpRows.filter((r) => r.category === "SAME").length}):</strong> Tidak disentuh.</span>
                 <span>🟣 <strong>Hanya di e-Rapor ({pushTpOrphans.length}):</strong> Tinjau di panel bawah.</span>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4]">
+                  <thead className="bg-[#0E3F82] text-white">
                     <tr>
                       <th className="px-3 py-2 w-12">Kode</th>
                       <th className="px-3 py-2 min-w-[220px]">Teks Lama di E-Raport Dapodik</th>
@@ -11606,7 +11606,7 @@ export function EraporLiveSyncPage({
                                     );
                                   }
                                 }}
-                                className="w-full h-8 rounded-md border border-[#D6DCE5] bg-white px-2 text-[11px] font-semibold text-wan-ink"
+                                className="w-full h-8 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-semibold text-wan-ink"
                               >
                                 <option value="KEEP">Lewati (Jangan Kirim)</option>
                                 {row.targetEraporIdKomp && (
@@ -11679,7 +11679,7 @@ export function EraporLiveSyncPage({
                                     e.target.value as PushTpOrphanAction
                                   )
                                 }
-                                className="w-full h-8 rounded-md border border-[#D6DCE5] bg-white px-2 text-[11px] font-semibold text-wan-ink disabled:opacity-50"
+                                className="w-full h-8 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-semibold text-wan-ink disabled:opacity-50"
                               >
                                 <option value="KEEP">Pertahankan (Jangan Ubah)</option>
                                 <option value="DEACTIVATE">Nonaktifkan (Status → Tidak Aktif)</option>
@@ -11704,7 +11704,7 @@ export function EraporLiveSyncPage({
                   disabled={
                     controlsLocked || !preflight.canOperate || pushTpSelectedCount === 0
                   }
-                  className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "exec_push" ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -11722,12 +11722,12 @@ export function EraporLiveSyncPage({
           )}
 
           {direction === "push" && pushAnalyzedKind === "ekskul" && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display font-bold text-sm text-wan-ink">
                   Langkah 3 · Pratinjau Kirim Ekstrakurikuler ke Tab E-Raport Dapodik ({activeClass.name})
                 </h3>
-                <span className="rounded bg-[#CCFBF1] border border-[#0F766E]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
+                <span className="rounded bg-blue-50 border border-[#0E3F82]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0E3F82]">
                   {
                     matchedEkskulRows.filter((r) =>
                       Boolean((r.eraporPredicate || "").trim() || (r.eraporDescription || "").trim())
@@ -11736,14 +11736,14 @@ export function EraporLiveSyncPage({
                   sudah ada data di E-Raport Dapodik
                 </span>
               </div>
-              <div className="flex flex-wrap gap-3 text-[11px] text-wan-slate bg-[#F3F5F8] border border-[#D6DCE5] rounded-lg px-3 py-2">
+              <div className="flex flex-wrap gap-3 text-[11px] text-wan-slate bg-[#F8FAFC] border border-slate-200 rounded-lg px-3 py-2">
                 <span>🟢 <strong>Siap Isi Baru:</strong> Data E-Raport Dapodik masih kosong &amp; cocok dengan WanDrone.</span>
                 <span>🟡 <strong>Sudah Terisi di e-Rapor:</strong> Data sudah ada di E-Raport Dapodik (tergantung mode timpa/isi kosong).</span>
                 <span>⚪ <strong>Dilewati:</strong> Tidak ada data ekskul untuk baris ini di E-Raport WanDrone.</span>
               </div>
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4]">
+                  <thead className="bg-[#0E3F82] text-white">
                     <tr>
                       <th className="px-3 py-2">No</th>
                       <th className="px-3 py-2">Siswa</th>
@@ -11785,7 +11785,7 @@ export function EraporLiveSyncPage({
                             )}
                           </td>
                           <td className="px-3 py-2">
-                            <span className="font-bold text-[#0F766E]">{row.predicate || "-"}</span>
+                            <span className="font-bold text-[#0E3F82]">{row.predicate || "-"}</span>
                             {row.description ? (
                               <div className="text-[11px] text-slate-700 line-clamp-2">
                                 {row.description}
@@ -11826,7 +11826,7 @@ export function EraporLiveSyncPage({
                     !preflight.canOperate ||
                     matchedEkskulRows.filter((r) => r.matched).length === 0
                   }
-                  className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "exec_push" ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -11844,18 +11844,18 @@ export function EraporLiveSyncPage({
           )}
 
           {direction === "push" && pushAnalyzedKind === "absensi" && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
               <h3 className="font-display font-bold text-sm text-wan-ink">
                 Langkah 3 · Pratinjau Kirim Kehadiran &amp; Catatan Wali Kelas ({activeClass.name})
               </h3>
-              <div className="flex flex-wrap gap-3 text-[11px] text-wan-slate bg-[#F3F5F8] border border-[#D6DCE5] rounded-lg px-3 py-2">
+              <div className="flex flex-wrap gap-3 text-[11px] text-wan-slate bg-[#F8FAFC] border border-slate-200 rounded-lg px-3 py-2">
                 <span>🟢 <strong>Siap Isi Baru:</strong> Kolom absensi E-Raport Dapodik masih kosong — siap diisi.</span>
                 <span>🟡 <strong>Berbeda:</strong> Angka Sakit/Izin/Alpa atau catatan berbeda — pilih pertahankan, timpa, atau tarik balik.</span>
                 <span>⚪ <strong>Sudah Sama:</strong> Data sudah identik.</span>
               </div>
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4]">
+                  <thead className="bg-[#0E3F82] text-white">
                     <tr>
                       <th className="px-3 py-2">Siswa</th>
                       <th className="px-3 py-2">E-Raport Dapodik (S/I/A)</th>
@@ -11883,7 +11883,7 @@ export function EraporLiveSyncPage({
                             : "(Kosong)"}
                         </td>
                         <td className="px-3 py-2">
-                          <div className="font-mono font-bold text-[#0F766E]">
+                          <div className="font-mono font-bold text-[#0E3F82]">
                             {row.wandroneSick}/{row.wandronePermission}/{row.wandroneAbsent}
                             {row.wandronePromotion
                               ? ` · ${formatPromotionLabel(row.wandronePromotion)}`
@@ -11915,7 +11915,7 @@ export function EraporLiveSyncPage({
                                   )
                                 )
                               }
-                              className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-xs font-semibold"
+                              className="h-8 rounded border border-slate-200 bg-white px-2 text-xs font-semibold"
                             >
                               <option value="keep_erapor">Pertahankan E-Raport Dapodik</option>
                               <option value="overwrite_erapor">Kirim / Timpa ke E-Raport Dapodik</option>
@@ -11944,7 +11944,7 @@ export function EraporLiveSyncPage({
                         !(isWandroneLocked && r.choice === "pull_to_wandrone")
                     ).length === 0
                   }
-                  className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "exec_push" ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -11962,7 +11962,7 @@ export function EraporLiveSyncPage({
           )}
 
           {direction === "push" && pushAnalyzedKind === "kokurikuler" && pushKokurikulerRows.length > 0 && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-display font-bold text-sm text-wan-ink">
@@ -11977,22 +11977,22 @@ export function EraporLiveSyncPage({
                   <button
                     type="button"
                     onClick={() => setPushKokurikulerRows((prev) => prev.map((r) => ({ ...r, selected: true })))}
-                    className="h-7 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 text-[11px] font-bold text-[#0F766E]"
+                    className="h-7 rounded border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 text-[11px] font-bold text-[#0E3F82]"
                   >
                     Pilih Semua
                   </button>
                   <button
                     type="button"
                     onClick={() => setPushKokurikulerRows((prev) => prev.map((r) => ({ ...r, selected: false })))}
-                    className="h-7 rounded border border-[#D6DCE5] bg-white hover:bg-slate-100 px-2.5 text-[11px] font-semibold text-wan-slate"
+                    className="h-7 rounded border border-slate-200 bg-white hover:bg-slate-100 px-2.5 text-[11px] font-semibold text-wan-slate"
                   >
                     Kosongkan
                   </button>
                 </div>
               </div>
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4]">
+                  <thead className="bg-[#0E3F82] text-white">
                     <tr>
                       <th className="px-3 py-2 w-10 text-center">Pilih</th>
                       <th className="px-3 py-2">Siswa</th>
@@ -12003,7 +12003,7 @@ export function EraporLiveSyncPage({
                   </thead>
                   <tbody className="divide-y divide-[#D6DCE5]">
                     {pushKokurikulerRows.map((row) => (
-                      <tr key={row.rowKey} className="hover:bg-[#F3F5F8]">
+                      <tr key={row.rowKey} className="hover:bg-[#F8FAFC]">
                         <td className="px-3 py-2 text-center">
                           <input
                             type="checkbox"
@@ -12036,7 +12036,7 @@ export function EraporLiveSyncPage({
                             ? "SAB (Mahir)"
                             : row.wandroneLevel}
                         </td>
-                        <td className="px-3 py-2 font-bold text-[#0F766E]">
+                        <td className="px-3 py-2 font-bold text-[#0E3F82]">
                           {row.eraporCode} ({row.eraporLabel})
                         </td>
                       </tr>
@@ -12053,7 +12053,7 @@ export function EraporLiveSyncPage({
                     !preflight.canOperate ||
                     pushKokurikulerRows.filter((r) => r.selected).length === 0
                   }
-                  className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
                   {activeBtnKey === "exec_push" ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -12071,7 +12071,7 @@ export function EraporLiveSyncPage({
           )}
 
           {direction === "push" && pushAnalyzedKind === "siswa" && (
-            <div className="rounded-xl bg-white border border-[#D6DCE5] p-4 space-y-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-display font-bold text-sm text-wan-ink">
@@ -12093,7 +12093,7 @@ export function EraporLiveSyncPage({
                         }))
                       )
                     }
-                    className="text-xs font-semibold px-2.5 py-1 rounded border border-[#0F766E] bg-[#CCFBF1] text-[#0A0E16] hover:bg-[#99F6E4]"
+                    className="text-xs font-semibold px-2.5 py-1 rounded border border-[#0E3F82] bg-blue-50 text-[#0F172A] hover:bg-blue-100"
                   >
                     Pilih yang Berubah
                   </button>
@@ -12119,12 +12119,12 @@ export function EraporLiveSyncPage({
               </div>
 
               {/* Toolbar Isi Massal */}
-              <div className="rounded-lg bg-[#F3F5F8] border border-[#D6DCE5] p-2.5 flex flex-wrap items-center gap-2 text-xs">
+              <div className="rounded-lg bg-[#F8FAFC] border border-slate-200 p-2.5 flex flex-wrap items-center gap-2 text-xs">
                 <button
                   type="button"
                   disabled={controlsLocked}
                   onClick={() => applyBulkSiswaAction("defaults")}
-                  className="h-8 px-3 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] font-bold text-[11px] disabled:opacity-50"
+                  className="h-8 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold text-[11px] disabled:opacity-50"
                 >
                   Isi Default Kosong (Anak Kandung, Kelas I, Salin Alamat → Ortu)
                 </button>
@@ -12133,7 +12133,7 @@ export function EraporLiveSyncPage({
                     value={bulkStatusKeluarga}
                     disabled={controlsLocked}
                     onChange={(e) => setBulkStatusKeluarga(e.target.value)}
-                    className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-[11px]"
+                    className="h-8 rounded border border-slate-200 bg-white px-2 text-[11px]"
                   >
                     <option value="Anak Kandung">Anak Kandung</option>
                     <option value="Anak Angkat">Anak Angkat</option>
@@ -12143,7 +12143,7 @@ export function EraporLiveSyncPage({
                     type="button"
                     disabled={controlsLocked}
                     onClick={() => applyBulkSiswaAction("status")}
-                    className="h-8 px-2.5 rounded border border-[#D6DCE5] bg-white hover:bg-slate-100 font-semibold text-[11px]"
+                    className="h-8 px-2.5 rounded border border-slate-200 bg-white hover:bg-slate-100 font-semibold text-[11px]"
                   >
                     Isi Status Kosong
                   </button>
@@ -12153,7 +12153,7 @@ export function EraporLiveSyncPage({
                     value={bulkDiterimaKelas}
                     disabled={controlsLocked}
                     onChange={(e) => setBulkDiterimaKelas(e.target.value)}
-                    className="h-8 rounded border border-[#D6DCE5] bg-white px-2 text-[11px]"
+                    className="h-8 rounded border border-slate-200 bg-white px-2 text-[11px]"
                   >
                     {["I", "II", "III", "IV", "V", "VI"].map((k) => (
                       <option key={k} value={k}>
@@ -12165,7 +12165,7 @@ export function EraporLiveSyncPage({
                     type="button"
                     disabled={controlsLocked}
                     onClick={() => applyBulkSiswaAction("diterima")}
-                    className="h-8 px-2.5 rounded border border-[#D6DCE5] bg-white hover:bg-slate-100 font-semibold text-[11px]"
+                    className="h-8 px-2.5 rounded border border-slate-200 bg-white hover:bg-slate-100 font-semibold text-[11px]"
                   >
                     Isi Diterima Kosong
                   </button>
@@ -12177,22 +12177,22 @@ export function EraporLiveSyncPage({
                     disabled={controlsLocked}
                     onChange={(e) => setBulkSekolahAsal(e.target.value)}
                     placeholder="Sekolah asal (mis. TK ...)"
-                    className="h-8 w-40 rounded border border-[#D6DCE5] bg-white px-2 text-[11px]"
+                    className="h-8 w-40 rounded border border-slate-200 bg-white px-2 text-[11px]"
                   />
                   <button
                     type="button"
                     disabled={controlsLocked || !bulkSekolahAsal.trim()}
                     onClick={() => applyBulkSiswaAction("sekolah_asal")}
-                    className="h-8 px-2.5 rounded border border-[#D6DCE5] bg-white hover:bg-slate-100 font-semibold text-[11px] disabled:opacity-50"
+                    className="h-8 px-2.5 rounded border border-slate-200 bg-white hover:bg-slate-100 font-semibold text-[11px] disabled:opacity-50"
                   >
                     Isi Sekolah Asal Kosong
                   </button>
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full text-[11px] text-left min-w-[1250px]">
-                  <thead className="bg-[#0A0E16] text-[#E8EEF4]">
+                  <thead className="bg-[#0E3F82] text-white">
                     <tr>
                       <th className="px-2 py-2 w-10 text-center">Kirim</th>
                       <th className="px-2 py-2 w-10 text-center">No</th>
@@ -12215,7 +12215,7 @@ export function EraporLiveSyncPage({
                       const cellBg = (key: keyof SiswaKelengkapanFields) =>
                         key in changed
                           ? "border-emerald-500 bg-emerald-50 font-semibold"
-                          : "border-[#D6DCE5] bg-white";
+                          : "border-slate-200 bg-white";
                       return (
                         <tr key={row.pesertaDidikId} className="bg-white align-top">
                           <td className="px-2 py-2 text-center">
@@ -12423,7 +12423,7 @@ export function EraporLiveSyncPage({
                       type="button"
                       onClick={requestExecutePush}
                       disabled={controlsLocked || !preflight.canOperate || selectedChangedCount === 0}
-                      className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
                     >
                       {activeBtnKey === "exec_push" ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -12444,11 +12444,11 @@ export function EraporLiveSyncPage({
           </div>
 
           {/* PENGATURAN LANJUTAN (TERSEMBUNYI UNTUK OPERATOR) */}
-          <details className="rounded-xl bg-white border border-[#D6DCE5] p-3.5 text-xs">
+          <details className="rounded-xl bg-white border border-slate-200 p-3.5 text-xs">
             <summary className="cursor-pointer font-bold text-wan-slate">
               Pengaturan Lanjutan (Opsional — Override Manual Jika Link Otomatis Tab E-Raport Dapodik Tidak Terdeteksi)
             </summary>
-            <div className="mt-3 rounded-lg bg-[#F3F5F8] border border-[#D6DCE5] p-2.5 space-y-1 text-[11px] text-wan-slate">
+            <div className="mt-3 rounded-lg bg-[#F8FAFC] border border-slate-200 p-2.5 space-y-1 text-[11px] text-wan-slate">
               <div>
                 <strong>Terdeteksi otomatis dari Tab E-Raport Dapodik saat ini:</strong>{" "}
                 {selectedTab?.excelLinks.find((l) => /f_nilai|ekskul|f_tp/i.test(`${l.text} ${l.href}`))
@@ -12474,7 +12474,7 @@ export function EraporLiveSyncPage({
                           : setCustomTemplateUrl(e.target.value)
                       }
                       placeholder="Kosong = otomatis ikuti Tab E-Raport Dapodik yang sedang dibuka"
-                      className="w-full h-9 rounded-lg border border-[#D6DCE5] bg-white px-3 text-xs text-wan-ink"
+                      className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-wan-ink"
                     />
                   </label>
                   {direction === "push" && (
@@ -12487,7 +12487,7 @@ export function EraporLiveSyncPage({
                         value={customUploadAction}
                         onChange={(e) => setCustomUploadAction(e.target.value)}
                         placeholder="Kosong = selalu ikuti form di Tab E-Raport Dapodik"
-                        className="w-full h-9 rounded-lg border border-[#D6DCE5] bg-white px-3 text-xs text-wan-ink"
+                        className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-wan-ink"
                       />
                     </label>
                   )}
@@ -12523,7 +12523,7 @@ export function EraporLiveSyncPage({
                             ? setPullCustomTemplateUrl(l.absUrl)
                             : setCustomTemplateUrl(l.absUrl)
                         }
-                        className="rounded border border-[#0F766E] bg-white hover:bg-[#CCFBF1] px-2 py-0.5 text-[11px] font-semibold text-[#0F766E]"
+                        className="rounded border border-[#0E3F82] bg-white hover:bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#0E3F82]"
                       >
                         {l.text || l.href}
                       </button>
@@ -12666,7 +12666,7 @@ export function EraporLiveSyncPage({
             </div>
 
             {syncOutcomePopup.details && syncOutcomePopup.details.length > 0 && (
-              <div className="rounded-lg border border-[#D6DCE5] bg-[#F8FAFC] p-3">
+              <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3">
                 <div className="text-[11px] font-bold text-wan-slate uppercase tracking-wide mb-2">
                   Rincian Proses ({syncOutcomePopup.details.length})
                 </div>
@@ -12717,9 +12717,9 @@ export function EraporLiveSyncPage({
         onClose={() => !busyAction && setBatchNilaiReviewOpen(false)}
       >
         <div className="space-y-3 text-xs">
-          <div className="rounded-lg border border-[#0F766E]/30 bg-[#F0FDFA] p-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-lg border border-[#0E3F82]/30 bg-blue-50/70 p-3 flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-0.5">
-              <div className="font-bold text-[#0F766E]">
+              <div className="font-bold text-[#0E3F82]">
                 {batchNilaiReviewItems.filter((i) => i.selected && i.ready && i.toSend.length > 0).length} dari{" "}
                 {batchNilaiReviewItems.length} mapel akan dikirim (total{" "}
                 {batchNilaiReviewItems
@@ -12749,7 +12749,7 @@ export function EraporLiveSyncPage({
                   );
                 }}
                 aria-label="Mode konflik pengiriman batch"
-                className="h-7 rounded border border-[#D6DCE5] bg-white px-2 text-[11px] font-semibold text-wan-ink"
+                className="h-7 rounded border border-slate-200 bg-white px-2 text-[11px] font-semibold text-wan-ink"
               >
                 <option value="only_empty">Mode: Isi Kosong Saja</option>
                 <option value="overwrite_all_diff">Mode: Timpa Semua Perbedaan</option>
@@ -12768,7 +12768,7 @@ export function EraporLiveSyncPage({
                     )
                   )
                 }
-                className="h-7 rounded border border-[#0F766E] bg-white hover:bg-[#CCFBF1] px-2.5 text-[11px] font-bold text-[#0F766E]"
+                className="h-7 rounded border border-[#0E3F82] bg-white hover:bg-blue-50 px-2.5 text-[11px] font-bold text-[#0E3F82]"
               >
                 Pilih Semua Siap
               </button>
@@ -12785,9 +12785,9 @@ export function EraporLiveSyncPage({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#0A0E16] text-[#E8EEF4] sticky top-0">
+              <thead className="bg-[#0E3F82] text-white sticky top-0">
                 <tr>
                   <th className="px-3 py-2 w-10 text-center">Kirim</th>
                   <th className="px-3 py-2">Mata Pelajaran</th>
@@ -12808,7 +12808,7 @@ export function EraporLiveSyncPage({
                           type="checkbox"
                           checked={isChecked}
                           disabled={!it.canSend || busyAction}
-                          className={`h-4 w-4 accent-[#0F766E] ${
+                          className={`h-4 w-4 accent-[#0E3F82] ${
                             it.canSend && !busyAction ? "cursor-pointer" : "cursor-not-allowed opacity-50"
                           }`}
                           onChange={(e) => {
@@ -12862,7 +12862,7 @@ export function EraporLiveSyncPage({
                       <td className="px-3 py-2 text-center font-mono text-slate-500">
                         {it.sameCount}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono font-bold text-[#0F766E]">
+                      <td className="px-3 py-2 text-right font-mono font-bold text-[#0E3F82]">
                         {it.ready && it.toSend.length > 0 ? `${it.toSend.length} siswa` : "-"}
                       </td>
                       <td className="px-3 py-2 text-[11px] text-slate-600">{it.note}</td>
@@ -12873,7 +12873,7 @@ export function EraporLiveSyncPage({
             </table>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#D6DCE5]">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200">
             <button
               type="button"
               disabled={busyAction}
@@ -12890,7 +12890,7 @@ export function EraporLiveSyncPage({
                   .length === 0
               }
               onClick={() => void executeBatchPushAllSubjectsNilai(batchNilaiReviewItems)}
-              className="h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] px-4 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600"
+              className="h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600"
             >
               <ArrowUpFromLine className="w-3.5 h-3.5" />
               <span>
@@ -12914,7 +12914,7 @@ export function EraporLiveSyncPage({
         onClose={() => setConfirmPushTpReviewOpen(false)}
       >
         <div className="space-y-4 text-xs">
-          <div className="rounded-lg border border-[#D6DCE5] bg-[#F8FAFC] p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <div className="text-[11px] text-wan-slate">Host Tujuan E-Raport Dapodik</div>
               <div className="font-mono font-bold text-wan-ink truncate">{selectedTab?.origin || "-"}</div>
@@ -12963,9 +12963,9 @@ export function EraporLiveSyncPage({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-[#D6DCE5]">
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#0A0E16] text-[#E8EEF4] sticky top-0">
+              <thead className="bg-[#0E3F82] text-white sticky top-0">
                 <tr>
                   <th className="px-3 py-2 w-28">Aksi</th>
                   <th className="px-3 py-2">Sebelum (E-Raport Dapodik)</th>
@@ -13039,12 +13039,12 @@ export function EraporLiveSyncPage({
             </label>
           )}
 
-          <div className="pt-2 border-t border-[#D6DCE5] flex flex-wrap items-center justify-end gap-2">
+          <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
               disabled={busyAction}
               onClick={() => setConfirmPushTpReviewOpen(false)}
-              className="h-9 px-3.5 rounded-lg border border-[#D6DCE5] bg-white hover:bg-[#F3F5F8] text-wan-slate font-semibold disabled:opacity-50"
+              className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-[#F8FAFC] text-wan-slate font-semibold disabled:opacity-50"
             >
               Kembali Periksa
             </button>
@@ -13057,7 +13057,7 @@ export function EraporLiveSyncPage({
                   !confirmPushTpDangerAck)
               }
               onClick={executePushTp}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
             >
               <ArrowUpFromLine className="w-3.5 h-3.5" />
               <span>Ya, Konfirmasi &amp; Kirim Sekarang</span>
@@ -13086,7 +13086,7 @@ export function EraporLiveSyncPage({
               </p>
             </div>
 
-            <div className="rounded-lg border border-[#D6DCE5] bg-[#F3F5F8] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-[11px] text-wan-slate">File Excel siap unduh:</div>
                 <div className="font-mono font-bold text-wan-ink truncate">
@@ -13108,12 +13108,12 @@ export function EraporLiveSyncPage({
               compact
             />
 
-            <div className="pt-2 border-t border-[#D6DCE5] flex flex-wrap items-center justify-end gap-2">
+            <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 disabled={busyAction}
                 onClick={() => setManualImportFallback(null)}
-                className="h-9 px-3.5 rounded-lg border border-[#D6DCE5] bg-white hover:bg-[#F3F5F8] text-wan-slate font-semibold disabled:opacity-50"
+                className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-[#F8FAFC] text-wan-slate font-semibold disabled:opacity-50"
               >
                 Tutup
               </button>
@@ -13134,7 +13134,7 @@ export function EraporLiveSyncPage({
                 type="button"
                 disabled={busyAction}
                 onClick={handleDownloadManualImportFallback}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] font-bold disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Excel</span>

@@ -99,55 +99,57 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F3F5F8] p-3 sm:p-5">
-      <div className="w-full max-w-4xl bg-white rounded-xl border border-[#D6DCE5] overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-md">
-        {/* Left WanDrone Dark Obsidian Info Panel (Desktop) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between gap-6 p-7 bg-[#0A0E16] text-[#E8EEF4]">
+    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] bg-dot-pattern p-3 sm:p-5">
+      <div className="w-full max-w-4xl bg-white rounded-3xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-[0_12px_40px_rgb(15,23,42,0.08)]">
+        {/* Left Kemendikdasmen Info Panel (Desktop) */}
+        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between gap-6 p-7 bg-gradient-to-b from-[#0F4593] via-[#0E3F82] to-[#0A2F66] text-white">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <img
-                src="/favicon.png"
-                alt="Logo Manajemen Guru Kelas by WanDrone APP"
-                className="w-11 h-11 object-contain shrink-0"
-              />
+              <div className="w-12 h-12 rounded-2xl bg-white/95 shadow-md flex items-center justify-center shrink-0">
+                <img
+                  src="/favicon.png"
+                  alt="Logo Manajemen Guru Kelas by WanDrone APP"
+                  className="w-9 h-9 object-contain shrink-0"
+                />
+              </div>
               <div>
-                <h1 className="font-display font-bold text-xl tracking-tight text-[#E8EEF4] leading-tight">
+                <h1 className="font-display font-extrabold text-xl tracking-tight text-white leading-tight">
                   Manajemen Guru Kelas
                 </h1>
-                <p className="text-[11px] font-semibold text-[#2DD4BF] tracking-wide">
+                <p className="text-[11px] font-extrabold text-[#FBBF24] tracking-wider uppercase mt-0.5">
                   by WanDrone APP
                 </p>
               </div>
             </div>
-            <p className="text-[#CBD5E1] text-xs leading-relaxed">
+            <p className="text-blue-100 text-xs leading-relaxed">
               Aplikasi pengolahan nilai dan rapor Kurikulum Merdeka khusus{" "}
               <strong className="text-white font-semibold">Guru Kelas Sekolah Dasar</strong>. Kelola
               Tujuan Pembelajaran, penilaian harian, hingga ekspor siap unggah ke{" "}
-              <strong className="text-[#2DD4BF] font-semibold">E-Raport Dapodik</strong> dalam
+              <strong className="text-[#FDE68A] font-semibold">E-Raport Dapodik</strong> dalam
               satu alur kerja.
             </p>
           </div>
 
-          <div className="space-y-3 text-xs bg-[#131B29] border border-[#232B38] rounded-lg p-4">
-            <div className="font-display font-bold text-sm text-[#2DD4BF] flex items-center gap-2 pb-2.5 border-b border-[#232B38]">
+          <div className="space-y-3 text-xs bg-white/10 border border-white/15 rounded-2xl p-4">
+            <div className="font-display font-bold text-sm text-[#FBBF24] flex items-center gap-2 pb-2.5 border-b border-white/15">
               <BookOpenCheck className="w-4 h-4 shrink-0" />
               <span>Terpadu &amp; Praktis dalam Satu Alur</span>
             </div>
-            <ul className="space-y-2.5 text-[11.5px] leading-snug text-[#E8EEF4]">
+            <ul className="space-y-2.5 text-[11.5px] leading-snug text-blue-50">
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#FBBF24] shrink-0 mt-0.5" />
                 <span>Menyesuaikan Kelas 1–6 dan Fase A–C secara otomatis sesuai rombongan belajar</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#FBBF24] shrink-0 mt-0.5" />
                 <span>Penyusunan Tujuan Pembelajaran dari katalog CP resmi dengan kalimat rapi</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#FBBF24] shrink-0 mt-0.5" />
                 <span>Ekspor Excel &amp; ZIP siap unggah langsung ke E-Raport Dapodik</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#FBBF24] shrink-0 mt-0.5" />
                 <span>Cetak rapor ukuran A4 yang rapi, terstruktur, dan siap ditandatangani</span>
               </li>
             </ul>
@@ -155,7 +157,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
         </div>
 
         {/* Right Form Panel (Compact Zero-Scroll) */}
-        <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-center">
+        <div className="lg:col-span-7 p-5 sm:p-7 flex flex-col justify-center">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div className="flex items-center gap-2.5 lg:hidden">
               <img
@@ -167,14 +169,14 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                 <div className="font-display font-bold text-base text-wan-ink leading-tight">
                   Manajemen Guru Kelas
                 </div>
-                <div className="text-[10px] font-semibold text-[#0F766E]">
+                <div className="text-[10px] font-bold text-[#0E3F82]">
                   by WanDrone APP
                 </div>
               </div>
             </div>
 
             {!offline && (
-              <div className="grid grid-cols-2 p-0.5 rounded bg-wan-mist border border-wan-line w-full sm:w-auto sm:min-w-[240px] sm:ml-auto">
+              <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto sm:min-w-[240px] sm:ml-auto">
                 <button
                   type="button"
                   onClick={() => {
@@ -182,9 +184,9 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                     setPassword("");
                     setError(null);
                   }}
-                  className={`h-8 px-3 rounded text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                  className={`h-8 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                     mode === "LOGIN"
-                      ? "bg-[#0A0E16] text-[#2DD4BF]"
+                      ? "bg-[#0E3F82] text-white shadow-sm"
                       : "text-wan-slate hover:text-wan-ink"
                   }`}
                 >
@@ -198,9 +200,9 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                     setPassword("");
                     setError(null);
                   }}
-                  className={`h-8 px-3 rounded text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                  className={`h-8 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                     mode === "SIGNUP"
-                      ? "bg-[#0A0E16] text-[#2DD4BF]"
+                      ? "bg-[#0E3F82] text-white shadow-sm"
                       : "text-wan-slate hover:text-wan-ink"
                   }`}
                 >
@@ -218,7 +220,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                   Pilih Akun E-Raport Offline
                 </h2>
                 <p className="text-xs text-wan-slate">
-                  Sumber database: <span className="font-mono font-semibold text-[#0F766E]">{offlineFile || "Backup terakhir"}</span>
+                  Sumber database: <span className="font-mono font-semibold text-[#0E3F82]">{offlineFile || "Backup terakhir"}</span>
                 </p>
               </div>
 
@@ -227,7 +229,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                 value={offlineSearch}
                 onChange={(e) => setOfflineSearch(e.target.value)}
                 placeholder="Cari nama sekolah, nama akun, atau username..."
-                className="w-full h-9 rounded border border-wan-line px-3 text-xs focus:border-[#0F766E] focus:outline-none"
+                className="w-full h-9 rounded-xl border border-slate-300 px-3 text-xs focus:border-[#0E3F82] focus:outline-none"
               />
 
               <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
@@ -248,15 +250,15 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                       type="button"
                       disabled={loading}
                       onClick={() => void handleSelectOfflineAccount(acc)}
-                      className="w-full text-left px-3 py-2.5 rounded-lg border border-[#D6DCE5] bg-[#F8FAFC] hover:bg-[#CCFBF1] hover:border-[#0F766E] text-xs flex items-center justify-between gap-3 transition-colors"
+                      className="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50 hover:border-[#0E3F82] text-xs flex items-center justify-between gap-3 transition-colors"
                     >
                       <div className="min-w-0">
-                        <div className="font-bold text-[#0A0E16] truncate">{acc.school_name}</div>
+                        <div className="font-bold text-wan-ink truncate">{acc.school_name}</div>
                         <div className="text-[11px] text-wan-slate font-mono truncate">
                           {acc.username ? `@${acc.username}` : acc.email}
                         </div>
                       </div>
-                      <span className="text-[#0F766E] font-bold shrink-0">{acc.full_name} →</span>
+                      <span className="text-[#0E3F82] font-bold shrink-0">{acc.full_name} →</span>
                     </button>
                   ))}
                 {offlineAccounts.length === 0 && !error && (
@@ -294,7 +296,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder="username atau guru@sdn.sch.id"
-                    className="w-full h-9 rounded border border-wan-line px-3 text-xs focus:border-teal-600 focus:outline-none"
+                    className="w-full h-9 rounded-xl border border-slate-300 px-3 text-xs focus:border-[#0E3F82] focus:outline-none"
                     required
                   />
                 </div>
@@ -310,7 +312,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                       Kelola rapor kelas SD Anda secara mandiri.
                     </p>
                   </div>
-                  <span className="rounded bg-[#CCFBF1] border border-[#2DD4BF] px-2.5 py-1 text-[11px] font-bold text-[#0F766E]">
+                  <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-bold text-[#0E3F82]">
                     Jenjang: SD
                   </span>
                 </div>
@@ -325,7 +327,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Santi Rahayu, S.Pd"
-                      className="w-full h-9 rounded border border-wan-line px-2.5 text-xs focus:border-teal-600 focus:outline-none"
+                      className="w-full h-9 rounded-xl border border-slate-300 px-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
                       required
                     />
                   </div>
@@ -340,7 +342,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                         value={schoolName}
                         onChange={(e) => setSchoolName(e.target.value)}
                         placeholder="SDN Harapan 01"
-                        className="w-full h-9 rounded border border-wan-line pl-8 pr-2.5 text-xs focus:border-teal-600 focus:outline-none"
+                        className="w-full h-9 rounded-xl border border-slate-300 pl-8 pr-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
                         required
                       />
                     </div>
@@ -361,7 +363,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                           setClassName(`${gn}A`);
                         }
                       }}
-                      className="w-full h-9 rounded border border-wan-line px-2 text-xs bg-white focus:border-teal-600 focus:outline-none"
+                      className="w-full h-9 rounded-xl border border-slate-300 px-2 text-xs bg-white focus:border-[#0E3F82] focus:outline-none"
                     >
                       {SD_GRADES.map((g) => (
                         <option key={g.grade} value={g.grade}>
@@ -382,7 +384,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                         setClassNameEdited(e.target.value.trim().length > 0);
                       }}
                       placeholder="Misalnya: 4A"
-                      className="w-full h-9 rounded border border-wan-line px-2.5 text-xs focus:border-teal-600 focus:outline-none"
+                      className="w-full h-9 rounded-xl border border-slate-300 px-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
                       required
                     />
                   </div>
@@ -400,7 +402,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="guru@sdn.id"
-                        className="w-full h-9 rounded border border-wan-line pl-8 pr-2.5 text-xs focus:border-teal-600 focus:outline-none"
+                        className="w-full h-9 rounded-xl border border-slate-300 pl-8 pr-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -415,7 +417,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="0812xxxx"
-                        className="w-full h-9 rounded border border-wan-line pl-8 pr-2.5 text-xs focus:border-teal-600 focus:outline-none"
+                        className="w-full h-9 rounded-xl border border-slate-300 pl-8 pr-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -432,7 +434,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === "SIGNUP" ? "Minimal 6 karakter" : "Masukkan kata sandi"}
-                  className="w-full h-9 rounded border border-wan-line pl-8 pr-3 text-xs focus:border-teal-600 focus:outline-none"
+                  className="w-full h-9 rounded-xl border border-slate-300 pl-8 pr-3 text-xs focus:border-[#0E3F82] focus:outline-none"
                   required
                   minLength={mode === "SIGNUP" ? 6 : undefined}
                 />
@@ -452,7 +454,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] active:bg-[#1FA896] text-[#0A0E16] font-bold text-xs transition-colors disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+              className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold text-xs shadow-sm transition-colors disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
               <span>

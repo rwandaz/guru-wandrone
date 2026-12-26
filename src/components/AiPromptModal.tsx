@@ -193,8 +193,8 @@ export function AiPromptModal({
               onClick={() => setStep(s.num)}
               className={`h-8 px-3 rounded-lg border text-[11px] font-bold whitespace-nowrap transition-colors ${
                 step === s.num
-                  ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
-                  : "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]"
+                  ? "bg-[#0E3F82] border-[#0E3F82] text-white"
+                  : "bg-white border-wan-line text-wan-slate hover:border-[#0E3F82]"
               }`}
             >
               {s.label}
@@ -290,7 +290,7 @@ export function AiPromptModal({
                         templateFormat: e.target.value as ModulTemplateFormat,
                       }));
                     }}
-                    className="w-full h-9 rounded-lg border border-[#0F766E]/50 bg-white px-2.5 text-[11px] font-bold text-[#0A0E16]"
+                    className="w-full h-9 rounded-lg border border-[#0E3F82]/50 bg-white px-2.5 text-[11px] font-bold text-[#0F172A]"
                   >
                     <option value="pembelajaran_mendalam_baku">
                       Format Baku Pembelajaran Mendalam (Persis Contoh RPP + LKM &amp; Instrumen Lengkap)
@@ -389,13 +389,13 @@ export function AiPromptModal({
                       setModulConfig((m) => ({ ...m, classroomContext: e.target.value }));
                     }}
                     placeholder="Contoh: 28 siswa, tanpa LCD, gunakan alat peraga sederhana"
-                    className="w-full h-9 rounded-lg border border-wan-line bg-white px-2.5 text-[11px] focus:outline-none focus:border-[#0F766E]"
+                    className="w-full h-9 rounded-lg border border-wan-line bg-white px-2.5 text-[11px] focus:outline-none focus:border-[#0E3F82]"
                   />
                 </label>
               </div>
             )}
 
-            <div className="space-y-2 rounded-lg border border-[#2DD4BF]/60 bg-[#CCFBF1]/25 p-3">
+            <div className="space-y-2 rounded-lg border border-blue-300/60 bg-blue-50/25 p-3">
               <div className="font-semibold text-wan-ink">Target File Word (.docx):</div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <select
@@ -495,7 +495,7 @@ export function AiPromptModal({
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] font-bold inline-flex items-center gap-1.5"
+                className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold inline-flex items-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Lanjut</span>
@@ -514,14 +514,14 @@ export function AiPromptModal({
                 setCustomPrompt(e.target.value);
               }}
               rows={12}
-              className="w-full rounded-lg border border-wan-line bg-white p-3 text-[11.5px] font-mono leading-relaxed text-slate-800 focus:outline-none focus:border-[#0F766E]"
+              className="w-full rounded-lg border border-wan-line bg-white p-3 text-[11.5px] font-mono leading-relaxed text-slate-800 focus:outline-none focus:border-[#0E3F82]"
             />
 
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] font-bold inline-flex items-center gap-1.5"
+                className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold inline-flex items-center gap-1.5"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copied ? "Tersalin" : "Salin Prompt"}</span>
@@ -529,7 +529,7 @@ export function AiPromptModal({
               <button
                 type="button"
                 onClick={handleDownloadMd}
-                className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] font-bold inline-flex items-center gap-1.5"
+                className="h-10 sm:h-9 px-3 rounded-lg border border-[#0E3F82] bg-white hover:bg-blue-50 text-[#0E3F82] font-bold inline-flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Unduh .md</span>
@@ -575,7 +575,7 @@ export function AiPromptModal({
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="h-10 sm:h-9 px-4 rounded-lg bg-[#0A0E16] text-[#2DD4BF] font-bold inline-flex items-center gap-1.5"
+                  className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] text-white font-bold inline-flex items-center gap-1.5"
                 >
                   <ClipboardPaste className="w-3.5 h-3.5" />
                   <span>Tempel Hasil</span>
@@ -584,7 +584,7 @@ export function AiPromptModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="h-10 sm:h-9 px-4 rounded-lg bg-[#0A0E16] text-white font-bold"
+                  className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] text-white font-bold"
                 >
                   Selesai
                 </button>
@@ -610,7 +610,7 @@ export function AiPromptModal({
                   ? "Baru Berkembang: ...\nLayak: ...\nCakap: ...\nMahir: ..."
                   : "Tempel hasil dari ChatGPT / Gemini / Claude di sini..."
               }
-              className="w-full rounded-lg border border-wan-line bg-white p-3 text-xs leading-relaxed focus:outline-none focus:border-[#0F766E]"
+              className="w-full rounded-lg border border-wan-line bg-white p-3 text-xs leading-relaxed focus:outline-none focus:border-[#0E3F82]"
             />
             <div className="flex items-center justify-between gap-2 pt-2 border-t border-wan-line">
               <button
@@ -627,7 +627,7 @@ export function AiPromptModal({
                   onApplyPaste(pastedText.trim());
                   onClose();
                 }}
-                className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] font-bold disabled:opacity-40"
+                className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold disabled:opacity-40"
               >
                 {applyPasteLabel}
               </button>

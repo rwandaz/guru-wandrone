@@ -143,7 +143,7 @@ export function CalendarImportPreviewModal({
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
             <div className="text-[11px] font-medium text-slate-500">Total Baris</div>
-            <div className="text-lg font-bold text-[#0A0E16]">{counts.total}</div>
+            <div className="text-lg font-bold text-[#0F172A]">{counts.total}</div>
           </div>
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
             <div className="text-[11px] font-medium text-emerald-700">Agenda Baru</div>
@@ -157,9 +157,9 @@ export function CalendarImportPreviewModal({
             <div className="text-[11px] font-medium text-rose-700">Error / Ditolak</div>
             <div className="text-lg font-bold text-rose-800">{counts.err}</div>
           </div>
-          <div className="col-span-2 sm:col-span-1 rounded-lg border border-[#0F766E]/30 bg-[#0F766E]/5 px-3 py-2">
-            <div className="text-[11px] font-medium text-[#0F766E]">Dipilih Disimpan</div>
-            <div className="text-lg font-bold text-[#0F766E]">{selectedRows.length}</div>
+          <div className="col-span-2 sm:col-span-1 rounded-lg border border-[#0E3F82]/30 bg-[#0E3F82]/5 px-3 py-2">
+            <div className="text-[11px] font-medium text-[#0E3F82]">Dipilih Disimpan</div>
+            <div className="text-lg font-bold text-[#0E3F82]">{selectedRows.length}</div>
           </div>
         </div>
 
@@ -177,7 +177,7 @@ export function CalendarImportPreviewModal({
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 mr-1">
-              <Filter className="w-3.5 h-3.5 text-[#0F766E]" />
+              <Filter className="w-3.5 h-3.5 text-[#0E3F82]" />
               Filter:
             </div>
             <div className="relative flex-1 min-w-[200px]">
@@ -187,7 +187,7 @@ export function CalendarImportPreviewModal({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari tanggal, nama kegiatan, atau catatan..."
-                className="w-full h-9 sm:h-8 pl-8 pr-3 text-xs rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30"
+                className="w-full h-9 sm:h-8 pl-8 pr-3 text-xs rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0E3F82]/30"
               />
             </div>
 
@@ -196,7 +196,7 @@ export function CalendarImportPreviewModal({
               onChange={(e) =>
                 setStatusFilter(e.target.value as "all" | "new" | "duplicate" | "error")
               }
-              className="h-9 sm:h-8 text-xs rounded-md border border-slate-300 bg-white px-2.5 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30"
+              className="h-9 sm:h-8 text-xs rounded-md border border-slate-300 bg-white px-2.5 focus:outline-none focus:ring-2 focus:ring-[#0E3F82]/30"
             >
               <option value="all">Semua Status ({counts.total})</option>
               <option value="new">Agenda Baru ({counts.fresh})</option>
@@ -283,7 +283,7 @@ export function CalendarImportPreviewModal({
                           checked={checked}
                           disabled={row.status === "error" || isLocked || busy}
                           onChange={() => toggleRow(row)}
-                          className="h-4 w-4 accent-[#0F766E] rounded cursor-pointer disabled:cursor-not-allowed"
+                          className="h-4 w-4 accent-[#0E3F82] rounded cursor-pointer disabled:cursor-not-allowed"
                         />
                       </td>
                       <td className="px-2.5 py-2 text-center font-mono text-slate-500">
@@ -373,7 +373,7 @@ export function CalendarImportPreviewModal({
                         checked={checked}
                         disabled={row.status === "error" || isLocked || busy}
                         onChange={() => toggleRow(row)}
-                        className="mt-0.5 h-4 w-4 accent-[#0F766E] rounded"
+                        className="mt-0.5 h-4 w-4 accent-[#0E3F82] rounded"
                       />
                       <div className="min-w-0">
                         <div className="font-bold text-slate-900 break-words">{row.title}</div>
@@ -439,7 +439,7 @@ export function CalendarImportPreviewModal({
               type="button"
               onClick={() => void onConfirm(selectedRows)}
               disabled={busy || isLocked || selectedRows.length === 0}
-              className="h-10 sm:h-9 px-4 text-xs font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#0D655E] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-10 sm:h-9 px-4 text-xs font-semibold rounded-lg bg-[#0E3F82] text-white hover:bg-[#0A2F66] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {busy
                 ? "Menyimpan Impor..."

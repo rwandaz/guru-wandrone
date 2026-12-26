@@ -278,7 +278,7 @@ export function StudentNotesPage({
         subtitle="Dokumentasikan sikap, prestasi, pembinaan, dan komunikasi orang tua sebagai referensi Catatan Wali Kelas di E-Rapor."
         icon={<MessageSquareText className="w-5 h-5" />}
         badges={
-          <span className="px-2 py-0.5 rounded bg-[#CCFBF1] border border-[#2DD4BF] text-[#0F766E] text-[10px] font-bold font-mono">
+          <span className="px-2 py-0.5 rounded bg-blue-50 border border-blue-300 text-[#0E3F82] text-[10px] font-bold font-mono">
             {items.length} Catatan
           </span>
         }
@@ -408,7 +408,7 @@ export function StudentNotesPage({
                     setErr("Gagal menyalin pesan otomatis.");
                   }
                 }}
-                className="text-[11px] font-bold text-[#0F766E] hover:underline disabled:opacity-40"
+                className="text-[11px] font-bold text-[#0E3F82] hover:underline disabled:opacity-40"
               >
                 Salin Pesan WA
               </button>
@@ -419,7 +419,7 @@ export function StudentNotesPage({
                   key={idx}
                   type="button"
                   onClick={() => setContent(tpl)}
-                  className="px-2 py-0.5 rounded bg-slate-100 hover:bg-[#CCFBF1] text-[10px] font-medium text-slate-700"
+                  className="px-2 py-0.5 rounded bg-slate-100 hover:bg-blue-50 text-[10px] font-medium text-slate-700"
                 >
                   Template {idx + 1}
                 </button>
@@ -449,7 +449,7 @@ export function StudentNotesPage({
             type="submit"
             loading={saving}
             disabled={readOnly || !enrollmentId}
-            className="w-full h-10 sm:h-9 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold disabled:opacity-40"
+            className="w-full h-10 sm:h-9 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold disabled:opacity-40"
           >
             Simpan Catatan Siswa
           </LoadingButton>
@@ -530,7 +530,7 @@ export function StudentNotesPage({
                   </div>
                   <p className="text-xs text-wan-slate leading-relaxed">{n.content}</p>
                   {n.follow_up && (
-                    <div className="text-[11px] text-[#0F766E]">
+                    <div className="text-[11px] text-[#0E3F82]">
                       <strong>Tindak lanjut:</strong> {n.follow_up}
                     </div>
                   )}

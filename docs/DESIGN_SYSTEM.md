@@ -2,42 +2,39 @@
 
 Panduan visual dan tata letak agar seluruh halaman lama maupun modul **Portal Pembelajaran Terpadu** terasa sebagai satu aplikasi yang utuh, tegas, dan stabil di **Desktop** maupun **HP**.
 
-## 1. Palet Warna Resmi (`tailwind.config.js` & `src/index.css`)
+## 1. Palet Warna Resmi — Tema Kemendikdasmen SiMenulis (`tailwind.config.js` & `src/index.css`)
 
 | Peran | Token / Hex | Pemakaian |
 |---|---|---|
-| Ink (Gelap Utama) | `wan-ink` / `#0A0E16` | Sidebar, header tabel, ikon badge header, kartu KPI utama, header modal |
-| Surface Gelap 2 | `#161F2E` / `#132229` | Panel hover sidebar, box status gelap, tombol sekunder gelap |
-| Border Gelap | `#232B38` | Pemisah di dalam sidebar & kartu gelap |
-| Teal Primer (Bright) | `wan-teal` / `#2DD4BF` | Garis aksen atas 4px, item sidebar aktif, tombol aksi utama, highlight teks gelap |
-| Teal Deep | `wan-tealDeep` / `#0F766E` | Aksi di latar terang, teks penekanan, border hover aktif, badge fase |
-| Teal Soft | `wan-tutwuriLight` / `#CCFBF1` | Latar badge aktif, alert sukses, tombol sekunder utama (`bg-[#CCFBF1] border-[#0F766E]`) |
-| Canvas (Mist) | `wan-mist` / `#F3F5F8` | Latar area `<main>` dan baris sekunder |
-| Border Garis | `wan-line` / `#D6DCE5` | Border kartu putih, header, input standar |
-| Teks Utama | `wan-slate` / `#3A4657` | Teks isi & subjudul di latar terang |
-| Teks Gelap Muted | `#9FB0C4` / `#E8EEF4` | Subjudul / teks utama di atas `#0A0E16` |
-| Status | `emerald-600`, `amber-100/400/900`, `rose-100/300/900`, `blue-100/800` | Selesai/Hadir, Peringatan/Kunci/Sakit, Error/Alpa, Izin/Info |
+| Biru Kemendikdasmen (Utama) | `wan-teal` / `km-blue` / `#0E3F82` | Sidebar gradasi, tombol aksi utama, tab aktif, ikon badge header, banner E-Rapor |
+| Biru Royal & Navy | `km-royal` `#0F4593` / `km-navy` `#0A2F66` | Gradasi sidebar (`#0F4593 → #0E3F82 → #0A2F66`), hover tombol utama, border gelap |
+| Biru Terang | `km-bright` / `#1D4ED8` | Gradasi banner unggulan & highlight interaktif |
+| Aksen Amber | `km-amber` / `#F59E0B` | Garis aksen item sidebar aktif (`border-l-4 border-[#F59E0B]`), sublabel merek, badge peringatan |
+| Soft Blue | `wan-tutwuriLight` / `#EFF6FF` | Latar badge kelas/fase aktif, tombol sekunder lunak (`bg-blue-50 border-blue-200`) |
+| Canvas (Dot-Grid) | `wan-mist` / `#F8FAFC` + `.bg-dot-pattern` | Latar area `<main>` bertekstur titik halus (`#CBD5E1`) & baris sekunder |
+| Border Garis | `wan-line` / `#E2E8F0` (`#CBD5E1` untuk input) | Border kartu putih, header, input standar |
+| Ink & Teks Utama | `wan-ink` `#0F172A` / `wan-slate` `#475569` | Judul tegas & teks isi di latar terang |
+| Status | `emerald-600`, `amber-100/400/900`, `rose-100/300/900`, `blue-50/800` | Selesai/Aktif/Hadir, Peringatan/Kunci/Sakit, Error/Alpa, Info |
 
 ## 2. Tipografi & Geometri
-- **Display / Judul / KPI:** `font-display` (`Barlow Semi Condensed`), tegas & hemat ruang.
-- **Body / Label / Tombol:** `font-sans` (`IBM Plex Sans`), ukuran minimum `12px` (`text-xs`) untuk konten utama; `text-[11px]`/`text-[10px]` hanya untuk badge kompak & caption sekunder.
+- **Display / Judul / KPI:** `font-display` (`Plus Jakarta Sans`), bersih, modern & tegas.
+- **Body / Label / Tombol:** `font-sans` (`Inter`), ukuran minimum `12px` (`text-xs`) untuk konten utama; `text-[11px]`/`text-[10px]` hanya untuk badge kompak & caption sekunder.
 - **Kode / NIP / NIS / Tanggal / Angka Kolom:** `font-mono` (`JetBrains Mono`) + `tabular-nums`.
 - **Radius & Kepadatan:**
-  - Kartu & kontrol standar memakai **`rounded-lg`** (bukan `rounded-2xl` yang terlalu longgar).
+  - Kartu utama memakai **`rounded-2xl`** / **`rounded-3xl`** dengan bayangan lembut (`shadow-[0_4px_24px_rgb(0,0,0,0.04)]`); tombol & kontrol memakai **`rounded-xl`**.
   - Padding area kerja: dikelola terpusat di `src/components/Layout.tsx` agar sejajar dengan header dan tidak dempet kiri/kanan — Mode Portal: **`max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8`** (`py-4 sm:py-5`); Mode E-Rapor: **`max-w-[1520px] mx-auto px-3.5 sm:px-5 lg:px-7`** (`py-3.5 sm:py-5`); jarak antar blok: **`space-y-3.5`**.
   - Tinggi kontrol standar: **`h-9`** di desktop, **`h-10`** untuk kontrol sentuh utama di mobile.
   - Label tombol aksi wajib **polos & ringkas** (tanpa menyisipkan angka rekomendasi/dinamis seperti `(3 JP/mgg)` di dalam teks tombol — taruh detailnya di modal/info card).
-  - Bayangan tipis & rapi: `shadow-sm` untuk kartu utama/header, border tajam `#D6DCE5`.
 
 ## 3. Dua Mode Shell Aplikasi
 Aplikasi memiliki **2 mode shell yang jelas** dan satu sumber data bersama:
 
 1. **Mode Portal (Beranda Tile & seluruh modul harian/kurikulum):**
    - **Tanpa bilah samping (sidebar)** baik di Desktop maupun HP.
-   - Header atas putih (`min-h-[60px]`) dengan garis aksen `h-1 bg-[#2DD4BF]`, **tombol `Home` / `Dashboard`** untuk kembali ke Beranda Tile, judul halaman, info sekolah/kelas/fase, dan selector Tahun Ajaran/Semester.
+   - Header atas putih (`min-h-[60px]`) dengan garis aksen gradasi biru–amber, **tombol `Home` / `Dashboard`** untuk kembali ke Beranda Tile, judul halaman, info sekolah/kelas/fase, dan selector Tahun Ajaran/Semester.
 2. **Mode Ruang E-Rapor (`src/components/Layout.tsx` existing):**
    - **Bilah samping (sidebar) E-Rapor `TEACHER_MENU_GROUPS` TIDAK BOLEH diubah** (tidak ditambah, tidak dikurangi, tidak diganti urutan/nama itemnya).
-   - Tetap memakai garis aksen `h-1 bg-[#2DD4BF]`, sidebar `#0A0E16` (`w-60`, collapsible di desktop / drawer di HP), tombol bantuan kuning (`HelpCircle` → `HelpGuideModal`), banner offline bila aktif, dan `<main>` berlatar `#F3F5F8`.
+   - Menggunakan gaya visual Kemendikdasmen SiMenulis: sidebar gradasi biru (`#0F4593 → #0E3F82 → #0A2F66`), header logo putih membulat, item aktif putih dengan garis kiri amber `#F59E0B`, tombol bantuan kuning (`HelpCircle` → `HelpGuideModal`), banner offline bila aktif, dan `<main>` berlatar `#F8FAFC` dot-grid.
    - Tambahkan hanya **tombol `Home` / `Dashboard`** di **header atas** untuk kembali ke Beranda Tile.
 
 ## 4. Arsitektur Beranda Tile Menarik & Integrasi E-Rapor

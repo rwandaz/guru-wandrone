@@ -282,7 +282,7 @@ export function PerangkatAjarPage({
               value={selectedSubjectId}
               onChange={(e) => handleSelectSubject(e.target.value)}
               aria-label="Pilih Mata Pelajaran"
-              className="h-10 sm:h-9 w-full sm:w-60 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink focus:outline-none focus:border-teal-600"
+              className="h-10 sm:h-9 w-full sm:w-60 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink focus:outline-none focus:border-[#0E3F82]"
             >
               {subjects.length === 0 ? (
                 <option value="">-- Belum Ada Mapel --</option>
@@ -313,8 +313,8 @@ export function PerangkatAjarPage({
                   onClick={() => setSemesterFilter(opt.val)}
                   className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
                     semesterFilter === opt.val
-                      ? "bg-[#0A0E16] text-[#2DD4BF]"
-                      : "text-slate-600 hover:text-[#0A0E16]"
+                      ? "bg-[#0E3F82] text-white"
+                      : "text-slate-600 hover:text-[#0F172A]"
                   }`}
                 >
                   {opt.label}
@@ -334,7 +334,7 @@ export function PerangkatAjarPage({
                   onClick={() => handleTabChange(t.id)}
                   className={`h-8 sm:h-full inline-flex items-center gap-1.5 px-3 rounded-md font-bold transition-colors shrink-0 ${
                     active
-                      ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                      ? "bg-[#0E3F82] text-white shadow-sm"
                       : "text-wan-slate hover:text-wan-ink"
                   }`}
                 >
@@ -349,7 +349,7 @@ export function PerangkatAjarPage({
         {(tab === "kisi_soal" || tab === "modul_ajar") && activeItems.length > 0 && (
           <div className="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="text-xs text-slate-600">
-              Terpilih <strong className="text-[#0A0E16]">{selectedItems.length}</strong> dari{" "}
+              Terpilih <strong className="text-[#0F172A]">{selectedItems.length}</strong> dari{" "}
               {activeItems.length} {tab === "modul_ajar" ? "unit ATP" : "TP"} untuk menyusun{" "}
               {tab === "modul_ajar" ? "paket Modul Ajar" : "kisi-kisi & soal"}.
             </div>
@@ -363,7 +363,7 @@ export function PerangkatAjarPage({
                       : activeItems.map((it) => getRowKey(it))
                   )
                 }
-                className="h-9 px-3 rounded-lg border border-[#D6DCE5] bg-white hover:border-[#0F766E] text-xs font-semibold text-slate-700"
+                className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:border-[#0E3F82] text-xs font-semibold text-slate-700"
               >
                 {selectedRowKeys.length === activeItems.length ? "Batal Pilih Semua" : "Pilih Semua"}
               </button>
@@ -372,9 +372,9 @@ export function PerangkatAjarPage({
                   type="button"
                   disabled={selectedItems.length === 0}
                   onClick={() => setExamOpen(true)}
-                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#0F766E] bg-[#CCFBF1]/60 hover:bg-[#CCFBF1] disabled:opacity-50 text-[#0A0E16] text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#0E3F82] bg-blue-50/60 hover:bg-blue-50 disabled:opacity-50 text-[#0F172A] text-xs font-bold"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#0E3F82]" />
                   <span>Administrasi Ujian</span>
                 </button>
               )}
@@ -384,7 +384,7 @@ export function PerangkatAjarPage({
                 onClick={() =>
                   tab === "modul_ajar" ? setModulMultiOpen(true) : setSoalPromptOpen(true)
                 }
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] disabled:opacity-50 text-white text-xs font-semibold"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{tab === "modul_ajar" ? "Buat Prompt Mapel" : "Buat Prompt Soal"}</span>
@@ -396,7 +396,7 @@ export function PerangkatAjarPage({
 
       {/* Content — Jujur melaporkan bila prasyarat belum ada, tanpa fallback paksa */}
       {loading ? (
-        <div className="rounded-xl border border-[#D6DCE5] bg-white p-8 text-center text-xs text-slate-500">
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
           Memuat data perangkat ajar...
         </div>
       ) : activeItems.length === 0 ? (
@@ -430,7 +430,7 @@ export function PerangkatAjarPage({
               return (
                 <div
                   key={rowKey}
-                  className="rounded-xl border border-[#D6DCE5] bg-white p-3.5 space-y-2.5"
+                  className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -440,13 +440,13 @@ export function PerangkatAjarPage({
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleRowSelect(rowKey)}
-                            className="w-4 h-4 rounded accent-[#0F766E]"
+                            className="w-4 h-4 rounded accent-[#0E3F82]"
                           />
                         )}
                         <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold">
                           S{item.target_semester}
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[11px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-blue-50 text-[#0E3F82] text-[11px] font-bold">
                           {item.tp_code}
                         </span>
                         {item.jp_allocation && (
@@ -456,7 +456,7 @@ export function PerangkatAjarPage({
                         )}
                       </div>
                       {tab === "modul_ajar" && item.material_scope && (
-                        <div className="text-xs font-bold text-[#0A0E16] mt-1">
+                        <div className="text-xs font-bold text-[#0F172A] mt-1">
                           {item.material_scope}
                         </div>
                       )}
@@ -469,7 +469,7 @@ export function PerangkatAjarPage({
                   {tab === "kktp" && (
                     <div className="text-[11px] text-slate-600 bg-slate-50 rounded-lg p-2.5 space-y-1">
                       <div>
-                        <strong className="text-[#0F766E]">Cakap (66–85%):</strong>{" "}
+                        <strong className="text-[#0E3F82]">Cakap (66–85%):</strong>{" "}
                         {rubric.levels.cakap}
                       </div>
                     </div>
@@ -481,7 +481,7 @@ export function PerangkatAjarPage({
                       onClick={() =>
                         tab === "kktp" ? setRubricItem(item) : setModulItem(item)
                       }
-                      className="w-full h-10 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold transition-colors"
+                      className="w-full h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-semibold transition-colors"
                     >
                       {tab === "kktp" ? "Lihat Rubrik KKTP" : "Buat Prompt Modul"}
                     </button>
@@ -492,10 +492,10 @@ export function PerangkatAjarPage({
           </div>
 
           {/* Desktop Table */}
-          <div className="hidden md:block rounded-xl border border-[#D6DCE5] bg-white overflow-x-auto">
+          <div className="hidden md:block rounded-xl border border-slate-200 bg-white overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="bg-slate-50 border-b border-[#D6DCE5] text-slate-600">
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
                   {(tab === "kisi_soal" || tab === "modul_ajar") && (
                     <th className="px-3.5 py-2.5 w-10">Pilih</th>
                   )}
@@ -526,7 +526,7 @@ export function PerangkatAjarPage({
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleRowSelect(rowKey)}
-                            className="w-4 h-4 rounded accent-[#0F766E]"
+                            className="w-4 h-4 rounded accent-[#0E3F82]"
                           />
                         </td>
                       )}
@@ -536,11 +536,11 @@ export function PerangkatAjarPage({
                         </span>
                       </td>
                       <td className="px-3.5 py-3 align-top">
-                        <span className="inline-block px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] font-bold">
+                        <span className="inline-block px-2 py-0.5 rounded bg-blue-50 text-[#0E3F82] font-bold">
                           {item.tp_code}
                         </span>
                       </td>
-                      <td className="px-3.5 py-3 align-top text-[#0A0E16] leading-relaxed">
+                      <td className="px-3.5 py-3 align-top text-[#0F172A] leading-relaxed">
                         {item.description}
                       </td>
                       <td className="px-3.5 py-3 align-top text-center font-semibold text-slate-700 tabular-nums">
@@ -556,7 +556,7 @@ export function PerangkatAjarPage({
                             onClick={() =>
                               tab === "kktp" ? setRubricItem(item) : setModulItem(item)
                             }
-                            className="inline-flex items-center justify-center h-9 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white font-semibold whitespace-nowrap transition-colors"
+                            className="inline-flex items-center justify-center h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-semibold whitespace-nowrap transition-colors"
                           >
                             {tab === "kktp" ? "Lihat Rubrik" : "Buat Prompt"}
                           </button>

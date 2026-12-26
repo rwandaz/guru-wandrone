@@ -424,7 +424,7 @@ export function RaporViewPage({
               onClick={() => handleSelectDocMode("rapor")}
               className={`h-full inline-flex items-center gap-1 rounded-md px-2.5 text-xs font-bold transition-colors ${
                 docMode === "rapor"
-                  ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                  ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >
@@ -436,7 +436,7 @@ export function RaporViewPage({
               onClick={() => handleSelectDocMode("cover")}
               className={`h-full inline-flex items-center gap-1 rounded-md px-2.5 text-xs font-bold transition-colors ${
                 docMode === "cover"
-                  ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                  ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >
@@ -460,7 +460,7 @@ export function RaporViewPage({
             </label>
           )}
           {docMode === "rapor" && students.length > 0 && (
-            <span className="h-8 inline-flex items-center rounded-lg bg-[#CCFBF1] border border-[#2DD4BF] px-2.5 text-[11px] font-bold text-[#0F766E] whitespace-nowrap">
+            <span className="h-8 inline-flex items-center rounded-lg bg-blue-50 border border-blue-300 px-2.5 text-[11px] font-bold text-[#0E3F82] whitespace-nowrap">
               Arsip: {finalizedCount}/{students.length}
             </span>
           )}
@@ -485,7 +485,7 @@ export function RaporViewPage({
                 title={sz === "F4" ? "Ukuran F4 / Folio (215 × 330 mm)" : "Ukuran A4 (210 × 297 mm)"}
                 className={`h-full inline-flex items-center rounded-md px-2 text-[11px] font-bold transition-colors ${
                   paperSize === sz
-                    ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                    ? "bg-[#0E3F82] text-white shadow-sm"
                     : "text-wan-slate hover:text-wan-ink"
                 }`}
               >
@@ -499,7 +499,7 @@ export function RaporViewPage({
                 variant="secondary-white"
                 size="sm"
                 disabled={students.length === 0 || !resolvedSchool}
-                icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+                icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
                 onClick={handlePrintAllCovers}
               >
                 Cetak Semua ({students.length} · {paperSize})
@@ -537,14 +537,14 @@ export function RaporViewPage({
                     : "Finalisasi & Massal")
                 }
                 size="sm"
-                icon={<FileCheck className="w-3.5 h-3.5 text-[#0F766E]" />}
+                icon={<FileCheck className="w-3.5 h-3.5 text-[#0E3F82]" />}
                 busy={finalizing || loadingBatch}
                 menuWidthClass="w-64"
                 items={[
                   {
                     key: "finalize-single",
                     label: card?.is_finalized ? "Perbarui Arsip Rapor Siswa Ini" : "Finalisasi Rapor Siswa Ini",
-                    icon: <FileCheck className="w-3.5 h-3.5 text-[#0F766E]" />,
+                    icon: <FileCheck className="w-3.5 h-3.5 text-[#0E3F82]" />,
                     disabled: isLocked || !card || finalizing || loadingBatch,
                     tone: "accent",
                     onClick: () => setShowConfirmFinalize(true),
@@ -564,7 +564,7 @@ export function RaporViewPage({
                   {
                     key: "finalize-all",
                     label: `Finalisasi Semua (${students.length} Siswa)`,
-                    icon: <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E]" />,
+                    icon: <CheckCircle2 className="w-3.5 h-3.5 text-[#0E3F82]" />,
                     disabled: isLocked || students.length === 0 || finalizing || loadingBatch,
                     onClick: () => setShowConfirmFinalizeAll(true),
                   },
@@ -613,7 +613,7 @@ export function RaporViewPage({
       </div>
 
       {batchCoverStudents && (
-        <div className="no-print rounded-lg bg-[#CCFBF1] border border-[#2DD4BF] px-4 py-2.5 text-xs text-[#0A0E16] flex flex-wrap items-center justify-between gap-2 font-medium">
+        <div className="no-print rounded-lg bg-blue-50 border border-blue-300 px-4 py-2.5 text-xs text-[#0F172A] flex flex-wrap items-center justify-between gap-2 font-medium">
           <span>
             Mode Cetak Massal Sampul &amp; Biodata aktif: menampilkan{" "}
             <strong>
@@ -632,7 +632,7 @@ export function RaporViewPage({
                   })
                 )
               }
-              className="h-8 inline-flex items-center gap-1.5 rounded-md bg-[#0A0E16] text-[#2DD4BF] px-3 text-xs font-bold"
+              className="h-8 inline-flex items-center gap-1.5 rounded-md bg-[#0E3F82] text-white px-3 text-xs font-bold"
             >
               <Printer className="w-3.5 h-3.5" /> Cetak Ulang Semua
             </button>
@@ -648,7 +648,7 @@ export function RaporViewPage({
       )}
 
       {batchCards && (
-        <div className="no-print rounded-lg bg-[#CCFBF1] border border-[#2DD4BF] px-4 py-2.5 text-xs text-[#0A0E16] flex flex-wrap items-center justify-between gap-2 font-medium">
+        <div className="no-print rounded-lg bg-blue-50 border border-blue-300 px-4 py-2.5 text-xs text-[#0F172A] flex flex-wrap items-center justify-between gap-2 font-medium">
           <span>
             Mode Cetak Massal aktif: menampilkan seluruh <strong>{batchCards.length} rapor siswa</strong> kelas {activeClass.name} siap cetak {paperSize}.
           </span>
@@ -664,7 +664,7 @@ export function RaporViewPage({
                   })
                 )
               }
-              className="h-8 inline-flex items-center gap-1.5 rounded-md bg-[#0A0E16] text-[#2DD4BF] px-3 text-xs font-bold"
+              className="h-8 inline-flex items-center gap-1.5 rounded-md bg-[#0E3F82] text-white px-3 text-xs font-bold"
             >
               <Printer className="w-3.5 h-3.5" /> Cetak Ulang Semua
             </button>
@@ -954,7 +954,7 @@ export function RekapNilaiPage({
         title="Rekap Leger"
         badges={
           rows.length > 0 ? (
-            <span className="rounded-md bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[11px] font-bold text-[#0F766E]">
+            <span className="rounded-md bg-blue-50 border border-blue-300 px-2 py-0.5 text-[11px] font-bold text-[#0E3F82]">
               {rows.length} Siswa · {subjects.length} Mapel
             </span>
           ) : undefined
@@ -966,7 +966,7 @@ export function RekapNilaiPage({
               disabled={rows.length === 0}
               loading={exporting}
               loadingText="Menyiapkan..."
-              icon={<Download className="w-3.5 h-3.5 text-[#0F766E]" />}
+              icon={<Download className="w-3.5 h-3.5 text-[#0E3F82]" />}
               onClick={handleExportExcel}
               className="flex-1 sm:flex-none"
             >

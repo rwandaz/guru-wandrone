@@ -321,7 +321,7 @@ export function SchoolAndClassPage({
               Nilai, Kokurikuler, dan Cetak Rapor.
             </p>
           </div>
-          <span className="inline-flex items-center rounded-md bg-[#CCFBF1] border border-[#2DD4BF] px-2.5 py-1 text-xs font-bold text-[#0F766E]">
+          <span className="inline-flex items-center rounded-md bg-blue-50 border border-blue-300 px-2.5 py-1 text-xs font-bold text-[#0E3F82]">
             Jenjang: SD · {selectedGrade ? `${selectedGrade.label} (Fase ${selectedGrade.phase_code})` : "Memuat..."}
           </span>
         </div>
@@ -543,7 +543,7 @@ export function SchoolAndClassPage({
                       Pilih nama tempat sebelum tanggal pada blok tanda tangan Rapor, Biodata/Sampul, Leger, Buku Induk, dan Daftar Nilai.
                     </p>
                   </div>
-                  <span className="inline-flex items-center rounded-md border border-[#0F766E]/40 bg-[#CCFBF1] px-2.5 py-1 text-[11px] font-bold text-[#0A0E16] shrink-0">
+                  <span className="inline-flex items-center rounded-md border border-[#0E3F82]/40 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#0F172A] shrink-0">
                     Pratinjau: {resolveSchoolReportPlace(school)},{" "}
                     {formatDateId(activeYear?.final_report_date ?? new Date())}
                   </span>
@@ -556,7 +556,7 @@ export function SchoolAndClassPage({
                         key={opt.value}
                         className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
                           checked
-                            ? "border-[#0F766E] bg-white shadow-sm ring-1 ring-[#0F766E]/30"
+                            ? "border-[#0E3F82] bg-white shadow-sm ring-1 ring-[#0E3F82]/30"
                             : "border-wan-line bg-white/70 hover:bg-white"
                         }`}
                       >
@@ -566,7 +566,7 @@ export function SchoolAndClassPage({
                           value={opt.value}
                           checked={checked}
                           onChange={() => setSchool({ ...school, report_place_mode: opt.value })}
-                          className="mt-0.5 accent-[#0F766E]"
+                          className="mt-0.5 accent-[#0E3F82]"
                         />
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-wan-ink">{opt.label}</div>
@@ -604,7 +604,7 @@ export function SchoolAndClassPage({
                   Cukup atur satu kali di sini — otomatis diterapkan ke Kalender Pendidikan, Jadwal Pelajaran (UI/PDF/Excel), Absensi Harian, Generator ATP Otomatis, dan Beranda Portal.
                 </p>
               </div>
-              <span className="inline-flex items-center rounded-md border border-[#0F766E]/40 bg-[#CCFBF1] px-2.5 py-1 text-[11px] font-bold text-[#0A0E16] shrink-0">
+              <span className="inline-flex items-center rounded-md border border-[#0E3F82]/40 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#0F172A] shrink-0">
                 Aktif: {schoolDaysPerWeek} Hari ({formatSchoolDaysRangeLabel(schoolDaysPerWeek)})
               </span>
             </div>
@@ -627,7 +627,7 @@ export function SchoolAndClassPage({
                     key={opt.value}
                     className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
                       checked
-                        ? "border-[#0F766E] bg-white shadow-sm ring-1 ring-[#0F766E]/30"
+                        ? "border-[#0E3F82] bg-white shadow-sm ring-1 ring-[#0E3F82]/30"
                         : "border-wan-line bg-white/70 hover:bg-white"
                     }`}
                   >
@@ -637,7 +637,7 @@ export function SchoolAndClassPage({
                       value={opt.value}
                       checked={checked}
                       onChange={() => setSchoolDaysPerWeek(opt.value)}
-                      className="mt-0.5 accent-[#0F766E]"
+                      className="mt-0.5 accent-[#0E3F82]"
                     />
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-wan-ink">{opt.title}</div>
@@ -688,9 +688,9 @@ export function SchoolAndClassPage({
               <button
                 type="button"
                 onClick={() => logoInputRef.current?.click()}
-                className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0A0E16] px-3 text-xs font-bold"
+                className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 text-[#0F172A] px-3 text-xs font-bold"
               >
-                <Upload className="w-3.5 h-3.5 text-[#0F766E]" />
+                <Upload className="w-3.5 h-3.5 text-[#0E3F82]" />
                 {school.logo_url ? "Ganti Logo" : "Unggah Logo"}
               </button>
               {school.logo_url && (
@@ -710,7 +710,7 @@ export function SchoolAndClassPage({
           <button
             type="submit"
             disabled={saving}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-5 text-xs font-bold transition-colors disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-5 text-xs font-bold transition-colors disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             <span>{saving ? "Menyimpan..." : "Simpan Profil Guru & Sekolah"}</span>
@@ -988,7 +988,7 @@ export function AcademicYearsPage({
           <div key={pkg.label} className="bg-white rounded-lg border border-wan-line shadow-sm overflow-hidden">
             <div className="px-4 py-2.5 bg-wan-mist border-b border-wan-line flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#0F766E]" />
+                <Calendar className="w-4 h-4 text-[#0E3F82]" />
                 <span className="font-display font-bold text-sm text-wan-ink">
                   Tahun Ajaran {pkg.label}
                 </span>
@@ -1004,7 +1004,7 @@ export function AcademicYearsPage({
                     type="button"
                     disabled={addingSemKey === `${pkg.label}:1`}
                     onClick={() => handleCompleteMissingSemester(pkg.label, 1)}
-                    className="h-7 inline-flex items-center gap-1 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] px-2.5 text-[11px] font-semibold disabled:opacity-50"
+                    className="h-7 inline-flex items-center gap-1 rounded border border-[#0E3F82] bg-blue-50 hover:bg-[#0E3F82] text-white px-2.5 text-[11px] font-semibold disabled:opacity-50"
                   >
                     {addingSemKey === `${pkg.label}:1` && <Loader2 className="w-3 h-3 animate-spin" />}
                     <span>{addingSemKey === `${pkg.label}:1` ? "Menambahkan..." : "+ Lengkapi Semester 1"}</span>
@@ -1015,7 +1015,7 @@ export function AcademicYearsPage({
                     type="button"
                     disabled={addingSemKey === `${pkg.label}:2`}
                     onClick={() => handleCompleteMissingSemester(pkg.label, 2)}
-                    className="h-7 inline-flex items-center gap-1 rounded border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] px-2.5 text-[11px] font-semibold disabled:opacity-50"
+                    className="h-7 inline-flex items-center gap-1 rounded border border-[#0E3F82] bg-blue-50 hover:bg-[#0E3F82] text-white px-2.5 text-[11px] font-semibold disabled:opacity-50"
                   >
                     {addingSemKey === `${pkg.label}:2` && <Loader2 className="w-3 h-3 animate-spin" />}
                     <span>{addingSemKey === `${pkg.label}:2` ? "Menambahkan..." : "+ Lengkapi Semester 2"}</span>
@@ -1075,13 +1075,13 @@ export function AcademicYearsPage({
                                   value={editDateVal}
                                   ariaLabel="Tanggal Rapor"
                                   onValueChange={setEditDateVal}
-                                  className="h-8 w-[128px] border-[#0F766E]"
+                                  className="h-8 w-[128px] border-[#0E3F82]"
                                 />
                                 <button
                                   type="button"
                                   disabled={savingDate}
                                   onClick={() => handleSaveReportDate(y)}
-                                  className="h-8 rounded bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-2.5 text-[11px] font-semibold inline-flex items-center gap-1 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed"
+                                  className="h-8 rounded bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-2.5 text-[11px] font-semibold inline-flex items-center gap-1 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed"
                                 >
                                   {savingDate ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                                   <span>{savingDate ? "Menyimpan..." : "Simpan"}</span>
@@ -1207,7 +1207,7 @@ export function AcademicYearsPage({
                                     },
                                   })
                                 }
-                                className="h-8 inline-flex items-center justify-center rounded bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] px-3 text-xs font-semibold"
+                                className="h-8 inline-flex items-center justify-center rounded bg-blue-50 hover:bg-[#0E3F82] text-white px-3 text-xs font-semibold"
                               >
                                 Aktifkan
                               </button>
@@ -1332,7 +1332,7 @@ export function AcademicYearsPage({
             <button
               type="submit"
               disabled={creatingPkg}
-              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 font-bold transition-colors disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 font-bold transition-colors disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
             >
               {creatingPkg ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               <span>{creatingPkg ? "Membuat..." : "Buat Paket 1 Tahun"}</span>
@@ -1701,7 +1701,7 @@ export function StudentsPage({
                 ? "Menyiapkan..."
                 : "Impor / Ekspor"
             }
-            icon={<FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />}
+            icon={<FileSpreadsheet className="w-3.5 h-3.5 text-[#0E3F82]" />}
             busy={importing || exportingStudentsBusy !== null}
             menuWidthClass="w-72"
             items={[
@@ -1710,7 +1710,7 @@ export function StudentsPage({
                 key: "import-erapor",
                 label: "Impor dari E-Raport Dapodik (.xlsx)",
                 description: "Deteksi rombel & konfirmasi rincian sebelum disimpan (daftar_pd / f_nilai)",
-                icon: <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />,
+                icon: <FileSpreadsheet className="w-3.5 h-3.5 text-[#0E3F82]" />,
                 disabled: isLocked || importing,
                 loading: importSourceBusy === "erapor",
                 tone: "accent",
@@ -1720,7 +1720,7 @@ export function StudentsPage({
                 key: "import-excel",
                 label: "Impor Excel Template (.xlsx)",
                 description: "Pratinjau & konfirmasi sebelum menyimpan data siswa dari Excel",
-                icon: <Upload className="w-3.5 h-3.5 text-[#0F766E]" />,
+                icon: <Upload className="w-3.5 h-3.5 text-[#0E3F82]" />,
                 disabled: isLocked || importing,
                 loading: importSourceBusy === "excel",
                 onClick: () => handleOpenImportPreview("excel"),
@@ -1730,7 +1730,7 @@ export function StudentsPage({
               {
                 key: "export-data",
                 label: "Ekspor Data Siswa (.xlsx)",
-                icon: <Download className="w-3.5 h-3.5 text-[#0F766E]" />,
+                icon: <Download className="w-3.5 h-3.5 text-[#0E3F82]" />,
                 disabled: students.length === 0 || exportingStudentsBusy !== null,
                 loading: exportingStudentsBusy === "data",
                 onClick: handleExportStudentsData,
@@ -2653,7 +2653,7 @@ export function SubjectsPage({
                 {availableTemplates.length} Template SD
               </span>
             ) : (
-              <span className="h-6 inline-flex items-center text-[11px] text-[#0F766E] bg-[#CCFBF1] border border-[#2DD4BF] px-2 rounded-md font-semibold">
+              <span className="h-6 inline-flex items-center text-[11px] text-[#0E3F82] bg-blue-50 border border-blue-300 px-2 rounded-md font-semibold">
                 Template Lengkap ✓
               </span>
             )}
@@ -2665,7 +2665,7 @@ export function SubjectsPage({
               <ActionButton
                 variant="soft"
                 disabled={isLocked}
-                icon={<Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />}
+                icon={<Sparkles className="w-3.5 h-3.5 text-[#0E3F82]" />}
                 onClick={() => setTemplateModalOpen(true)}
                 className="flex-1 sm:flex-none whitespace-nowrap"
               >
@@ -2710,7 +2710,7 @@ export function SubjectsPage({
                 key={s.id}
                 className={`p-3.5 space-y-2 ${
                   editingSubject?.id === s.id
-                    ? "bg-[#CCFBF1]"
+                    ? "bg-blue-50"
                     : !s.is_active
                     ? "bg-slate-50 opacity-75"
                     : ""
@@ -2722,7 +2722,7 @@ export function SubjectsPage({
                       {idx + 1}. {s.name}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <span className="font-mono font-bold text-[#0F766E] bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 rounded">
+                      <span className="font-mono font-bold text-[#0E3F82] bg-blue-50 border border-blue-300 px-2 py-0.5 rounded">
                         {s.code}
                       </span>
                       <span className="font-mono px-2 py-0.5 rounded border bg-wan-mist border-wan-line text-slate-700">
@@ -2793,7 +2793,7 @@ export function SubjectsPage({
                   key={s.id}
                   className={`${
                     editingSubject?.id === s.id
-                      ? "bg-[#CCFBF1]"
+                      ? "bg-blue-50"
                       : !s.is_active
                       ? "bg-slate-50/70 text-slate-500"
                       : "even:bg-slate-50 hover:bg-wan-mist"
@@ -2888,7 +2888,7 @@ export function SubjectsPage({
             />
           )}
           {editingSubject && (
-            <div className="rounded-lg border border-[#0F766E] bg-[#CCFBF1] px-3 py-2 text-[11px] text-[#0A0E16] leading-relaxed">
+            <div className="rounded-lg border border-[#0E3F82] bg-blue-50 px-3 py-2 text-[11px] text-[#0F172A] leading-relaxed">
               Mengubah Nama, Kode Singkat, atau Kode Dapodik akan memperbarui tampilan di seluruh menu (CP &amp; TP, Input Nilai, Rapor PDF, dan Ekspor E-Raport Dapodik) tanpa menghapus nilai yang sudah tersimpan.
             </div>
           )}
@@ -2977,7 +2977,7 @@ export function SubjectsPage({
             <button
               type="submit"
               disabled={savingSubject}
-              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 font-bold transition-colors disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 font-bold transition-colors disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
             >
               {editingSubject ? (
                 <>
@@ -3013,7 +3013,7 @@ export function SubjectsPage({
       >
         <div className="space-y-3 text-xs">
           {availableTemplates.length === 0 ? (
-            <div className="rounded-lg border border-[#0F766E] bg-[#CCFBF1] px-4 py-3 text-[#0A0E16] font-semibold">
+            <div className="rounded-lg border border-[#0E3F82] bg-blue-50 px-4 py-3 text-[#0F172A] font-semibold">
               Semua template mata pelajaran SD standar sudah terdaftar di daftar mata pelajaran Anda.
             </div>
           ) : (
@@ -3024,7 +3024,7 @@ export function SubjectsPage({
                   type="button"
                   disabled={addingTplCode === tpl.code}
                   onClick={() => handleAddTemplate(tpl)}
-                  className="text-left rounded-lg border border-wan-line bg-white hover:bg-[#CCFBF1] hover:border-[#0F766E] px-3 py-2.5 transition-colors flex items-center justify-between gap-2 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed shadow-sm"
+                  className="text-left rounded-lg border border-wan-line bg-white hover:bg-blue-50 hover:border-[#0E3F82] px-3 py-2.5 transition-colors flex items-center justify-between gap-2 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed shadow-sm"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -3032,7 +3032,7 @@ export function SubjectsPage({
                         {tpl.code}
                       </span>
                       {tpl.dapodik_code && (
-                        <span className="font-mono text-[10px] font-semibold text-[#0F766E]">
+                        <span className="font-mono text-[10px] font-semibold text-[#0E3F82]">
                           {tpl.dapodik_code}
                         </span>
                       )}
@@ -3041,7 +3041,7 @@ export function SubjectsPage({
                       {tpl.name}
                     </div>
                   </div>
-                  <span className="shrink-0 w-7 h-7 rounded-md bg-[#0A0E16] text-[#2DD4BF] inline-flex items-center justify-center">
+                  <span className="shrink-0 w-7 h-7 rounded-md bg-[#0E3F82] text-white inline-flex items-center justify-center">
                     {addingTplCode === tpl.code ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
@@ -3567,7 +3567,7 @@ export function CpTpPage({
               onClick={() => setActiveTab("LIST")}
               className={`h-8 sm:h-full inline-flex items-center gap-1.5 px-3 rounded-md font-bold transition-colors ${
                 activeTab === "LIST"
-                  ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                  ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >
@@ -3575,7 +3575,7 @@ export function CpTpPage({
               <span
                 className={`rounded px-1.5 py-0.5 text-[10px] font-mono leading-none ${
                   activeTab === "LIST"
-                    ? "bg-[#2DD4BF] text-[#0A0E16] font-bold"
+                    ? "bg-[#0E3F82] text-white font-bold"
                     : "bg-white text-wan-ink border border-wan-line"
                 }`}
               >
@@ -3588,7 +3588,7 @@ export function CpTpPage({
               onClick={() => setActiveTab("COMPOSE")}
               className={`h-8 sm:h-full inline-flex items-center gap-1.5 px-3 rounded-md font-bold transition-colors ${
                 activeTab === "COMPOSE"
-                  ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                  ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >
@@ -3601,7 +3601,7 @@ export function CpTpPage({
               onClick={() => setActiveTab("CATALOG")}
               className={`h-8 sm:h-full inline-flex items-center gap-1.5 px-3 rounded-md font-bold transition-colors ${
                 activeTab === "CATALOG"
-                  ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                  ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >
@@ -3679,7 +3679,7 @@ export function CpTpPage({
                       onClick={() => setSemFilter(opt.val)}
                       className={`h-full inline-flex items-center px-2.5 rounded-md font-semibold transition-colors ${
                         semFilter === opt.val
-                          ? "bg-[#0A0E16] text-[#2DD4BF]"
+                          ? "bg-[#0E3F82] text-white"
                           : "text-wan-slate hover:text-wan-ink"
                       }`}
                     >
@@ -3693,7 +3693,7 @@ export function CpTpPage({
                   variant="secondary-white"
                   size="sm"
                   disabled={isLocked}
-                  icon={<BookOpenText className="w-3.5 h-3.5 text-[#0F766E]" />}
+                  icon={<BookOpenText className="w-3.5 h-3.5 text-[#0E3F82]" />}
                   onClick={() => setPedomanOpen(true)}
                   className="flex-1 sm:flex-none"
                 >
@@ -3703,14 +3703,14 @@ export function CpTpPage({
                   label={busyTpAction ? "Memproses..." : "Excel TP"}
                   size="sm"
                   variant="secondary-white"
-                  icon={<FileSpreadsheet className="w-3.5 h-3.5 text-[#0F766E]" />}
+                  icon={<FileSpreadsheet className="w-3.5 h-3.5 text-[#0E3F82]" />}
                   busy={busyTpAction}
                   menuWidthClass="w-64"
                   items={[
                     {
                       key: "import-tp",
                       label: "Impor TP E-Raport Dapodik (.xlsx)",
-                      icon: <Upload className="w-3.5 h-3.5 text-[#0F766E]" />,
+                      icon: <Upload className="w-3.5 h-3.5 text-[#0E3F82]" />,
                       disabled: isLocked || busyTpAction,
                       tone: "accent",
                       onClick: handleImportEraporTp,
@@ -3718,7 +3718,7 @@ export function CpTpPage({
                     {
                       key: "download-tp",
                       label: "Unduh Format TP E-Raport Dapodik (.xlsx)",
-                      icon: <Download className="w-3.5 h-3.5 text-[#0F766E]" />,
+                      icon: <Download className="w-3.5 h-3.5 text-[#0E3F82]" />,
                       disabled: currentSubjectTps.length === 0 || busyTpAction,
                       onClick: handleDownloadEraporTp,
                     },
@@ -3728,7 +3728,7 @@ export function CpTpPage({
                   variant="secondary-white"
                   size="sm"
                   disabled={currentSubjectTps.length === 0}
-                  icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+                  icon={<Printer className="w-3.5 h-3.5 text-[#0E3F82]" />}
                   onClick={() =>
                     setPdfSpec({
                       kind: "cp_tp",
@@ -3790,7 +3790,7 @@ export function CpTpPage({
                             setSelectedTp(tp);
                           }}
                           className={`p-3 space-y-1.5 text-xs ${
-                            isSelected ? "bg-[#CCFBF1]/60" : "bg-white"
+                            isSelected ? "bg-blue-50/60" : "bg-white"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -3798,7 +3798,7 @@ export function CpTpPage({
                               <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono font-bold text-[10px]">
                                 S{tp.target_semester}
                               </span>
-                              <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
+                              <span className="px-2 py-0.5 rounded bg-[#0E3F82] text-white font-mono font-bold text-[11px]">
                                 {tp.tp_code}
                               </span>
                               {isOverLimit && (
@@ -3830,7 +3830,7 @@ export function CpTpPage({
                   {/* Tampilan Tabel Desktop (Ringkas, tanpa duplikasi detail & edit) */}
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-xs border-collapse">
-                      <thead className="bg-[#0A0E16] text-white">
+                      <thead className="bg-[#0E3F82] text-white">
                         <tr>
                           <th className="px-2.5 py-2.5 text-center w-14">Smt</th>
                           <th className="px-2.5 py-2.5 text-center w-24">Kode TP</th>
@@ -3850,7 +3850,7 @@ export function CpTpPage({
                                 setSelectedTp(tp);
                               }}
                               className={`cursor-pointer transition-colors ${
-                                isSelected ? "bg-[#CCFBF1]/60" : "hover:bg-slate-50"
+                                isSelected ? "bg-blue-50/60" : "hover:bg-slate-50"
                               }`}
                             >
                               <td className="px-2.5 py-2.5 text-center">
@@ -3859,7 +3859,7 @@ export function CpTpPage({
                                 </span>
                               </td>
                               <td className="px-2.5 py-2.5 text-center">
-                                <span className="px-1.5 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
+                                <span className="px-1.5 py-0.5 rounded bg-[#0E3F82] text-white font-mono font-bold text-[11px]">
                                   {tp.tp_code}
                                 </span>
                               </td>
@@ -3910,7 +3910,7 @@ export function CpTpPage({
                       <>
                         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-wan-line">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
+                            <span className="px-2 py-0.5 rounded bg-[#0E3F82] text-white font-mono font-bold text-[11px]">
                               {selectedTp.tp_code}
                             </span>
                             <span className="px-1.5 py-0.5 rounded bg-white border border-wan-line font-mono text-[10px] font-bold text-slate-700">
@@ -3930,7 +3930,7 @@ export function CpTpPage({
 
                         {/* Jejak Lengkap Penurunan: CP -> TP */}
                         <div className="rounded-lg border border-wan-line bg-white p-3 space-y-2.5">
-                          <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F766E]">
+                          <div className="text-[10px] font-bold uppercase tracking-wide text-[#0E3F82]">
                             Alur Penurunan (CP → TP)
                           </div>
 
@@ -3944,18 +3944,18 @@ export function CpTpPage({
                             </p>
                           </div>
 
-                          <div className="border-l-2 border-[#0F766E] pl-2.5 space-y-0.5">
-                            <div className="text-[10px] font-bold text-[#0F766E]">
+                          <div className="border-l-2 border-[#0E3F82] pl-2.5 space-y-0.5">
+                            <div className="text-[10px] font-bold text-[#0E3F82]">
                               2. TP · {selectedTp.tp_code}
                             </div>
-                            <p className="text-xs font-semibold text-[#0A0E16] leading-relaxed">
+                            <p className="text-xs font-semibold text-[#0F172A] leading-relaxed">
                               {selectedTp.description}
                             </p>
                           </div>
                         </div>
 
                         {isEditingSelected ? (
-                          <div className="rounded-lg border border-[#0F766E]/50 bg-white p-3 space-y-2.5">
+                          <div className="rounded-lg border border-[#0E3F82]/50 bg-white p-3 space-y-2.5">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               <div>
                                 <label className="block font-semibold text-wan-ink mb-1">
@@ -4004,7 +4004,7 @@ export function CpTpPage({
                                 type="button"
                                 disabled={savingEdit || isLocked}
                                 onClick={() => saveEditTp(selectedTp)}
-                                className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                                className="h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-1.5"
                               >
                                 {savingEdit ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -4021,7 +4021,7 @@ export function CpTpPage({
                               type="button"
                               disabled={isLocked}
                               onClick={() => startEditTp(selectedTp)}
-                              className="h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                              className="h-9 px-3.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                               <span>Edit</span>
@@ -4029,9 +4029,9 @@ export function CpTpPage({
                             <button
                               type="button"
                               onClick={() => onNavigate("atp")}
-                              className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-xs font-semibold text-wan-ink inline-flex items-center gap-1.5"
+                              className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-[#0E3F82] text-xs font-semibold text-wan-ink inline-flex items-center gap-1.5"
                             >
-                              <Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />
+                              <Sparkles className="w-3.5 h-3.5 text-[#0E3F82]" />
                               <span>Susun ATP</span>
                             </button>
                           </div>
@@ -4098,7 +4098,7 @@ export function CpTpPage({
                   onClick={() => setCatPhaseFilter(ph.val)}
                   className={`h-8 sm:h-full inline-flex items-center px-2.5 rounded-md font-semibold transition-colors ${
                     catPhaseFilter === ph.val
-                      ? "bg-[#0A0E16] text-[#2DD4BF]"
+                      ? "bg-[#0E3F82] text-white"
                       : "text-wan-slate hover:text-wan-ink"
                   }`}
                 >
@@ -4148,7 +4148,7 @@ export function CpTpPage({
                       onClick={() => setSelectedCatCp(cp)}
                       className={`w-full text-left p-3.5 transition-colors block ${
                         active
-                          ? "bg-[#CCFBF1] border-l-4 border-l-[#0F766E]"
+                          ? "bg-blue-50 border-l-4 border-l-[#0F766E]"
                           : "hover:bg-slate-50"
                       }`}
                     >
@@ -4157,7 +4157,7 @@ export function CpTpPage({
                           {cp.cp_code}
                         </span>
                         {cp.is_custom && (
-                          <span className="rounded bg-[#0A0E16] text-[#2DD4BF] px-1.5 py-0.5 text-[10px] font-bold">
+                          <span className="rounded bg-[#0E3F82] text-white px-1.5 py-0.5 text-[10px] font-bold">
                             CP Mandiri
                           </span>
                         )}
@@ -4189,7 +4189,7 @@ export function CpTpPage({
                 <>
                   <div className="border-b border-wan-line pb-2.5 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold bg-[#CCFBF1] text-[#0F766E] border border-[#0F766E] px-2.5 py-1 rounded">
+                      <span className="font-mono text-xs font-bold bg-blue-50 text-[#0E3F82] border border-[#0E3F82] px-2.5 py-1 rounded">
                         {selectedCatCp.cp_code}
                       </span>
                       <span className="text-[11px] font-medium text-wan-slate text-right">
@@ -4223,7 +4223,7 @@ export function CpTpPage({
                     <button
                       type="button"
                       onClick={() => handleUseCatalogCp(selectedCatCp)}
-                      className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold transition-colors"
+                      className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold transition-colors"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Gunakan CP Ini ke Susun TP →</span>
@@ -4345,7 +4345,7 @@ export function CpTpPage({
             <button
               type="submit"
               disabled={busyTpAction || isLocked}
-              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
+              className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed"
             >
               {busyTpAction ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
               <span>{busyTpAction ? "Menyimpan..." : "Simpan TP"}</span>

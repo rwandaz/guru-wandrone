@@ -284,7 +284,7 @@ export function SchedulePage({
         subtitle="Kelola jadwal tatap muka per hari dan jam ke-. Siap cetak resmi A4/F4 maupun ekspor Excel."
         icon={<Clock className="w-5 h-5" />}
         badges={
-          <span className="px-2 py-0.5 rounded bg-[#CCFBF1] border border-[#2DD4BF] text-[#0F766E] text-[10px] font-bold font-mono">
+          <span className="px-2 py-0.5 rounded bg-blue-50 border border-blue-300 text-[#0E3F82] text-[10px] font-bold font-mono">
             {totalJp} JP / Minggu
           </span>
         }
@@ -294,7 +294,7 @@ export function SchedulePage({
               type="button"
               disabled={readOnly}
               onClick={() => openNew(1, 1)}
-              className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+              className="h-10 sm:h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
             >
               <Plus className="w-4 h-4" />
               <span>Tambah Sesi</span>
@@ -419,7 +419,7 @@ export function SchedulePage({
           {/* Desktop Weekly Grid */}
           <div className="hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto">
             <table className="w-full text-xs border-collapse min-w-[760px]">
-              <thead className="bg-[#0A0E16] text-white">
+              <thead className="bg-[#0E3F82] text-white">
                 <tr>
                   <th className="px-2 py-2.5 text-center w-16">Jam</th>
                   {activeDays.map((d) => (
@@ -446,12 +446,12 @@ export function SchedulePage({
                             <button
                               type="button"
                               onClick={() => !readOnly && openEdit(hit)}
-                              className="w-full rounded-lg bg-[#CCFBF1] border border-[#2DD4BF] hover:border-[#0F766E] px-2 py-1.5 text-left transition-colors"
+                              className="w-full rounded-lg bg-blue-50 border border-blue-300 hover:border-[#0E3F82] px-2 py-1.5 text-left transition-colors"
                             >
-                              <div className="font-bold text-[#0A0E16] truncate">
+                              <div className="font-bold text-[#0F172A] truncate">
                                 {hit.subject_name || "-"}
                               </div>
-                              <div className="text-[10px] font-mono text-[#0F766E]">
+                              <div className="text-[10px] font-mono text-[#0E3F82]">
                                 {hit.start_time || ""}
                                 {hit.end_time ? `–${hit.end_time}` : ""} · {hit.jp_count} JP
                               </div>
@@ -461,7 +461,7 @@ export function SchedulePage({
                               type="button"
                               disabled={readOnly}
                               onClick={() => openNew(d, slot)}
-                              className="w-full h-11 rounded-lg border border-dashed border-slate-200 hover:border-[#0F766E] text-slate-300 hover:text-[#0F766E] text-xs font-semibold transition-colors disabled:hover:border-slate-200"
+                              className="w-full h-11 rounded-lg border border-dashed border-slate-200 hover:border-[#0E3F82] text-slate-300 hover:text-[#0E3F82] text-xs font-semibold transition-colors disabled:hover:border-slate-200"
                             >
                               +
                             </button>
@@ -483,13 +483,13 @@ export function SchedulePage({
                 .sort((a, b) => a.lesson_slot - b.lesson_slot);
               return (
                 <div key={d} className="bg-white rounded-lg border border-wan-line overflow-hidden">
-                  <div className="px-3 py-2 bg-[#0A0E16] text-white flex items-center justify-between">
+                  <div className="px-3 py-2 bg-[#0E3F82] text-white flex items-center justify-between">
                     <span className="font-display font-bold text-sm">{DAY_LABELS[d]}</span>
                     <button
                       type="button"
                       disabled={readOnly}
                       onClick={() => openNew(d, (dayItems[dayItems.length - 1]?.lesson_slot ?? 0) + 1)}
-                      className="text-[11px] font-bold text-[#2DD4BF] disabled:opacity-40"
+                      className="text-[11px] font-bold text-[#FBBF24] disabled:opacity-40"
                     >
                       + Tambah
                     </button>
@@ -505,13 +505,13 @@ export function SchedulePage({
                           key={it.id}
                           type="button"
                           onClick={() => !readOnly && openEdit(it)}
-                          className="w-full flex items-center justify-between gap-2 rounded-lg bg-[#F3F5F8] border border-wan-line px-3 py-2 text-left"
+                          className="w-full flex items-center justify-between gap-2 rounded-lg bg-[#F8FAFC] border border-wan-line px-3 py-2 text-left"
                         >
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-wan-ink truncate">
                               Jam {it.lesson_slot} · {it.subject_name || "-"}
                             </div>
-                            <div className="text-[11px] font-mono text-[#0F766E]">
+                            <div className="text-[11px] font-mono text-[#0E3F82]">
                               {it.start_time || "-"}–{it.end_time || "-"} ({it.jp_count} JP)
                             </div>
                           </div>
@@ -646,7 +646,7 @@ export function SchedulePage({
               <LoadingButton
                 loading={saving}
                 onClick={handleSave}
-                className="h-9 px-4 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold"
+                className="h-9 px-4 rounded-lg bg-[#0E3F82] text-white text-xs font-bold"
               >
                 Simpan Jadwal
               </LoadingButton>

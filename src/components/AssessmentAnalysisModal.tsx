@@ -145,8 +145,8 @@ export function AssessmentAnalysisModal({
         {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div className="rounded-lg bg-[#0A0E16] text-white p-2.5 text-center">
-            <div className="font-display font-bold text-lg text-[#2DD4BF] tabular-nums">
+          <div className="rounded-lg bg-[#0E3F82] text-white p-2.5 text-center">
+            <div className="font-display font-bold text-lg text-[#FBBF24] tabular-nums">
               {analysis.masteryPercent}%
             </div>
             <div className="text-[10px] uppercase text-slate-300">Tuntas Klasikal</div>
@@ -180,7 +180,7 @@ export function AssessmentAnalysisModal({
                 onClick={() => setFilter(k)}
                 className={`h-8 px-3 rounded-lg border text-[11px] font-bold ${
                   filter === k
-                    ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
+                    ? "bg-[#0E3F82] border-[#0E3F82] text-white"
                     : "bg-white border-wan-line text-slate-700"
                 }`}
               >
@@ -192,7 +192,7 @@ export function AssessmentAnalysisModal({
             type="button"
             disabled={analysis.rows.length === 0}
             onClick={handleExportExcel}
-            className="h-8 px-3 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            className="h-8 px-3 rounded-lg bg-[#0E3F82] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>Ekspor Excel</span>
@@ -201,7 +201,7 @@ export function AssessmentAnalysisModal({
 
         <div className="overflow-x-auto rounded-lg border border-wan-line max-h-[45vh]">
           <table className="w-full text-[11.5px] min-w-[680px]">
-            <thead className="bg-[#0A0E16] text-white sticky top-0">
+            <thead className="bg-[#0E3F82] text-white sticky top-0">
               <tr>
                 <th className="px-2.5 py-2 text-left">Nama Siswa</th>
                 <th className="px-2 py-2 text-center w-14">Nilai</th>
@@ -286,7 +286,7 @@ export function AssessmentAnalysisModal({
                           disabled={savingId === r.enrollmentId || !rec}
                           onClick={() => handleSaveFollowUp(r.enrollmentId)}
                           aria-label="Simpan tindak lanjut"
-                          className="h-7 w-7 inline-flex items-center justify-center rounded bg-[#0A0E16] text-[#2DD4BF] disabled:opacity-30"
+                          className="h-7 w-7 inline-flex items-center justify-center rounded bg-[#0E3F82] text-white disabled:opacity-30"
                         >
                           <Save className="w-3.5 h-3.5" />
                         </button>
@@ -300,7 +300,7 @@ export function AssessmentAnalysisModal({
         </div>
 
         <div className="pt-2 border-t border-wan-line flex justify-end">
-          <button type="button" onClick={onClose} className="h-9 px-4 rounded-lg bg-[#0A0E16] text-[#2DD4BF] font-bold">
+          <button type="button" onClick={onClose} className="h-9 px-4 rounded-lg bg-[#0E3F82] text-white font-bold">
             Tutup
           </button>
         </div>

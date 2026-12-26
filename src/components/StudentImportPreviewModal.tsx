@@ -266,7 +266,7 @@ export function StudentImportPreviewModal({
           {/* Baris 1: Sumber File & 1 Filter Rombel */}
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0A0E16] text-[#2DD4BF] px-2.5 py-1 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0E3F82] text-white px-2.5 py-1 text-xs font-semibold">
                 <FileSpreadsheet className="w-3.5 h-3.5" />
                 {formatLabel}
               </span>
@@ -292,7 +292,7 @@ export function StudentImportPreviewModal({
             {parsed.hasRombelColumn ? (
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex items-center gap-1.5 text-xs font-bold text-wan-ink">
-                  <Filter className="w-3.5 h-3.5 text-[#0F766E]" />
+                  <Filter className="w-3.5 h-3.5 text-[#0E3F82]" />
                   <span>Rombel File:</span>
                 </label>
                 <select
@@ -302,7 +302,7 @@ export function StudentImportPreviewModal({
                   className={`h-8 rounded-lg border bg-white px-2.5 text-xs font-semibold text-wan-ink ${
                     !selectedRombel
                       ? "border-amber-500 ring-2 ring-amber-200"
-                      : "border-wan-line focus:border-[#0F766E] focus:outline-none"
+                      : "border-wan-line focus:border-[#0E3F82] focus:outline-none"
                   }`}
                 >
                   {parsed.detectedRombels.length > 1 && (
@@ -393,7 +393,7 @@ export function StudentImportPreviewModal({
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-1.5 font-bold text-wan-ink">
-                  <RefreshCw className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                  <RefreshCw className="w-3.5 h-3.5 text-[#0E3F82] shrink-0" />
                   <span>
                     {stats.existingMatchedCount} siswa sudah ada di aplikasi
                     {stats.existingWithDiffCount > 0
@@ -415,7 +415,7 @@ export function StudentImportPreviewModal({
                   onClick={() => handlePolicyChange("update_overwrite")}
                   className={`text-left rounded-lg border px-3 py-2 transition-all ${
                     policyMode === "update_overwrite"
-                      ? "border-[#0F766E] bg-white ring-2 ring-[#0F766E]/25"
+                      ? "border-[#0E3F82] bg-white ring-2 ring-[#0E3F82]/25"
                       : "border-teal-200 bg-white/75 hover:bg-white"
                   }`}
                 >
@@ -431,7 +431,7 @@ export function StudentImportPreviewModal({
                   onClick={() => handlePolicyChange("update_fill_empty")}
                   className={`text-left rounded-lg border px-3 py-2 transition-all ${
                     policyMode === "update_fill_empty"
-                      ? "border-[#0F766E] bg-white ring-2 ring-[#0F766E]/25"
+                      ? "border-[#0E3F82] bg-white ring-2 ring-[#0E3F82]/25"
                       : "border-teal-200 bg-white/75 hover:bg-white"
                   }`}
                 >
@@ -447,7 +447,7 @@ export function StudentImportPreviewModal({
                   onClick={() => handlePolicyChange("only_new")}
                   className={`text-left rounded-lg border px-3 py-2 transition-all ${
                     policyMode === "only_new"
-                      ? "border-[#0F766E] bg-white ring-2 ring-[#0F766E]/25"
+                      ? "border-[#0E3F82] bg-white ring-2 ring-[#0E3F82]/25"
                       : "border-teal-200 bg-white/75 hover:bg-white"
                   }`}
                 >
@@ -492,7 +492,7 @@ export function StudentImportPreviewModal({
                     onClick={() => setViewTab(tab.key)}
                     className={`h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border text-xs font-semibold transition-colors ${
                       isActive
-                        ? "bg-[#0A0E16] border-[#0A0E16] text-white"
+                        ? "bg-[#0E3F82] border-[#0E3F82] text-white"
                         : "bg-white border-wan-line text-slate-700 hover:bg-slate-50"
                     }`}
                   >
@@ -516,7 +516,7 @@ export function StudentImportPreviewModal({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama, NIS, NISN..."
-                  className="w-full h-8 rounded-lg border border-wan-line bg-white pl-8 pr-2.5 text-xs focus:border-[#0F766E] focus:outline-none"
+                  className="w-full h-8 rounded-lg border border-wan-line bg-white pl-8 pr-2.5 text-xs focus:border-[#0E3F82] focus:outline-none"
                 />
               </div>
 
@@ -539,7 +539,7 @@ export function StudentImportPreviewModal({
                   type="button"
                   disabled={busy || visibleRows.length === 0}
                   onClick={() => handleBulkVisibleSelection(true)}
-                  className="h-8 px-2.5 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60 disabled:opacity-40 border-r border-wan-line"
+                  className="h-8 px-2.5 text-xs font-semibold text-[#0E3F82] hover:bg-blue-50/60 disabled:opacity-40 border-r border-wan-line"
                 >
                   Pilih Semua
                 </button>
@@ -560,7 +560,7 @@ export function StudentImportPreviewModal({
         <div className="flex-1 min-h-0 px-4 sm:px-6 py-3 flex flex-col">
           <div className="flex-1 min-h-0 overflow-auto rounded-xl border border-wan-line bg-white shadow-sm">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#0A0E16] text-slate-100 text-xs sticky top-0 z-10">
+              <thead className="bg-[#0E3F82] text-slate-100 text-xs sticky top-0 z-10">
                 <tr>
                   <th className="px-3.5 py-2.5 w-12 text-center font-semibold">No</th>
                   <th className="px-3.5 py-2.5 min-w-[210px] font-semibold">Siswa</th>
@@ -767,7 +767,7 @@ export function StudentImportPreviewModal({
                                 onClick={() => updateRowDecision(row.rowKey, "import_new")}
                                 className={`h-7 inline-flex items-center gap-1 rounded-md px-2.5 text-xs font-semibold transition-colors ${
                                   row.decision === "import_new"
-                                    ? "bg-[#0F766E] text-white shadow-sm"
+                                    ? "bg-[#0E3F82] text-white shadow-sm"
                                     : "text-slate-600 hover:text-slate-900"
                                 }`}
                               >
@@ -912,7 +912,7 @@ export function StudentImportPreviewModal({
                   skipAttendanceOverwrite: parsed.hasGlobalRowNumbers,
                 })
               }
-              className="inline-flex items-center justify-center gap-2 h-9 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white px-4 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center gap-2 h-9 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 text-xs font-bold disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed"
             >
               {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>

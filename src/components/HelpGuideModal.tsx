@@ -330,25 +330,25 @@ export function HelpGuideModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0A0E16]/75 p-4"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0A2F66]/60 backdrop-blur-[1px] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
     >
-      <div className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-xl bg-white border border-[#D6DCE5] overflow-hidden shadow-lg">
-        <div className="px-5 py-3.5 border-b border-[#232B38] bg-[#0A0E16] flex items-center justify-between gap-3 shrink-0">
+      <div className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xl">
+        <div className="px-5 py-3.5 border-b border-blue-900/40 bg-gradient-to-r from-[#0F4593] via-[#0E3F82] to-[#0A2F66] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded bg-[#2DD4BF] text-[#0A0E16] flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-[#FBBF24] text-[#0A2F66] flex items-center justify-center shrink-0">
               <HelpCircle className="w-4 h-4" />
             </div>
-            <h3 id={titleId} className="font-display font-bold text-sm text-[#E8EEF4]">
+            <h3 id={titleId} className="font-display font-bold text-sm text-white">
               {guide.title}
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded text-[#9FB0C4] hover:text-[#E8EEF4] hover:bg-[#1E293B] transition-colors"
+            className="p-1 rounded-lg text-blue-100 hover:text-white hover:bg-white/10 transition-colors"
             aria-label="Tutup panduan"
           >
             <X className="w-4 h-4" />
@@ -365,7 +365,7 @@ export function HelpGuideModal({
             ))}
           </ol>
           {guide.tip && (
-            <div className="rounded bg-amber-50 border border-amber-200 px-3 py-2 text-amber-900">
+            <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-amber-900">
               <strong>Catatan:</strong> {guide.tip}
             </div>
           )}
@@ -379,24 +379,24 @@ export function HelpGuideModal({
                   href={ref.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start justify-between gap-2 rounded-lg border border-wan-line bg-wan-mist/50 hover:border-[#0F766E] hover:bg-[#CCFBF1]/30 px-3 py-2 transition-colors"
+                  className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/60 hover:border-[#0E3F82] hover:bg-blue-50/50 px-3 py-2 transition-colors"
                 >
                   <div>
                     <div className="font-semibold text-wan-ink">{ref.label}</div>
                     <div className="text-[11px] text-slate-500">{ref.note}</div>
                   </div>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#0E3F82] shrink-0 mt-0.5" />
                 </a>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="px-5 py-3 bg-wan-mist border-t border-wan-line flex justify-end">
+        <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="h-8 rounded bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] px-4 text-xs font-bold transition-colors"
+            className="h-8 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 text-xs font-bold transition-colors"
           >
             Mengerti
           </button>

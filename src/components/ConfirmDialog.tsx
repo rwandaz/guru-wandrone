@@ -53,40 +53,40 @@ export function ConfirmDialog({
       ? "bg-rose-600 hover:bg-rose-700 text-white"
       : tone === "warning"
       ? "bg-amber-500 hover:bg-amber-600 text-white"
-      : "bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16]";
+      : "bg-[#0E3F82] hover:bg-[#0A2F66] text-white";
 
   const altStyle =
     altTone === "danger"
       ? "bg-rose-600 hover:bg-rose-700 text-white"
       : altTone === "warning"
       ? "bg-amber-500 hover:bg-amber-600 text-white"
-      : "bg-[#0F766E] hover:bg-[#0D625B] text-white";
+      : "bg-[#0E3F82] hover:bg-[#0A2F66] text-white";
 
   const detailBoxStyle =
     tone === "danger"
-      ? "bg-rose-100 border-rose-300 text-rose-950"
+      ? "bg-rose-50 border-rose-200 text-rose-950"
       : tone === "warning"
-      ? "bg-amber-100 border-amber-300 text-amber-950"
-      : "bg-[#CCFBF1] border-[#2DD4BF] text-[#0A0E16]";
+      ? "bg-amber-50 border-amber-200 text-amber-950"
+      : "bg-blue-50 border-blue-200 text-slate-900";
 
   const iconStyle =
     tone === "danger"
-      ? "bg-rose-100 text-rose-700 border-rose-300"
+      ? "bg-rose-100 text-rose-700 border-rose-200"
       : tone === "warning"
-      ? "bg-amber-100 text-amber-700 border-amber-300"
-      : "bg-[#0A0E16] text-[#2DD4BF] border-[#0F766E]";
+      ? "bg-amber-100 text-amber-700 border-amber-200"
+      : "bg-[#0E3F82] text-white border-[#0E3F82]";
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0A0E16]/75 p-4"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0A2F66]/60 backdrop-blur-[1px] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
     >
-      <div className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-xl bg-white border border-[#D6DCE5] shadow-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#D6DCE5] flex items-center justify-between bg-[#F3F5F8] shrink-0">
+      <div className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className={`w-8 h-8 rounded border flex items-center justify-center ${iconStyle}`}>
+            <div className={`w-8 h-8 rounded-xl border flex items-center justify-center ${iconStyle}`}>
               <AlertTriangle className="w-4 h-4" />
             </div>
             <h3 id={titleId} className="font-display font-bold text-base text-wan-ink">

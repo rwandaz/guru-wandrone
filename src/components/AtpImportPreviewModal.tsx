@@ -32,9 +32,9 @@ export function AtpImportPreviewModal({
     >
       <div className="space-y-3">
         <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-lg border border-[#2DD4BF] bg-[#CCFBF1] px-3 py-2 text-center">
-            <div className="font-display font-bold text-lg text-[#0A0E16]">{validRows.length}</div>
-            <div className="text-[11px] font-semibold text-[#0F766E]">Siap Perbarui</div>
+          <div className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-center">
+            <div className="font-display font-bold text-lg text-[#0F172A]">{validRows.length}</div>
+            <div className="text-[11px] font-semibold text-[#0E3F82]">Siap Perbarui</div>
           </div>
           <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-center">
             <div className="font-display font-bold text-lg text-amber-900">
@@ -54,7 +54,7 @@ export function AtpImportPreviewModal({
 
         <div className="overflow-x-auto border border-wan-line rounded-lg max-h-[380px]">
           <table className="w-full text-xs border-collapse min-w-[640px]">
-            <thead className="bg-[#0A0E16] text-white sticky top-0">
+            <thead className="bg-[#0E3F82] text-white sticky top-0">
               <tr>
                 <th className="px-2.5 py-2 text-center w-12">Baris</th>
                 <th className="px-2.5 py-2 text-center w-20">Kode TP</th>
@@ -100,7 +100,7 @@ export function AtpImportPreviewModal({
                   <td className="px-2.5 py-2 text-center">{formatAtpStatusLabel(r.status)}</td>
                   <td className="px-2.5 py-2">
                     {r.matchStatus === "update" ? (
-                      <span className="inline-flex items-center gap-1 text-[#0F766E] font-semibold">
+                      <span className="inline-flex items-center gap-1 text-[#0E3F82] font-semibold">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Siap Perbarui
                       </span>
                     ) : r.matchStatus === "missing_tp" ? (
@@ -137,7 +137,7 @@ export function AtpImportPreviewModal({
               loading={busy}
               disabled={validRows.length === 0}
               onClick={onConfirm}
-              className="h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold disabled:bg-slate-200 disabled:text-slate-500"
+              className="h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold disabled:bg-slate-200 disabled:text-slate-500"
             >
               Terapkan {validRows.length} Baris ATP
             </LoadingButton>

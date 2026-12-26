@@ -297,7 +297,7 @@ export function AdminUsersPage({
             ? "Kelola akun Guru, Admin, dan Super Admin termasuk peran, sandi, status aktif, dan penghapusan."
             : "Kelola akun Guru: cari akun, reset kata sandi, aktif/nonaktifkan, atau hapus akun Guru."
         }
-        icon={<ShieldCheck className="w-5 h-5 text-[#2DD4BF]" />}
+        icon={<ShieldCheck className="w-5 h-5 text-[#FBBF24]" />}
         actions={
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="h-8 inline-flex items-center gap-1 rounded-md bg-slate-100 border border-slate-300 px-3 font-semibold text-slate-800">
@@ -311,7 +311,7 @@ export function AdminUsersPage({
                 <span className="h-8 inline-flex items-center gap-1 rounded-md bg-indigo-100 border border-indigo-300 px-3 font-semibold text-indigo-900">
                   Admin: <strong>{adminOnlyCount}</strong>
                 </span>
-                <span className="h-8 inline-flex items-center gap-1 rounded-md bg-[#0A0E16] border border-[#0A0E16] px-3 font-semibold text-[#2DD4BF]">
+                <span className="h-8 inline-flex items-center gap-1 rounded-md bg-[#0E3F82] border border-[#0E3F82] px-3 font-semibold text-white">
                   Super Admin: <strong>{superAdminCount}</strong>
                 </span>
               </>
@@ -369,7 +369,7 @@ export function AdminUsersPage({
         {/* Filter Bar */}
         <div className="px-3.5 sm:px-4 py-3 border-b border-wan-line bg-wan-mist flex flex-col md:flex-row md:flex-wrap md:items-center gap-2.5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-wan-ink md:mr-auto">
-            <Users className="w-4 h-4 text-[#0F766E]" />
+            <Users className="w-4 h-4 text-[#0E3F82]" />
             <span>Menampilkan {filtered.length} Akun</span>
           </div>
 
@@ -405,7 +405,7 @@ export function AdminUsersPage({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama, username, email, SD..."
-              className="w-full h-9 rounded-lg border border-wan-line bg-white pl-8 pr-3 text-xs focus:border-[#0F766E] focus:outline-none"
+              className="w-full h-9 rounded-lg border border-wan-line bg-white pl-8 pr-3 text-xs focus:border-[#0E3F82] focus:outline-none"
             />
           </div>
         </div>
@@ -414,7 +414,7 @@ export function AdminUsersPage({
           {loading ? (
             <div className="px-4 py-8 text-center">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-wan-slate">
-                <Loader2 className="w-4 h-4 text-[#0F766E] animate-spin" />
+                <Loader2 className="w-4 h-4 text-[#0E3F82] animate-spin" />
                 <span>Memuat daftar akun pengguna...</span>
               </div>
             </div>
@@ -433,7 +433,7 @@ export function AdminUsersPage({
                       <div className="font-bold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
                         <span>{u.full_name}</span>
                         {isSelf && (
-                          <span className="rounded bg-[#CCFBF1] border border-[#0F766E] px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                          <span className="rounded bg-blue-50 border border-[#0E3F82] px-1.5 py-0.5 text-[10px] font-bold text-[#0E3F82]">
                             Akun Anda
                           </span>
                         )}
@@ -472,9 +472,9 @@ export function AdminUsersPage({
                         <button
                           type="button"
                           onClick={() => openEditModal(u)}
-                          className="h-9 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0F766E] bg-[#CCFBF1]/60 hover:bg-[#CCFBF1] px-2.5 font-semibold text-[#0A0E16]"
+                          className="h-9 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0E3F82] bg-blue-50/60 hover:bg-blue-50 px-2.5 font-semibold text-[#0F172A]"
                         >
-                          <Edit3 className="w-3.5 h-3.5 text-[#0F766E]" /> Edit Akun
+                          <Edit3 className="w-3.5 h-3.5 text-[#0E3F82]" /> Edit Akun
                         </button>
                         <button
                           type="button"
@@ -496,7 +496,7 @@ export function AdminUsersPage({
                             aria-label={`Ubah peran ${u.full_name}`}
                             value={u.role}
                             onChange={(e) => askChangeRole(u, e.target.value as AccountRole)}
-                            className="col-span-2 h-9 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] px-2.5 font-semibold text-[#0A0E16]"
+                            className="col-span-2 h-9 rounded-lg border border-[#0E3F82] bg-blue-50 hover:bg-blue-100 px-2.5 font-semibold text-[#0F172A]"
                           >
                             <option value="user">Peran: Guru</option>
                             <option value="admin">Peran: Admin</option>
@@ -548,7 +548,7 @@ export function AdminUsersPage({
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center">
                     <div className="inline-flex items-center gap-2 text-xs font-semibold text-wan-slate">
-                      <Loader2 className="w-4 h-4 text-[#0F766E] animate-spin" />
+                      <Loader2 className="w-4 h-4 text-[#0E3F82] animate-spin" />
                       <span>Memuat daftar akun pengguna...</span>
                     </div>
                   </td>
@@ -569,7 +569,7 @@ export function AdminUsersPage({
                         <div className="font-semibold text-slate-900 flex items-center gap-1.5">
                           <span>{u.full_name}</span>
                           {isSelf && (
-                            <span className="rounded bg-[#CCFBF1] border border-[#0F766E] px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                            <span className="rounded bg-blue-50 border border-[#0E3F82] px-1.5 py-0.5 text-[10px] font-bold text-[#0E3F82]">
                               Akun Anda
                             </span>
                           )}
@@ -580,7 +580,7 @@ export function AdminUsersPage({
                       </td>
                       <td className="px-3.5 py-2.5">
                         {u.username && (
-                          <div className="font-mono font-bold text-[#0F766E]">
+                          <div className="font-mono font-bold text-[#0E3F82]">
                             @{u.username}
                           </div>
                         )}
@@ -589,7 +589,7 @@ export function AdminUsersPage({
                       </td>
                       <td className="px-3.5 py-2.5">
                         <div className="font-semibold text-slate-900">{u.school_name}</div>
-                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-[#CCFBF1] border border-[#0F766E] text-[10px] font-mono font-semibold text-[#0A0E16]">
+                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-blue-50 border border-[#0E3F82] text-[10px] font-mono font-semibold text-[#0F172A]">
                           {u.education_level_code}
                         </span>
                       </td>
@@ -600,7 +600,7 @@ export function AdminUsersPage({
                             value={u.role}
                             onChange={(e) => askChangeRole(u, e.target.value as AccountRole)}
                             title="Ubah Peran Guru / Admin / Super Admin"
-                            className={`h-7 rounded px-2 text-[11px] font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30 ${roleBadgeClass(u.role)}`}
+                            className={`h-7 rounded px-2 text-[11px] font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0E3F82]/30 ${roleBadgeClass(u.role)}`}
                           >
                             <option value="user" className="bg-white text-slate-900">
                               Guru
@@ -639,9 +639,9 @@ export function AdminUsersPage({
                                 type="button"
                                 onClick={() => openEditModal(u)}
                                 title="Edit Data Akun"
-                                className="h-7 w-full inline-flex items-center justify-center gap-1 rounded border border-[#0F766E] bg-[#CCFBF1]/60 px-2.5 text-[#0A0E16] hover:bg-[#CCFBF1] font-semibold"
+                                className="h-7 w-full inline-flex items-center justify-center gap-1 rounded border border-[#0E3F82] bg-blue-50/60 px-2.5 text-[#0F172A] hover:bg-blue-50 font-semibold"
                               >
-                                <Edit3 className="w-3.5 h-3.5 text-[#0F766E]" /> Edit
+                                <Edit3 className="w-3.5 h-3.5 text-[#0E3F82]" /> Edit
                               </button>
                               <button
                                 type="button"
@@ -719,7 +719,7 @@ export function AdminUsersPage({
               onChange={(e) => setEditFullName(e.target.value)}
               placeholder="Nama lengkap pengguna"
               required
-              className="w-full h-10 rounded-lg border border-wan-line bg-white px-3 text-xs focus:border-[#0F766E] focus:outline-none"
+              className="w-full h-10 rounded-lg border border-wan-line bg-white px-3 text-xs focus:border-[#0E3F82] focus:outline-none"
             />
           </div>
 
@@ -734,7 +734,7 @@ export function AdminUsersPage({
               value={editUsername}
               onChange={(e) => setEditUsername(e.target.value)}
               placeholder="mis. santi.rahayu"
-              className="w-full h-10 rounded-lg border border-wan-line bg-white px-3 text-xs font-mono focus:border-[#0F766E] focus:outline-none"
+              className="w-full h-10 rounded-lg border border-wan-line bg-white px-3 text-xs font-mono focus:border-[#0E3F82] focus:outline-none"
             />
           </div>
 
@@ -750,7 +750,7 @@ export function AdminUsersPage({
                 value={editEmail}
                 onChange={(e) => setEditEmail(e.target.value)}
                 placeholder="guru@sdn.sch.id"
-                className="w-full h-10 rounded-lg border border-wan-line bg-white px-3 text-xs focus:border-[#0F766E] focus:outline-none"
+                className="w-full h-10 rounded-lg border border-wan-line bg-white px-3 text-xs focus:border-[#0E3F82] focus:outline-none"
               />
             </div>
             <div>
@@ -764,7 +764,7 @@ export function AdminUsersPage({
                 value={editPhone}
                 onChange={(e) => setEditPhone(e.target.value)}
                 placeholder="0812xxxxxxxx"
-                className="w-full h-10 rounded-lg border border-wan-line bg-white px-3 text-xs font-mono focus:border-[#0F766E] focus:outline-none"
+                className="w-full h-10 rounded-lg border border-wan-line bg-white px-3 text-xs font-mono focus:border-[#0E3F82] focus:outline-none"
               />
             </div>
           </div>

@@ -275,49 +275,54 @@ export function Layout({
   }
 
   const sidebarContent = (
-    <div className="w-60 h-full flex flex-col bg-[#0A0E16] text-[#E8EEF4] border-r border-[#232B38]">
-      <div className="px-4 py-3 bg-[#0A0E16] border-b border-[#232B38] flex items-center justify-between gap-2.5 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <img
-            src="/favicon.png"
-            alt="Logo E-RAPORT"
-            className="w-8 h-8 object-contain shrink-0"
-          />
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <h1 className="font-display font-bold text-[#E8EEF4] text-sm tracking-tight leading-tight truncate">
-                E-RAPORT
-              </h1>
-              <span className="shrink-0 rounded bg-[#161F2E] border border-[#232B38] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#2DD4BF]">
-                v{APP_VERSION}
-              </span>
+    <div className="w-60 h-full flex flex-col bg-gradient-to-b from-[#0F4593] via-[#0E3F82] to-[#0A2F66] text-white border-r border-blue-950/60 shadow-xl relative overflow-hidden">
+      <div className="px-3.5 pt-3.5 pb-3 border-b border-white/15 space-y-2 shrink-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex-1 min-w-0 rounded-2xl bg-white/95 px-2.5 py-2 shadow-sm flex items-center gap-2.5">
+            <img
+              src="/favicon.png"
+              alt="Logo E-RAPORT"
+              className="w-7 h-7 object-contain shrink-0"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h1 className="font-display font-extrabold text-[#0E3F82] text-sm tracking-tight leading-tight truncate">
+                  E-RAPORT
+                </h1>
+                <span className="shrink-0 rounded-full bg-blue-50 border border-blue-200 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-[#0E3F82]">
+                  v{APP_VERSION}
+                </span>
+              </div>
+              <p className="text-[9.5px] font-bold text-[#475569] tracking-wide truncate">
+                Kemendikdasmen · SD
+              </p>
             </div>
-            <p className="text-[10px] font-bold text-[#2DD4BF] tracking-wide truncate">
-              WanDrone APP
-            </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 shrink-0"
+            aria-label="Tutup menu"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg bg-[#161F2E] text-[#E8EEF4] hover:bg-[#232B38] shrink-0"
-          aria-label="Tutup menu"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <div className="text-center text-[10px] font-extrabold tracking-[0.14em] uppercase text-[#FBBF24]">
+          WanDrone APP
+        </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-4 bg-[#0A0E16]">
+      <nav className="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-4">
         {isAdminPanel ? (
           <div className="space-y-1">
-            <div className="px-2.5 mb-1.5 text-[10px] font-bold tracking-wider text-[#9FB0C4]">
+            <div className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/80">
               {isSuperAdmin ? "SUPER ADMINISTRATOR" : "ADMIN OPERASIONAL"}
             </div>
             {(
               [
                 { id: "admin_users" as const, label: "Manajemen Akun", icon: ShieldCheck, superOnly: false },
                 { id: "admin_stats" as const, label: "Statistik & Pengunjung", icon: BarChart3, superOnly: false },
-                { id: "admin_features" as const, label: "Manajemen Fitur", icon: SlidersHorizontal, superOnly: true },
+                { id: "admin_features" as const, label: "Manajemen Rilis Fitur", icon: SlidersHorizontal, superOnly: true },
                 { id: "admin_maintenance" as const, label: "Pemeliharaan", icon: Wrench, superOnly: true },
                 { id: "admin_backup" as const, label: "Backup & Restore", icon: DatabaseBackup, superOnly: true },
               ] as const
@@ -339,17 +344,17 @@ export function Layout({
                   key={item.id}
                   type="button"
                   onClick={() => handleSelectPage(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors ${
+                  className={`w-full flex items-center justify-between px-3 py-2 text-xs transition-all border-l-4 ${
                     active
-                      ? "bg-[#2DD4BF] text-[#0A0E16] font-bold shadow-sm"
-                      : "text-[#CBD5E1] hover:bg-[#161F2E] hover:text-white font-medium"
+                      ? "bg-gradient-to-r from-white to-[#EEF4FF] text-[#0E3F82] font-bold border-[#F59E0B] rounded-r-xl shadow-[0_8px_20px_-10px_rgba(245,158,11,0.55),0_2px_6px_-2px_rgba(2,6,23,0.35)]"
+                      : "border-transparent text-blue-100/90 hover:bg-white/10 hover:text-white hover:border-[#FBBF24]/60 rounded-r-xl font-medium"
                   }`}
                 >
                   <span className="flex items-center gap-2 truncate">
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#0A0E16]" : "text-[#2DD4BF]"}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#0E3F82]" : "text-blue-200"}`} />
                     <span className="truncate">{item.label}</span>
                   </span>
-                  {active && <ChevronRight className="w-3.5 h-3.5 text-[#0A0E16] shrink-0" />}
+                  {active && <ChevronRight className="w-3.5 h-3.5 text-[#0E3F82] shrink-0" />}
                 </button>
               );
             })}
@@ -363,14 +368,16 @@ export function Layout({
             return (
             <div
               key={grp.group}
-              className={grp.special ? "pt-3 border-t border-[#232B38]" : undefined}
+              className={grp.special ? "pt-3 border-t border-white/15" : undefined}
             >
               <div
-                className={`px-2.5 mb-1.5 text-[10px] font-bold tracking-wider ${grp.tone.label}`}
+                className={`px-2.5 mb-1.5 text-[10px] font-bold tracking-wider ${
+                  grp.special ? "text-[#FBBF24]" : "text-blue-200/80"
+                }`}
               >
                 {grp.group}
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {visibleItems.map((item) => {
                   const Icon = item.icon;
                   const active = activePage === item.id;
@@ -384,40 +391,45 @@ export function Layout({
                     : item.badge;
                   const liveBadgeTone = isLiveSyncItem
                     ? active
-                      ? "bg-[#0A0E16] text-[#2DD4BF]"
+                      ? "bg-[#0E3F82] text-white"
                       : !extStatus.installed
-                      ? "bg-rose-950 text-rose-300 border border-rose-500/40"
+                      ? "bg-rose-500/20 text-rose-100 border border-rose-300/40"
                       : isExtensionVersionMismatch(extStatus.version, REQUIRED_EXTENSION_VERSION)
-                      ? "bg-amber-950 text-amber-300 border border-amber-500/40"
-                      : "bg-emerald-950 text-emerald-300 border border-emerald-500/40"
+                      ? "bg-amber-400/20 text-amber-100 border border-amber-300/40"
+                      : "bg-emerald-400/20 text-emerald-100 border border-emerald-300/40"
                     : active
-                    ? "bg-[#0A0E16] text-[#2DD4BF]"
-                    : grp.tone.badgeIdle;
+                    ? "bg-[#0E3F82] text-white"
+                    : "bg-amber-400/20 text-amber-100 border border-amber-300/35";
+                  const activeBtnClass =
+                    "bg-gradient-to-r from-white to-[#EEF4FF] text-[#0E3F82] font-bold border-l-4 border-[#F59E0B] rounded-r-xl shadow-[0_8px_20px_-10px_rgba(245,158,11,0.55),0_2px_6px_-2px_rgba(2,6,23,0.35)]";
+                  const idleBtnClass = grp.special
+                    ? "bg-white/10 border border-white/15 text-white hover:bg-white hover:text-[#0E3F82] rounded-xl font-semibold"
+                    : "border-l-4 border-transparent text-blue-100/90 hover:bg-white/10 hover:text-white hover:border-[#FBBF24]/60 rounded-r-xl font-medium";
                   return (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => handleSelectPage(item.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors ${
-                        active ? grp.tone.activeBtn : grp.tone.hoverBtn
+                      className={`w-full flex items-center justify-between px-3 py-2 text-xs transition-all ${
+                        active ? activeBtnClass : idleBtnClass
                       }`}
                     >
                       <span className="flex items-center gap-2 truncate">
                         <Icon
                           className={`w-4 h-4 shrink-0 ${
-                            active ? "text-[#0A0E16]" : grp.tone.iconIdle
+                            active ? "text-[#0E3F82]" : grp.special ? "text-[#FBBF24]" : "text-blue-200"
                           }`}
                         />
                         <span className="truncate">{item.label}</span>
                       </span>
                       {liveBadge ? (
                         <span
-                          className={`ml-1.5 shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wide ${liveBadgeTone}`}
+                          className={`ml-1.5 shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold tracking-wide ${liveBadgeTone}`}
                         >
                           {liveBadge}
                         </span>
                       ) : (
-                        active && <ChevronRight className="w-3.5 h-3.5 text-[#0A0E16] shrink-0" />
+                        active && <ChevronRight className="w-3.5 h-3.5 text-[#0E3F82] shrink-0" />
                       )}
                     </button>
                   );
@@ -429,16 +441,16 @@ export function Layout({
         )}
       </nav>
 
-      <div className="p-3 border-t border-[#232B38] bg-[#111827] text-xs space-y-2 shrink-0">
+      <div className="p-3 border-t border-white/15 bg-[#082452]/85 text-xs space-y-2 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => handleSelectPage("account_settings")}
             title="Buka Pengaturan Akun"
-            className="min-w-0 flex-1 text-left rounded-md px-1.5 py-1 -mx-1.5 -my-1 hover:bg-[#1E293B]/70 transition-colors"
+            className="min-w-0 flex-1 text-left rounded-xl px-2 py-1 -mx-1.5 -my-1 hover:bg-white/10 transition-colors"
           >
-            <div className="font-semibold text-[#E8EEF4] truncate">{session.full_name}</div>
-            <div className="text-[10px] text-[#2DD4BF] font-mono truncate">
+            <div className="font-semibold text-white truncate">{session.full_name}</div>
+            <div className="text-[10px] text-[#FBBF24] font-mono truncate">
               {isAdminPanelRole(session.role)
                 ? isAdminPanel
                   ? isSuperAdmin
@@ -454,10 +466,10 @@ export function Layout({
               onClick={() => handleSelectPage("account_settings")}
               title="Pengaturan Akun"
               aria-label="Pengaturan Akun"
-              className={`p-1.5 rounded border transition-colors ${
+              className={`p-1.5 rounded-lg border transition-colors ${
                 activePage === "account_settings"
-                  ? "bg-[#2DD4BF] border-[#2DD4BF] text-[#0A0E16]"
-                  : "bg-[#1E293B] border-[#334155] text-[#9FB0C4] hover:bg-[#132229] hover:border-[#0F766E] hover:text-[#2DD4BF]"
+                  ? "bg-white border-white text-[#0E3F82]"
+                  : "bg-white/10 border-white/15 text-blue-100 hover:bg-white/20 hover:text-white"
               }`}
             >
               <Settings className="w-4 h-4" />
@@ -467,7 +479,7 @@ export function Layout({
               onClick={onRequestLogout}
               title="Keluar dari akun"
               aria-label="Keluar dari akun"
-              className="p-1.5 rounded bg-[#1E293B] border border-[#334155] text-[#9FB0C4] hover:bg-rose-600 hover:border-rose-600 hover:text-white transition-colors"
+              className="p-1.5 rounded-lg bg-rose-500/15 border border-rose-400/30 text-rose-200 hover:bg-rose-500 hover:border-rose-500 hover:text-white transition-colors"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -480,7 +492,7 @@ export function Layout({
               onSwitchMode(isAdminPanel ? "teacher" : "admin");
               setMobileMenuOpen(false);
             }}
-            className="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0F766E] bg-[#132229] hover:bg-[#2DD4BF] text-[#E8EEF4] hover:text-[#0A0E16] px-2 text-[11px] font-semibold transition-colors"
+            className="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white text-white hover:text-[#0E3F82] px-2 text-[11px] font-semibold transition-colors"
           >
             <ArrowLeftRight className="w-3.5 h-3.5" />
             <span>
@@ -497,7 +509,7 @@ export function Layout({
   );
 
   return (
-    <div className="h-screen overflow-hidden flex bg-[#F3F5F8] text-wan-ink print-root-unlock">
+    <div className="h-screen overflow-hidden flex bg-[#F8FAFC] text-wan-ink print-root-unlock">
       {/* Desktop Collapsible Sidebar (Scroll Independen) — tidak dirender pada Portal shell */}
       {!isPortalShell && (
         <aside
@@ -513,7 +525,7 @@ export function Layout({
       {!isPortalShell && mobileMenuOpen && (
         <div className="no-print fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0A0E16]/70"
+            className="fixed inset-0 bg-[#0A2F66]/60 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative z-50 h-full">{sidebarContent}</div>
@@ -532,14 +544,14 @@ export function Layout({
             </div>
             <a
               href="/"
-              className="px-2.5 py-0.5 rounded bg-white border border-amber-300 text-xs font-bold text-[#0A0E16] hover:bg-amber-50"
+              className="px-2.5 py-0.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-[#0F172A] hover:bg-amber-50"
             >
               Buka Backup Server
             </a>
           </div>
         )}
-        <div className="no-print h-1 w-full bg-[#2DD4BF] shrink-0" />
-        <header className="no-print min-h-[60px] bg-white border-b border-[#D6DCE5] shrink-0">
+        <div className="no-print h-1 w-full bg-gradient-to-r from-[#0F4593] via-[#1D4ED8] to-[#F59E0B] shrink-0" />
+        <header className="no-print min-h-[60px] bg-white/95 backdrop-blur-sm border-b border-slate-200/80 shadow-sm shrink-0">
           {isPortalShell ? (
             <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2.5 min-w-0 flex-1">
@@ -554,7 +566,7 @@ export function Layout({
                     type="button"
                     onClick={() => (onGoHome ? onGoHome() : onNavigate("portal_home"))}
                     title="Kembali ke Beranda Portal"
-                    className="inline-flex items-center gap-1.5 bg-[#0A0E16] text-[#2DD4BF] hover:bg-[#161F2E] h-10 sm:h-9 px-3 rounded-lg text-xs font-bold shrink-0 transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-[#0E3F82] text-white hover:bg-[#0A2F66] h-10 sm:h-9 px-3.5 rounded-xl text-xs font-bold shrink-0 shadow-sm transition-colors"
                   >
                     <Home className="w-4 h-4 shrink-0" />
                     <span>Home</span>
@@ -563,13 +575,13 @@ export function Layout({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                    <h2 className="font-display font-bold text-sm sm:text-base text-wan-ink leading-tight">
+                    <h2 className="font-display font-extrabold text-sm sm:text-base text-wan-ink leading-tight">
                       {activePage === "portal_home"
                         ? "Manajemen Guru Kelas"
                         : PAGE_TITLES[activePage]}
                     </h2>
                     {activePage === "portal_home" && (
-                      <span className="text-[11px] font-bold text-[#0F766E] tracking-wide shrink-0">
+                      <span className="text-[11px] font-bold text-[#0E3F82] tracking-wide shrink-0">
                         by WanDrone APP
                       </span>
                     )}
@@ -583,14 +595,14 @@ export function Layout({
                       <HelpCircle className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#3A4657] font-medium mt-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#475569] font-medium mt-0.5">
                     <span className="truncate max-w-[180px] sm:max-w-none">{session.school_name}</span>
                     <span>•</span>
-                    <span className="font-bold text-[#0F766E]">{levelCode}</span>
+                    <span className="font-bold text-[#0E3F82]">{levelCode}</span>
                     {activeClass && (
                       <>
                         <span>•</span>
-                        <span className="inline-flex items-center rounded bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                        <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[10px] font-bold text-[#0E3F82]">
                           {activeClass.name} · Fase {activeClass.phase_code}
                         </span>
                       </>
@@ -605,7 +617,7 @@ export function Layout({
                   onChange={(e) => onYearChange(e.target.value)}
                   disabled={academicYears.length === 0}
                   aria-label="Pilih Tahun Ajaran"
-                  className="h-10 sm:h-9 min-w-0 flex-1 sm:flex-none sm:w-auto rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink focus:outline-none focus:border-teal-600 disabled:bg-slate-100 disabled:text-slate-500"
+                  className="h-10 sm:h-9 min-w-0 flex-1 sm:flex-none sm:w-auto rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-wan-ink focus:outline-none focus:border-[#0E3F82] disabled:bg-slate-100 disabled:text-slate-500"
                 >
                   {academicYears.length === 0 ? (
                     <option value="">-- Belum Ada Tahun Ajaran --</option>
@@ -623,10 +635,10 @@ export function Layout({
                   onClick={() => onNavigate("account_settings")}
                   title="Pengaturan Akun"
                   aria-label="Pengaturan Akun"
-                  className={`h-10 sm:h-9 w-10 sm:w-9 inline-flex items-center justify-center rounded-lg border shrink-0 transition-colors ${
+                  className={`h-10 sm:h-9 w-10 sm:w-9 inline-flex items-center justify-center rounded-xl border shrink-0 transition-colors ${
                     activePage === "account_settings"
-                      ? "bg-[#2DD4BF] border-[#2DD4BF] text-[#0A0E16]"
-                      : "border-wan-line bg-white hover:bg-wan-mist text-slate-700"
+                      ? "bg-[#0E3F82] border-[#0E3F82] text-white"
+                      : "border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 text-slate-700 hover:text-[#0E3F82]"
                   }`}
                 >
                   <Settings className="w-4 h-4" />
@@ -637,7 +649,7 @@ export function Layout({
                     onClick={() => onSwitchMode("admin")}
                     title={isSuperAdmin ? "Beralih ke Mode Super Admin" : "Beralih ke Mode Admin"}
                     aria-label={isSuperAdmin ? "Beralih ke Mode Super Admin" : "Beralih ke Mode Admin"}
-                    className="h-10 sm:h-9 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] text-xs font-bold shrink-0 transition-colors"
+                    className="h-10 sm:h-9 px-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0E3F82] text-xs font-bold shrink-0 transition-colors"
                   >
                     <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
                     <span className="hidden md:inline">
@@ -650,7 +662,7 @@ export function Layout({
                   onClick={onRequestLogout}
                   title="Keluar dari akun"
                   aria-label="Keluar dari akun"
-                  className="h-10 sm:h-9 w-10 sm:w-9 inline-flex items-center justify-center rounded-lg border border-wan-line bg-white text-slate-700 hover:bg-rose-600 hover:border-rose-600 hover:text-white shrink-0 transition-colors"
+                  className="h-10 sm:h-9 w-10 sm:w-9 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-rose-600 hover:border-rose-600 hover:text-white shrink-0 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -664,7 +676,7 @@ export function Layout({
                   type="button"
                   onClick={() => setDesktopSidebarOpen((v) => !v)}
                   title={desktopSidebarOpen ? "Sembunyikan panel samping" : "Tampilkan panel samping"}
-                  className="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-slate-600 shrink-0 transition-colors"
+                  className="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 text-slate-600 hover:text-[#0E3F82] shrink-0 transition-colors"
                 >
                   {desktopSidebarOpen ? (
                     <PanelLeftClose className="w-4 h-4" />
@@ -678,7 +690,7 @@ export function Layout({
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
                   title="Buka menu navigasi"
-                  className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-wan-line bg-wan-mist hover:bg-slate-200 text-slate-800 shrink-0"
+                  className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-slate-800 shrink-0"
                 >
                   <Menu className="w-5 h-5" />
                 </button>
@@ -689,7 +701,7 @@ export function Layout({
                     type="button"
                     onClick={() => (onGoHome ? onGoHome() : onNavigate("portal_home"))}
                     title="Kembali ke Beranda Portal"
-                    className="inline-flex items-center gap-1.5 bg-[#0A0E16] text-[#2DD4BF] hover:bg-[#161F2E] h-10 sm:h-9 px-2.5 sm:px-3 rounded-lg text-xs font-bold shrink-0 transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-[#0E3F82] text-white hover:bg-[#0A2F66] h-10 sm:h-9 px-3 sm:px-3.5 rounded-xl text-xs font-bold shrink-0 shadow-sm transition-colors"
                   >
                     <Home className="w-4 h-4 shrink-0" />
                     <span>Home</span>
@@ -698,7 +710,7 @@ export function Layout({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 min-w-0">
-                    <h2 className="font-display font-bold text-sm sm:text-base text-wan-ink leading-tight truncate">
+                    <h2 className="font-display font-extrabold text-sm sm:text-base text-wan-ink leading-tight truncate">
                       {PAGE_TITLES[activePage]}
                     </h2>
                     <button
@@ -711,14 +723,14 @@ export function Layout({
                       <HelpCircle className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#3A4657] font-medium mt-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#475569] font-medium mt-0.5">
                     <span className="truncate max-w-[180px] sm:max-w-none">{session.school_name}</span>
                     <span>•</span>
-                    <span className="font-bold text-[#0F766E]">{levelCode}</span>
+                    <span className="font-bold text-[#0E3F82]">{levelCode}</span>
                     {activeClass && !isAdminPanel && (
                       <>
                         <span>•</span>
-                        <span className="inline-flex items-center rounded bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                        <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[10px] font-bold text-[#0E3F82]">
                           {activeClass.name} · Fase {activeClass.phase_code}
                         </span>
                       </>
@@ -734,7 +746,7 @@ export function Layout({
                     onChange={(e) => onYearChange(e.target.value)}
                     disabled={academicYears.length === 0}
                     aria-label="Pilih Tahun Ajaran"
-                    className="h-10 sm:h-9 min-w-0 flex-1 sm:flex-none sm:w-auto rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink focus:outline-none focus:border-teal-600 disabled:bg-slate-100 disabled:text-slate-500"
+                    className="h-10 sm:h-9 min-w-0 flex-1 sm:flex-none sm:w-auto rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-wan-ink focus:outline-none focus:border-[#0E3F82] disabled:bg-slate-100 disabled:text-slate-500"
                   >
                     {academicYears.length === 0 ? (
                       <option value="">-- Belum Ada Tahun Ajaran --</option>
@@ -754,7 +766,7 @@ export function Layout({
         </header>
 
         <main
-          className={`flex-1 overflow-y-auto overflow-x-hidden main-scroll bg-[#F3F5F8] print-root-unlock ${
+          className={`flex-1 overflow-y-auto overflow-x-hidden main-scroll bg-[#F8FAFC] bg-dot-pattern print-root-unlock ${
             isPortalShell
               ? "px-4 py-4 sm:px-6 sm:py-5 lg:px-8"
               : "px-3.5 py-3.5 sm:px-5 sm:py-5 lg:px-7"
@@ -781,13 +793,13 @@ export function Layout({
               return (
                 <nav
                   aria-label="Navigasi alur kerja"
-                  className="no-print mt-6 pt-4 border-t border-[#D6DCE5] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="no-print mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   {prevStep ? (
                     <button
                       type="button"
                       onClick={() => onNavigate(prevStep.id, prevStep.shell)}
-                      className="inline-flex items-center justify-center sm:justify-start gap-1.5 h-10 sm:h-9 px-3 rounded-lg border border-[#D6DCE5] bg-white hover:border-[#0F766E] text-xs font-semibold text-[#0A0E16] transition-colors"
+                      className="inline-flex items-center justify-center sm:justify-start gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#0E3F82] hover:text-[#0E3F82] text-xs font-semibold text-wan-ink shadow-sm transition-colors"
                     >
                       <ChevronLeft className="w-4 h-4 text-slate-500 shrink-0" />
                       <span className="truncate">Sebelumnya: {prevStep.label}</span>
@@ -796,7 +808,7 @@ export function Layout({
                     <button
                       type="button"
                       onClick={() => (onGoHome ? onGoHome() : onNavigate("portal_home", "portal"))}
-                      className="inline-flex items-center justify-center sm:justify-start gap-1.5 h-10 sm:h-9 px-3 rounded-lg border border-[#D6DCE5] bg-white hover:border-[#0F766E] text-xs font-semibold text-[#0A0E16] transition-colors"
+                      className="inline-flex items-center justify-center sm:justify-start gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#0E3F82] hover:text-[#0E3F82] text-xs font-semibold text-wan-ink shadow-sm transition-colors"
                     >
                       <ChevronLeft className="w-4 h-4 text-slate-500 shrink-0" />
                       <span>Kembali ke Beranda</span>
@@ -811,7 +823,7 @@ export function Layout({
                     <button
                       type="button"
                       onClick={() => onNavigate(nextStep.id, nextStep.shell)}
-                      className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-4 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-semibold shadow-sm transition-colors"
                     >
                       <span className="truncate">Langkah berikutnya: {nextStep.label}</span>
                       <ChevronRight className="w-4 h-4 shrink-0" />

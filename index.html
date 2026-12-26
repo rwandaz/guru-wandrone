@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -19,7 +19,7 @@
       body {
         margin: 0;
         padding: 0;
-        background-color: #f3f5f8;
+        background-color: #f8fafc;
       }
       .wan-boot-splash {
         min-height: 100vh;
@@ -27,58 +27,61 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        background-color: #0a0e16;
-        color: #e8eef4;
-        font-family: "Barlow Semi Condensed", "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+        background: linear-gradient(160deg, #0f4593 0%, #0e3f82 50%, #0a2f66 100%);
+        color: #ffffff;
+        font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
         gap: 16px;
         padding: 24px;
       }
       .wan-boot-logo {
-        width: 68px;
-        height: 68px;
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.96);
         display: flex;
         align-items: center;
         justify-content: center;
+        box-shadow: 0 10px 28px rgba(2, 6, 23, 0.25);
       }
       .wan-boot-title {
-        font-family: "Barlow Semi Condensed", system-ui, sans-serif;
-        font-size: 26px;
-        font-weight: 700;
-        letter-spacing: -0.01em;
-        color: #e8eef4;
+        font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #ffffff;
         text-align: center;
       }
       .wan-boot-sub {
-        font-family: "IBM Plex Sans", system-ui, sans-serif;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
+        font-family: "Inter", system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: #2dd4bf;
+        color: #fbbf24;
         margin-top: 4px;
       }
       .wan-boot-bar {
         width: 224px;
         height: 6px;
         border-radius: 999px;
-        background: #232b38;
+        background: rgba(255, 255, 255, 0.2);
         overflow: hidden;
       }
       .wan-boot-bar-fill {
         width: 40%;
         height: 100%;
-        background: #2dd4bf;
+        background: linear-gradient(90deg, #fbbf24, #ffffff);
         border-radius: 999px;
         animation: wanSlide 1.15s ease-in-out infinite;
       }
       .wan-boot-pill {
-        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        font-family: "Inter", system-ui, sans-serif;
         font-size: 12px;
-        color: #cbd5e1;
-        background: #131b29;
-        border: 1px solid #232b38;
-        border-radius: 8px;
-        padding: 8px 16px;
+        color: #e0f2fe;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 999px;
+        padding: 8px 18px;
       }
       @keyframes wanSlide {
         0% {

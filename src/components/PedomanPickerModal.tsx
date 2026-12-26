@@ -253,7 +253,7 @@ export function PedomanPickerModal({
               key={s.num}
               className={`h-8 px-3 rounded-lg border text-[11px] font-bold inline-flex items-center whitespace-nowrap ${
                 step === s.num
-                  ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
+                  ? "bg-[#0E3F82] border-[#0E3F82] text-white"
                   : "bg-white border-wan-line text-slate-500"
               }`}
             >
@@ -284,9 +284,9 @@ export function PedomanPickerModal({
               <div className="space-y-1.5">
                 <label className="block font-semibold text-wan-ink">Cakupan Kelas Aktif:</label>
                 {phaseLockedToActiveClass ? (
-                  <div className="h-10 sm:h-9 rounded-lg border border-[#0F766E]/40 bg-[#CCFBF1]/45 px-3 flex items-center justify-between font-bold text-[#0A0E16]">
+                  <div className="h-10 sm:h-9 rounded-lg border border-[#0E3F82]/40 bg-blue-50/45 px-3 flex items-center justify-between font-bold text-[#0F172A]">
                     <span>{classContextLabel}</span>
-                    <span className="text-[11px] font-mono text-[#0F766E]">
+                    <span className="text-[11px] font-mono text-[#0E3F82]">
                       {filteredList.length} item
                     </span>
                   </div>
@@ -305,9 +305,9 @@ export function PedomanPickerModal({
                           }}
                           className={`h-10 sm:h-9 px-3.5 rounded-lg border font-bold text-xs ${
                             selectedPhase === ph
-                              ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
+                              ? "bg-[#0E3F82] border-[#0E3F82] text-white"
                               : hasAtp
-                              ? "bg-white border-wan-line text-wan-ink hover:border-[#0F766E]"
+                              ? "bg-white border-wan-line text-wan-ink hover:border-[#0E3F82]"
                               : "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
                           }`}
                         >
@@ -372,7 +372,7 @@ export function PedomanPickerModal({
             </div>
 
             {mode === "atp" && (
-              <div className="rounded-lg border border-[#2DD4BF] bg-[#CCFBF1]/45 px-3 py-2 text-[11.5px] text-[#0A0E16]">
+              <div className="rounded-lg border border-blue-300 bg-blue-50/45 px-3 py-2 text-[11.5px] text-[#0F172A]">
                 <strong>Acuan JP Resmi (Permendikdasmen 13/2025):</strong> {jpRec.jpPerWeek} JP/minggu ×{" "}
                 {jpRec.effectiveWeeksPerSemester} minggu efektif ={" "}
                 <strong className="font-mono">{jpRec.jpPerSemester} JP/semester</strong>. TP yang
@@ -398,7 +398,7 @@ export function PedomanPickerModal({
                 type="button"
                 disabled={filteredList.length === 0}
                 onClick={() => setStep(2)}
-                className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+                className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
               >
                 <span>Lanjut</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -449,7 +449,7 @@ export function PedomanPickerModal({
                     key={`${selectedPhase}-${idx}`}
                     className={`rounded-lg border p-2.5 transition-colors ${
                       isChecked
-                        ? "border-[#0F766E] bg-[#CCFBF1]/20"
+                        ? "border-[#0E3F82] bg-blue-50/20"
                         : "border-wan-line bg-white"
                     }`}
                   >
@@ -516,7 +516,7 @@ export function PedomanPickerModal({
                 loading={saving}
                 disabled={selectedRows.length === 0 || overLimitCount > 0}
                 onClick={handleSave}
-                className="h-10 sm:h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+                className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
               >
                 <BookOpenCheck className="w-4 h-4" />
                 <span>Simpan</span>
@@ -547,7 +547,7 @@ export function PedomanPickerModal({
                     onClose();
                     onNextAction();
                   }}
-                  className="h-10 sm:h-9 px-4 rounded-lg bg-[#0A0E16] text-[#2DD4BF] font-bold inline-flex items-center gap-1.5"
+                  className="h-10 sm:h-9 px-4 rounded-lg bg-[#0E3F82] text-white font-bold inline-flex items-center gap-1.5"
                 >
                   <span>{nextActionLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

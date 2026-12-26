@@ -19,11 +19,11 @@ export type ActionDropdownEntry =
 export type ActionDropdownVariant = "secondary" | "secondary-white" | "soft" | "primary" | "dark";
 
 const TRIGGER_VARIANTS: Record<ActionDropdownVariant, string> = {
-  secondary: "border border-wan-line bg-wan-mist hover:bg-slate-200 text-wan-ink",
-  "secondary-white": "border border-wan-line bg-white hover:bg-wan-mist text-wan-ink",
-  soft: "border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0A0E16]",
-  primary: "bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] border border-transparent shadow-sm",
-  dark: "bg-[#0A0E16] hover:bg-[#1E293B] text-[#2DD4BF] border border-transparent shadow-sm",
+  secondary: "border border-slate-200 bg-slate-50 hover:bg-slate-100 text-wan-ink",
+  "secondary-white": "border border-slate-200 bg-white hover:bg-slate-50 text-wan-ink",
+  soft: "border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0E3F82]",
+  primary: "bg-[#0E3F82] hover:bg-[#0A2F66] text-white border border-transparent shadow-sm",
+  dark: "bg-gradient-to-r from-[#0F4593] to-[#0E3F82] hover:from-[#0E3F82] hover:to-[#0A2F66] text-white border border-transparent shadow-sm",
 };
 
 interface ActionDropdownProps {
@@ -88,7 +88,7 @@ export function ActionDropdown({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-lg font-bold transition-colors whitespace-nowrap disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed ${sizeClass} ${TRIGGER_VARIANTS[variant]}`}
+        className={`inline-flex items-center justify-center gap-1.5 rounded-xl font-bold transition-colors whitespace-nowrap disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300 disabled:cursor-not-allowed ${sizeClass} ${TRIGGER_VARIANTS[variant]}`}
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /> : icon}
         <span>{label}</span>
@@ -122,8 +122,8 @@ export function ActionDropdown({
               entry.tone === "danger"
                 ? "text-rose-700 hover:bg-rose-50 font-semibold"
                 : entry.tone === "accent"
-                ? "text-[#0A0E16] hover:bg-[#CCFBF1]/60 font-bold"
-                : "text-wan-ink hover:bg-wan-mist font-semibold";
+                ? "text-[#0E3F82] hover:bg-blue-50 font-bold"
+                : "text-wan-ink hover:bg-slate-50 font-semibold";
             return (
               <button
                 key={entry.key}

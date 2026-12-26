@@ -139,7 +139,7 @@ export function GradebookImportPreviewModal({
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
             <div className="text-[11px] font-medium text-slate-500">Total Baris</div>
-            <div className="text-lg font-bold text-[#0A0E16]">{counts.total}</div>
+            <div className="text-lg font-bold text-[#0F172A]">{counts.total}</div>
           </div>
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
             <div className="text-[11px] font-medium text-emerald-700">Skor Baru</div>
@@ -155,9 +155,9 @@ export function GradebookImportPreviewModal({
               {counts.same} / <span className={counts.error > 0 ? "text-rose-600" : ""}>{counts.error}</span>
             </div>
           </div>
-          <div className="rounded-lg border border-[#0F766E]/30 bg-[#0F766E]/5 px-3 py-2">
-            <div className="text-[11px] font-medium text-[#0F766E]">Dipilih Disimpan</div>
-            <div className="text-lg font-bold text-[#0F766E]">{selectedRows.length}</div>
+          <div className="rounded-lg border border-[#0E3F82]/30 bg-[#0E3F82]/5 px-3 py-2">
+            <div className="text-[11px] font-medium text-[#0E3F82]">Dipilih Disimpan</div>
+            <div className="text-lg font-bold text-[#0E3F82]">{selectedRows.length}</div>
           </div>
         </div>
 
@@ -173,7 +173,7 @@ export function GradebookImportPreviewModal({
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 mr-1">
-              <Filter className="w-3.5 h-3.5 text-[#0F766E]" />
+              <Filter className="w-3.5 h-3.5 text-[#0E3F82]" />
               Filter Data:
             </div>
 
@@ -184,7 +184,7 @@ export function GradebookImportPreviewModal({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama siswa atau NISN..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30"
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0E3F82]/30"
               />
             </div>
 
@@ -193,7 +193,7 @@ export function GradebookImportPreviewModal({
               onChange={(e) =>
                 setStatusFilter(e.target.value as "all" | "new" | "changed" | "same" | "error")
               }
-              className="text-xs rounded-md border border-slate-300 bg-white px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30"
+              className="text-xs rounded-md border border-slate-300 bg-white px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0E3F82]/30"
             >
               <option value="all">Semua Status ({counts.total})</option>
               <option value="new">Skor Baru ({counts.newCount})</option>
@@ -270,14 +270,14 @@ export function GradebookImportPreviewModal({
                           checked={checked}
                           disabled={isErr || busy}
                           onChange={() => toggleRow(row.rowKey)}
-                          className="h-4 w-4 accent-[#0F766E] rounded cursor-pointer disabled:cursor-not-allowed"
+                          className="h-4 w-4 accent-[#0E3F82] rounded cursor-pointer disabled:cursor-not-allowed"
                         />
                       </td>
                       <td className="px-3 py-2 text-center text-slate-600 font-mono">
                         {row.attendanceNumber ?? `B${row.rowIndex}`}
                       </td>
                       <td className="px-3 py-2">
-                        <div className="font-semibold text-[#0A0E16]">{row.studentName}</div>
+                        <div className="font-semibold text-[#0F172A]">{row.studentName}</div>
                         {row.nisn && (
                           <div className="text-[11px] text-slate-500">NISN {row.nisn}</div>
                         )}
@@ -299,7 +299,7 @@ export function GradebookImportPreviewModal({
                                 </span>
                                 <span className="text-slate-400">{s.oldScore ?? "-"}</span>
                                 <span>→</span>
-                                <span className="font-bold text-[#0F766E]">
+                                <span className="font-bold text-[#0E3F82]">
                                   {s.newScore ?? "kosong"}
                                 </span>
                               </span>
@@ -362,7 +362,7 @@ export function GradebookImportPreviewModal({
                 })
               }
               disabled={busy || selectedRows.length === 0}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#0D655E] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0E3F82] text-white hover:bg-[#0A2F66] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {busy
                 ? "Menyimpan Impor..."

@@ -622,12 +622,12 @@ export function PortalPdfPreviewModal({
   const contextControl = (
     <div className="flex flex-wrap items-center gap-2">
       {(spec.kind === "atp" && spec.items.length > 0) || spec.kind === "kokurikuler" ? (
-        <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 h-8 text-[11px] font-semibold text-[#E8EEF4] cursor-pointer select-none">
+        <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 h-8 text-[11px] font-semibold text-white cursor-pointer select-none">
           <input
             type="checkbox"
             checked={includeRubric}
             onChange={(e) => setIncludeRubric(e.target.checked)}
-            className="h-3.5 w-3.5 rounded accent-[#2DD4BF]"
+            className="h-3.5 w-3.5 rounded accent-[#FBBF24]"
           />
           <span>
             {spec.kind === "kokurikuler"
@@ -666,7 +666,7 @@ export function PortalPdfPreviewModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-9 rounded-lg bg-[#0A0E16] text-[#2DD4BF] px-4 text-xs font-bold"
+                className="h-9 rounded-xl bg-[#0E3F82] hover:bg-[#0A2F66] text-white px-4 text-xs font-bold"
               >
                 Tutup
               </button>

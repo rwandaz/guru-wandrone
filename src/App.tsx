@@ -115,8 +115,8 @@ const StudentNotesPage = lazy(() =>
 
 function RouteSuspenseFallback() {
   return (
-    <div className="rounded-xl bg-white border border-wan-line p-8 flex items-center justify-center gap-2.5 text-xs font-semibold text-wan-slate">
-      <div className="w-4 h-4 rounded-full border-2 border-[#0F766E] border-t-transparent animate-spin" />
+    <div className="rounded-2xl bg-white border border-slate-200 p-8 flex items-center justify-center gap-2.5 text-xs font-semibold text-wan-slate shadow-sm">
+      <div className="w-4 h-4 rounded-full border-2 border-[#0E3F82] border-t-transparent animate-spin" />
       <span>Memuat halaman...</span>
     </div>
   );
@@ -526,20 +526,22 @@ export function App() {
   // Pilihan Role Login Khusus Super Admin & Admin
   if (isAdminPanelRole(session.role) && adminMode === null) {
     return (
-      <div className="min-h-screen bg-[#F3F5F8] flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-2xl bg-white rounded-xl border border-[#D6DCE5] overflow-hidden shadow-md">
-          <div className="bg-[#0A0E16] px-6 py-4 border-b border-[#232B38] flex items-center justify-between gap-4">
+      <div className="min-h-screen bg-[#F8FAFC] bg-dot-pattern flex items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-2xl bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-[0_12px_40px_rgb(15,23,42,0.08)]">
+          <div className="bg-gradient-to-r from-[#0F4593] via-[#0E3F82] to-[#0A2F66] px-6 py-4 border-b border-blue-900/50 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <img
-                src="/favicon.png"
-                alt="Logo E-RAPORT"
-                className="w-10 h-10 object-contain shrink-0"
-              />
+              <div className="w-11 h-11 rounded-2xl bg-white/95 shadow-sm flex items-center justify-center shrink-0">
+                <img
+                  src="/favicon.png"
+                  alt="Logo E-RAPORT"
+                  className="w-8 h-8 object-contain shrink-0"
+                />
+              </div>
               <div>
-                <h1 className="font-display font-bold text-base sm:text-lg text-[#E8EEF4]">
+                <h1 className="font-display font-extrabold text-base sm:text-lg text-white">
                   Selamat Datang, {session.full_name}
                 </h1>
-                <p className="text-xs text-[#2DD4BF] font-semibold">
+                <p className="text-xs text-[#FBBF24] font-semibold">
                   Akun Anda terdeteksi sebagai Administrator &amp; Guru. Pilih mode masuk:
                 </p>
               </div>
@@ -547,31 +549,31 @@ export function App() {
             <button
               type="button"
               onClick={() => setShowLogoutConfirm(true)}
-              className="inline-flex items-center gap-1.5 rounded border border-[#334155] bg-[#161F2E] px-3 py-1.5 text-xs font-semibold text-[#E8EEF4] hover:bg-rose-600 hover:border-rose-600 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-100 hover:bg-rose-500 hover:border-rose-500 hover:text-white transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" /> Keluar
             </button>
           </div>
 
-          <div className="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button
               type="button"
               onClick={() => handleSelectAdminMode("teacher")}
-              className="group text-left rounded-lg border border-[#D6DCE5] hover:border-[#0F766E] bg-white hover:bg-[#F3F5F8] p-5 transition-colors space-y-2.5"
+              className="group text-left rounded-2xl border border-slate-200 hover:border-[#0E3F82] bg-white hover:bg-blue-50/40 p-5 transition-all space-y-2.5 shadow-sm"
             >
-              <div className="w-10 h-10 rounded-lg bg-[#0A0E16] text-[#2DD4BF] flex items-center justify-center">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0F4593] to-[#0E3F82] text-white flex items-center justify-center shadow-sm">
                 <GraduationCap className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="font-display font-bold text-sm text-[#0A0E16]">
+                <h2 className="font-display font-bold text-sm text-wan-ink">
                   Masuk sebagai Guru
                 </h2>
-                <p className="text-xs text-[#3A4657] mt-1 leading-relaxed">
+                <p className="text-xs text-wan-slate mt-1 leading-relaxed">
                   Kelola kelas SD Anda: daftar siswa, CP &amp; TP, nilai, dan integrasi E-Daport
                   Dapodik.
                 </p>
               </div>
-              <div className="text-xs font-bold text-[#0F766E] pt-1">
+              <div className="text-xs font-bold text-[#0E3F82] pt-1">
                 Buka Workspace Guru →
               </div>
             </button>
@@ -579,22 +581,22 @@ export function App() {
             <button
               type="button"
               onClick={() => handleSelectAdminMode("admin")}
-              className="group text-left rounded-lg border border-[#D6DCE5] hover:border-[#0F766E] bg-white hover:bg-[#F3F5F8] p-5 transition-colors space-y-2.5"
+              className="group text-left rounded-2xl border border-slate-200 hover:border-[#0E3F82] bg-white hover:bg-blue-50/40 p-5 transition-all space-y-2.5 shadow-sm"
             >
-              <div className="w-10 h-10 rounded-lg bg-[#0F766E] text-white flex items-center justify-center">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white flex items-center justify-center shadow-sm">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="font-display font-bold text-sm text-[#0A0E16]">
+                <h2 className="font-display font-bold text-sm text-wan-ink">
                   {isSuperAdminRole(session.role) ? "Masuk sebagai Super Admin" : "Masuk sebagai Admin"}
                 </h2>
-                <p className="text-xs text-[#3A4657] mt-1 leading-relaxed">
+                <p className="text-xs text-wan-slate mt-1 leading-relaxed">
                   {isSuperAdminRole(session.role)
                     ? "Kendali penuh: kelola semua akun & peran, atur rilis fitur, serta Pemeliharaan sistem."
                     : "Kelola akun Guru (Pengguna biasa): cari akun, reset kata sandi, aktif/nonaktifkan, atau hapus."}
                 </p>
               </div>
-              <div className="text-xs font-bold text-[#0F766E] pt-1">
+              <div className="text-xs font-bold text-[#0E3F82] pt-1">
                 {isSuperAdminRole(session.role) ? "Buka Panel Super Admin →" : "Buka Panel Admin →"}
               </div>
             </button>

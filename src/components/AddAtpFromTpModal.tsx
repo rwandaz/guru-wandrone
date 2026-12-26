@@ -276,7 +276,7 @@ export function AddAtpFromTpModal({
       {/* Header Inline Full-Width (Mirrors TpGeneratorPanel) */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-wan-line">
         <div className="min-w-0">
-          <h3 className="font-display font-bold text-base sm:text-lg text-[#0A0E16] leading-tight">
+          <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A] leading-tight">
             Susun ATP dari TP — {subject?.name ?? "Mata Pelajaran"}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -300,15 +300,15 @@ export function AddAtpFromTpModal({
           <button
             type="button"
             onClick={() => setStepPage(1)}
-            className={`h-10 px-3 rounded-lg border text-left flex items-center gap-2 transition-colors ${
+            className={`h-10 px-3 rounded-xl border text-left flex items-center gap-2 transition-colors ${
               stepPage === 1
-                ? "bg-[#0A0E16] border-[#0A0E16] text-white"
-                : "bg-white border-wan-line text-slate-600 hover:border-[#0F766E]"
+                ? "bg-[#0E3F82] border-[#0E3F82] text-white"
+                : "bg-white border-slate-200 text-slate-600 hover:border-[#0E3F82]"
             }`}
           >
             <span
               className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
-                stepPage === 1 ? "bg-[#2DD4BF] text-[#0A0E16]" : "bg-slate-200 text-slate-700"
+                stepPage === 1 ? "bg-[#FBBF24] text-[#0A2F66]" : "bg-slate-200 text-slate-700"
               }`}
             >
               1
@@ -320,15 +320,15 @@ export function AddAtpFromTpModal({
             type="button"
             disabled={drafts.length === 0}
             onClick={() => setStepPage(2)}
-            className={`h-10 px-3 rounded-lg border text-left flex items-center gap-2 transition-colors disabled:opacity-50 ${
+            className={`h-10 px-3 rounded-xl border text-left flex items-center gap-2 transition-colors disabled:opacity-50 ${
               stepPage === 2
-                ? "bg-[#0A0E16] border-[#0A0E16] text-white"
-                : "bg-white border-wan-line text-slate-600 hover:border-[#0F766E]"
+                ? "bg-[#0E3F82] border-[#0E3F82] text-white"
+                : "bg-white border-slate-200 text-slate-600 hover:border-[#0E3F82]"
             }`}
           >
             <span
               className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
-                stepPage === 2 ? "bg-[#2DD4BF] text-[#0A0E16]" : "bg-slate-200 text-slate-700"
+                stepPage === 2 ? "bg-[#FBBF24] text-[#0A2F66]" : "bg-slate-200 text-slate-700"
               }`}
             >
               2
@@ -363,7 +363,7 @@ export function AddAtpFromTpModal({
                         : availableTps.map((t) => t.id)
                     )
                   }
-                  className="h-8 px-2.5 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-[11px] font-semibold"
+                  className="h-8 px-2.5 rounded-lg border border-wan-line bg-white hover:border-[#0E3F82] text-[11px] font-semibold"
                 >
                   {pickedTpIds.length === availableTps.length ? "Kosongkan" : "Pilih Semua"}
                 </button>
@@ -389,7 +389,7 @@ export function AddAtpFromTpModal({
                       onClick={() => setFocusedTpId(tp.id)}
                       className={`rounded-lg border p-3 cursor-pointer transition-colors flex items-start gap-2.5 ${
                         focused
-                          ? "border-[#0F766E] bg-[#F0FDFA]"
+                          ? "border-[#0E3F82] bg-blue-50/70"
                           : "border-wan-line bg-white hover:border-slate-300"
                       }`}
                     >
@@ -398,11 +398,11 @@ export function AddAtpFromTpModal({
                         checked={checked}
                         onClick={(e) => e.stopPropagation()}
                         onChange={() => togglePickTp(tp.id)}
-                        className="mt-0.5 w-4 h-4 rounded accent-[#0F766E] shrink-0"
+                        className="mt-0.5 w-4 h-4 rounded accent-[#0E3F82] shrink-0"
                       />
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="px-1.5 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[10px]">
+                          <span className="px-1.5 py-0.5 rounded bg-[#0E3F82] text-white font-mono font-bold text-[10px]">
                             {tp.tp_code}
                           </span>
                           {(tp.cp_code || tp.cp_element) && (
@@ -412,7 +412,7 @@ export function AddAtpFromTpModal({
                             </span>
                           )}
                           {matchCount > 0 ? (
-                            <span className="px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-blue-50 text-[#0E3F82] text-[10px] font-bold">
                               {matchCount} ATP Panduan
                             </span>
                           ) : (
@@ -421,7 +421,7 @@ export function AddAtpFromTpModal({
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#0A0E16] leading-snug">{tp.description}</p>
+                        <p className="text-xs text-[#0F172A] leading-snug">{tp.description}</p>
                       </div>
                     </div>
                   );
@@ -433,26 +433,26 @@ export function AddAtpFromTpModal({
             <div className="lg:col-span-5 space-y-3">
               <div className="rounded-lg border border-wan-line bg-slate-50 p-3.5 space-y-2.5">
                 <div className="font-bold text-wan-ink flex items-center gap-1.5">
-                  <BookOpenCheck className="w-4 h-4 text-[#0F766E]" />
+                  <BookOpenCheck className="w-4 h-4 text-[#0E3F82]" />
                   <span>Pratinjau TP Asal &amp; Acuan Panduan</span>
                 </div>
 
                 {focusedTp ? (
                   <div className="space-y-2">
                     <div className="rounded-lg bg-white border border-wan-line p-2.5 space-y-1">
-                      <div className="text-[10px] font-bold text-[#0F766E]">
+                      <div className="text-[10px] font-bold text-[#0E3F82]">
                         {focusedTp.cp_code ? `CP ${focusedTp.cp_code}` : "CP Terkait"}
                         {focusedTp.cp_element ? ` · ${focusedTp.cp_element}` : ""} → TP{" "}
                         {focusedTp.tp_code}
                       </div>
-                      <p className="text-xs text-[#0A0E16] leading-relaxed">
+                      <p className="text-xs text-[#0F172A] leading-relaxed">
                         {focusedTp.description}
                       </p>
                     </div>
 
                     {focusedMatches.length > 0 ? (
                       <div className="space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0F766E]">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0E3F82]">
                           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                           <span>
                             Ditemukan {focusedMatches.length} ATP Panduan Resmi dari TP ini:
@@ -462,9 +462,9 @@ export function AddAtpFromTpModal({
                           {focusedMatches.map((m) => (
                             <div
                               key={`${m.sample.order}-${m.sample.gradeHint}`}
-                              className="rounded-lg bg-[#CCFBF1]/50 border border-[#2DD4BF]/80 p-2 text-[11px] text-[#0A0E16] space-y-0.5"
+                              className="rounded-lg bg-blue-50/50 border border-blue-300/80 p-2 text-[11px] text-[#0F172A] space-y-0.5"
                             >
-                              <div className="flex items-center justify-between gap-2 font-bold text-[#0F766E]">
+                              <div className="flex items-center justify-between gap-2 font-bold text-[#0E3F82]">
                                 <span>Urutan #{m.sample.order} · Kelas {m.sample.gradeHint} Smt {m.sample.semester}</span>
                                 <span>{Math.round(m.score * 100)}%</span>
                               </div>
@@ -512,7 +512,7 @@ export function AddAtpFromTpModal({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs text-slate-600">
-                Terpilih <strong className="text-[#0A0E16]">{selectedDrafts.length}</strong> dari{" "}
+                Terpilih <strong className="text-[#0F172A]">{selectedDrafts.length}</strong> dari{" "}
                 {drafts.length} baris ATP siap disimpan ke tabel <strong>ATP</strong>.
               </div>
               <button
@@ -521,7 +521,7 @@ export function AddAtpFromTpModal({
                   const selectAll = selectedDrafts.length !== drafts.length;
                   setDrafts((prev) => prev.map((d) => ({ ...d, selected: selectAll })));
                 }}
-                className="h-8 px-2.5 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-[11px] font-semibold"
+                className="h-8 px-2.5 rounded-lg border border-wan-line bg-white hover:border-[#0E3F82] text-[11px] font-semibold"
               >
                 {selectedDrafts.length === drafts.length ? "Kosongkan" : "Pilih Semua"}
               </button>
@@ -532,7 +532,7 @@ export function AddAtpFromTpModal({
                 <div
                   key={`${d.tp.id}-${dIdx}`}
                   className={`rounded-lg border p-3 space-y-2.5 ${
-                    d.selected ? "border-[#0F766E] bg-white" : "border-slate-200 bg-slate-50 opacity-75"
+                    d.selected ? "border-[#0E3F82] bg-white" : "border-slate-200 bg-slate-50 opacity-75"
                   }`}
                 >
                   <div className="flex items-start gap-2.5">
@@ -540,18 +540,18 @@ export function AddAtpFromTpModal({
                       type="checkbox"
                       checked={d.selected}
                       onChange={() => updateDraft(dIdx, { selected: !d.selected })}
-                      className="mt-0.5 w-4 h-4 rounded accent-[#0F766E] shrink-0"
+                      className="mt-0.5 w-4 h-4 rounded accent-[#0E3F82] shrink-0"
                     />
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[10px]">
+                        <span className="px-1.5 py-0.5 rounded bg-[#0E3F82] text-white font-mono font-bold text-[10px]">
                           #{d.atp_order} · {d.tp.tp_code}
                         </span>
                         <span className="text-[10px] font-semibold text-slate-500">
                           {d.taxonomy_level}
                         </span>
                         {d.source_type === "pedoman" ? (
-                          <span className="px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded bg-blue-50 text-[#0E3F82] text-[10px] font-bold">
                             Panduan Resmi{d.matchedOrder ? ` #${d.matchedOrder}` : ""}
                           </span>
                         ) : (
@@ -658,7 +658,7 @@ export function AddAtpFromTpModal({
                 type="button"
                 disabled={pickedTpIds.length === 0}
                 onClick={handleBuildPreview}
-                className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                className="h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
               >
                 <span>Lanjut Pratinjau ATP</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -671,7 +671,7 @@ export function AddAtpFromTpModal({
                 loading={busy}
                 disabled={selectedDrafts.length === 0}
                 onClick={() => void handleSave()}
-                className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold"
+                className="h-9 px-4 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold"
               >
                 Simpan ATP
               </LoadingButton>

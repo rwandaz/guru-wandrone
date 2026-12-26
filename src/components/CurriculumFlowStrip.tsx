@@ -31,10 +31,10 @@ export function CurriculumFlowStrip({
                 if (!active) onNavigate(step.id);
               }}
               aria-current={active ? "step" : undefined}
-              className={`h-7 px-2.5 rounded-full text-[11px] font-bold transition-colors border ${
+              className={`h-7 px-3 rounded-full text-[11px] font-bold transition-colors border ${
                 active
-                  ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF] cursor-default"
-                  : "bg-white border-wan-line text-slate-600 hover:border-[#0F766E] hover:text-[#0F766E]"
+                  ? "bg-[#0E3F82] border-[#0E3F82] text-white shadow-sm cursor-default"
+                  : "bg-white border-slate-200 text-slate-600 hover:border-[#0E3F82] hover:text-[#0E3F82]"
               }`}
             >
               <span className="hidden sm:inline">{step.label}</span>

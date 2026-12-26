@@ -420,7 +420,7 @@ export function A4PreviewCanvas({
     <div className="space-y-2 print:space-y-0">
       <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-lg border border-wan-line bg-white px-3 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-2 text-wan-slate font-medium">
-          <span className="h-8 inline-flex items-center rounded-lg bg-[#CCFBF1] border border-[#2DD4BF] px-2.5 text-[11px] font-bold text-[#0F766E]">
+          <span className="h-8 inline-flex items-center rounded-xl bg-blue-50 border border-blue-200 px-2.5 text-[11px] font-bold text-[#0E3F82]">
             {paperDimLabel}
           </span>
           {!multiPage && totalContentHeight > 0 && (
@@ -497,7 +497,7 @@ export function A4PreviewCanvas({
                 title={sz === "F4" ? "Kertas F4 / Folio (215 × 330 mm)" : "Kertas A4 (210 × 297 mm)"}
                 className={`h-full inline-flex items-center rounded-md px-2.5 text-[11px] font-bold transition-colors ${
                   effectivePaperSize === sz
-                    ? "bg-[#0A0E16] text-[#2DD4BF]"
+                    ? "bg-[#0E3F82] text-white"
                     : "text-wan-slate hover:text-wan-ink"
                 }`}
               >
@@ -511,7 +511,7 @@ export function A4PreviewCanvas({
               onClick={() => setZoomMode("fit")}
               className={`h-full inline-flex items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold transition-colors ${
                 zoomMode === "fit"
-                  ? "bg-[#0A0E16] text-[#2DD4BF]"
+                  ? "bg-[#0E3F82] text-white"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >
@@ -522,7 +522,7 @@ export function A4PreviewCanvas({
               onClick={() => setZoomMode("75")}
               className={`h-full inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition-colors ${
                 zoomMode === "75"
-                  ? "bg-[#0A0E16] text-[#2DD4BF]"
+                  ? "bg-[#0E3F82] text-white"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >
@@ -533,7 +533,7 @@ export function A4PreviewCanvas({
               onClick={() => setZoomMode("100")}
               className={`h-full inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition-colors ${
                 zoomMode === "100"
-                  ? "bg-[#0A0E16] text-[#2DD4BF]"
+                  ? "bg-[#0E3F82] text-white"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >

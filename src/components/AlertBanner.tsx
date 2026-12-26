@@ -10,12 +10,12 @@ interface AlertBannerProps {
 export function AlertBanner({ tone, message, onClose, className = "" }: AlertBannerProps) {
   const style =
     tone === "success"
-      ? "bg-[#CCFBF1] border-[#2DD4BF] text-[#0A0E16]"
-      : "bg-rose-100 border-rose-300 text-rose-900";
+      ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+      : "bg-rose-50 border-rose-200 text-rose-900";
 
   return (
     <div
-      className={`rounded-lg border px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2.5 ${style} ${className}`}
+      className={`rounded-2xl border px-4 py-3 text-xs font-medium flex items-center justify-between gap-2.5 shadow-sm ${style} ${className}`}
     >
       <span className="leading-relaxed">{message}</span>
       <button

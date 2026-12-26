@@ -410,7 +410,7 @@ export function CalendarSettingsPage({
       key: "print_a4",
       label: "Pratinjau & Cetak PDF (A4)",
       description: "Format resmi Kemendikdasmen ukuran A4",
-      icon: <Printer className="w-3.5 h-3.5 text-[#0F766E]" />,
+      icon: <Printer className="w-3.5 h-3.5 text-[#0E3F82]" />,
       onClick: () => {
         setPdfPaperSize("A4");
         setPdfModalOpen(true);
@@ -420,7 +420,7 @@ export function CalendarSettingsPage({
       key: "print_f4",
       label: "Pratinjau & Cetak PDF (F4 / Folio)",
       description: "Format resmi Kemendikdasmen ukuran F4",
-      icon: <Printer className="w-3.5 h-3.5 text-[#0F766E]" />,
+      icon: <Printer className="w-3.5 h-3.5 text-[#0E3F82]" />,
       onClick: () => {
         setPdfPaperSize("F4");
         setPdfModalOpen(true);
@@ -487,7 +487,7 @@ export function CalendarSettingsPage({
         }
         icon={<CalendarDays className="w-4 h-4" />}
         badges={
-          <span className="rounded-md bg-[#CCFBF1] border border-[#0F766E]/30 px-2 py-0.5 text-[11px] font-bold text-[#0F766E]">
+          <span className="rounded-md bg-blue-50 border border-[#0E3F82]/30 px-2 py-0.5 text-[11px] font-bold text-[#0E3F82]">
             {schoolDaysPerWeek} Hari/Minggu
           </span>
         }
@@ -551,12 +551,12 @@ export function CalendarSettingsPage({
 
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        <div className="bg-[#0A0E16] rounded-lg border border-[#232B38] p-3.5 text-white">
-          <div className="text-[11px] font-semibold text-[#9FB0C4]">Hari Efektif</div>
-          <div className="font-display font-bold text-2xl text-[#2DD4BF] tabular-nums mt-0.5">
+        <div className="bg-[#0E3F82] rounded-lg border border-blue-900/40 p-3.5 text-white">
+          <div className="text-[11px] font-semibold text-blue-200">Hari Efektif</div>
+          <div className="font-display font-bold text-2xl text-[#FBBF24] tabular-nums mt-0.5">
             {calendarSummary.effectiveDays}
           </div>
-          <div className="text-[11px] text-[#9FB0C4] mt-0.5">
+          <div className="text-[11px] text-blue-200 mt-0.5">
             dari {calendarSummary.totalCalendarDays} hari kalender
           </div>
         </div>
@@ -565,7 +565,7 @@ export function CalendarSettingsPage({
           <div className="font-display font-bold text-2xl text-wan-ink tabular-nums mt-0.5">
             {calendarSummary.effectiveWeeks}
           </div>
-          <div className="text-[11px] text-[#0F766E] font-medium mt-0.5">
+          <div className="text-[11px] text-[#0E3F82] font-medium mt-0.5">
             Pola {schoolDaysPerWeek} hari sekolah
           </div>
         </div>
@@ -583,7 +583,7 @@ export function CalendarSettingsPage({
           <div className="font-display font-bold text-2xl text-wan-ink tabular-nums mt-0.5">
             {events.length}
           </div>
-          <div className="text-[11px] text-[#0F766E] font-medium mt-0.5">
+          <div className="text-[11px] text-[#0E3F82] font-medium mt-0.5">
             Agenda & libur tercatat
           </div>
         </div>
@@ -600,7 +600,7 @@ export function CalendarSettingsPage({
               Mengikuti pengaturan pola hari sekolah tunggal di menu Profil Guru &amp; Kelas.
             </p>
           </div>
-          <span className="inline-flex items-center rounded-lg border border-[#0F766E]/30 bg-[#CCFBF1] px-3 py-1.5 text-xs font-bold text-[#0A0E16] self-start sm:self-auto shrink-0">
+          <span className="inline-flex items-center rounded-lg border border-[#0E3F82]/30 bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#0F172A] self-start sm:self-auto shrink-0">
             {schoolDaysPerWeek === 5 ? "5 Hari (Sen–Jum)" : "6 Hari (Sen–Sab)"}
           </span>
         </div>
@@ -613,7 +613,7 @@ export function CalendarSettingsPage({
             >
               <div className="text-xs font-bold text-wan-ink truncate">{m.label}</div>
               <div className="mt-1 flex items-baseline justify-between gap-1">
-                <span className="font-display font-bold text-base text-[#0F766E] tabular-nums">
+                <span className="font-display font-bold text-base text-[#0E3F82] tabular-nums">
                   {m.effectiveDays} hr
                 </span>
                 <span className="text-[11px] font-mono text-slate-500 tabular-nums">
@@ -641,13 +641,13 @@ export function CalendarSettingsPage({
                 Rekap minggu kalender, tidak efektif, dan minggu efektif sebagai dasar ATP, Prota &amp; Promes.
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-md bg-[#0A0E16] text-[#2DD4BF] text-[11px] font-bold font-mono">
+            <span className="px-2.5 py-1 rounded-md bg-[#0E3F82] text-white text-[11px] font-bold font-mono">
               {rmeSummary.effectiveWeeks} Mgg Efektif ({rmeSummary.totalEffectiveDays} Hari)
             </span>
           </div>
           <div className="overflow-x-auto rounded-lg border border-wan-line">
             <table className="w-full text-[11.5px] min-w-[540px]">
-              <thead className="bg-[#0A0E16] text-white">
+              <thead className="bg-[#0E3F82] text-white">
                 <tr>
                   <th className="px-2.5 py-2 text-left">Bulan</th>
                   <th className="px-2 py-2 text-center">Jml Minggu</th>
@@ -665,7 +665,7 @@ export function CalendarSettingsPage({
                     <td className="px-2 py-1.5 text-center font-mono tabular-nums text-rose-700">
                       {m.nonEffectiveWeeks}
                     </td>
-                    <td className="px-2 py-1.5 text-center font-mono tabular-nums font-bold text-[#0F766E]">
+                    <td className="px-2 py-1.5 text-center font-mono tabular-nums font-bold text-[#0E3F82]">
                       {m.effectiveWeeks}
                     </td>
                     <td className="px-2 py-1.5 text-center font-mono tabular-nums">{m.effectiveDays}</td>
@@ -674,13 +674,13 @@ export function CalendarSettingsPage({
                     </td>
                   </tr>
                 ))}
-                <tr className="bg-[#CCFBF1]/60 font-bold text-[#0A0E16]">
+                <tr className="bg-blue-50/60 font-bold text-[#0F172A]">
                   <td className="px-2.5 py-2">TOTAL SEMESTER</td>
                   <td className="px-2 py-2 text-center font-mono tabular-nums">{rmeSummary.totalWeeks}</td>
                   <td className="px-2 py-2 text-center font-mono tabular-nums text-rose-800">
                     {rmeSummary.nonEffectiveWeeks}
                   </td>
-                  <td className="px-2 py-2 text-center font-mono tabular-nums text-[#0F766E]">
+                  <td className="px-2 py-2 text-center font-mono tabular-nums text-[#0E3F82]">
                     {rmeSummary.effectiveWeeks}
                   </td>
                   <td className="px-2 py-2 text-center font-mono tabular-nums">
@@ -704,14 +704,14 @@ export function CalendarSettingsPage({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari nama kegiatan, tanggal, atau catatan..."
-            className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-wan-line bg-white text-xs focus:outline-none focus:border-[#0F766E]"
+            className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-wan-line bg-white text-xs focus:outline-none focus:border-[#0E3F82]"
           />
         </div>
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as "ALL" | CalendarEventType)}
           aria-label="Filter jenis agenda"
-          className="h-10 sm:h-9 w-full sm:w-56 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-medium text-wan-ink focus:outline-none focus:border-[#0F766E]"
+          className="h-10 sm:h-9 w-full sm:w-56 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-medium text-wan-ink focus:outline-none focus:border-[#0E3F82]"
         >
           <option value="ALL">Semua Jenis Agenda ({events.length})</option>
           {EVENT_TYPE_OPTIONS.map((t) => (
@@ -758,7 +758,7 @@ export function CalendarSettingsPage({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-xs font-mono font-bold text-[#0F766E]">
+                      <div className="text-xs font-mono font-bold text-[#0E3F82]">
                         {dateRangeText}
                       </div>
                       <h5 className="font-display font-bold text-sm text-wan-ink mt-0.5 leading-snug">
@@ -816,7 +816,7 @@ export function CalendarSettingsPage({
           {/* Desktop Table */}
           <div className="hidden md:block bg-white rounded-lg border border-wan-line overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="bg-[#0A0E16] text-white">
+              <thead className="bg-[#0E3F82] text-white">
                 <tr>
                   <th className="px-3 py-2.5 text-left w-12">No</th>
                   <th className="px-3 py-2.5 text-left w-44">Tanggal</th>
@@ -940,7 +940,7 @@ export function CalendarSettingsPage({
               value={formTitle}
               onChange={(e) => setFormTitle(e.target.value)}
               placeholder="Contoh: Sumatif Tengah Semester (STS) Ganjil"
-              className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-3 focus:outline-none focus:border-[#0F766E]"
+              className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-3 focus:outline-none focus:border-[#0E3F82]"
             />
           </div>
 
@@ -954,7 +954,7 @@ export function CalendarSettingsPage({
                   setFormType(nextType);
                   setFormEffective(EVENT_TYPE_META[nextType].defaultEffective);
                 }}
-                className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 bg-white focus:outline-none focus:border-[#0F766E]"
+                className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 bg-white focus:outline-none focus:border-[#0E3F82]"
               >
                 {EVENT_TYPE_OPTIONS.map((t) => (
                   <option key={t} value={t}>
@@ -968,7 +968,7 @@ export function CalendarSettingsPage({
               <select
                 value={formEffective ? "EFFECTIVE" : "HOLIDAY"}
                 onChange={(e) => setFormEffective(e.target.value === "EFFECTIVE")}
-                className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 bg-white focus:outline-none focus:border-[#0F766E]"
+                className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 bg-white focus:outline-none focus:border-[#0E3F82]"
               >
                 <option value="EFFECTIVE">Hari Efektif (Masuk)</option>
                 <option value="HOLIDAY">Non-Efektif / Libur</option>
@@ -985,7 +985,7 @@ export function CalendarSettingsPage({
               value={formNotes}
               onChange={(e) => setFormNotes(e.target.value)}
               placeholder="Keterangan tambahan kegiatan atau dasar SK..."
-              className="w-full rounded-lg border border-wan-line p-2.5 focus:outline-none focus:border-[#0F766E]"
+              className="w-full rounded-lg border border-wan-line p-2.5 focus:outline-none focus:border-[#0E3F82]"
             />
           </div>
 

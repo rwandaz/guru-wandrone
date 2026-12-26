@@ -300,13 +300,13 @@ export function AdminBackupPage() {
       {bannerErr && <AlertBanner tone="error" message={bannerErr} onClose={() => setBannerErr(null)} />}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white rounded-lg border border-[#D6DCE5] shadow-sm p-4 flex flex-col justify-between space-y-4">
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-4 flex flex-col justify-between space-y-4">
           <div className="space-y-1.5">
-            <h3 className="font-display font-bold text-sm text-[#0A0E16] flex items-center gap-2">
-              <Download className="w-4 h-4 text-[#0F766E]" />
+            <h3 className="font-display font-bold text-sm text-[#0F172A] flex items-center gap-2">
+              <Download className="w-4 h-4 text-[#0E3F82]" />
               <span>Backup Manual</span>
             </h3>
-            <p className="text-xs text-[#3A4657] leading-relaxed">
+            <p className="text-xs text-[#475569] leading-relaxed">
               Membuat dan men-download salinan penuh seluruh data sekolah, akun guru, siswa, nilai, dan rapor ke dalam 1 file database (`.db`). File ini kompatibel dengan Aplikasi Backup Server maupun E-Raport Offline.
             </p>
           </div>
@@ -329,7 +329,7 @@ export function AdminBackupPage() {
               <RotateCcw className="w-4 h-4 text-rose-600" />
               <span>Restore Manual (Konfirmasi Berlapis)</span>
             </h3>
-            <p className="text-xs text-[#3A4657] leading-relaxed">
+            <p className="text-xs text-[#475569] leading-relaxed">
               Pilih file backup (`.db`) untuk memulihkan 1 sekolah saja atau seluruh database. Dilengkapi pemeriksaan file, cadangan darurat otomatis, dan verifikasi PIN keamanan.
             </p>
           </div>
@@ -355,16 +355,16 @@ export function AdminBackupPage() {
       </div>
 
       {/* KONSOL PROSES (Collapsible) */}
-      <section className="bg-white rounded-lg border border-[#D6DCE5] shadow-sm overflow-hidden">
+      <section className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
         <div
           onClick={() => setConsoleOpen((v) => !v)}
           className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 cursor-pointer hover:bg-[#F8FAFC]"
         >
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-7 h-7 rounded-lg bg-[#0A0E16] text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-[#0E3F82] text-white flex items-center justify-center shrink-0">
               <Terminal className="w-3.5 h-3.5" />
             </div>
-            <span className="font-display font-bold text-xs text-[#0A0E16]">Konsol Proses</span>
+            <span className="font-display font-bold text-xs text-[#0F172A]">Konsol Proses</span>
             <span
               className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                 consoleState === "Sedang Berjalan"
@@ -373,7 +373,7 @@ export function AdminBackupPage() {
                   ? "bg-emerald-100 border-emerald-300 text-emerald-900"
                   : consoleState === "Gagal"
                   ? "bg-rose-100 border-rose-300 text-rose-900"
-                  : "bg-[#F3F5F8] border-[#D6DCE5] text-[#3A4657]"
+                  : "bg-[#F8FAFC] border-slate-200 text-[#475569]"
               }`}
             >
               {consoleState}
@@ -403,20 +403,20 @@ export function AdminBackupPage() {
           <div className="px-4 pb-4 pt-2 border-t border-[#E2E8F0] space-y-2.5 bg-[#F8FAFC]">
             {(consoleState === "Sedang Berjalan" || progressPct > 0) && (
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-xs font-semibold text-[#0A0E16]">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#0F172A]">
                   <span>{progressLabel || "Memproses..."}</span>
                   <span>{progressPct}%</span>
                 </div>
                 <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
                   <div
-                    className="h-full bg-[#2DD4BF] transition-all duration-300"
+                    className="h-full bg-[#0E3F82] transition-all duration-300"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
               </div>
             )}
 
-            <div className="rounded-lg bg-[#0A0E16] border border-[#232B38] p-3 font-mono text-xs text-[#E8EEF4] space-y-1 max-h-48 overflow-y-auto">
+            <div className="rounded-lg bg-[#0E3F82] border border-blue-900/40 p-3 font-mono text-xs text-white space-y-1 max-h-48 overflow-y-auto">
               {logs.map((item, idx) => (
                 <div
                   key={idx}
@@ -425,7 +425,7 @@ export function AdminBackupPage() {
                       ? "text-emerald-300"
                       : item.tone === "error"
                       ? "text-rose-300"
-                      : "text-[#E8EEF4]"
+                      : "text-white"
                   }
                 >
                   [{item.time}] {item.text}
@@ -450,7 +450,7 @@ export function AdminBackupPage() {
             <AlertBanner tone="error" message={backupErr} onClose={() => setBackupErr(null)} />
           )}
 
-          <div className="rounded border border-[#2DD4BF] bg-[#CCFBF1]/60 p-3 text-[#0A0E16] space-y-1">
+          <div className="rounded border border-blue-300 bg-blue-50/60 p-3 text-[#0F172A] space-y-1">
             <div className="font-bold">Dampak &amp; Keterangan Tindakan:</div>
             <ul className="list-disc pl-4 space-y-0.5">
               <li>Menyalin seluruh data Supabase saat ini (akun, sekolah, siswa, nilai, dan rapor).</li>
@@ -458,18 +458,18 @@ export function AdminBackupPage() {
             </ul>
           </div>
 
-          <label className="flex items-start gap-2 p-2.5 rounded-lg border border-[#D6DCE5] bg-white cursor-pointer">
+          <label className="flex items-start gap-2 p-2.5 rounded-lg border border-slate-200 bg-white cursor-pointer">
             <input
               type="checkbox"
               checked={backupAgree}
               onChange={(e) => setBackupAgree(e.target.checked)}
-              className="mt-0.5 accent-[#0F766E]"
+              className="mt-0.5 accent-[#0E3F82]"
             />
-            <span className="text-[#0A0E16]">Lapis 1: Saya yakin ingin membuat backup sekarang.</span>
+            <span className="text-[#0F172A]">Lapis 1: Saya yakin ingin membuat backup sekarang.</span>
           </label>
 
           <div>
-            <label htmlFor="web-bk-pin" className="block font-bold text-[#0A0E16] mb-1">
+            <label htmlFor="web-bk-pin" className="block font-bold text-[#0F172A] mb-1">
               Lapis 2: PIN Keamanan (Wajib)
             </label>
             <div className="relative">
@@ -480,7 +480,7 @@ export function AdminBackupPage() {
                 onChange={(e) => setBackupPin(e.target.value)}
                 data-empty={backupPin ? "false" : "true"}
                 placeholder="Masukkan PIN keamanan"
-                className="w-full h-10 rounded-lg border border-slate-300 bg-white pl-3 pr-10 text-xs focus:border-[#0F766E] focus:outline-none"
+                className="w-full h-10 rounded-lg border border-slate-300 bg-white pl-3 pr-10 text-xs focus:border-[#0E3F82] focus:outline-none"
               />
               <button
                 type="button"
@@ -534,10 +534,10 @@ export function AdminBackupPage() {
                   onClick={() => item.step < restoreStep && setRestoreStep(item.step)}
                   className={`px-2 py-1.5 rounded-lg border text-[11px] font-bold text-center transition-colors ${
                     active
-                      ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
+                      ? "bg-[#0E3F82] border-[#0E3F82] text-white"
                       : done
-                      ? "bg-[#CCFBF1] border-[#0F766E] text-[#0A0E16] cursor-pointer"
-                      : "bg-[#F3F5F8] border-[#D6DCE5] text-slate-400 cursor-default"
+                      ? "bg-blue-50 border-[#0E3F82] text-[#0F172A] cursor-pointer"
+                      : "bg-[#F8FAFC] border-slate-200 text-slate-400 cursor-default"
                   }`}
                 >
                   {done ? `✓ ${item.label}` : item.label}
@@ -552,8 +552,8 @@ export function AdminBackupPage() {
 
           {restoreStep === 1 && restorePreview && (
             <>
-              <div className="rounded-lg border border-[#D6DCE5] bg-[#F3F5F8] p-3 space-y-1">
-                <div className="font-bold text-[#0A0E16]">
+              <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 space-y-1">
+                <div className="font-bold text-[#0F172A]">
                   File Dipilih: <span className="font-mono">{restoreFileName}</span>
                 </div>
                 <div>• Jumlah Sekolah: <strong>{restorePreview.counts.schools}</strong> · Siswa: <strong>{restorePreview.counts.students}</strong> · Nilai: <strong>{restorePreview.counts.summaries}</strong></div>
@@ -566,18 +566,18 @@ export function AdminBackupPage() {
               </div>
 
               <div className="space-y-2">
-                <div className="font-bold text-[#0A0E16]">Pilih Cakupan Restore:</div>
-                <label className="flex items-start gap-2 p-2.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1]/40 cursor-pointer">
+                <div className="font-bold text-[#0F172A]">Pilih Cakupan Restore:</div>
+                <label className="flex items-start gap-2 p-2.5 rounded-lg border border-[#0E3F82] bg-blue-50/40 cursor-pointer">
                   <input
                     type="radio"
                     name="web_restore_scope"
                     checked={restoreScope === "school"}
                     onChange={() => setRestoreScope("school")}
-                    className="mt-0.5 accent-[#0F766E]"
+                    className="mt-0.5 accent-[#0E3F82]"
                   />
                   <div>
-                    <div className="font-bold text-[#0A0E16]">1 Akun / Sekolah Saja</div>
-                    <div className="text-[#3A4657]">Akun guru dan sekolah lain tetap aman.</div>
+                    <div className="font-bold text-[#0F172A]">1 Akun / Sekolah Saja</div>
+                    <div className="text-[#475569]">Akun guru dan sekolah lain tetap aman.</div>
                   </div>
                 </label>
 
@@ -600,7 +600,7 @@ export function AdminBackupPage() {
                         if (firstMatch) setRestoreSchoolId(firstMatch.id);
                       }}
                       placeholder="Filter nama sekolah atau nama akun..."
-                      className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs focus:border-[#0F766E] focus:outline-none"
+                      className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs focus:border-[#0E3F82] focus:outline-none"
                     />
                     <select
                       value={restoreSchoolId}
@@ -691,14 +691,14 @@ export function AdminBackupPage() {
                 </ul>
               </div>
 
-              <label className="flex items-start gap-2 p-2.5 rounded-lg border border-[#D6DCE5] bg-white cursor-pointer">
+              <label className="flex items-start gap-2 p-2.5 rounded-lg border border-slate-200 bg-white cursor-pointer">
                 <input
                   type="checkbox"
                   checked={restoreCreateEmergency}
                   onChange={(e) => setRestoreCreateEmergency(e.target.checked)}
-                  className="mt-0.5 accent-[#0F766E]"
+                  className="mt-0.5 accent-[#0E3F82]"
                 />
-                <span className="text-[#0A0E16]">
+                <span className="text-[#0F172A]">
                   <strong>Otomatis buat &amp; download cadangan darurat</strong> kondisi hari ini sebelum menimpa data.
                 </span>
               </label>
@@ -710,7 +710,7 @@ export function AdminBackupPage() {
                   onChange={(e) => setRestoreAgree(e.target.checked)}
                   className="mt-0.5 accent-rose-600"
                 />
-                <span className="text-[#0A0E16]">Saya paham dan setuju melanjutkan restore.</span>
+                <span className="text-[#0F172A]">Saya paham dan setuju melanjutkan restore.</span>
               </label>
 
               <div className="pt-2 flex justify-end gap-2">
@@ -742,7 +742,7 @@ export function AdminBackupPage() {
               </div>
 
               <div>
-                <label htmlFor="web-res-pin" className="block font-bold text-[#0A0E16] mb-1">
+                <label htmlFor="web-res-pin" className="block font-bold text-[#0F172A] mb-1">
                   PIN Keamanan (Wajib)
                 </label>
                 <div className="relative">
@@ -753,7 +753,7 @@ export function AdminBackupPage() {
                     onChange={(e) => setRestorePin(e.target.value)}
                     data-empty={restorePin ? "false" : "true"}
                     placeholder="Masukkan PIN keamanan"
-                    className="w-full h-10 rounded-lg border border-slate-300 bg-white pl-3 pr-10 text-xs focus:border-[#0F766E] focus:outline-none"
+                    className="w-full h-10 rounded-lg border border-slate-300 bg-white pl-3 pr-10 text-xs focus:border-[#0E3F82] focus:outline-none"
                   />
                   <button
                     type="button"
@@ -767,7 +767,7 @@ export function AdminBackupPage() {
               </div>
 
               <div>
-                <label htmlFor="web-res-phrase" className="block font-bold text-[#0A0E16] mb-1">
+                <label htmlFor="web-res-phrase" className="block font-bold text-[#0F172A] mb-1">
                   Ketik <span className="font-mono text-rose-700">PULIHKAN</span>
                 </label>
                 <input

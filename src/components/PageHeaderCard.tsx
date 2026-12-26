@@ -27,17 +27,19 @@ export function PageHeaderCard({
 
   return (
     <div
-      className={`rounded-lg border shadow-sm px-3.5 py-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2.5 ${
+      className={`rounded-2xl border shadow-[0_4px_24px_rgb(0,0,0,0.04)] px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-2.5 ${
         isDark
-          ? "bg-[#0A0E16] border-[#232B38] text-[#E8EEF4]"
-          : "bg-white border-wan-line text-wan-ink"
+          ? "bg-gradient-to-r from-[#0F4593] via-[#0E3F82] to-[#0A2F66] border-blue-900/60 text-white"
+          : "bg-white border-slate-200/80 text-wan-ink"
       } ${className}`}
     >
       <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
         {icon && (
           <div
-            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-              isDark ? "bg-[#161F2E] border border-[#232B38] text-[#2DD4BF]" : "bg-[#0A0E16] text-[#2DD4BF]"
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${
+              isDark
+                ? "bg-white/15 border border-white/20 text-[#FBBF24]"
+                : "bg-gradient-to-br from-[#0F4593] to-[#0E3F82] text-white"
             }`}
           >
             {icon}
@@ -46,7 +48,7 @@ export function PageHeaderCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3
-              className={`font-display font-bold text-sm sm:text-base leading-tight ${
+              className={`font-display font-extrabold text-sm sm:text-base leading-tight ${
                 isDark ? "text-white" : "text-wan-ink"
               }`}
             >
@@ -55,7 +57,7 @@ export function PageHeaderCard({
             {badges}
           </div>
           {subtitle && (
-            <p className={`text-xs mt-0.5 leading-relaxed ${isDark ? "text-[#9FB0C4]" : "text-wan-slate"}`}>
+            <p className={`text-xs mt-0.5 leading-relaxed ${isDark ? "text-blue-100" : "text-wan-slate"}`}>
               {subtitle}
             </p>
           )}

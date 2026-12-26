@@ -881,7 +881,7 @@ export function PusatDownloadPage({
         badges={
           <>
             {activeClass && (
-              <span className="rounded-md bg-[#CCFBF1] border border-[#2DD4BF] px-2 py-0.5 text-[11px] font-bold text-[#0F766E]">
+              <span className="rounded-md bg-blue-50 border border-blue-300 px-2 py-0.5 text-[11px] font-bold text-[#0E3F82]">
                 {activeClass.name}
               </span>
             )}
@@ -925,7 +925,7 @@ export function PusatDownloadPage({
             <ActionButton
               variant="soft"
               size="sm"
-              icon={<Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />}
+              icon={<Sparkles className="w-3.5 h-3.5 text-[#0E3F82]" />}
               onClick={() => onNavigate("erapor_export")}
             >
               Export Dapodik
@@ -968,7 +968,7 @@ export function PusatDownloadPage({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama dokumen, format (.xlsx / .pdf), atau nama file..."
-              className="w-full h-9 rounded-lg border border-wan-line bg-white pl-9 pr-3 text-xs focus:outline-none focus:border-teal-600"
+              className="w-full h-9 rounded-lg border border-wan-line bg-white pl-9 pr-3 text-xs focus:outline-none focus:border-[#0E3F82]"
             />
           </div>
 
@@ -982,7 +982,7 @@ export function PusatDownloadPage({
                 title={sz === "F4" ? "Ukuran F4 / Folio (215 × 330 mm)" : "Ukuran A4 (210 × 297 mm)"}
                 className={`h-7 px-2.5 rounded-md text-[11px] font-bold transition-colors ${
                   paperSize === sz
-                    ? "bg-[#0A0E16] text-[#2DD4BF]"
+                    ? "bg-[#0E3F82] text-white"
                     : "text-wan-slate hover:text-wan-ink"
                 }`}
               >
@@ -1006,7 +1006,7 @@ export function PusatDownloadPage({
                 onClick={() => setFormatFilter(tab.key)}
                 className={`h-7 px-2.5 rounded-md text-[11px] font-bold transition-colors ${
                   formatFilter === tab.key
-                    ? "bg-[#0A0E16] text-[#2DD4BF]"
+                    ? "bg-[#0E3F82] text-white"
                     : "text-wan-slate hover:text-wan-ink"
                 }`}
               >
@@ -1041,7 +1041,7 @@ export function PusatDownloadPage({
               >
                 <div className="px-4 py-3 bg-slate-50 border-b border-wan-line flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-[#0A0E16] text-[#2DD4BF] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-8 h-8 rounded-lg bg-[#0E3F82] text-white flex items-center justify-center shrink-0 mt-0.5">
                       <GrpIcon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
@@ -1141,7 +1141,7 @@ export function PusatDownloadPage({
                           </p>
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                             <span className="text-slate-500 font-medium">Nama file unduhan:</span>
-                            <code className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-mono text-[10.5px] text-[#0F766E] break-all">
+                            <code className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-mono text-[10.5px] text-[#0E3F82] break-all">
                               {doc.fileName}
                             </code>
                           </div>
