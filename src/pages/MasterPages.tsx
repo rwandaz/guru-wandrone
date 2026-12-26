@@ -3529,7 +3529,8 @@ export function CpTpPage({
                 setEditingId(null);
                 setCpId("");
               }}
-              className="h-9 rounded-lg border border-wan-line bg-white px-3 text-xs font-semibold text-wan-ink w-full sm:w-auto sm:min-w-[220px]"
+              aria-label="Pilih Mata Pelajaran"
+              className="h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink w-full sm:w-60"
             >
               {subjects.map((sub) => (
                 <option key={sub.id} value={sub.id}>
@@ -3691,19 +3692,6 @@ export function CpTpPage({
                 >
                   Tarik Contoh TP
                 </ActionButton>
-                <ActionButton
-                  variant="primary"
-                  size="sm"
-                  disabled={isLocked}
-                  icon={<Plus className="w-3.5 h-3.5" />}
-                  onClick={() => {
-                    setManualModalErr(null);
-                    setShowManualForm(true);
-                  }}
-                  className="flex-1 sm:flex-none"
-                >
-                  Tambah TP
-                </ActionButton>
                 <ActionDropdown
                   label={busyTpAction ? "Memproses..." : "Excel TP"}
                   size="sm"
@@ -3754,6 +3742,19 @@ export function CpTpPage({
                   className="flex-1 sm:flex-none"
                 >
                   Cetak / PDF
+                </ActionButton>
+                <ActionButton
+                  variant="primary"
+                  size="sm"
+                  disabled={isLocked}
+                  icon={<Plus className="w-3.5 h-3.5" />}
+                  onClick={() => {
+                    setManualModalErr(null);
+                    setShowManualForm(true);
+                  }}
+                  className="flex-1 sm:flex-none"
+                >
+                  Tambah TP
                 </ActionButton>
               </div>
             </div>

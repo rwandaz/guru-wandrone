@@ -668,14 +668,14 @@ export const GradeProcessingTab = forwardRef<
 
   return (
     <div className="space-y-3 w-full">
-      {/* Toolbar Ringkas */}
+      {/* Toolbar Ringkas: Kiri (Mapel -> Tab Switcher) */}
       <div className="bg-white rounded-lg border border-wan-line shadow-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 w-full lg:w-auto min-w-0">
-          {tabSwitcher}
           <select
             value={subjectId}
             onChange={(e) => onSelectSubject(e.target.value)}
-            className="h-8 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink w-full sm:w-auto sm:min-w-[155px] sm:max-w-[205px]"
+            aria-label="Pilih Mata Pelajaran"
+            className="h-9 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink w-full sm:w-60"
           >
             {subjects.map((s) => {
               const filled = subjectProgress[s.id] ?? 0;
@@ -691,6 +691,7 @@ export const GradeProcessingTab = forwardRef<
               );
             })}
           </select>
+          {tabSwitcher}
 
           <ActionButton
             variant="secondary-white"

@@ -549,14 +549,14 @@ export function AtpPage({
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
       {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
 
-      {/* Filter Mapel, Lintas Semester & Aksi Cepat */}
+      {/* Bar Kontrol Seragam: Kiri (Mapel + Filter Semester) | Kanan (Sekunder -> Primary) */}
       <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
           <select
             value={selectedSubjectId}
             onChange={(e) => setSelectedSubjectId(e.target.value)}
             aria-label="Pilih Mata Pelajaran"
-            className="h-10 sm:h-9 w-full sm:w-64 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink"
+            className="h-10 sm:h-9 w-full sm:w-60 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink"
           >
             {subjects.length === 0 ? (
               <option value="">-- Belum Ada Mapel --</option>
@@ -593,7 +593,15 @@ export function AtpPage({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => onNavigate("cp_tp")}
+            className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />
+            <span>Kelola CP &amp; TP</span>
+          </button>
           <button
             type="button"
             disabled={readOnly || !selectedSubject || visibleTps.length === 0}
@@ -602,14 +610,6 @@ export function AtpPage({
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Susun ATP dari TP</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate("cp_tp")}
-            className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-wan-ink text-xs font-semibold inline-flex items-center gap-1.5"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#0F766E]" />
-            <span>Kelola CP &amp; TP</span>
           </button>
         </div>
       </div>

@@ -579,11 +579,11 @@ export function InputNilaiPage({
       {/* 1 Bar Kontrol Utama Input Nilai */}
       <div className="bg-white rounded-lg border border-wan-line shadow-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          {tabSwitcher}
           <select
             value={subjectId}
             onChange={(e) => handleSelectSubject(e.target.value)}
-            className="h-8 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink w-full sm:w-auto sm:min-w-[165px] sm:max-w-[220px]"
+            aria-label="Pilih Mata Pelajaran"
+            className="h-9 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink w-full sm:w-60"
           >
             {subjects.map((s) => {
               const filledForSub = subjectProgress[s.id] ?? 0;
@@ -600,6 +600,7 @@ export function InputNilaiPage({
               );
             })}
           </select>
+          {tabSwitcher}
           {rows.length > 0 && (
             <span
               className={`h-8 inline-flex items-center text-[11px] font-bold px-2.5 rounded-lg border shrink-0 whitespace-nowrap ${
@@ -1872,30 +1873,6 @@ export function KokurikulerPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-              <ActionButton
-                variant="secondary-white"
-                icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
-                onClick={() =>
-                  setPdfSpec({
-                    kind: "kokurikuler",
-                    title: `Administrasi & Rekap Kokurikuler — ${activeClass?.name || "Kelas"}`,
-                    fileName: buildKokurikulerPdfFileName({
-                      className: activeClass?.name ?? null,
-                      academicYear: activeYear,
-                    }),
-                    school: school ?? null,
-                    activeYear,
-                    activeClass,
-                    session,
-                    projects,
-                    dimensions: dims,
-                    activeProject,
-                    studentRows: rows,
-                  })
-                }
-              >
-                Cetak / PDF
-              </ActionButton>
               <ActionDropdown
                 label="Kegiatan"
                 icon={<Layers className="w-3.5 h-3.5 text-[#0F766E]" />}
@@ -1925,7 +1902,30 @@ export function KokurikulerPage({
                     : []),
                 ]}
               />
-
+              <ActionButton
+                variant="secondary-white"
+                icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+                onClick={() =>
+                  setPdfSpec({
+                    kind: "kokurikuler",
+                    title: `Administrasi & Rekap Kokurikuler — ${activeClass?.name || "Kelas"}`,
+                    fileName: buildKokurikulerPdfFileName({
+                      className: activeClass?.name ?? null,
+                      academicYear: activeYear,
+                    }),
+                    school: school ?? null,
+                    activeYear,
+                    activeClass,
+                    session,
+                    projects,
+                    dimensions: dims,
+                    activeProject,
+                    studentRows: rows,
+                  })
+                }
+              >
+                Cetak / PDF
+              </ActionButton>
               <ActionButton
                 variant="primary"
                 disabled={isLocked || rows.length === 0}
@@ -2980,33 +2980,6 @@ export function EkstrakurikulerPage({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-                  <ActionButton
-                    variant="secondary-white"
-                    disabled={rows.length === 0}
-                    icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
-                    onClick={() => {
-                      const targetRows = activeEkskul
-                        ? rows.filter((r) => r.extracurricular_id === activeEkskul.id)
-                        : rows;
-                      setPdfSpec({
-                        kind: "ekstrakurikuler",
-                        title: `Daftar Nilai Ekstrakurikuler${activeEkskul ? ` — ${activeEkskul.name}` : ""}`,
-                        fileName: buildEkstrakurikulerPdfFileName({
-                          ekskulName: activeEkskul?.name ?? null,
-                          className: activeClass?.name ?? null,
-                          academicYear: activeYear,
-                        }),
-                        school,
-                        activeYear,
-                        activeClass,
-                        session,
-                        ekskulName: activeEkskul?.name ?? null,
-                        rows: targetRows,
-                      });
-                    }}
-                  >
-                    Cetak / PDF
-                  </ActionButton>
                   <ActionDropdown
                     label="Ekskul"
                     icon={<Layers className="w-3.5 h-3.5 text-[#0F766E]" />}
@@ -3039,7 +3012,33 @@ export function EkstrakurikulerPage({
                         : []),
                     ]}
                   />
-
+                  <ActionButton
+                    variant="secondary-white"
+                    disabled={rows.length === 0}
+                    icon={<Printer className="w-3.5 h-3.5 text-[#0F766E]" />}
+                    onClick={() => {
+                      const targetRows = activeEkskul
+                        ? rows.filter((r) => r.extracurricular_id === activeEkskul.id)
+                        : rows;
+                      setPdfSpec({
+                        kind: "ekstrakurikuler",
+                        title: `Daftar Nilai Ekstrakurikuler${activeEkskul ? ` — ${activeEkskul.name}` : ""}`,
+                        fileName: buildEkstrakurikulerPdfFileName({
+                          ekskulName: activeEkskul?.name ?? null,
+                          className: activeClass?.name ?? null,
+                          academicYear: activeYear,
+                        }),
+                        school,
+                        activeYear,
+                        activeClass,
+                        session,
+                        ekskulName: activeEkskul?.name ?? null,
+                        rows: targetRows,
+                      });
+                    }}
+                  >
+                    Cetak / PDF
+                  </ActionButton>
                   <ActionButton
                     variant="primary"
                     disabled={isLocked || !eksId || draftRows.length === 0}

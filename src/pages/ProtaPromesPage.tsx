@@ -513,17 +513,78 @@ export function ProtaPromesPage({
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
       {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
 
-      {/* Filter & Tab Strip */}
-      <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="grid grid-cols-2 sm:flex items-center gap-1.5 whitespace-nowrap w-full sm:w-auto">
+      {/* Bar Kontrol Seragam: Kiri (Mapel + Filter Semester) | Kanan (Tab Promes/Prota) */}
+      <div className="bg-white rounded-lg border border-wan-line p-3 space-y-2.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+            <select
+              value={selectedSubjectId}
+              onChange={(e) => setSelectedSubjectId(e.target.value)}
+              aria-label="Pilih Mata Pelajaran"
+              className="h-10 sm:h-9 w-full sm:w-60 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink"
+            >
+              {subjects.length === 0 ? (
+                <option value="">-- Belum Ada Mapel --</option>
+              ) : (
+                subjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))
+              )}
+            </select>
+
+            {tab === "promes" ? (
+              <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5 self-start sm:self-auto">
+                {([1, 2] as const).map((sem) => (
+                  <button
+                    key={sem}
+                    type="button"
+                    onClick={() => setPromesSemester(sem)}
+                    className={`h-8 px-3 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                      promesSemester === sem
+                        ? "bg-[#0A0E16] text-[#2DD4BF]"
+                        : "text-slate-600 hover:text-[#0A0E16]"
+                    }`}
+                  >
+                    Smt {sem}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5 self-start sm:self-auto">
+                {(
+                  [
+                    { val: "all" as const, label: "Semua (Smt 1 & 2)" },
+                    { val: 1 as const, label: "Smt 1" },
+                    { val: 2 as const, label: "Smt 2" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={String(opt.val)}
+                    type="button"
+                    onClick={() => setProtaSemFilter(opt.val)}
+                    className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                      protaSemFilter === opt.val
+                        ? "bg-[#0A0E16] text-[#2DD4BF]"
+                        : "text-slate-600 hover:text-[#0A0E16]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="min-h-9 sm:h-9 inline-flex items-center gap-0.5 rounded-lg bg-slate-100 border border-wan-line p-0.5 text-xs self-start lg:self-auto shrink-0">
             <button
               type="button"
               onClick={() => setTab("promes")}
-              className={`h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-bold border transition-colors ${
+              className={`h-8 sm:h-full inline-flex items-center px-3 rounded-md font-bold transition-colors whitespace-nowrap ${
                 tab === "promes"
-                  ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
-                  : "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]"
+                  ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                  : "text-wan-slate hover:text-wan-ink"
               }`}
             >
               <span className="sm:hidden">Promes</span>
@@ -532,102 +593,41 @@ export function ProtaPromesPage({
             <button
               type="button"
               onClick={() => setTab("prota")}
-              className={`h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-bold border transition-colors ${
+              className={`h-8 sm:h-full inline-flex items-center px-3 rounded-md font-bold transition-colors whitespace-nowrap ${
                 tab === "prota"
-                  ? "bg-[#0A0E16] border-[#0A0E16] text-[#2DD4BF]"
-                  : "bg-white border-wan-line text-wan-slate hover:border-[#0F766E]"
+                  ? "bg-[#0A0E16] text-[#2DD4BF] shadow-sm"
+                  : "text-wan-slate hover:text-wan-ink"
               }`}
             >
               <span className="sm:hidden">Prota</span>
               <span className="hidden sm:inline">2. Program Tahunan (Prota)</span>
             </button>
           </div>
-
-          {tab === "promes" ? (
-            <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5">
-              {([1, 2] as const).map((sem) => (
-                <button
-                  key={sem}
-                  type="button"
-                  onClick={() => setPromesSemester(sem)}
-                  className={`h-8 px-3 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
-                    promesSemester === sem
-                      ? "bg-[#0F766E] text-white"
-                      : "text-slate-600 hover:text-[#0A0E16]"
-                  }`}
-                >
-                  Smt {sem}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5">
-              {(
-                [
-                  { val: "all" as const, label: "Semua (Smt 1 & 2)" },
-                  { val: 1 as const, label: "Smt 1" },
-                  { val: 2 as const, label: "Smt 2" },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={String(opt.val)}
-                  type="button"
-                  onClick={() => setProtaSemFilter(opt.val)}
-                  className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
-                    protaSemFilter === opt.val
-                      ? "bg-[#0F766E] text-white"
-                      : "text-slate-600 hover:text-[#0A0E16]"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-          <select
-            value={selectedSubjectId}
-            onChange={(e) => setSelectedSubjectId(e.target.value)}
-            aria-label="Pilih Mata Pelajaran"
-            className="h-10 sm:h-9 flex-1 sm:flex-none sm:w-60 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold text-wan-ink"
-          >
-            {subjects.length === 0 ? (
-              <option value="">-- Belum Ada Mapel --</option>
-            ) : (
-              subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))
-            )}
-          </select>
-
-          {tab === "promes" && promesItems.length > 0 && (
-            <>
-              <LoadingButton
-                type="button"
-                loading={autoBusy}
-                disabled={readOnly || (promesSemester === activeSemester && !hasRealCalendar)}
-                onClick={handleAutoMapFromCalendar}
-                className="h-10 sm:h-9 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Petakan Otomatis</span>
-              </LoadingButton>
-              <button
-                type="button"
-                disabled={readOnly}
-                onClick={() => setConfirmClearOpen(true)}
-                className="h-10 sm:h-9 px-3 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Kosongkan Jadwal</span>
-              </button>
-            </>
-          )}
-        </div>
+        {tab === "promes" && promesItems.length > 0 && (
+          <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              disabled={readOnly}
+              onClick={() => setConfirmClearOpen(true)}
+              className="h-10 sm:h-9 px-3 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Kosongkan Jadwal</span>
+            </button>
+            <LoadingButton
+              type="button"
+              loading={autoBusy}
+              disabled={readOnly || (promesSemester === activeSemester && !hasRealCalendar)}
+              onClick={handleAutoMapFromCalendar}
+              className="h-10 sm:h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Petakan Otomatis</span>
+            </LoadingButton>
+          </div>
+        )}
       </div>
 
       {/* Jujur melapor bila Kalender Pendidikan belum diisi (tanpa fallback paksa 18/16 minggu) */}
