@@ -1,13 +1,5 @@
-import {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from "react";
+import { DateInputId } from "./DateInputId";
 import {
   AlertTriangle,
   ArrowRight,
@@ -1468,15 +1460,15 @@ export const GradeProcessingTab = forwardRef<
             />
           </label>
 
-          <label className="block space-y-1">
-            <span className="font-bold text-wan-ink">Tanggal Asesmen (Opsional)</span>
-            <input
-              type="date"
+          <div className="block space-y-1">
+            <span className="font-bold text-wan-ink block">Tanggal Asesmen (Opsional)</span>
+            <DateInputId
               value={newDate}
-              onChange={(e) => setNewDate(e.target.value)}
-              className="w-full h-9 rounded-lg border border-wan-line bg-white px-2.5 text-xs"
+              ariaLabel="Tanggal Asesmen"
+              onValueChange={setNewDate}
+              className="w-full h-9"
             />
-          </label>
+          </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-wan-line">
             <button

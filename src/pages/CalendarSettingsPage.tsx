@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DateInputId } from "../components/DateInputId";
 import {
   CalendarDays,
   CalendarPlus,
@@ -906,24 +907,24 @@ export function CalendarSettingsPage({
               <label className="block font-semibold text-wan-ink mb-1">
                 Tanggal Mulai <span className="text-rose-600">*</span>
               </label>
-              <input
-                type="date"
+              <DateInputId
                 required
                 value={formEventDate}
-                onChange={(e) => setFormEventDate(e.target.value)}
-                className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 font-mono focus:outline-none focus:border-[#0F766E]"
+                ariaLabel="Tanggal Mulai"
+                onValueChange={setFormEventDate}
+                className="w-full h-10 sm:h-9"
               />
             </div>
             <div>
               <label className="block font-semibold text-wan-ink mb-1">
                 Tanggal Selesai <span className="text-slate-400 font-normal">(Opsional)</span>
               </label>
-              <input
-                type="date"
+              <DateInputId
                 value={formEndDate}
                 min={formEventDate || undefined}
-                onChange={(e) => setFormEndDate(e.target.value)}
-                className="w-full h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 font-mono focus:outline-none focus:border-[#0F766E]"
+                ariaLabel="Tanggal Selesai"
+                onValueChange={setFormEndDate}
+                className="w-full h-10 sm:h-9"
               />
             </div>
           </div>

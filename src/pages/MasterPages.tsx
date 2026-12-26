@@ -25,6 +25,7 @@ import { CP_PEDOMAN_SUMMARY, formatCpRegulationLabel } from "../lib/cpPedoman";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { DateInputId } from "../components/DateInputId";
 import { CurriculumFlowStrip } from "../components/CurriculumFlowStrip";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import {
@@ -1070,11 +1071,11 @@ export function AcademicYearsPage({
                           {isEditingDate ? (
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <input
-                                  type="date"
+                                <DateInputId
                                   value={editDateVal}
-                                  onChange={(e) => setEditDateVal(e.target.value)}
-                                  className="h-8 rounded border border-[#0F766E] px-2 text-xs font-mono bg-white"
+                                  ariaLabel="Tanggal Rapor"
+                                  onValueChange={setEditDateVal}
+                                  className="h-8 w-[128px] border-[#0F766E]"
                                 />
                                 <button
                                   type="button"
@@ -1294,24 +1295,24 @@ export function AcademicYearsPage({
               <label className="block font-semibold text-wan-ink mb-1">
                 Tanggal Rapor Semester 1
               </label>
-              <input
-                type="date"
+              <DateInputId
                 value={sem1Date}
-                onChange={(e) => setSem1Date(e.target.value)}
                 disabled={creatingPkg}
-                className="w-full h-10 rounded-lg border border-wan-line px-3 text-sm focus:border-wan-tealDeep focus:outline-none disabled:bg-slate-100"
+                ariaLabel="Tanggal Rapor Semester 1"
+                onValueChange={setSem1Date}
+                className="w-full h-10"
               />
             </div>
             <div>
               <label className="block font-semibold text-wan-ink mb-1">
                 Tanggal Rapor Semester 2
               </label>
-              <input
-                type="date"
+              <DateInputId
                 value={sem2Date}
-                onChange={(e) => setSem2Date(e.target.value)}
                 disabled={creatingPkg}
-                className="w-full h-10 rounded-lg border border-wan-line px-3 text-sm focus:border-wan-tealDeep focus:outline-none disabled:bg-slate-100"
+                ariaLabel="Tanggal Rapor Semester 2"
+                onValueChange={setSem2Date}
+                className="w-full h-10"
               />
             </div>
           </div>
@@ -2127,11 +2128,11 @@ export function StudentsPage({
                 </div>
                 <div>
                   <label className="block font-semibold text-wan-slate mb-1">Tanggal Lahir</label>
-                  <input
-                    type="date"
+                  <DateInputId
                     value={modalBirthDate}
-                    onChange={(e) => setModalBirthDate(e.target.value)}
-                    className="w-full h-9 rounded-lg border border-wan-line px-3"
+                    ariaLabel="Tanggal Lahir"
+                    onValueChange={setModalBirthDate}
+                    className="w-full h-9"
                   />
                 </div>
               </div>

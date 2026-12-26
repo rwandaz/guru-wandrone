@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { DateInputId } from "./DateInputId";
 import type {
   AcademicCalendarEvent,
   AcademicYear,
@@ -636,22 +636,20 @@ export function PortalPdfPreviewModal({
           </span>
         </label>
       ) : null}
-      <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#161F2E] px-2.5 h-8 text-xs text-[#E8EEF4]">
-        <CalendarDays className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0" />
+      <div className="inline-flex items-center gap-1.5">
         <span className="hidden sm:inline text-[11px] font-semibold text-[#CBD5E1]">
           Tanggal Cetak:
         </span>
-        <input
-          type="date"
+        <DateInputId
           value={printDate}
-          onChange={(e) => {
-            const val = e.target.value;
+          tone="dark"
+          ariaLabel="Tanggal Cetak Dokumen"
+          onValueChange={(val) => {
             if (val) setPrintDate(val);
           }}
-          aria-label="Tanggal Cetak Dokumen"
-          className="bg-transparent text-xs font-semibold text-[#E8EEF4] focus:outline-none [color-scheme:dark]"
+          className="h-8 w-[124px]"
         />
-      </label>
+      </div>
     </div>
   );
 

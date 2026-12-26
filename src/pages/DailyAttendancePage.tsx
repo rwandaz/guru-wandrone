@@ -16,6 +16,7 @@ import {
   saveDailyAttendanceBatch,
 } from "../api/learningPortalApi";
 import { AlertBanner } from "../components/AlertBanner";
+import { DateInputId } from "../components/DateInputId";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { ActionButton } from "../components/LoadingButton";
@@ -592,11 +593,11 @@ export function DailyAttendancePage({
               <label className="inline-flex items-center gap-2 text-xs font-semibold text-wan-ink">
                 <CalendarCheck2 className="w-4 h-4 text-[#0F766E] shrink-0" />
                 <span>Tanggal:</span>
-                <input
-                  type="date"
+                <DateInputId
                   value={selectedDate}
-                  onChange={(e) => handleDateChangeRequest(e.target.value)}
-                  className="h-10 sm:h-9 rounded-lg border border-wan-line px-2.5 font-mono text-xs bg-white focus:outline-none focus:border-[#0F766E]"
+                  ariaLabel="Tanggal Absensi"
+                  onValueChange={handleDateChangeRequest}
+                  className="h-10 sm:h-9 w-[138px]"
                 />
               </label>
 

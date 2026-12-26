@@ -27,6 +27,7 @@ import {
   type PedomanSubjectData,
 } from "../utils/pedomanData";
 import { ActionButton } from "./LoadingButton";
+import { DateInputId } from "./DateInputId";
 
 interface AiPromptWorkspaceProps {
   kind: AiPromptKind;
@@ -315,18 +316,17 @@ export function AiPromptWorkspace({
                   />
                 </label>
 
-                <label className="block space-y-1">
-                  <span className="font-semibold text-slate-700">Tanggal RPP</span>
-                  <input
-                    type="date"
+                <div className="block space-y-1">
+                  <span className="font-semibold text-slate-700 block">Tanggal RPP</span>
+                  <DateInputId
                     value={modulConfig.rppDate}
-                    onChange={(e) => {
+                    ariaLabel="Tanggal RPP"
+                    onValueChange={(val) => {
                       setEdited(false);
-                      setModulConfig((m) => ({ ...m, rppDate: e.target.value }));
+                      setModulConfig((m) => ({ ...m, rppDate: val }));
                     }}
-                    className="w-full h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-semibold"
                   />
-                </label>
+                </div>
               </div>
 
               <div className="space-y-1.5">

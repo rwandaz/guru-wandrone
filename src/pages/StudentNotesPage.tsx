@@ -17,6 +17,7 @@ import { formatDateShortId } from "../utils/dateFormat";
 import { ActionDropdown } from "../components/ActionDropdown";
 import { AlertBanner } from "../components/AlertBanner";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { DateInputId } from "../components/DateInputId";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { LoadingButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
@@ -346,11 +347,11 @@ export function StudentNotesPage({
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div>
               <label className="block font-semibold text-wan-ink mb-1">Tanggal</label>
-              <input
-                type="date"
+              <DateInputId
                 value={noteDate}
-                onChange={(e) => setNoteDate(e.target.value)}
-                className="h-9 w-full rounded-lg border border-wan-line px-2"
+                ariaLabel="Tanggal Catatan"
+                onValueChange={setNoteDate}
+                className="h-9 w-full"
               />
             </div>
             <div>
