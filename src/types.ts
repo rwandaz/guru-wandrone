@@ -832,6 +832,12 @@ export interface PortalHomeSummary {
   effectiveDaysCount: number;
   effectiveWeeksCount: number;
   calendarEventsCount: number;
+  todayCalendarStatus?: {
+    isEffective: boolean;
+    isHoliday: boolean;
+    isWeekend: boolean;
+    holidayTitle: string | null;
+  };
   todayAttendanceCounts: {
     H: number;
     S: number;

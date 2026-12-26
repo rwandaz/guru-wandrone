@@ -480,7 +480,7 @@ export function TeachingJournalPage({
               type="button"
               disabled={readOnly}
               onClick={() => setAutoOpen(true)}
-              className="h-10 sm:h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+              className="h-10 sm:h-9 px-3 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
             >
               <Sparkles className="w-4 h-4" />
               <span>Generate Otomatis</span>
@@ -760,7 +760,7 @@ export function TeachingJournalPage({
               <button
                 type="button"
                 onClick={cancelEditJournal}
-                className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-xs font-semibold text-wan-ink shrink-0"
+                className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-xs font-semibold text-wan-ink whitespace-nowrap shrink-0"
               >
                 Batal
               </button>
@@ -771,7 +771,7 @@ export function TeachingJournalPage({
               disabled={readOnly}
               className="w-full h-10 sm:h-9 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold disabled:opacity-40"
             >
-              {editingId ? "Perbarui Jurnal" : "Simpan Jurnal Hari Ini"}
+              {editingId ? "Perbarui Jurnal" : "Simpan Jurnal"}
             </LoadingButton>
           </div>
         </form>

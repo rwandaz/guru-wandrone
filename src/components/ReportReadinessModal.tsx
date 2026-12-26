@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, ClipboardCheck } from "lucide-react";
 import { listAtpItems } from "../api/atpApi";
-import { listDailyAttendanceByDate } from "../api/learningPortalApi";
+import {
+  listAcademicCalendarEvents,
+  listDailyAttendanceByDate,
+} from "../api/learningPortalApi";
 import { webApi } from "../api/webApi";
 import type { AcademicYear, ClassGroup, PageId } from "../types";
-import { getTodayIsoLocal } from "../utils/academicCalendar";
+import {
+  getTodayIsoLocal,
+  resolveCalendarDateStatus,
+} from "../utils/academicCalendar";
+import { getSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 import { ModalDialog } from "./ModalDialog";
 
 interface ReadinessCheck {
@@ -37,15 +44,25 @@ export function ReportReadinessModal({
     (async () => {
       const result: ReadinessCheck[] = [];
       try {
-        const [students, subjects, daily] = await Promise.all([
+        const todayIso = getTodayIsoLocal();
+        const schoolDaysPerWeek = getSchoolDaysPerWeek(activeClass.school_id);
+        const [students, subjects, daily, calRes] = await Promise.all([
           webApi.listStudents(activeYear.id, activeClass.id),
           webApi.listSubjects(),
           listDailyAttendanceByDate({
             academicYearId: activeYear.id,
             classGroupId: activeClass.id,
-            date: getTodayIsoLocal(),
+            date: todayIso,
           }).catch(() => ({ rows: [] })),
+          listAcademicCalendarEvents(activeYear.id).catch(() => ({ events: [] })),
         ]);
+        const todayStatus = resolveCalendarDateStatus(
+          todayIso,
+          calRes.events ?? [],
+          schoolDaysPerWeek
+        );
+        const holidayName =
+          todayStatus.coveringEvents.find((ev) => !ev.is_effective_day)?.title ?? null;
         const activeSubs = subjects.filter((s) => s.is_active);
         result.push({
           label: "Peserta Didik Aktif",
@@ -84,24 +101,35 @@ export function ReportReadinessModal({
           targetPage: "cp_tp",
         });
         result.push({
-          label: "Kelengkapan ATP per Mapel",
-          ok: missingAtpSubs === 0 && activeSubs.length > 0,
+          label: "Kelengkapan ATP (Opsional E-Rapor)",
+          ok: true,
           detail:
             missingAtpSubs === 0
               ? "Seluruh mapel yang dicek memiliki ATP tersusun"
-              : `${missingAtpSubs} mapel belum memiliki ATP tersusun`,
+              : `${missingAtpSubs} mapel belum punya ATP — hanya diperlukan untuk Prota/Promes, Modul Ajar & Jurnal (bukan syarat cetak E-Rapor)`,
           targetPage: "atp",
         });
-        const recordedToday = daily.rows.filter((r) => Boolean(r.status)).length;
-        result.push({
-          label: "Absensi Hari Ini",
-          ok: recordedToday > 0,
-          detail:
-            recordedToday > 0
-              ? `${recordedToday} entri tercatat hari ini`
-              : "Absensi hari ini belum diinput",
-          targetPage: "daily_attendance",
-        });
+        const recordedToday = daily.rows.filter((r) => Boolean(r.has_saved_record)).length;
+        if (!todayStatus.isEffective) {
+          result.push({
+            label: "Absensi Hari Ini",
+            ok: true,
+            detail: holidayName
+              ? `Hari libur (${holidayName}) — absensi tidak wajib diisi`
+              : "Akhir pekan / hari non-efektif — absensi tidak wajib diisi",
+            targetPage: "daily_attendance",
+          });
+        } else {
+          result.push({
+            label: "Absensi Hari Ini",
+            ok: recordedToday > 0,
+            detail:
+              recordedToday > 0
+                ? `${recordedToday} entri tersimpan hari ini`
+                : "Absensi hari ini belum disimpan",
+            targetPage: "daily_attendance",
+          });
+        }
       } catch {
         result.push({
           label: "Pemeriksaan Kesiapan",

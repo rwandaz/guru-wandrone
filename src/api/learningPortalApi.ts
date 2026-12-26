@@ -19,6 +19,7 @@ import {
   getDefaultSemesterDateRange,
   getTodayIsoLocal,
   parseIsoDateParts,
+  resolveCalendarDateStatus,
 } from "../utils/academicCalendar";
 import { getSupabase } from "./supabaseClient";
 import { webApi } from "./webApi";
@@ -212,8 +213,9 @@ export async function getPortalHomeSummary(params: {
   academicYearId: string;
   activeClass: ClassGroup | null;
   activeYear: AcademicYear | null;
+  schoolDaysPerWeek?: 5 | 6;
 }): Promise<PortalHomeSummary> {
-  const { academicYearId, activeClass, activeYear } = params;
+  const { academicYearId, activeClass, activeYear, schoolDaysPerWeek = 5 } = params;
   const schemaStatus = await getPortalSchemaStatus();
 
   const emptySummary: PortalHomeSummary = {
@@ -359,10 +361,15 @@ export async function getPortalHomeSummary(params: {
       startDate: range.startDate,
       endDate: range.endDate,
       events,
+      schoolDaysPerWeek,
     });
     effectiveDaysCount = calSummary.effectiveDays;
     effectiveWeeksCount = calSummary.effectiveWeeks;
   }
+
+  const todayResolved = resolveCalendarDateStatus(todayIso, events, schoolDaysPerWeek);
+  const todayHolidayTitle =
+    todayResolved.coveringEvents.find((ev) => !ev.is_effective_day)?.title ?? null;
 
   const todayRows = (todayAttResult.data ?? []) as Array<{
     student_enrollment_id: string;
@@ -400,6 +407,12 @@ export async function getPortalHomeSummary(params: {
     effectiveDaysCount,
     effectiveWeeksCount,
     calendarEventsCount: events.length,
+    todayCalendarStatus: {
+      isEffective: todayResolved.isEffective,
+      isHoliday: todayResolved.isHoliday,
+      isWeekend: todayResolved.isWeekend,
+      holidayTitle: todayHolidayTitle,
+    },
     todayAttendanceCounts: {
       H: countH,
       S: countS,

@@ -701,7 +701,7 @@ export function ProtaPromesPage({
                 <button
                   type="button"
                   onClick={() => onNavigate("atp")}
-                  className="px-2.5 py-1 rounded-md border border-rose-300 bg-white hover:bg-rose-100 text-[11px] font-bold text-rose-900"
+                  className="px-2.5 py-1 rounded-md border border-rose-300 bg-white hover:bg-rose-100 text-[11px] font-bold text-rose-900 whitespace-nowrap shrink-0"
                 >
                   Sesuaikan JP di ATP
                 </button>

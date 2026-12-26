@@ -57,7 +57,7 @@ export function LoadingButton({
 }: LoadingButtonProps) {
   const composedClass = variant
     ? `${BASE_ACTION_CLASSES} ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${className}`.trim()
-    : className;
+    : `whitespace-nowrap ${className}`.trim();
 
   return (
     <button

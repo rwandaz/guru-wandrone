@@ -652,7 +652,7 @@ export function DailyAttendancePage({
           <button
             type="button"
             onClick={() => onNavigate("kehadiran", "erapor")}
-            className="h-9 px-3 rounded-lg border border-[#0E3F82]/40 bg-blue-50/70 hover:bg-blue-50 text-[#0E3F82] text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+            className="h-9 px-3 rounded-lg border border-[#0E3F82]/40 bg-blue-50/70 hover:bg-blue-50 text-[#0E3F82] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
           >
             <span>Tarik di Kehadiran E-Rapor</span>
             <ArrowRight className="w-3.5 h-3.5" />

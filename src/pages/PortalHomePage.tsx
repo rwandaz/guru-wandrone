@@ -106,6 +106,7 @@ export function PortalHomePage({
       academicYearId: activeYear?.id ?? "",
       activeClass,
       activeYear,
+      schoolDaysPerWeek,
     })
       .then((res) => {
         if (!cancelled) setSummary(res);
@@ -118,7 +119,7 @@ export function PortalHomePage({
     return () => {
       cancelled = true;
     };
-  }, [activeYear?.id, activeClass?.id, activeClass?.student_count, reloadTick]);
+  }, [activeYear?.id, activeClass?.id, activeClass?.student_count, schoolDaysPerWeek, reloadTick]);
 
   const openPerangkatAjar = (tab: PerangkatAjarTab) => {
     try {
@@ -144,10 +145,16 @@ export function PortalHomePage({
   const eksPct = summary?.gradingProgress.ekstrakurikulerPercent ?? 0;
   const hadirPct = summary?.gradingProgress.kehadiranPercent ?? 0;
 
+  const todayCal = summary?.todayCalendarStatus;
+  const isTodayOff = Boolean(isLoaded && todayCal && !todayCal.isEffective);
+  const todayOffLabel = todayCal?.isHoliday ? "Hari libur" : "Akhir pekan";
+
   const att = summary?.todayAttendanceCounts;
   const todayAttShort =
     att && att.recordedCount > 0
       ? `${att.H}/${att.totalStudents} hadir`
+      : isTodayOff
+      ? todayOffLabel
       : studentCount > 0
       ? "Belum diisi"
       : "Siap diisi";
@@ -646,6 +653,15 @@ export function PortalHomePage({
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                   </button>
                 </>
+              ) : isTodayOff ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate("calendar", "portal")}
+                  title={todayCal?.holidayTitle || todayOffLabel}
+                  className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-wan-line bg-slate-50 hover:bg-blue-50 text-[#0E3F82] text-xs font-bold w-full sm:w-auto shrink-0 whitespace-nowrap transition-colors"
+                >
+                  <span>{todayOffLabel}</span>
+                </button>
               ) : (
                 <button
                   type="button"
