@@ -283,6 +283,42 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
   assert.ok(ringkasPrompt.includes("Tabel Interval KKTP"));
   assert.ok(ringkasPrompt.includes("`Memahami`: 4–5 langkah bernomor"));
   assert.ok(ringkasPrompt.includes("`10%` spacer kosong | `36%` rata kiri | `18%` jarak tengah kosong | `36%` rata kiri"));
+
+  const tnrPrompt = buildAiPromptText({
+    kind: "modul_ajar",
+    style: "lengkap",
+    subjectName: "PPKn",
+    phase: "C",
+    options: DEFAULT_AI_PROMPT_OPTIONS,
+    wordOutput: {
+      paperSize: "A4",
+      orientation: "portrait",
+      fontChoice: "Times New Roman 12 pt",
+      marginChoice: "Standar (2 cm)",
+    },
+    modulConfig: {
+      templateFormat: "pembelajaran_mendalam_baku",
+      includeMaterial: true,
+      includeMaterialImages: true,
+    },
+    tpItem: {
+      id: "tp4",
+      tp_code: "TP 5.4",
+      material_scope: "Nilai Pancasila",
+      description: "Menerapkan nilai gotong royong di sekolah.",
+      jp_allocation: 2,
+      target_semester: 1,
+    } as AtpTpItem,
+  });
+  assert.ok(tnrPrompt.includes("Times New Roman"));
+  assert.ok(tnrPrompt.includes("Isi `12 pt`"));
+  assert.ok(!tnrPrompt.includes("10–11 pt"), "Tidak boleh kontradiksi dengan Times New Roman 12 pt");
+  assert.ok(tnrPrompt.includes("17,0 cm"));
+  assert.ok(tnrPrompt.includes("w:numPr"));
+  assert.ok(tnrPrompt.includes("In Line with Text"));
+  assert.ok(tnrPrompt.includes("PAGE"));
+  assert.ok(tnrPrompt.includes("NUMPAGES"));
+  assert.ok(tnrPrompt.includes("page_break_before=True"));
 });
 
 test("effectiveWeeks: loads schoolId-scoped JP overrides from storage when omitted", () => {

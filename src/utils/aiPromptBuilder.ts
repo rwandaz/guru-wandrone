@@ -327,11 +327,71 @@ function buildOptionalReferenceBlock(params: BuildAiPromptParams): string {
   return parts.length > 0 ? parts.join("\n") : "- (Gunakan acuan standar Kurikulum Nasional SD 2025/2026.)";
 }
 
+function resolveWordMetrics(wc: AiWordOutputConfig): {
+  fontFamily: string;
+  bodyPt: number;
+  titlePt: number;
+  subHeadingPt: number;
+  denseTablePt: number;
+  captionPt: number;
+  footerPt: number;
+  marginCm: number;
+  marginCmLabel: string;
+  paperWidthCm: number;
+  paperHeightCm: number;
+  printableWidthCm: number;
+  printableWidthLabel: string;
+  headerFooterCmLabel: string;
+} {
+  const fontFamily = wc.fontChoice.startsWith("Times New Roman")
+    ? "Times New Roman"
+    : wc.fontChoice.startsWith("Calibri")
+    ? "Calibri"
+    : "Arial";
+  const bodyPt = wc.fontChoice.includes("12 pt") ? 12 : 11;
+  const titlePt = bodyPt + 2;
+  const subHeadingPt = bodyPt;
+  const denseTablePt = bodyPt === 12 ? 10 : 9.5;
+  const captionPt = bodyPt === 12 ? 10 : 9.5;
+  const footerPt = bodyPt === 12 ? 9.5 : 9;
+
+  const marginCm =
+    wc.marginChoice === "Rapi (2,5 cm)"
+      ? 2.5
+      : wc.marginChoice === "Rapat (1,5 cm)"
+      ? 1.5
+      : 2.0;
+  const fmtCm = (v: number) => v.toFixed(1).replace(".", ",");
+  const baseW = wc.paperSize === "F4" ? 21.5 : 21.0;
+  const baseH = wc.paperSize === "F4" ? 33.0 : 29.7;
+  const paperWidthCm = wc.orientation === "landscape" ? baseH : baseW;
+  const paperHeightCm = wc.orientation === "landscape" ? baseW : baseH;
+  const printableWidthCm = Number((paperWidthCm - marginCm * 2).toFixed(1));
+
+  return {
+    fontFamily,
+    bodyPt,
+    titlePt,
+    subHeadingPt,
+    denseTablePt,
+    captionPt,
+    footerPt,
+    marginCm,
+    marginCmLabel: fmtCm(marginCm),
+    paperWidthCm,
+    paperHeightCm,
+    printableWidthCm,
+    printableWidthLabel: fmtCm(printableWidthCm),
+    headerFooterCmLabel: fmtCm(Math.min(1.0, Math.max(0.8, marginCm * 0.5))),
+  };
+}
+
 function buildWordSpecSection(params: BuildAiPromptParams): string {
   const wc: AiWordOutputConfig = {
     ...DEFAULT_WORD_OUTPUT_CONFIG,
     ...(params.wordOutput ?? {}),
   };
+  const wm = resolveWordMetrics(wc);
   const smt: 1 | 2 =
     params.semesterOverride ??
     (params.tpItem?.target_semester === 2 || params.activeYear?.semester === 2 ? 2 : 1);
@@ -368,11 +428,12 @@ function buildWordSpecSection(params: BuildAiPromptParams): string {
   if (isModulAjar) {
     elements.push(
       isDeepBaku
-        ? "TANPA kop sekolah di halaman 1 (langsung judul rata tengah: Perencanaan Pembelajaran, 13 pt bold)"
-        : "TANPA kop sekolah di halaman 1 (langsung judul rata tengah: Modul Ajar, 13 pt bold)"
+        ? `TANPA kop sekolah di halaman 1 (langsung judul rata tengah: Perencanaan Pembelajaran, ${wm.titlePt} pt bold)`
+        : `TANPA kop sekolah di halaman 1 (langsung judul rata tengah: Modul Ajar, ${wm.titlePt} pt bold)`
     );
-    elements.push("Gaya polos hitam-putih bersih tanpa warna latar mencolok, tanpa emoji, border tipis 0.5 pt hitam (#000000), autofit=False");
-    elements.push("Native Word numbering (1. 2. 3.) ber-indentasi rapi di dalam sel tabel (DILARANG memakai tag <br>)");
+    elements.push(`1 font global seragam \`${wm.fontFamily}\` di Normal style, seluruh rFonts (ascii/hAnsi/cs/eastAsia), paragraf, sel tabel, caption gambar, & footer (isi ${wm.bodyPt} pt, tabel padat ${wm.denseTablePt} pt, caption ${wm.captionPt} pt, footer ${wm.footerPt} pt)`);
+    elements.push("Gaya polos hitam-putih bersih tanpa warna latar mencolok, tanpa emoji, border tipis 0.5 pt hitam (#000000), tblLayout=fixed, autofit=False, dan tblGrid eksplisit");
+    elements.push("Native Word numbering (w:numPr / abstractNum dengan numId terpisah agar mulai ulang dari 1 di tiap daftar/sel, hanging indent 0,55 cm — DILARANG angka manual teks biasa & DILARANG tag <br>)");
     elements.push("Tabel Identitas WAJIB 3 kolom lebar tetap (Label 28% | ':' 3% rata tengah | Nilai 69%) tanpa garis vertikal di sisi titik dua, cantSplit pada tiap baris, dan indentasi gantung (hanging indent) agar teks panjang yang turun baris atau berlanjut ke halaman berikutnya tetap lurus sejajar tepat setelah titik dua (:)");
     elements.push("Seluruh tanda titik dua (:) di bagian mana pun (Tabel Identitas, Kisi-Kisi, LKM, LKM Kelompok, Lembar Refleksi, Asesmen, Lampiran) WAJIB sejajar lurus vertikal dengan tabel 3 kolom lebar tetap atau tab stop — DILARANG memakai spasi biasa (spacebar)");
   }
@@ -382,17 +443,17 @@ function buildWordSpecSection(params: BuildAiPromptParams): string {
   if (wc.includePageNumbers) {
     elements.push(
       isDeepBaku
-        ? `Footer kanan bawah miring tipis: "Rencana Pembelajaran — ${teacher}"`
-        : "Nomor halaman di footer kanan bawah"
+        ? `Footer asli Word (footer_distance ${wm.headerFooterCmLabel} cm, ${wm.fontFamily} ${wm.footerPt} pt miring): kiri "Rencana Pembelajaran — ${teacher}", kanan field asli Word PAGE / NUMPAGES ("Halaman X dari Y") memakai tab stop kanan / tabel 2 kolom tanpa border`
+        : `Footer asli Word (footer_distance ${wm.headerFooterCmLabel} cm, ${wm.fontFamily} ${wm.footerPt} pt): kiri "Modul Ajar — ${params.subjectName}", kanan field asli Word PAGE / NUMPAGES ("Halaman X dari Y")`
     );
   }
   if (wc.includeSignatures) {
     elements.push(
-      `Blok tanda tangan 4 kolom TANPA border (lebar tetap 10% kosong | 36% rata kiri | 18% kosong | 36% rata kiri, cantSplit, autofit=False): teks rata kiri namun tergeser ke kanan agar simetris kiri-kanan — Kepala Sekolah (${principal}, NIP. ${principalNip}) di kolom 2 & Guru Kelas (${teacher}, NIP. ${teacherNip}) di kolom 4`
+      `Blok tanda tangan 4 kolom TANPA border (lebar tetap 10% kosong | 36% rata kiri | 18% kosong | 36% rata kiri, cantSplit, autofit=False, jarak atas 12 pt): teks rata kiri namun tergeser ke kanan agar simetris kiri-kanan — Kepala Sekolah (${principal}, NIP. ${principalNip}) di kolom 2 & Guru Kelas (${teacher}, NIP. ${teacherNip}) di kolom 4`
     );
   }
   if (isModulAjar) {
-    elements.push("Page Break baru sebelum setiap lampiran besar");
+    elements.push("Pindah halaman memakai page_break_before=True pada judul lampiran (anti halaman kosong berlebih)");
   }
 
   return [
@@ -404,8 +465,8 @@ function buildWordSpecSection(params: BuildAiPromptParams): string {
     `| Nama File | \`${fileName}\` |`,
     `| Ukuran Kertas | ${paperDesc} |`,
     `| Orientasi | ${orientDesc} |`,
-    `| Huruf & Ukuran | ${wc.fontChoice} |`,
-    `| Margin | ${wc.marginChoice} |`,
+    `| Huruf Global | \`${wm.fontFamily}\` — Judul \`${wm.titlePt} pt\`, Subjudul \`${wm.subHeadingPt} pt\`, Isi \`${wm.bodyPt} pt\`, Tabel Padat \`${wm.denseTablePt} pt\`, Caption \`${wm.captionPt} pt\`, Footer \`${wm.footerPt} pt\` |`,
+    `| Margin Eksak | Atas \`${wm.marginCmLabel} cm\`, Bawah \`${wm.marginCmLabel} cm\`, Kiri \`${wm.marginCmLabel} cm\`, Kanan \`${wm.marginCmLabel} cm\`, Gutter \`0 cm\`, Jarak Header/Footer \`${wm.headerFooterCmLabel} cm\` (Lebar area cetak bersih: **\`${wm.printableWidthLabel} cm\`**) |`,
     `| Elemen Wajib | ${elements.length > 0 ? elements.join("; ") : "Dokumen bersih tanpa kop/TTD"} |`,
     "",
     "**Cadangan Lintas AI:** Jika platform ini **tidak** mendukung pembuatan tautan unduh `.docx`, keluarkan isi dokumen dalam **Markdown bersih berstruktur persis** sesuai Bagian 5 (tanpa basa-basi) agar siap disalin ke Microsoft Word / Google Docs atau diunduh via tombol **`Unduh Word`** di aplikasi.",
@@ -470,6 +531,10 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       ...DEFAULT_MODUL_AJAR_CONFIG,
       ...(params.modulConfig ?? {}),
     };
+    const wm = resolveWordMetrics({
+      ...DEFAULT_WORD_OUTPUT_CONFIG,
+      ...(params.wordOutput ?? {}),
+    });
     const isBakuRpp = mc.templateFormat === "pembelajaran_mendalam_baku";
     const smt: 1 | 2 =
       params.semesterOverride ??
@@ -567,8 +632,10 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           ...(mc.includeMaterialImages
             ? [
                 "C. Ilustrasi & Visual Pembelajaran (WAJIB BERSIH & SIAP CETAK — DILARANG menulis teks \"Prompt Gambar AI\" atau istilah teknis AI di dalam file `.docx`):",
-                "   - Jika platform mendukung pembuatan gambar: langsung buat & sematkan minimal 3 gambar ilustrasi edukatif ramah anak SD (cerah, latar putih bersih, komposisi jelas, tanpa teks kecil/acak) tepat di posisi relevan pada **Bahan Ajar**, **Media Pembelajaran**, atau **LKM**, lengkap keterangan singkat resmi di bawahnya (`Gambar 1. ...`, `Gambar 2. ...`, `Gambar 3. ...`).",
-                "   - Jika platform belum mendukung pembuatan gambar: buat diagram sederhana rapi atau kotak bingkai tipis (`0.5 pt`, `cantSplit`, tinggi ±5 cm, ruang putih bersih siap tempel) dengan keterangan resmi singkat di bawahnya (`Gambar 1. [Judul gambar]`). JANGAN menulis perintah/prompt AI di dalam kotak maupun di tabel file `.docx`.",
+                `   - **Penempatan & format MS Word wajib:** sisipkan sebagai \`In Line with Text\` (DILARANG *floating/absolute anchor* agar tidak loncat), paragraf gambar rata tengah dengan \`keep_with_next=True\`, lebar proporsional terkunci (\`lock_aspect_ratio\`) maksimal **12 cm** (diagram utama) atau **7 cm** (ilustrasi pendamping — tidak pernah melebihi area cetak ${wm.printableWidthLabel} cm), tajam minimal 150–300 DPI.`,
+                `   - **Caption resmi di bawah gambar:** pakai font \`${wm.fontFamily}\` ukuran \`${wm.captionPt} pt\`, rata tengah, \`space_before=3 pt\`, \`space_after=8 pt\`, bernomor urut kontinu (\`Gambar 1. [Judul singkat]\`, \`Gambar 2. ...\`, \`Gambar 3. ...\`).`,
+                "   - Jika platform mendukung pembuatan gambar: langsung buat & sematkan minimal 3 ilustrasi edukatif ramah anak SD (cerah, latar putih bersih, komposisi jelas, tanpa teks kecil/acak) tepat di posisi relevan pada **Bahan Ajar**, **Media Pembelajaran**, atau **LKM**.",
+                "   - Jika platform belum mendukung pembuatan gambar: buat diagram sederhana rapi atau kotak bingkai tabel 1×1 lebar `12 cm` (border tipis `0.5 pt #666666`, tinggi tetap `±5 cm`, `cantSplit`, `keep_with_next=True`, ruang putih bersih siap tempel) dengan caption resmi `Gambar N. [Judul gambar]` tepat di bawahnya. JANGAN menulis perintah/prompt AI di dalam kotak maupun di tabel file `.docx`.",
               ]
             : [])
         );
@@ -702,7 +769,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       kktpText?: string;
       meetingsLabel?: string;
     }): string[] => [
-      opts.unitTitlePrefix ? opts.unitTitlePrefix : "Perencanaan Pembelajaran (bold, rata tengah, 13 pt, TANPA kop sekolah)",
+      opts.unitTitlePrefix ? opts.unitTitlePrefix : `Perencanaan Pembelajaran (bold, rata tengah, ${wm.titlePt} pt, ${wm.fontFamily}, TANPA kop sekolah)`,
       "Tabel Identitas (tanpa baris header, 3 kolom lebar tetap: Label 28% | ':' 3% rata tengah | Nilai 69%, border luar & dalam tipis 0.5 pt hitam tanpa garis vertikal di sisi ':', cantSplit tiap baris):",
       `- Nama Penyusun | : | ${teacherName}`,
       `- Instansi | : | ${schoolName}`,
@@ -756,7 +823,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       kktpText?: string;
       meetingsLabel?: string;
     }): string[] => [
-      opts.unitTitlePrefix ? opts.unitTitlePrefix : "Modul Ajar (bold, rata tengah, 13 pt, TANPA kop sekolah)",
+      opts.unitTitlePrefix ? opts.unitTitlePrefix : `Modul Ajar (bold, rata tengah, ${wm.titlePt} pt, ${wm.fontFamily}, TANPA kop sekolah)`,
       "Tabel Identitas (tanpa baris header, 3 kolom lebar tetap: Label 28% | ':' 3% rata tengah | Nilai 69%, border luar & dalam tipis 0.5 pt hitam tanpa garis vertikal di sisi ':', cantSplit tiap baris, autofit=False):",
       `- Nama Penyusun | : | ${teacherName}`,
       `- Instansi | : | ${schoolName}`,
@@ -803,36 +870,41 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
     ];
 
     const crossAiStandardBlock = [
-      "## 2. Standar Format Deterministik Lintas AI (WAJIB Identik di ChatGPT / Gemini / Claude / DeepSeek)",
+      "## 2. Standar Format Deterministik Lintas AI & Alat Asli MS Word (WAJIB Identik di ChatGPT / Gemini / Claude / DeepSeek)",
       `- **Format target aktif:** **${isBakuRpp ? "Pembelajaran Mendalam (Format Baku RPP Lengkap)" : "Modul Ajar Ringkas Standar (Operasional & Terstruktur)"}** — wajib patuhi struktur tiap tabel dan urutan bagian di Bagian 5 tanpa mencampur format lain.`,
       "- **Target keseragaman:** Hasil dokumen dari AI mana pun WAJIB memiliki struktur judul, jumlah & lebar kolom tabel, urutan halaman, dan gaya visual yang **identik & seragam** — **DILARANG** berimprovisasi mengubah struktur tabel, menambah warna latar mencolok, atau menyingkat langkah.",
-      "- **Tipografi & tata letak baku:** Judul dokumen `13 pt bold` rata tengah (tanpa kop sekolah), subjudul bagian `11 pt bold`, isi paragraf & sel tabel `10–11 pt`, `autofit=False` pada seluruh tabel agar lebar kolom persentase tidak berubah di Word, jarak atas sebelum blok tanda tangan `12 pt`.",
-      "- **Blok tanda tangan simetris kiri-kanan:** WAJIB memakai **tabel 4 kolom lebar tetap TANPA border (`10%` kosong | `36%` rata kiri | `18%` kosong | `36%` rata kiri)** agar teks tanda tangan tetap rata kiri rapi tetapi tergeser ke kanan secara simetris di halaman.",
-      "- **Gaya visual tunggal:** Polos hitam-putih bersih, garis tabel solid tipis `0.5 pt` (`#000000`), cell padding rapi (`top/bottom 80 dxa`, `left/right 120 dxa`), spasi baris `1.15`, tanpa shading warna berlebihan, tanpa emoji, tanpa tag HTML (`<br>`).",
-      "- **Penomoran & tanda baca:** Gunakan **penomoran asli Word (native numbering)** di dalam sel tabel. **Seluruh titik dua (`:`) WAJIB sejajar lurus vertikal** di seluruh dokumen (Tabel Identitas, Bahan Ajar, Kisi-Kisi, LKM, LKM Kelompok, Lembar Refleksi) menggunakan **tabel 3 kolom lebar tetap** (`Label | ':' | Nilai`, tanpa garis vertikal di sisi `:`) atau **tab stop / hanging indent** — **DILARANG** memakai spasi biasa (*spacebar*). Teks panjang yang turun baris maupun berpindah halaman WAJIB tetap lurus tepat di belakang titik dua (`:`).",
-      "- **Kontrol pindah halaman:** Aktifkan `cantSplit` pada tiap baris pendek, `tblHeader` pada baris header tabel yang melintasi halaman, dan `Page Break` baru tepat di setiap penanda `[PAGE BREAK]`.",
+      `- **Konsistensi font tunggal (ANTI-CAMPUR):** Gunakan **1 keluarga font saja** (\`${wm.fontFamily}\`) di \`Normal\` style, \`rFonts\` (\`ascii\`, \`hAnsi\`, \`cs\`, \`eastAsia\`), seluruh heading, isi paragraf, sel tabel, caption gambar, header & footer — judul \`${wm.titlePt} pt bold\` rata tengah (tanpa kop sekolah), subjudul bagian \`${wm.subHeadingPt} pt bold\` (\`keep_with_next=True\`), isi \`${wm.bodyPt} pt\`, tabel padat \`${wm.denseTablePt} pt\`, caption gambar \`${wm.captionPt} pt\`, footer \`${wm.footerPt} pt\`. DILARANG ada font *theme* default Calibri/Cambria/biru terselip.`,
+      `- **Margin & area cetak konsisten:** Atas/Bawah/Kiri/Kanan tepat **\`${wm.marginCmLabel} cm\`**, gutter \`0 cm\`, header/footer distance **\`${wm.headerFooterCmLabel} cm\`**; lebar total setiap tabel **tepat \`${wm.printableWidthLabel} cm\`** (100% area cetak bersih).`,
+      "- **Spasi paragraf & baris baku:** Paragraf luar tabel `line_spacing=1.15`, `space_before=0 pt`, `space_after=4 pt`; isi sel tabel `line_spacing=1.10`, `space_before=0 pt`, `space_after=2 pt` (baris terakhir di sel `space_after=0 pt`); subjudul `space_before=10 pt`, `space_after=4 pt`, `keep_with_next=True`; aktifkan `widow_control=True` di seluruh paragraf.",
+      "- **Struktur tabel asli MS Word:** Terapkan `tblLayout=fixed`, `autofit=False`, definisikan **`tblGrid`/`gridCol` & `tcW` eksplisit** sesuai persentase lebar kolom dari lebar area cetak, `tblCellMar` (`top/bottom=80 dxa`, `left/right=120 dxa`), border solid tipis `0.5 pt` (`#000000`), `vAlign=center` untuk header/nomor/skor/durasi dan `vAlign=top` untuk deskripsi panjang, perataan teks kolom uraian **`left`** (bukan `justify` pada kolom sempit agar tidak muncul spasi bolong).",
+      "- **Penomoran & tanda baca asli MS Word:** Gunakan **OOXML native numbering (`w:numPr` + `abstractNum`, `numId` terpisah per daftar agar nomor SELALU mulai ulang dari `1` di tiap bagian/sel)** dengan **`hanging indent` `0,55 cm`** (DILARANG mengetik angka `1. `/`2. ` manual & DILARANG `<br>`). **Seluruh titik dua (`:`) WAJIB sejajar lurus vertikal** memakai **tabel 3 kolom lebar tetap** (`Label | ':' | Nilai`, tanpa garis vertikal di sisi `:`) atau *tab stop* asli Word — **DILARANG** memakai *spacebar*.",
+      "- **Format angka, tanggal & satuan Indonesia:** Desimal koma (`1,5 cm`), ribuan titik (`1.000`), tanggal baku (`dd Mmmm yyyy`), nomor soal urut (`1., 2., 3., ...`), dan tanpa singkatan kasual (`Pilihan Ganda`, `Semester`, `Minggu`, `Jumlah`, `Tidak`, `Kelas`).",
+      "- **Blok tanda tangan simetris kiri-kanan:** WAJIB memakai **tabel 4 kolom lebar tetap TANPA border (`10%` kosong | `36%` rata kiri | `18%` kosong | `36%` rata kiri)**, jarak atas `12 pt`, `cantSplit`, `autofit=False`, agar teks tanda tangan tetap rata kiri rapi tetapi tergeser ke kanan secara simetris di halaman.",
+      "- **Kontrol pindah halaman & footer asli Word:** Aktifkan `cantSplit` pada tiap baris pendek & kartu kisi-kisi, `tblHeader` pada baris header tabel panjang, **`page_break_before=True`** pada heading setiap `[PAGE BREAK]` (anti halaman kosong berlebih), dan footer memakai **field asli MS Word `PAGE` / `NUMPAGES`** (`Halaman X dari Y`).",
+      "- **Gaya visual tunggal:** Polos hitam-putih bersih tanpa shading warna berlebihan, tanpa emoji, tanpa tag HTML (`<br>`).",
       "- **Sinkronisasi ketat Pengalaman Belajar ↔ Bahan Ajar ↔ Media Pembelajaran:** Setiap konsep, contoh, pertanyaan pemantik, miskonsepsi, dan alat/media yang disebut pada langkah **Tabel C. Pengalaman Belajar** WAJIB tersedia uraian lengkapnya pada **BAHAN AJAR** dan **MEDIA PEMBELAJARAN**.",
       "- **Istilah resmi:** Gunakan **8 Dimensi Profil Lulusan** (bukan *P5 / 6 Dimensi*).",
     ];
 
     const crossAiChecklistBlock = [
       "## 6. Cek Verifikasi Mandiri Sebelum Output Final (WAJIB Lolos Semua)",
-      "1. Seluruh tabel mengikuti **jumlah kolom dan persentase lebar kolom persis** sesuai Bagian 5 (border `0.5 pt` hitam polos, `tblHeader` & `cantSplit` aktif).",
-      "2. **Tabel C. Pengalaman Belajar** memuat langkah bernomor step-by-step yang rinci & mudah dipraktikkan (" +
+      `1. **Alat & tata letak MS Word:** 1 font global \`${wm.fontFamily}\` konsisten (termasuk \`rFonts\`, tabel, caption, footer); 4 margin tepat \`${wm.marginCmLabel} cm\`; lebar seluruh tabel tepat \`${wm.printableWidthLabel} cm\` (\`tblLayout=fixed\`, \`autofit=False\`, \`tblGrid\`, \`tblHeader\`, \`cantSplit\`); spasi baris & paragraf seragam; \`page_break_before=True\` tanpa halaman kosong.`,
+      "2. **Penomoran & perataan:** Seluruh daftar memakai **OOXML native numbering (`w:numPr`)** yang mulai ulang dari `1` per bagian/sel dengan *hanging indent*; seluruh titik dua (`:`) lurus vertikal tanpa *spacebar*; nol `<br>`, nol emoji, nol singkatan kasual (selalu tulis kata utuh: `Pilihan Ganda`, `Semester`, `Minggu`, `Jumlah`, `Tidak`, `Kelas`).",
+      "3. **Blok tanda tangan & footer:** Blok TTD memakai **4 kolom TANPA border (`10% | 36% rata kiri | 18% | 36% rata kiri`)** yang simetris kiri-kanan; footer memakai field asli **`PAGE` / `NUMPAGES`**.",
+      "4. **Tabel C. Pengalaman Belajar** memuat langkah bernomor step-by-step yang rinci & mudah dipraktikkan (" +
         (isBakuRpp
           ? "`Memahami` 6–7 langkah, `Mengaplikasikan` 9–12 langkah, `Merefleksi` 4–5 langkah"
           : "`Memahami` 4–5 langkah, `Mengaplikasikan` 6–8 langkah, `Merefleksi` 3–4 langkah") +
         ") dengan total menit **tepat sama** dengan durasi di Bagian 1.",
-      "3. **Bahan Ajar** & **Media Pembelajaran** merinci penuh setiap konsep, contoh, miskonsepsi, alat peraga, dan slide yang muncul di Tabel C.",
-      "4. Seluruh tanda titik dua (`:`) lurus vertikal tanpa spasi manual; nol `<br>`, nol emoji, nol singkatan *\"lanjutkan dengan pola yang sama\"*.",
+      "5. **Bahan Ajar** & **Media Pembelajaran** merinci penuh setiap konsep, contoh, miskonsepsi, alat peraga, dan slide yang muncul di Tabel C (tanpa kalimat *\"lanjutkan dengan pola yang sama\"*).",
       ...(hasQuestionBank
         ? [
-            `5. Jumlah soal **Kisi-Kisi = LKM = Kunci Jawaban = sub-kolom Asesmen Sumatif = tepat ${qCount} soal** (${questionTypeLabel}) dengan total skor tepat **100**.`,
+            `6. Jumlah soal **Kisi-Kisi = LKM = Kunci Jawaban = sub-kolom Asesmen Sumatif = tepat ${qCount} soal** (${questionTypeLabel}) dengan total skor tepat **100**.`,
           ]
         : []),
       ...(mc.includeMaterial && mc.includeMaterialImages
         ? [
-            "6. File `.docx` **bebas 100%** dari teks/tabel *\"Prompt Gambar AI\"* atau istilah teknis AI; posisi gambar memakai ilustrasi asli yang langsung disematkan (bila didukung) atau kotak bingkai tipis rapi berketerangan `Gambar 1. ...`.",
+            `${hasQuestionBank ? "7" : "6"}. **Gambar & visual:** seluruh gambar berformat \`In Line with Text\`, rasio asli terkunci (maks. 12 cm), \`keep_with_next=True\`, caption \`Gambar 1., Gambar 2., ...\` font \`${wm.fontFamily} ${wm.captionPt} pt\`; file \`.docx\` **bebas 100%** dari teks/tabel *\"Prompt Gambar AI\"*.`,
           ]
         : []),
       "",
@@ -903,7 +975,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         "",
         ...(isBakuRpp
           ? buildBakuUnitSkeleton({
-              unitTitlePrefix: "Perencanaan Pembelajaran — Unit [N] ([Kode TP]) (bold, rata tengah, 13 pt, TANPA kop sekolah)",
+              unitTitlePrefix: `Perencanaan Pembelajaran — Unit [N] ([Kode TP]) (bold, rata tengah, ${wm.titlePt} pt, ${wm.fontFamily}, TANPA kop sekolah)`,
               materi: "[Lingkup Materi Unit N]",
               durasiText: "[X] JP ([Y] menit)",
               meetingsRow:
@@ -914,7 +986,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
               meetingsLabel: "Wajib sebutkan pembagian Pertemuan 1..[M]; total menit seluruh tahap wajib tepat [Y] menit",
             })
           : buildRingkasUnitSkeleton({
-              unitTitlePrefix: "Modul Ajar — Unit [N] ([Kode TP]) (bold, rata tengah, 13 pt, TANPA kop sekolah)",
+              unitTitlePrefix: `Modul Ajar — Unit [N] ([Kode TP]) (bold, rata tengah, ${wm.titlePt} pt, ${wm.fontFamily}, TANPA kop sekolah)`,
               materi: "[Lingkup Materi Unit N]",
               durasiText: "[X] JP ([Y] menit)",
               meetingsRow:
