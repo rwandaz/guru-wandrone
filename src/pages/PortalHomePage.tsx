@@ -44,6 +44,10 @@ import type {
   School,
   UserSession,
 } from "../types";
+import {
+  getDefaultSemesterDateRange,
+  getTodayIsoLocal,
+} from "../utils/academicCalendar";
 import { hasFeatureAccess } from "../utils/featureFlags";
 import { formatSchoolDaysRangeLabel, useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 
@@ -144,10 +148,20 @@ export function PortalHomePage({
       : "Siap diisi";
 
   // Sorotan warna kuning HANYA untuk data WAJIB yang belum diisi / belum lengkap (100%)
+  // Khusus Input Nilai: baru disorot setelah paruh semester berjalan agar tidak mengganggu di awal semester
+  const isPastMidSemester = (() => {
+    if (!activeYear) return false;
+    const { startDate, endDate } = getDefaultSemesterDateRange(activeYear);
+    const startMs = Date.parse(`${startDate}T00:00:00Z`);
+    const endMs = Date.parse(`${endDate}T00:00:00Z`);
+    const todayMs = Date.parse(`${getTodayIsoLocal()}T00:00:00Z`);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) return false;
+    return todayMs >= startMs + (endMs - startMs) * 0.5;
+  })();
   const requiredCountStatus = (count: number): TileStatus =>
     !isLoaded ? "normal" : count > 0 ? "normal" : "todo";
-  const requiredPctStatus = (pct: number): TileStatus =>
-    !isLoaded ? "normal" : pct >= 100 ? "normal" : "todo";
+  const inputNilaiStatus: TileStatus =
+    !isLoaded || !isPastMidSemester || intraPct >= 100 ? "normal" : "todo";
 
   // Satu rekomendasi aksi prioritas kontekstual dari data WAJIB yang belum lengkap
   const nextPriority: {
@@ -204,7 +218,7 @@ export function PortalHomePage({
         shell: "portal",
         icon: Sparkles,
       }
-    : intraPct < 100
+    : isPastMidSemester && intraPct < 100
     ? {
         title: "Input & Olah Nilai",
         desc: "Lanjutkan pengisian asesmen intrakurikuler sebelum pemeriksaan kelengkapan rapor.",
@@ -257,7 +271,7 @@ export function PortalHomePage({
       key: "input_nilai",
       label: "Input Nilai",
       stat: `${intraPct}% terisi`,
-      status: requiredPctStatus(intraPct),
+      status: inputNilaiStatus,
       icon: ClipboardPenLine,
       iconStyle:
         "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-[0_8px_18px_-6px_rgba(245,158,11,0.55)]",

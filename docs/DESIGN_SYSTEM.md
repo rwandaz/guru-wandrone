@@ -39,17 +39,19 @@ Aplikasi memiliki **2 mode shell yang jelas** dan satu sumber data bersama:
 
 ## 4. Arsitektur Beranda Tile Menarik & Integrasi E-Rapor
 
-### A. Beranda Portal Utama (Kartu Tile Berikon)
-Halaman pertama setelah login berupa **grid kartu tile yang menarik** di bawah **judul kategori besar** (`font-display font-bold uppercase tracking-wide`):
-1. **DATA:** Profil Guru & Kelas, Tahun Ajaran & Kalender, Data Siswa, Mata Pelajaran, Jadwal Pelajaran
-2. **PERENCANAAN KURIKULUM:** CP & TP, ATP, Prota & Promes, Modul Ajar *(opsional Fase 4)*
-3. **PROSES PEMBELAJARAN:** Absensi Harian, Jurnal Mengajar, Catatan Siswa
-4. **PENILAIAN:** Input & Olah Nilai, Kokurikuler SD, Ekstrakurikuler
-5. **PRODUK AKHIR · E-RAPOR:** **Buka E-Rapor** (kartu unggulan gelap `#0A0E16` + `#2DD4BF`), Kehadiran & Catatan, Pusat Download, Sinkronisasi Dapodik
+### A. Beranda Portal Utama (Bento Launcher Kompak)
+Halaman pertama setelah login (`PortalHomePage.tsx`, `max-w-[1380px]`) menggunakan tema terang **SiMenulis Kemendikdasmen**:
+- **1 baris strip atas 50/50 (`xl:grid-cols-12`):** kiri sambutan + **`Berikutnya:`** kontekstual (tombol `Isi Sekarang` / `Buka`), kanan kartu biru **`E-Rapor Semester`** (`#0E3F82 → #1D4ED8 → #3730A3`) dengan tombol **`Cek Kelengkapan`** & **`Masuk E-Rapor`**.
+- **Notifikasi data wajib (1 warna sorotan saja):** hanya **data wajib Portal** yang belum lengkap yang disorot **kuning lembut (`amber-50` / `amber-300`)** — item opsional, alat, data yang sudah lengkap, serta item E-Rapor tampil putih/abu netral. (`Input Nilai` mulai disorot kuning setelah paruh semester berjalan.)
+- **3 kartu kelompok sejajar di desktop (`xl:grid-cols-3`, `640–1279px` `sm:grid-cols-3`, HP `grid-cols-2`):**
+  1. **Harian & Penilaian:** Absensi, Jurnal, Catatan, Input Nilai, Kokurikuler, Ekskul
+  2. **Perencanaan & Perangkat Ajar:** CP & TP, ATP, Prota/Promes, KKTP, Modul Ajar, Kisi & Soal
+  3. **Data & Administrasi:** Data Siswa, Kalender, Jadwal, Profil Kelas, Perangkat Kelas, Download
+- **1 baris pintasan utilitas simetris (`grid-cols-2 md:grid-cols-4`):** Tahun Ajaran, Mata Pelajaran, Kehadiran E-Rapor, Sinkronisasi Dapodik / Export E-Raport.
+- **Panel ringkas `Petunjuk Alur Penggunaan` 4 tahap** di bagian bawah (`Persiapan Awal` → `Rencana Pembelajaran` → `Kegiatan Harian & Nilai` → `Cetak & Arsip Rapor`).
 
 Spesifikasi setiap tile:
-- Layout **kartu multi-baris (`rounded-lg border p-3.5 min-h-[124px] flex flex-col justify-between`)**: kotak ikon tegas (`w-10 h-10 rounded-lg`) + badge ringkas opsional di kanan atas, **judul tegas**, **angka/status live**, dan **keterangan singkat 1 baris**.
-- Grid responsif: **`grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3`**.
+- Layout **kartu horizontal kompak (`rounded-2xl border min-h-[60px] px-2.5 py-2.5 sm:px-3 flex items-center gap-2.5`)**: kotak ikon gradasi (`w-9 h-9 sm:w-10 sm:h-10 rounded-xl`), judul tegas (`line-clamp-2 break-words`), dan status/angka live ringkas 1 baris.
 
 ### B. Integrasi di Dalam Ruang E-Rapor (Tanpa Mengubah Sidebar)
 Menu di dalam E-Rapor tetap 100% seperti semula (`UTAMA`, `PROFIL & MASTER`, `PENILAIAN`, `RAPOR & ARSIP`, `INTEGRASI E-RAPORT DAPODIK`). Integrasi dilakukan di **dalam konten halaman** melalui satu sumber data bersama dan **tombol `Tarik`**:

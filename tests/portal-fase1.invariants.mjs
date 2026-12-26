@@ -7,12 +7,9 @@ import path from "node:path";
 const ROOT = process.cwd();
 
 function extractTeacherMenuGroups(source) {
-  const start = source.indexOf("const TEACHER_MENU_GROUPS");
-  assert.ok(start !== -1, "TEACHER_MENU_GROUPS declaration not found in Layout.tsx");
-  const endMarker = "const PAGE_TITLES";
-  const end = source.indexOf(endMarker, start);
-  assert.ok(end !== -1, "PAGE_TITLES marker not found after TEACHER_MENU_GROUPS");
-  return source.slice(start, end).trim();
+  const match = source.match(/const TEACHER_MENU_GROUPS[\s\S]*?\n\];/);
+  assert.ok(match, "TEACHER_MENU_GROUPS declaration not found in Layout.tsx");
+  return match[0].trim();
 }
 
 test("Invariant: TEACHER_MENU_GROUPS in src/components/Layout.tsx is 100% unchanged vs baseline", () => {

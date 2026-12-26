@@ -1,4 +1,5 @@
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
+import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -55,8 +56,7 @@ const testStubPlugin = {
   },
 };
 
-const tmpDir = "/home/rwanda/.gemini/antigravity/scratch/teamwork_tmp/0df42094-073f-4c00-b6d0-ac849e1ae88f/unit-build";
-mkdirSync(tmpDir, { recursive: true });
+const tmpDir = mkdtempSync(path.join(os.tmpdir(), "wandrone-unit-"));
 
 try {
   const unitOut = path.join(tmpDir, "portal-fase1.unit.mjs");

@@ -42,6 +42,7 @@ import type {
   UserSession,
 } from "../types";
 import {
+  addDaysIso,
   formatMonthYearLabel,
   getDaysInMonth,
   getDefaultMonthForAcademicYear,
@@ -290,6 +291,16 @@ export function DailyAttendancePage({
   const isNonSchoolDay = !dateStatus.isEffective;
   const holidayTitle =
     dateStatus.coveringEvents.find((e) => !e.is_effective_day)?.title || "Libur Kalender";
+  const lastEffectiveDate = useMemo(() => {
+    if (!isNonSchoolDay || !selectedDate) return null;
+    for (let i = 1; i <= 60; i += 1) {
+      const candidate = addDaysIso(selectedDate, -i);
+      if (resolveCalendarDateStatus(candidate, calendarEvents, schoolDaysPerWeek).isEffective) {
+        return candidate;
+      }
+    }
+    return null;
+  }, [isNonSchoolDay, selectedDate, calendarEvents, schoolDaysPerWeek]);
   const canMutateDaily =
     !isLocked && !isNonSchoolDay && schemaStatus.ready && dailyRows.length > 0;
 
@@ -665,21 +676,36 @@ export function DailyAttendancePage({
                       }). Pilih hari efektif sekolah untuk mengisi absensi.`}
                 </p>
               </div>
-              {onNavigate && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate(dateStatus.isHoliday ? "calendar" : "school", "portal")
-                  }
-                  className={`h-9 px-3 rounded-lg border text-xs font-bold shrink-0 self-start sm:self-center whitespace-nowrap transition-colors ${
-                    dateStatus.isHoliday
-                      ? "border-rose-300 bg-white text-rose-800 hover:bg-rose-100"
-                      : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                  }`}
-                >
-                  {dateStatus.isHoliday ? "Atur Kalender" : "Ubah di Profil"}
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center">
+                {lastEffectiveDate && (
+                  <button
+                    type="button"
+                    onClick={() => handleDateChangeRequest(lastEffectiveDate)}
+                    className={`h-9 px-3 rounded-lg border text-xs font-bold whitespace-nowrap transition-colors ${
+                      dateStatus.isHoliday
+                        ? "border-rose-300 bg-white text-rose-800 hover:bg-rose-100"
+                        : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                    }`}
+                  >
+                    Ke Hari Efektif Terakhir
+                  </button>
+                )}
+                {onNavigate && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate(dateStatus.isHoliday ? "calendar" : "school", "portal")
+                    }
+                    className={`h-9 px-3 rounded-lg border text-xs font-bold whitespace-nowrap transition-colors ${
+                      dateStatus.isHoliday
+                        ? "border-rose-300 bg-rose-100/60 text-rose-900 hover:bg-rose-100"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {dateStatus.isHoliday ? "Atur Kalender" : "Ubah di Profil"}
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
