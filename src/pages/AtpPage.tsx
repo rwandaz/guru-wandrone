@@ -34,7 +34,6 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyStateBanner } from "../components/EmptyStateBanner";
 import { LoadingButton } from "../components/LoadingButton";
 import { LockBanner } from "../components/LockBanner";
-import { ModalDialog } from "../components/ModalDialog";
 import { PageHeaderCard } from "../components/PageHeaderCard";
 import {
   PortalPdfPreviewModal,
@@ -709,9 +708,9 @@ export function AtpPage({
         />
       ) : (
         <div className="bg-white rounded-lg border border-wan-line overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-wan-line">
-          {/* Kolom Kiri (7): Daftar Unit ATP */}
+          {/* Kolom Kiri (7): Daftar Unit ATP (Ringkas, tanpa duplikasi detail) */}
           <div className="lg:col-span-7 min-w-0">
-          {/* Desktop Table — Murni ATP (Urutan, Smt, TP, Materi/Level, JP, Status, Aksi) */}
+          {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead className="bg-[#0A0E16] text-white">
@@ -719,10 +718,10 @@ export function AtpPage({
                   <th className="px-2 py-2.5 text-center w-20">Urutan</th>
                   <th className="px-2 py-2.5 text-center w-12">Smt</th>
                   <th className="px-2 py-2.5 text-center w-20">Kode TP</th>
-                  <th className="px-2.5 py-2.5 text-left">Lingkup Materi &amp; Sumber</th>
+                  <th className="px-2.5 py-2.5 text-left">Lingkup Materi</th>
                   <th className="px-2 py-2.5 text-center w-12">JP</th>
                   <th className="px-2 py-2.5 text-center w-24">Status</th>
-                  <th className="px-2 py-2.5 text-center w-20">Aksi</th>
+                  <th className="px-2 py-2.5 text-center w-12"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -733,12 +732,15 @@ export function AtpPage({
                   return (
                   <tr
                     key={rowKey}
-                    onClick={() => setSelectedAtpKey(rowKey)}
+                    onClick={() => {
+                      if (editing && (editing.atp_id ?? editing.id) !== rowKey) setEditing(null);
+                      setSelectedAtpKey(rowKey);
+                    }}
                     className={`cursor-pointer transition-colors ${
                       isSelected ? "bg-[#CCFBF1]/60" : "hover:bg-slate-50"
                     }`}
                   >
-                    <td className="px-2 py-2 text-center">
+                    <td className="px-2 py-2 text-center" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
@@ -766,87 +768,42 @@ export function AtpPage({
                         S{item.target_semester}
                       </span>
                     </td>
-                    <td className="px-2.5 py-2 text-center">
+                    <td className="px-2 py-2 text-center">
                       <span className="px-1.5 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
                         {item.tp_code}
                       </span>
                     </td>
-                    <td className="px-3 py-2 align-top">
-                      <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[10px]">
-                        {(item.cp_code || item.cp_element) && (
-                          <>
-                            <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold text-slate-700">
-                              CP{item.cp_code ? ` ${item.cp_code}` : ""}
-                              {item.cp_element ? ` · ${item.cp_element}` : ""}
-                            </span>
-                            <span className="text-slate-400">→</span>
-                            <span className="font-semibold text-[#0F766E]">TP {item.tp_code}</span>
-                          </>
-                        )}
-                        {item.taxonomy_level && (
-                          <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
-                            {item.taxonomy_level}
-                          </span>
-                        )}
-                        <span
-                          className={`px-1.5 py-0.5 rounded font-bold border ${
-                            item.source_type === "developer"
-                              ? "bg-amber-50 border-amber-200 text-amber-800"
-                              : item.source_type === "manual"
-                              ? "bg-slate-50 border-slate-200 text-slate-600"
-                              : "bg-[#CCFBF1] border-[#2DD4BF] text-[#0F766E]"
-                          }`}
-                        >
-                          {formatAtpSourceLabel(item.source_type)}
-                        </span>
+                    <td className="px-2.5 py-2 align-middle">
+                      <div className="font-semibold text-wan-ink leading-snug line-clamp-2">
+                        {item.material_scope || item.description}
                       </div>
-                      {item.material_scope && (
-                        <div className="font-bold text-wan-ink">{item.material_scope}</div>
-                      )}
-                      <div className="text-wan-slate leading-relaxed">{item.description}</div>
-                      {item.kktp_criteria && (
-                        <div className="text-[11px] text-[#0F766E] mt-0.5">
-                          KKTP: {item.kktp_criteria}
-                        </div>
-                      )}
                     </td>
-                    <td className="px-2.5 py-2 text-center font-mono font-bold tabular-nums">
+                    <td className="px-2 py-2 text-center font-mono font-bold tabular-nums">
                       {item.jp_allocation ?? "-"}
                     </td>
-                    <td className="px-2.5 py-2 text-center">
+                    <td className="px-2 py-2 text-center" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         disabled={rowLocked || savingId === rowKey}
                         onClick={() => handleCycleStatus(item)}
-                        className={`px-2.5 py-1 rounded-full border text-[11px] font-bold transition-colors disabled:opacity-50 ${statusBadgeClass(
+                        className={`px-2 py-0.5 rounded-full border text-[11px] font-bold transition-colors disabled:opacity-50 ${statusBadgeClass(
                           item.status
                         )}`}
                       >
                         {formatAtpStatusLabel(item.status)}
                       </button>
                     </td>
-                    <td className="px-2.5 py-2 text-center">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          disabled={rowLocked}
-                          onClick={() => openEdit(item)}
-                          className="h-8 px-2.5 rounded-lg border border-[#0F766E] bg-[#CCFBF1] hover:bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                          <span>Atur</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={rowLocked}
-                          onClick={() => setConfirmDeleteTp(item)}
-                          className="h-8 w-8 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 inline-flex items-center justify-center disabled:opacity-40"
-                          aria-label={`Hapus ${item.tp_code}`}
-                          title={`Hapus ${item.tp_code}`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                    <td className="px-2 py-2 text-center" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        disabled={rowLocked}
+                        onClick={() => setConfirmDeleteTp(item)}
+                        className="h-8 w-8 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 inline-flex items-center justify-center disabled:opacity-40"
+                        aria-label={`Hapus ${item.tp_code}`}
+                        title={`Hapus ${item.tp_code}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </td>
                   </tr>
                   );
@@ -855,7 +812,7 @@ export function AtpPage({
             </table>
           </div>
 
-          {/* Mobile Card View */}
+          {/* Mobile Card View (Ringkas, tanpa duplikasi detail) */}
           <div className="md:hidden divide-y divide-wan-line">
             {items.map((item, idx) => {
               const rowKey = item.atp_id ?? item.id;
@@ -864,8 +821,11 @@ export function AtpPage({
               return (
               <div
                 key={rowKey}
-                onClick={() => setSelectedAtpKey(rowKey)}
-                className={`p-3 space-y-2.5 ${isSelected ? "bg-[#CCFBF1]/50" : "bg-white"}`}
+                onClick={() => {
+                  if (editing && (editing.atp_id ?? editing.id) !== rowKey) setEditing(null);
+                  setSelectedAtpKey(rowKey);
+                }}
+                className={`p-3 space-y-2 ${isSelected ? "bg-[#CCFBF1]/50" : "bg-white"}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -885,7 +845,10 @@ export function AtpPage({
                   <button
                     type="button"
                     disabled={rowLocked || savingId === rowKey}
-                    onClick={() => handleCycleStatus(item)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void handleCycleStatus(item);
+                    }}
                     className={`px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ${statusBadgeClass(
                       item.status
                     )}`}
@@ -894,37 +857,14 @@ export function AtpPage({
                   </button>
                 </div>
 
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                    {(item.cp_code || item.cp_element) && (
-                      <>
-                        <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold text-slate-700">
-                          CP{item.cp_code ? ` ${item.cp_code}` : ""}
-                          {item.cp_element ? ` · ${item.cp_element}` : ""}
-                        </span>
-                        <span className="text-slate-400">→</span>
-                        <span className="font-semibold text-[#0F766E]">TP {item.tp_code}</span>
-                      </>
-                    )}
-                    <span
-                      className={`px-1.5 py-0.5 rounded font-bold border ${
-                        item.source_type === "developer"
-                          ? "bg-amber-50 border-amber-200 text-amber-800"
-                          : item.source_type === "manual"
-                          ? "bg-slate-50 border-slate-200 text-slate-600"
-                          : "bg-[#CCFBF1] border-[#2DD4BF] text-[#0F766E]"
-                      }`}
-                    >
-                      {formatAtpSourceLabel(item.source_type)}
-                    </span>
-                  </div>
-                  {item.material_scope && (
-                    <div className="text-xs font-bold text-wan-ink">{item.material_scope}</div>
-                  )}
-                  <p className="text-xs text-wan-slate leading-relaxed">{item.description}</p>
+                <div className="text-xs font-semibold text-wan-ink leading-snug line-clamp-2">
+                  {item.material_scope || item.description}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <div
+                  className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
@@ -945,26 +885,15 @@ export function AtpPage({
                       <ArrowDown className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-1.5">
-                    <button
-                      type="button"
-                      disabled={rowLocked}
-                      onClick={() => openEdit(item)}
-                      className="h-10 px-3 rounded-lg bg-[#2DD4BF] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      <span>Atur</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={rowLocked}
-                      onClick={() => setConfirmDeleteTp(item)}
-                      className="h-10 w-10 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 inline-flex items-center justify-center disabled:opacity-40"
-                      aria-label={`Hapus ${item.tp_code}`}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    disabled={rowLocked}
+                    onClick={() => setConfirmDeleteTp(item)}
+                    className="h-9 w-9 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 inline-flex items-center justify-center disabled:opacity-40"
+                    aria-label={`Hapus ${item.tp_code}`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
               );
@@ -972,103 +901,186 @@ export function AtpPage({
           </div>
           </div>
 
-          {/* Kolom Kanan (5): Panel Detail & Jejak CP → TP → ATP (seperti halaman CP & TP) */}
+          {/* Kolom Kanan (5): Panel Detail & Edit Langsung Terintegrasi (Tanpa Pop-Out!) */}
           <div className="lg:col-span-5 bg-slate-50/70 p-4 space-y-3 text-xs">
-            {selectedAtp ? (
-              <>
-                <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-wan-line">
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
-                        {selectedAtp.atp_code || selectedAtp.tp_code}
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-white border border-wan-line font-mono text-[10px] font-bold text-slate-700">
-                        Semester {selectedAtp.target_semester}
-                      </span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
-                          selectedAtp.source_type === "developer"
-                            ? "bg-amber-50 border-amber-200 text-amber-800"
-                            : selectedAtp.source_type === "manual"
-                            ? "bg-white border-slate-200 text-slate-600"
-                            : "bg-[#CCFBF1] border-[#2DD4BF] text-[#0F766E]"
-                        }`}
-                      >
-                        {formatAtpSourceLabel(selectedAtp.source_type)}
-                      </span>
-                    </div>
-                    <h4 className="font-display font-bold text-sm text-[#0A0E16] leading-snug">
-                      {selectedAtp.material_scope || selectedAtp.description}
-                    </h4>
-                  </div>
-                  <span className="px-2 py-1 rounded-lg bg-[#CCFBF1] text-[#0F766E] font-mono font-bold text-xs shrink-0">
-                    {selectedAtp.jp_allocation ?? "-"} JP
-                  </span>
-                </div>
+            {selectedAtp ? (() => {
+              const isEditingSelected =
+                Boolean(editing) &&
+                (editing?.atp_id ?? editing?.id) === (selectedAtp.atp_id ?? selectedAtp.id);
+              const selectedLocked = isRowLocked(selectedAtp);
 
-                {/* Jejak Sumber CP -> TP */}
-                <div className="rounded-lg border border-wan-line bg-white p-3 space-y-1.5">
-                  <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F766E]">
-                    Jejak Penurunan (CP → TP → ATP)
-                  </div>
-                  <div className="text-[11px] font-semibold text-slate-700">
-                    {selectedAtp.cp_code ? `CP ${selectedAtp.cp_code}` : "CP Terkait"}
-                    {selectedAtp.cp_element ? ` · ${selectedAtp.cp_element}` : ""} →{" "}
-                    <span className="text-[#0F766E]">TP {selectedAtp.tp_code}</span>
-                  </div>
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    {selectedAtp.description}
-                  </p>
-                </div>
-
-                {/* Meta Level & KKTP */}
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-lg border border-wan-line bg-white p-2.5">
-                    <div className="text-[10px] font-semibold text-slate-500">Level Kognitif</div>
-                    <div className="font-bold text-[#0A0E16] mt-0.5">
-                      {selectedAtp.taxonomy_level || "-"}
+              return (
+                <>
+                  <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-wan-line">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded bg-[#0A0E16] text-[#2DD4BF] font-mono font-bold text-[11px]">
+                          {selectedAtp.atp_code || selectedAtp.tp_code}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-white border border-wan-line font-mono text-[10px] font-bold text-slate-700">
+                          Semester {selectedAtp.target_semester}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
+                            selectedAtp.source_type === "developer"
+                              ? "bg-amber-50 border-amber-200 text-amber-800"
+                              : selectedAtp.source_type === "manual"
+                              ? "bg-white border-slate-200 text-slate-600"
+                              : "bg-[#CCFBF1] border-[#2DD4BF] text-[#0F766E]"
+                          }`}
+                        >
+                          {formatAtpSourceLabel(selectedAtp.source_type)}
+                        </span>
+                      </div>
+                      <h4 className="font-display font-bold text-sm text-[#0A0E16] leading-snug">
+                        {selectedAtp.material_scope || selectedAtp.description}
+                      </h4>
                     </div>
+                    <span className="px-2 py-1 rounded-lg bg-[#CCFBF1] text-[#0F766E] font-mono font-bold text-xs shrink-0">
+                      {selectedAtp.jp_allocation ?? "-"} JP
+                    </span>
                   </div>
-                  <div className="rounded-lg border border-wan-line bg-white p-2.5">
-                    <div className="text-[10px] font-semibold text-slate-500">Status</div>
-                    <div className="font-bold text-[#0F766E] mt-0.5">
-                      {formatAtpStatusLabel(selectedAtp.status)}
-                    </div>
-                  </div>
-                </div>
 
-                {selectedAtp.kktp_criteria && (
-                  <div className="rounded-lg border border-[#2DD4BF]/60 bg-[#F0FDFA] p-3 space-y-1">
+                  {/* Jejak Sumber CP -> TP (Ditampilkan 1 kali saja di sini) */}
+                  <div className="rounded-lg border border-wan-line bg-white p-3 space-y-1.5">
                     <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F766E]">
-                      Ringkasan KKTP
+                      Jejak Penurunan (CP → TP → ATP)
                     </div>
-                    <p className="text-xs text-[#0A0E16] leading-relaxed">
-                      {selectedAtp.kktp_criteria}
+                    <div className="text-[11px] font-semibold text-slate-700">
+                      {selectedAtp.cp_code ? `CP ${selectedAtp.cp_code}` : "CP Terkait"}
+                      {selectedAtp.cp_element ? ` · ${selectedAtp.cp_element}` : ""} →{" "}
+                      <span className="text-[#0F766E]">TP {selectedAtp.tp_code}</span>
+                    </div>
+                    <p className="text-xs text-slate-700 leading-relaxed">
+                      {selectedAtp.description}
                     </p>
                   </div>
-                )}
 
-                <div className="pt-1 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={isRowLocked(selectedAtp)}
-                    onClick={() => openEdit(selectedAtp)}
-                    className="h-9 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>Atur Detail</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate("prota_promes")}
-                    className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-xs font-semibold text-wan-ink inline-flex items-center gap-1.5"
-                  >
-                    <CalendarRange className="w-3.5 h-3.5 text-[#0F766E]" />
-                    <span>Atur Jadwal Promes</span>
-                  </button>
-                </div>
-              </>
-            ) : (
+                  {isEditingSelected ? (
+                    <div className="rounded-lg border border-[#0F766E]/50 bg-white p-3 space-y-2.5">
+                      <div>
+                        <label className="block font-semibold text-wan-ink mb-1">Lingkup Materi</label>
+                        <input
+                          value={editScope}
+                          onChange={(e) => setEditScope(e.target.value)}
+                          placeholder="Mis. Bilangan cacah s.d. 10.000"
+                          className="h-9 w-full rounded-lg border border-wan-line px-2.5"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                          <label className="block font-semibold text-wan-ink mb-1">Alokasi JP</label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={200}
+                            value={editJp}
+                            onChange={(e) => setEditJp(e.target.value)}
+                            className="h-9 w-full rounded-lg border border-wan-line px-2 font-mono"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-semibold text-wan-ink mb-1">Level</label>
+                          <input
+                            value={editTax}
+                            onChange={(e) => setEditTax(e.target.value)}
+                            placeholder="C2"
+                            className="h-9 w-full rounded-lg border border-wan-line px-2"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-semibold text-wan-ink mb-1">Status</label>
+                          <select
+                            value={editStatus}
+                            onChange={(e) => setEditStatus(e.target.value as AtpStatus)}
+                            className="h-9 w-full rounded-lg border border-wan-line px-1.5 bg-white font-semibold"
+                          >
+                            <option value="PLANNED">Terjadwal</option>
+                            <option value="IN_PROGRESS">Berjalan</option>
+                            <option value="COMPLETED">Selesai</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-wan-ink mb-1">
+                          Ringkasan KKTP
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={editKktp}
+                          onChange={(e) => setEditKktp(e.target.value)}
+                          className="w-full rounded-lg border border-wan-line p-2"
+                        />
+                      </div>
+                      <div className="flex items-center justify-end gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setEditing(null)}
+                          className="h-9 px-3 rounded-lg border border-wan-line bg-white text-xs font-semibold"
+                        >
+                          Batal
+                        </button>
+                        <LoadingButton
+                          loading={savingId === (selectedAtp.atp_id ?? selectedAtp.id)}
+                          onClick={handleSaveEdit}
+                          className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold"
+                        >
+                          Simpan
+                        </LoadingButton>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="rounded-lg border border-wan-line bg-white p-2.5">
+                          <div className="text-[10px] font-semibold text-slate-500">Level Kognitif</div>
+                          <div className="font-bold text-[#0A0E16] mt-0.5">
+                            {selectedAtp.taxonomy_level || "-"}
+                          </div>
+                        </div>
+                        <div className="rounded-lg border border-wan-line bg-white p-2.5">
+                          <div className="text-[10px] font-semibold text-slate-500">Status</div>
+                          <div className="font-bold text-[#0F766E] mt-0.5">
+                            {formatAtpStatusLabel(selectedAtp.status)}
+                          </div>
+                        </div>
+                      </div>
+
+                      {selectedAtp.kktp_criteria && (
+                        <div className="rounded-lg border border-[#2DD4BF]/60 bg-[#F0FDFA] p-3 space-y-1">
+                          <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F766E]">
+                            Ringkasan KKTP
+                          </div>
+                          <p className="text-xs text-[#0A0E16] leading-relaxed">
+                            {selectedAtp.kktp_criteria}
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="pt-1 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={selectedLocked}
+                          onClick={() => openEdit(selectedAtp)}
+                          className="h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Atur</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onNavigate("prota_promes")}
+                          className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:border-[#0F766E] text-xs font-semibold text-wan-ink inline-flex items-center gap-1.5"
+                        >
+                          <CalendarRange className="w-3.5 h-3.5 text-[#0F766E]" />
+                          <span>Jadwal Promes</span>
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </>
+              );
+            })() : (
               <div className="text-center text-slate-500 py-8">
                 Klik salah satu baris ATP di kiri untuk melihat detail &amp; sumber TP-nya.
               </div>
@@ -1076,97 +1088,6 @@ export function AtpPage({
           </div>
         </div>
       )}
-
-      {/* Modal Edit Atribut ATP — Murni ATP (Bulan/Minggu di Prota & Promes) */}
-      <ModalDialog
-        open={Boolean(editing)}
-        onClose={() => setEditing(null)}
-        title={`Atur Detail ATP — ${editing?.tp_code ?? ""}`}
-      >
-        <div className="space-y-3 text-xs">
-          <div className="rounded-lg bg-wan-mist border border-wan-line p-2.5 space-y-1 text-wan-slate leading-relaxed">
-            {(editing?.cp_code || editing?.cp_element) && (
-              <div className="text-[11px] font-semibold text-[#0F766E]">
-                Sumber CP: {editing?.cp_code ? `${editing.cp_code}` : ""}
-                {editing?.cp_element ? ` · ${editing.cp_element}` : ""} → TP {editing?.tp_code}
-              </div>
-            )}
-            <div>{editing?.description}</div>
-          </div>
-          <div>
-            <label className="block font-semibold text-wan-ink mb-1">Lingkup Materi</label>
-            <input
-              value={editScope}
-              onChange={(e) => setEditScope(e.target.value)}
-              placeholder="Mis. Bilangan cacah s.d. 10.000"
-              className="h-9 w-full rounded-lg border border-wan-line px-2.5"
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label className="block font-semibold text-wan-ink mb-1">Alokasi JP</label>
-              <input
-                type="number"
-                min={1}
-                max={200}
-                value={editJp}
-                onChange={(e) => setEditJp(e.target.value)}
-                placeholder="Mis. 8"
-                className="h-9 w-full rounded-lg border border-wan-line px-2.5 font-mono"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-wan-ink mb-1">Level Kognitif</label>
-              <input
-                value={editTax}
-                onChange={(e) => setEditTax(e.target.value)}
-                placeholder="Mis. Memahami (C2)"
-                className="h-9 w-full rounded-lg border border-wan-line px-2.5"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-wan-ink mb-1">Status Pelaksanaan</label>
-              <select
-                value={editStatus}
-                onChange={(e) => setEditStatus(e.target.value as AtpStatus)}
-                className="h-9 w-full rounded-lg border border-wan-line px-2 bg-white font-semibold"
-              >
-                <option value="PLANNED">Terjadwal</option>
-                <option value="IN_PROGRESS">Berjalan</option>
-                <option value="COMPLETED">Selesai</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label className="block font-semibold text-wan-ink mb-1">
-              Ringkasan KKTP (Rubrik 4 tingkat dikelola di Perangkat Ajar)
-            </label>
-            <textarea
-              rows={2}
-              value={editKktp}
-              onChange={(e) => setEditKktp(e.target.value)}
-              placeholder="Mis. Mampu menyelesaikan minimal 8 dari 10 soal kontekstual secara tepat"
-              className="w-full rounded-lg border border-wan-line p-2.5"
-            />
-          </div>
-          <div className="pt-3 border-t border-wan-line flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setEditing(null)}
-              className="h-9 px-3.5 rounded-lg border border-wan-line bg-white text-xs font-semibold"
-            >
-              Batal
-            </button>
-            <LoadingButton
-              loading={Boolean(editing && savingId === (editing.atp_id ?? editing.id))}
-              onClick={handleSaveEdit}
-              className="h-9 px-4 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold"
-            >
-              Simpan Perubahan
-            </LoadingButton>
-          </div>
-        </div>
-      </ModalDialog>
 
       <AtpImportPreviewModal
         data={importPreview}
