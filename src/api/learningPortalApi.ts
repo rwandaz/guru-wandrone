@@ -221,6 +221,10 @@ export async function getPortalHomeSummary(params: {
     studentCount: 0,
     subjectCount: 0,
     tpCount: 0,
+    atpCount: 0,
+    scheduleCount: 0,
+    journalCount: 0,
+    anecdoteCount: 0,
     effectiveDaysCount: 0,
     effectiveWeeksCount: 0,
     calendarEventsCount: 0,
@@ -250,7 +254,32 @@ export async function getPortalHomeSummary(params: {
   const sb = getSupabase();
   const todayIso = getTodayIsoLocal();
 
-  const [statsResult, calendarResult, todayAttResult] = await Promise.all([
+  const safeCount = async (
+    table: string,
+    build: () => PromiseLike<{ count: number | null; error: { message: string } | null }>
+  ): Promise<number> => {
+    try {
+      const { count, error } = await build();
+      if (error) {
+        if (isMissingPortalSchemaError(error)) return 0;
+        return 0;
+      }
+      return count ?? 0;
+    } catch {
+      return 0;
+    }
+    void table;
+  };
+
+  const [
+    statsResult,
+    calendarResult,
+    todayAttResult,
+    atpCount,
+    scheduleCount,
+    journalCount,
+    anecdoteCount,
+  ] = await Promise.all([
     webApi
       .getDashboardStats(academicYearId, "AKHIR_SEMESTER", activeClass?.id ?? null)
       .catch(() => null),
@@ -264,6 +293,46 @@ export async function getPortalHomeSummary(params: {
           .eq("class_group_id", activeClass.id)
           .eq("attendance_date", todayIso)
       : Promise.resolve({ data: [], error: null }),
+    activeClass?.grade_level_id
+      ? safeCount("alur_tujuan_pembelajaran", () =>
+          sb
+            .from("alur_tujuan_pembelajaran")
+            .select("id", { count: "exact", head: true })
+            .eq("school_id", session.school_id)
+            .eq("academic_year_id", academicYearId)
+            .eq("grade_level_id", activeClass.grade_level_id)
+        )
+      : Promise.resolve(0),
+    activeClass?.id
+      ? safeCount("lesson_schedules", () =>
+          sb
+            .from("lesson_schedules")
+            .select("id", { count: "exact", head: true })
+            .eq("school_id", session.school_id)
+            .eq("academic_year_id", academicYearId)
+            .eq("class_group_id", activeClass.id)
+        )
+      : Promise.resolve(0),
+    activeClass?.id
+      ? safeCount("teaching_journals", () =>
+          sb
+            .from("teaching_journals")
+            .select("id", { count: "exact", head: true })
+            .eq("school_id", session.school_id)
+            .eq("academic_year_id", academicYearId)
+            .eq("class_group_id", activeClass.id)
+        )
+      : Promise.resolve(0),
+    activeClass?.id
+      ? safeCount("student_anecdote_notes", () =>
+          sb
+            .from("student_anecdote_notes")
+            .select("id", { count: "exact", head: true })
+            .eq("school_id", session.school_id)
+            .eq("academic_year_id", academicYearId)
+            .eq("class_group_id", activeClass.id)
+        )
+      : Promise.resolve(0),
   ]);
 
   const missingSet = new Set<string>(schemaStatus.missingTables);
@@ -324,6 +393,10 @@ export async function getPortalHomeSummary(params: {
     studentCount: totalStudents,
     subjectCount: statsResult?.subject_count ?? 0,
     tpCount: statsResult?.tp_count ?? 0,
+    atpCount,
+    scheduleCount,
+    journalCount,
+    anecdoteCount,
     effectiveDaysCount,
     effectiveWeeksCount,
     calendarEventsCount: events.length,

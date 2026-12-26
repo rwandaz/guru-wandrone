@@ -262,9 +262,10 @@ function buildWordSpecSection(params: BuildAiPromptParams): string {
     elements.push("TANPA kop sekolah di halaman 1 (langsung judul rata tengah: Perencanaan Pembelajaran)");
     elements.push("Gaya polos hitam-putih bersih tanpa warna latar, tanpa emoji, border tipis 0.5 pt");
     elements.push("Native Word numbering (1. 2. 3.) ber-indentasi rapi di dalam sel tabel (DILARANG memakai tag <br>)");
+    elements.push("Tabel Identitas WAJIB 3 kolom lebar tetap (Label 28% | ':' 3% rata tengah | Nilai 69%) tanpa garis vertikal di sisi titik dua, cantSplit pada tiap baris, dan indentasi gantung (hanging indent) agar teks panjang yang turun baris atau berlanjut ke halaman berikutnya tetap lurus sejajar tepat setelah titik dua (:)");
   }
   if (wc.includeBorderedTables) {
-    elements.push("Tabel berbingkai rapi dengan header diulang bila pindah halaman");
+    elements.push("Tabel berbingkai rapi dengan header diulang (tblHeader) dan cantSplit bila pindah halaman");
   }
   if (wc.includePageNumbers) {
     elements.push(
@@ -499,19 +500,22 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       unitTitlePrefix?: string;
       materi: string;
       durasiText: string;
+      meetingsRow: string;
       tpText: string;
       kktpText?: string;
       meetingsLabel?: string;
     }): string[] => [
       opts.unitTitlePrefix ? opts.unitTitlePrefix : "Perencanaan Pembelajaran (bold, rata tengah, TANPA kop sekolah)",
-      "Tabel Identitas (tanpa baris header, 2 kolom, border tipis 0.5 pt):",
-      `- Nama Penyusun : ${teacherName}`,
-      `- Instansi      : ${schoolName}`,
-      `- Jenjang       : Sekolah Dasar`,
-      `- Kelas/Fase    : ${gradePhase}`,
-      `- Mata Pelajaran: ${subjectName}`,
-      `- Materi        : ${opts.materi}`,
-      `- Durasi        : ${opts.durasiText}`,
+      "Tabel Identitas (tanpa baris header, 3 kolom lebar tetap: Label 28% | ':' 3% rata tengah | Nilai 69%, border luar tipis 0.5 pt tanpa garis vertikal di sekitar ':', cantSplit tiap baris):",
+      `- Nama Penyusun | : | ${teacherName}`,
+      `- Instansi | : | ${schoolName}`,
+      `- Jenjang | : | Sekolah Dasar`,
+      `- Kelas/Fase | : | ${gradePhase}`,
+      `- Mata Pelajaran | : | ${subjectName}`,
+      `- Materi | : | ${opts.materi}`,
+      `- Durasi / Alokasi | : | ${opts.durasiText}`,
+      `- Jumlah Pertemuan | : | ${opts.meetingsRow}`,
+      "  (Aturan wrapping wajib: bila teks nilai panjang hingga turun baris atau melewati halaman dan berlanjut ke bawah, teks lanjutan WAJIB tetap lurus di dalam kolom nilai tepat setelah titik dua — DILARANG melebar ke bawah label atau terpotong di tengah kalimat.)",
       "",
       "Tabel A. Identifikasi (baris judul di-merge 2 kolom, border tipis 0.5 pt):",
       "- Kesiapan Murid: daftar bernomor 1. Tingkat Awal, 2. Tingkat Menengah, 3. Tingkat Lanjut.",
@@ -628,6 +632,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         "## 2. Aturan Format Dokumen Word (.docx)",
         "- Ukuran kertas, orientasi, font, margin, footer & blok tanda tangan WAJIB persis sesuai Bagian 4.",
         "- Gunakan **penomoran asli Word (native numbering)** di dalam sel tabel, **DILARANG** memakai tag `<br>`, emoji, shading warna berlebihan, atau baris header palsu.",
+        "- **Perataan titik dua (`:`) & teks panjang lintas halaman:** Gunakan **tabel 3 kolom lebar tetap** (`Label 28% | : 3% | Nilai 69%`) atau **hanging indent / tab stop** sehingga teks panjang yang turun baris maupun berpindah ke halaman berikutnya **tetap rapi lurus tepat di belakang titik dua (`:`)**. Aktifkan `cantSplit` pada tiap baris pendek dan `tblHeader` pada header tabel panjang.",
         "- Setiap unit ATP wajib lengkap sendiri (dilarang menyingkat atau menulis *\"lanjutkan dengan pola yang sama\"*), dipisah **Page Break** baru.",
         "- Gunakan istilah resmi **8 Dimensi Profil Lulusan** (bukan *P5 / 6 Dimensi*).",
         "",
@@ -641,8 +646,12 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
               unitTitlePrefix: "Perencanaan Pembelajaran — Unit [N] ([Kode TP]) (TANPA kop sekolah)",
               materi: "[Lingkup Materi Unit N]",
               durasiText: "[X] JP ([Y] menit)",
+              meetingsRow:
+                mc.meetings && mc.meetings > 0
+                  ? `${mc.meetings} kali pertemuan (@ ±[Z] menit/pertemuan)`
+                  : "[M] kali pertemuan (otomatis 1 pertemuan = ±2 JP / 70 menit)",
               tpText: "[Deskripsi TP Unit N]",
-              meetingsLabel: "Total menit seluruh tahap wajib tepat [Y] menit",
+              meetingsLabel: "Wajib sebutkan pembagian Pertemuan 1..[M]; total menit seluruh tahap wajib tepat [Y] menit",
             })
           : [
               `# Modul Ajar Unit 1 — [Kode TP]`,
@@ -696,8 +705,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         : []),
       "",
       "## 2. Aturan Format Dokumen Word (.docx)",
-      `- Total durasi pada C. Pengalaman Belajar WAJIB tepat **${totalMinutes} menit**.`,
+      `- Total durasi pada C. Pengalaman Belajar WAJIB tepat **${totalMinutes} menit** dan dibagi jelas menjadi **${meetings} kali pertemuan** (±${minutesPerMeeting} menit/pertemuan).`,
       "- Gunakan **penomoran asli Word (native numbering)** di dalam sel tabel, **DILARANG** memakai tag `<br>`, emoji, shading warna berlebihan, atau baris header palsu.",
+      "- **Perataan titik dua (`:`) & teks panjang lintas halaman:** Gunakan **tabel 3 kolom lebar tetap** (`Label 28% | : 3% | Nilai 69%`) atau **hanging indent / tab stop** sehingga teks panjang yang turun baris maupun berpindah ke halaman berikutnya **tetap rapi lurus tepat di belakang titik dua (`:`)**. Aktifkan `cantSplit` pada tiap baris pendek dan `tblHeader` pada header tabel panjang.",
       "- Gunakan istilah resmi **8 Dimensi Profil Lulusan** (bukan *P5 / 6 Dimensi*).",
       "",
       buildWordSpecSection(params),
@@ -707,6 +717,7 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         ? buildBakuUnitSkeleton({
             materi: scope,
             durasiText: `${jpCount} JP (${totalMinutes} menit)`,
+            meetingsRow: `${meetings} kali pertemuan (±${minutesPerMeeting} menit/pertemuan)`,
             tpText: tpDesc,
             kktpText: kktpNote,
             meetingsLabel:

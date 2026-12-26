@@ -44,6 +44,8 @@ export function ModulAjarModal({
     const teacherName = activeClass?.homeroom_teacher_name || session?.full_name || "-";
     const jp = item.jp_allocation || 2;
     const durationMin = jp * 35;
+    const meetings = Math.max(1, Math.ceil(jp / 2));
+    const minPerMeeting = Math.round(durationMin / meetings);
 
     const compose = (materials: string[]) =>
       [
@@ -55,6 +57,7 @@ export function ModulAjarModal({
         `Guru / Penyusun   : ${teacherName}`,
         `Kode TP / Materi  : ${item.tp_code} — ${item.material_scope || "-"}`,
         `Alokasi Waktu     : ${jp} JP (${durationMin} menit)`,
+        `Jumlah Pertemuan  : ${meetings} kali pertemuan (±${minPerMeeting} menit/pertemuan)`,
         ``,
         `1. TUJUAN PEMBELAJARAN`,
         `${item.description}`,

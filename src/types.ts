@@ -825,6 +825,10 @@ export interface PortalHomeSummary {
   studentCount: number;
   subjectCount: number;
   tpCount: number;
+  atpCount?: number;
+  scheduleCount?: number;
+  journalCount?: number;
+  anecdoteCount?: number;
   effectiveDaysCount: number;
   effectiveWeeksCount: number;
   calendarEventsCount: number;
