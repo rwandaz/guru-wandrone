@@ -566,28 +566,10 @@ export function AtpPage({
             type="button"
             disabled={readOnly || !selectedSubject || allTpItems.length === 0}
             onClick={() => setShowAddAtpModal(true)}
-            className="h-10 sm:h-9 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
+            className="h-10 sm:h-9 px-3.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Tambah ATP</span>
-          </button>
-          <button
-            type="button"
-            disabled={readOnly || !selectedSubject}
-            onClick={() => setPedomanOpen(true)}
-            className="h-10 sm:h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
-          >
-            <ListChecks className="w-3.5 h-3.5" />
-            <span>Tarik Contoh ATP</span>
-          </button>
-          <button
-            type="button"
-            disabled={readOnly || allTpItems.length === 0}
-            onClick={() => setShowGenerateModal(true)}
-            className="h-10 sm:h-9 px-3 rounded-lg bg-[#2DD4BF] hover:bg-[#22B8A6] text-[#0A0E16] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Susun ATP Otomatis</span>
+            <span>Susun ATP dari TP</span>
           </button>
           <button
             type="button"
@@ -654,7 +636,7 @@ export function AtpPage({
           title={allTpItems.length > 0 ? "Belum Ada ATP Tersusun" : "Belum Ada Tujuan Pembelajaran (TP)"}
           description={
             allTpItems.length > 0
-              ? `Ditemukan ${allTpItems.length} TP aktif untuk ${selectedSubject?.name ?? "mata pelajaran ini"}. Klik "Tarik Contoh ATP" atau "Susun ATP Otomatis" di atas untuk membuat jadwal ATP di tabel terpisah.`
+              ? `Ditemukan ${allTpItems.length} TP aktif untuk ${selectedSubject?.name ?? "mata pelajaran ini"}. Klik "Susun ATP dari TP" di atas untuk membuat jadwal ATP.`
               : `Tambahkan Tujuan Pembelajaran untuk ${selectedSubject?.name ?? "mata pelajaran ini"} di menu CP & TP terlebih dahulu, lalu susun urutan ATP-nya di sini.`
           }
           actionLabel={allTpItems.length > 0 ? "Buka CP & TP" : "Buka CP & TP"}
@@ -1082,6 +1064,10 @@ export function AtpPage({
           } finally {
             setBulkBusy(false);
           }
+        }}
+        onBulkGenerate={() => {
+          setShowAddAtpModal(false);
+          setShowGenerateModal(true);
         }}
         onClose={() => setShowAddAtpModal(false)}
       />

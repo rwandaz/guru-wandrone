@@ -33,6 +33,7 @@ interface AddAtpFromTpModalProps {
   activeClass: ClassGroup | null;
   calendarEvents: AcademicCalendarEvent[];
   onSave: (input: AtpUpdateInput) => Promise<void>;
+  onBulkGenerate?: () => void;
   onClose: () => void;
 }
 
@@ -47,6 +48,7 @@ export function AddAtpFromTpModal({
   activeClass,
   calendarEvents,
   onSave,
+  onBulkGenerate,
   onClose,
 }: AddAtpFromTpModalProps) {
   const [schoolDaysPerWeek] = useSchoolDaysPerWeek(activeClass?.school_id);
@@ -163,7 +165,7 @@ export function AddAtpFromTpModal({
       onClose={onClose}
       busy={busy}
       maxWidthClass="max-w-2xl"
-      title={`Tambah ATP dari TP — ${subject?.name ?? "Mata Pelajaran"}`}
+      title={`Susun ATP dari TP — ${subject?.name ?? "Mata Pelajaran"}`}
       subtitle="Pilih TP induk terlebih dahulu, lalu tinjau rancangan ATP sesuai pedoman mata pelajaran"
     >
       <div className="space-y-3.5 text-xs">
@@ -317,25 +319,39 @@ export function AddAtpFromTpModal({
           </>
         )}
 
-        <div className="pt-2.5 border-t border-wan-line flex justify-end gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-            className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-xs font-semibold"
-          >
-            Batal
-          </button>
-          {availableTps.length > 0 && (
-            <LoadingButton
+        <div className="pt-2.5 border-t border-wan-line flex flex-wrap items-center justify-between gap-2">
+          <div>
+            {onBulkGenerate && allTpItems.length > 0 && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={onBulkGenerate}
+                className="h-9 px-3 rounded-lg border border-[#0F766E] bg-white hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-semibold"
+              >
+                Susun Semua Sekaligus
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
               type="button"
-              loading={busy}
-              onClick={() => void handleSubmit()}
-              className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold"
+              disabled={busy}
+              onClick={onClose}
+              className="h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-xs font-semibold"
             >
-              Simpan ATP
-            </LoadingButton>
-          )}
+              Batal
+            </button>
+            {availableTps.length > 0 && (
+              <LoadingButton
+                type="button"
+                loading={busy}
+                onClick={() => void handleSubmit()}
+                className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-bold"
+              >
+                Simpan ATP
+              </LoadingButton>
+            )}
+          </div>
         </div>
       </div>
     </ModalDialog>
