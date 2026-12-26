@@ -301,19 +301,25 @@ export function AiPromptWorkspace({
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="font-semibold text-slate-700">Jumlah Soal LKM &amp; Kisi-Kisi</span>
+                  <span className="font-semibold text-slate-700">Jumlah Soal</span>
                   <input
                     type="number"
                     min={1}
                     max={30}
+                    disabled={!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal}
                     value={modulConfig.lkmQuestionCount}
                     onChange={(e) => {
                       setEdited(false);
                       const v = Math.max(1, Math.min(30, Number(e.target.value) || 10));
                       setModulConfig((m) => ({ ...m, lkmQuestionCount: v }));
                     }}
-                    className="w-full h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-mono font-bold"
+                    className="w-full h-10 sm:h-9 rounded-lg border border-wan-line bg-white px-2.5 text-xs font-mono font-bold disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                   />
+                  {!modulConfig.includeLkpd && !modulConfig.includeKisiKisiSoal && (
+                    <span className="block text-[10.5px] text-slate-500 leading-snug">
+                      Centang Kisi-Kisi Soal atau Lembar Kerja Siswa untuk mengatur jumlah soal.
+                    </span>
+                  )}
                 </label>
 
                 <div className="block space-y-1">

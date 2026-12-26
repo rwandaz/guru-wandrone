@@ -387,6 +387,13 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       studentList.length > 0
         ? studentList.map((name, idx) => `${idx + 1}. ${name}`).join("\n")
         : "(Belum ada data murid di kelas aktif — sediakan 10 baris nomor kosong 1–10.)";
+    const hasQuestionBank = mc.includeLkpd || mc.includeKisiKisiSoal;
+    const questionPurposeLabel =
+      mc.includeLkpd && mc.includeKisiKisiSoal
+        ? "Lembar Kerja Siswa & Kisi-Kisi"
+        : mc.includeKisiKisiSoal
+        ? "Kisi-Kisi Soal"
+        : "Lembar Kerja Siswa";
     const sumatifHeaderCols = Array.from({ length: qCount }, (_, i) => String(i + 1)).join(" | ");
     const kktpNote = tpItem?.kktp_criteria?.trim() || "";
 
@@ -429,7 +436,11 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "- NAMA | : | ________________________________________",
           "- NOMOR ABSEN | : | ________________________________________",
           "- KELAS | : | ________________________________________",
-          `Tuliskan ${qCount} soal Pilihan Ganda (A, B, C, D) yang sama persis dengan Kisi-Kisi Soal di atas.`,
+          `Tuliskan ${qCount} soal Pilihan Ganda (A, B, C, D) ${
+            mc.includeKisiKisiSoal
+              ? "yang sama persis dengan Kisi-Kisi Soal di atas."
+              : "yang sesuai TP dan materi di atas."
+          }`,
           "",
           "[PAGE BREAK]",
           `KUNCI JAWABAN — ${materiLabel.toUpperCase()}`,
@@ -484,7 +495,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           "",
           "[PAGE BREAK]",
           "FORMAT ASESMEN SUMATIF (AKHIR)",
-          `Header 2 tingkat: No. | Nama Murid | Skor (di-merge mencakup sub-kolom: ${sumatifHeaderCols}) | Skor | Nilai Akhir | Ket. Isi langsung ${studentList.length || 10} baris sesuai daftar murid kelas aktif di Bagian 1 (tanpa NISN).`
+          hasQuestionBank
+            ? `Header 2 tingkat: No. | Nama Murid | Skor (di-merge mencakup sub-kolom: ${sumatifHeaderCols}) | Skor | Nilai Akhir | Ket. Isi langsung ${studentList.length || 10} baris sesuai daftar murid kelas aktif di Bagian 1 (tanpa NISN).`
+            : `Kolom: No. | Nama Murid | Bentuk Penilaian | Nilai Akhir | Ket. Isi langsung ${studentList.length || 10} baris sesuai daftar murid kelas aktif di Bagian 1 (tanpa NISN).`
         );
       }
       if (mc.includeDifferentiation) {
@@ -542,7 +555,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "Tabel D. Asesmen Pembelajaran (baris judul di-merge 2 kolom, border tipis 0.5 pt):",
       "- Asesmen Diagnostik (Awal): pertanyaan lisan untuk mengukur pengetahuan awal murid.",
       "- Asesmen Formatif (Proses): observasi partisipasi dan kolaborasi murid dalam kelompok.",
-      `- Asesmen Sumatif (Akhir): penilaian melalui LKM (Lembar Kerja Murid) sebanyak ${qCount} soal.`,
+      hasQuestionBank
+        ? `- Asesmen Sumatif (Akhir): penilaian melalui ${questionPurposeLabel} sebanyak ${qCount} soal.`
+        : "- Asesmen Sumatif (Akhir): penilaian akhir melalui tes tertulis / unjuk kerja sesuai TP.",
       "",
       "Blok Tanda Tangan (2 kolom TANPA border, tepat setelah Tabel D):",
       `- Kiri: Mengetahui, / Kepala Sekolah, / [ruang tanda tangan] / ${principalName} / NIP ${principalNip}`,
@@ -622,7 +637,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         `- Model Pembelajaran: ${mc.learningModel}`,
         `- Rencana Pertemuan : ${meetingsNote}`,
         `- Total Durasi      : ${totalJp} JP (${totalMinutesAll} menit)`,
-        `- Jumlah Soal LKM & Kisi-Kisi per Unit : ${qCount} soal Pilihan Ganda`,
+        ...(hasQuestionBank
+          ? [`- Jumlah Soal per Unit : ${qCount} soal Pilihan Ganda (untuk ${questionPurposeLabel})`]
+          : []),
         contextLine,
         refs,
         "",
@@ -702,7 +719,9 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       ...(kktpNote ? [`- Acuan KKTP        : ${kktpNote}`] : []),
       `- Model Pembelajaran: ${mc.learningModel}`,
       `- Durasi            : ${jpCount} JP (${totalMinutes} menit) · ${meetings} pertemuan (±${minutesPerMeeting} menit/pertemuan)`,
-      `- Jumlah Soal LKM & Kisi-Kisi : ${qCount} soal Pilihan Ganda`,
+      ...(hasQuestionBank
+        ? [`- Jumlah Soal       : ${qCount} soal Pilihan Ganda (untuk ${questionPurposeLabel})`]
+        : []),
       contextLine,
       refs,
       ...(isBakuRpp
