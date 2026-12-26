@@ -369,6 +369,8 @@ select[data-empty="true"]:not(:focus):not(:disabled) {
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
+      max-width: 100%;
+      min-width: 0;
       line-height: 1.25;
       cursor: pointer;
       transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;

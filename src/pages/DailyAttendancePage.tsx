@@ -523,6 +523,7 @@ export function DailyAttendancePage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Absensi harian"
+          onNavigate={onNavigate}
         />
       )}
 

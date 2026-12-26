@@ -78,6 +78,7 @@ export function SchoolAndClassPage({
   activeClass,
   activeYear,
   onRefresh,
+  onNavigate,
   onDirtyChange,
 }: {
   session: UserSession;
@@ -85,6 +86,7 @@ export function SchoolAndClassPage({
   activeClass: ClassGroup | null;
   activeYear?: AcademicYear | null;
   onRefresh: () => void;
+  onNavigate?: (page: PageId) => void;
   onDirtyChange?: (dirty: boolean) => void;
 }) {
   const isLocked = Boolean(activeYear?.is_final_locked);
@@ -288,6 +290,7 @@ export function SchoolAndClassPage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Perubahan tingkat/nama kelas aktif"
+          onNavigate={onNavigate}
         />
       )}
       {isDirty && (
@@ -1752,6 +1755,7 @@ export function StudentsPage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Perubahan data siswa (tambah, ubah, impor, dan hapus)"
+          onNavigate={onNavigate}
         />
       )}
 
@@ -2637,6 +2641,7 @@ export function SubjectsPage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Penambahan, pengubahan, dan penghapusan mata pelajaran"
+          onNavigate={onNavigate}
         />
       )}
 
@@ -3137,6 +3142,7 @@ export function CpTpPage({
 
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [errAction, setErrAction] = useState<{ label: string; page: PageId } | null>(null);
   const [confirmDeleteTp, setConfirmDeleteTp] = useState<TujuanPembelajaran | null>(null);
   const [confirmDeleteCp, setConfirmDeleteCp] = useState<CapaianPembelajaran | null>(null);
   const [confirmPhaseMismatchCp, setConfirmPhaseMismatchCp] = useState<CapaianPembelajaran | null>(null);
@@ -3361,9 +3367,11 @@ export function CpTpPage({
       setErr(
         `Mata pelajaran "${cp.subject_name}" (${cp.subject_code}) belum ada di daftar Mata Pelajaran kelas Anda. Tambahkan dulu di menu Mata Pelajaran agar TP tersimpan pada mapel yang benar.`
       );
+      setErrAction({ label: "Buka Mata Pelajaran", page: "subjects" });
       return;
     }
     setErr(null);
+    setErrAction(null);
     setActiveSubjectId(matchedSub.id);
     setPreselectedCpId(cp.id);
     setActiveTab("COMPOSE");
@@ -3561,11 +3569,11 @@ export function CpTpPage({
             </span>
           </div>
 
-          <div className="min-h-9 sm:h-9 inline-flex flex-wrap items-center gap-0.5 rounded-lg bg-wan-mist border border-wan-line p-0.5 text-xs shrink-0">
+          <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center gap-0.5 rounded-xl bg-slate-100 border border-wan-line p-0.5 text-[11px] sm:text-xs whitespace-nowrap">
             <button
               type="button"
               onClick={() => setActiveTab("LIST")}
-              className={`h-8 sm:h-full inline-flex items-center gap-1.5 px-3 rounded-md font-bold transition-colors ${
+              className={`flex-1 sm:flex-none h-8 sm:h-9 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-lg font-bold transition-colors shrink-0 ${
                 activeTab === "LIST"
                   ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
@@ -3573,9 +3581,9 @@ export function CpTpPage({
             >
               <span>Daftar TP</span>
               <span
-                className={`rounded px-1.5 py-0.5 text-[10px] font-mono leading-none ${
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-mono leading-none ${
                   activeTab === "LIST"
-                    ? "bg-[#0E3F82] text-white font-bold"
+                    ? "bg-white/20 text-white font-bold"
                     : "bg-white text-wan-ink border border-wan-line"
                 }`}
               >
@@ -3586,20 +3594,20 @@ export function CpTpPage({
             <button
               type="button"
               onClick={() => setActiveTab("COMPOSE")}
-              className={`h-8 sm:h-full inline-flex items-center gap-1.5 px-3 rounded-md font-bold transition-colors ${
+              className={`flex-1 sm:flex-none h-8 sm:h-9 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-lg font-bold transition-colors shrink-0 ${
                 activeTab === "COMPOSE"
                   ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span>Susun TP</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("CATALOG")}
-              className={`h-8 sm:h-full inline-flex items-center gap-1.5 px-3 rounded-md font-bold transition-colors ${
+              className={`flex-1 sm:flex-none h-8 sm:h-9 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-lg font-bold transition-colors shrink-0 ${
                 activeTab === "CATALOG"
                   ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
@@ -3639,6 +3647,7 @@ export function CpTpPage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Penambahan, penyuntingan, dan penghapusan TP"
+          onNavigate={onNavigate}
         />
       )}
 
@@ -3654,7 +3663,18 @@ export function CpTpPage({
       />
 
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
-      {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
+      {err && (
+        <AlertBanner
+          tone="error"
+          message={err}
+          actionLabel={errAction?.label}
+          onAction={errAction ? () => onNavigate(errAction.page) : undefined}
+          onClose={() => {
+            setErr(null);
+            setErrAction(null);
+          }}
+        />
+      )}
 
       {/* TAB 1: DAFTAR TP TERSIMPAN */}
       {activeTab === "LIST" && (
@@ -3665,7 +3685,7 @@ export function CpTpPage({
                 <div className="text-xs font-bold text-wan-ink">
                   TP Aktif · {activeSubject.name}
                 </div>
-                <div className="h-8 inline-flex items-center gap-0.5 rounded-lg border border-wan-line bg-white p-0.5 text-[11px]">
+                <div className="h-8 flex max-w-full overflow-x-auto whitespace-nowrap items-center gap-0.5 rounded-lg border border-wan-line bg-white p-0.5 text-[11px]">
                   {(
                     [
                       { val: "ALL", label: "Semua" },
@@ -3771,7 +3791,9 @@ export function CpTpPage({
                 <EmptyStateBanner
                   tone="info"
                   title={`Belum Ada TP untuk ${activeSubject.name}`}
-                  description={`Klik tab "Susun TP" untuk membuat Tujuan Pembelajaran otomatis (≤ 100 karakter) dari Capaian Pembelajaran Fase ${activeGrade.phase_code}.`}
+                  description={`Susun Tujuan Pembelajaran (≤ 100 karakter) dari Capaian Pembelajaran Fase ${activeGrade.phase_code} agar siap dipakai di ATP dan nilai rapor.`}
+                  actionLabel="Susun TP"
+                  onAction={() => setActiveTab("COMPOSE")}
                 />
               </div>
             ) : (

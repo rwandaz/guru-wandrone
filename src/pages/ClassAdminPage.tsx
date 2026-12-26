@@ -262,7 +262,7 @@ export function ClassAdminPage({
     <div className="w-full space-y-3.5 pb-6">
       {/* Bar Kontrol Tunggal Seragam: Kiri (Tab) | Kanan (Cetak/PDF -> Excel -> Simpan) */}
       <div className="bg-white rounded-lg border border-wan-line p-3 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="inline-flex items-center gap-0.5 rounded-lg bg-slate-100 border border-wan-line p-0.5 text-xs">
+        <div className="grid grid-cols-4 sm:inline-flex w-full sm:w-auto max-w-full items-center gap-0.5 rounded-xl bg-slate-100 border border-wan-line p-0.5 text-[11px] sm:text-xs">
           {([
             { id: "struktur", label: "Struktur" },
             { id: "piket", label: "Piket" },
@@ -273,7 +273,7 @@ export function ClassAdminPage({
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`h-8 px-3 rounded-md font-bold transition-colors ${
+              className={`h-8 px-1.5 sm:px-3 rounded-lg font-bold transition-colors truncate ${
                 tab === t.id
                   ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"

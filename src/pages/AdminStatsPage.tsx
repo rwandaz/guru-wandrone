@@ -244,7 +244,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-white/20 bg-white/10 p-0.5 text-xs">
+            <div className="flex max-w-full overflow-x-auto whitespace-nowrap rounded-xl border border-white/20 bg-white/10 p-0.5 text-xs">
               {([7, 14, 30, 90] as const).map((opt) => (
                 <button
                   key={opt}
@@ -393,7 +393,7 @@ export function AdminStatsPage({ session }: { session: UserSession }) {
               Arahkan kursor atau ketuk batang tanggal untuk melihat rincian harian (zona waktu WIB).
             </p>
           </div>
-          <div className="inline-flex rounded-lg border border-wan-line bg-wan-mist p-0.5 text-xs">
+          <div className="flex max-w-full overflow-x-auto whitespace-nowrap rounded-xl border border-wan-line bg-slate-100 p-0.5 text-xs">
             {(
               [
                 { id: "visitors", label: "Pengunjung & Sesi" },

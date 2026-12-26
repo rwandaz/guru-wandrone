@@ -320,7 +320,7 @@ export function SchedulePage({
         }
       />
 
-      {isLocked && <LockBanner />}
+      {isLocked && <LockBanner activeYear={activeYear} onNavigate={onNavigate} />}
       {!schemaStatus.ready && schemaStatus.warningMessage && (
         <EmptyStateBanner
           tone="info"

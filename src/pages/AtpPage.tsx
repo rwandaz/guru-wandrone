@@ -491,7 +491,7 @@ export function AtpPage({
 
       <CurriculumFlowStrip current="atp" onNavigate={onNavigate} />
 
-      {isLocked && <LockBanner />}
+      {isLocked && <LockBanner activeYear={activeYear} onNavigate={onNavigate} />}
       {!schemaStatus.ready && schemaStatus.warningMessage && (
         <EmptyStateBanner
           tone="info"
@@ -525,25 +525,26 @@ export function AtpPage({
             )}
           </select>
 
-          <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5 self-start sm:self-auto">
+          <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center rounded-xl border border-wan-line bg-slate-50 p-0.5">
             {(
               [
-                { val: "all" as const, label: "Semua (Smt 1 & 2)" },
-                { val: 1 as const, label: "Smt 1" },
-                { val: 2 as const, label: "Smt 2" },
+                { val: "all" as const, label: "Semua (Smt 1 & 2)", shortLabel: "Semua" },
+                { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
+                { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
               ] as const
             ).map((opt) => (
               <button
                 key={String(opt.val)}
                 type="button"
                 onClick={() => setSemesterFilter(opt.val)}
-                className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                className={`flex-1 sm:flex-none h-8 px-2.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap ${
                   semesterFilter === opt.val
                     ? "bg-[#0E3F82] text-white"
                     : "text-slate-600 hover:text-[#0F172A]"
                 }`}
               >
-                {opt.label}
+                <span className="hidden sm:inline">{opt.label}</span>
+                <span className="sm:hidden">{opt.shortLabel}</span>
               </button>
             ))}
           </div>

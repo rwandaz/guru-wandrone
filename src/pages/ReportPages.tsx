@@ -418,11 +418,11 @@ export function RaporViewPage({
             </button>
           </div>
 
-          <div className="h-8 inline-flex items-center gap-0.5 rounded-lg bg-wan-mist border border-wan-line p-0.5 shrink-0">
+          <div className="h-8 flex w-full sm:w-auto max-w-full overflow-x-auto whitespace-nowrap items-center gap-0.5 rounded-xl bg-slate-100 border border-wan-line p-0.5">
             <button
               type="button"
               onClick={() => handleSelectDocMode("rapor")}
-              className={`h-full inline-flex items-center gap-1 rounded-md px-2.5 text-xs font-bold transition-colors ${
+              className={`flex-1 sm:flex-none h-full inline-flex items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-bold transition-colors shrink-0 ${
                 docMode === "rapor"
                   ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
@@ -434,7 +434,7 @@ export function RaporViewPage({
             <button
               type="button"
               onClick={() => handleSelectDocMode("cover")}
-              className={`h-full inline-flex items-center gap-1 rounded-md px-2.5 text-xs font-bold transition-colors ${
+              className={`flex-1 sm:flex-none h-full inline-flex items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-bold transition-colors shrink-0 ${
                 docMode === "cover"
                   ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"

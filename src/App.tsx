@@ -688,6 +688,7 @@ export function App() {
                 school={school}
                 activeYear={activeAcademicYear}
                 activeClass={syncedActiveClass}
+                onNavigate={requestNavigate}
               />
             )}
             {activePage === "daily_attendance" && (
@@ -777,6 +778,7 @@ export function App() {
                 activeClass={syncedActiveClass}
                 activeYear={activeAcademicYear}
                 onRefresh={refresh}
+                onNavigate={requestNavigate}
                 onDirtyChange={setHasUnsavedChanges}
               />
             )}

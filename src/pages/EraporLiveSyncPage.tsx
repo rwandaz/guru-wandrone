@@ -1981,6 +1981,16 @@ export function EraporLiveSyncPage({
     return null;
   }
 
+  function getPushLockAction(reason: string | null): { label: string; page: PageId } | null {
+    if (!reason) return null;
+    if (reason.includes("Daftar siswa")) return { label: "Buka Data Siswa", page: "students" };
+    if (reason.includes("Belum ada TP")) return { label: "Buka CP & TP", page: "cp_tp" };
+    if (reason.includes("Belum ada nilai terisi")) return { label: "Buka Input Nilai", page: "input_nilai" };
+    if (reason.includes("ekstrakurikuler")) return { label: "Buka Ekstrakurikuler", page: "ekstrakurikuler" };
+    if (reason.includes("kehadiran")) return { label: "Buka Kehadiran", page: "kehadiran" };
+    return null;
+  }
+
   function pickMatchingForm(
     forms: EraporFormInfo[] | undefined,
     kind: "tp" | "nilai" | "ekskul",
@@ -9139,12 +9149,32 @@ export function EraporLiveSyncPage({
                     </button>
                   </div>
 
-                  {getPullLockReason(pullKind) && (
-                    <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 flex items-center gap-1.5 font-medium">
-                      <Lock className="w-3.5 h-3.5 shrink-0" />
-                      <span>{getPullLockReason(pullKind)}</span>
-                    </div>
-                  )}
+                  {getPullLockReason(pullKind) && (() => {
+                    const reason = getPullLockReason(pullKind);
+                    const target =
+                      reason?.includes("Daftar siswa")
+                        ? { label: "Buka Data Siswa", page: "students" as PageId }
+                        : reason?.includes("terkunci")
+                        ? { label: "Buka Tahun Ajaran", page: "academic_years" as PageId }
+                        : null;
+                    return (
+                      <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 font-medium">
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <Lock className="w-3.5 h-3.5 shrink-0" />
+                          <span>{reason}</span>
+                        </span>
+                        {target && (
+                          <button
+                            type="button"
+                            onClick={() => onNavigate(target.page)}
+                            className="h-7 px-2.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-[11px] font-bold text-amber-900 shrink-0"
+                          >
+                            {target.label}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {showSyncOptions && (
                     <div className="rounded-lg bg-white border border-slate-200 p-3 text-xs flex flex-wrap items-center gap-3">
@@ -9492,12 +9522,27 @@ export function EraporLiveSyncPage({
                     </div>
                   )}
 
-                  {getPushLockReason(pushKind) && (
-                    <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 flex items-center gap-1.5 font-medium">
-                      <Lock className="w-3.5 h-3.5 shrink-0" />
-                      <span>{getPushLockReason(pushKind)}</span>
-                    </div>
-                  )}
+                  {getPushLockReason(pushKind) && (() => {
+                    const reason = getPushLockReason(pushKind);
+                    const action = getPushLockAction(reason);
+                    return (
+                      <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 font-medium">
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <Lock className="w-3.5 h-3.5 shrink-0" />
+                          <span>{reason}</span>
+                        </span>
+                        {action && (
+                          <button
+                            type="button"
+                            onClick={() => onNavigate(action.page)}
+                            className="h-7 px-2.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-[11px] font-bold text-amber-900 shrink-0"
+                          >
+                            {action.label}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {(pushKind === "tp" || pushKind === "nilai") && selectedSubject && (
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-wan-slate px-0.5">

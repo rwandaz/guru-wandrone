@@ -277,6 +277,7 @@ export function EraporExportPage({
 
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [errAction, setErrAction] = useState<{ label: string; page: PageId } | null>(null);
   const [zipBusy, setZipBusy] = useState<string | null>(null);
   const [dlBusy, setDlBusy] = useState<string | null>(null);
   const [dlKey, setDlKey] = useState<string | null>(null);
@@ -773,8 +774,10 @@ export function EraporExportPage({
       const entries = await buildAllTpZipEntries();
       if (entries.length === 0) {
         setErr("Belum ada mata pelajaran yang memiliki Tujuan Pembelajaran untuk di-ZIP.");
+        setErrAction({ label: "Buka CP & TP", page: "cp_tp" });
         return;
       }
+      setErrAction(null);
       const zipName = `TP_ERaport_Dapodik_${classSlug}.zip`;
       await downloadEntriesAsZip(entries, zipName);
       setMsg(`Berhasil mengunduh ${zipName} berisi ${entries.length} file f_tp_*.xlsx.`);
@@ -2184,7 +2187,18 @@ export function EraporExportPage({
       />
 
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
-      {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
+      {err && (
+        <AlertBanner
+          tone="error"
+          message={err}
+          actionLabel={errAction?.label}
+          onAction={errAction ? () => onNavigate(errAction.page) : undefined}
+          onClose={() => {
+            setErr(null);
+            setErrAction(null);
+          }}
+        />
+      )}
 
       {/* BAGIAN 1: DAFTAR LENGKAP EKSPOR TP SEMUA MATA PELAJARAN */}
       {activeStep === "tp" && (

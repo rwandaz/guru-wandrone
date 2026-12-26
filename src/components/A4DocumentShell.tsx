@@ -505,7 +505,7 @@ export function A4PreviewCanvas({
               </button>
             ))}
           </div>
-          <div className="h-8 inline-flex items-center gap-0.5 rounded-lg bg-wan-mist p-0.5 border border-wan-line">
+          <div className="h-8 flex max-w-full overflow-x-auto whitespace-nowrap items-center gap-0.5 rounded-lg bg-wan-mist p-0.5 border border-wan-line">
             <button
               type="button"
               onClick={() => setZoomMode("fit")}

@@ -591,7 +591,7 @@ export function TpGeneratorPanel({
                     Daftar CP · {subject.name} (Fase {activeGrade.phase_code})
                   </h4>
                 </div>
-                <div className="h-9 inline-flex items-center gap-0.5 rounded-lg border border-wan-line bg-wan-mist p-0.5 text-xs shrink-0">
+                <div className="h-9 flex w-full sm:w-auto max-w-full overflow-x-auto whitespace-nowrap items-center gap-0.5 rounded-xl border border-wan-line bg-slate-100 p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => handleSwitchMode("CATALOG")}

@@ -19,7 +19,7 @@ export function CurriculumFlowStrip({
   return (
     <nav
       aria-label="Alur Kurikulum Terpadu"
-      className="flex items-center gap-1 overflow-x-auto whitespace-nowrap pb-0.5"
+      className="flex flex-wrap items-center gap-1 sm:gap-1.5 w-full max-w-full"
     >
       {FLOW_STEPS.map((step, idx) => {
         const active = step.id === current;
@@ -31,7 +31,7 @@ export function CurriculumFlowStrip({
                 if (!active) onNavigate(step.id);
               }}
               aria-current={active ? "step" : undefined}
-              className={`h-7 px-3 rounded-full text-[11px] font-bold transition-colors border ${
+              className={`h-7 px-2 sm:px-3 rounded-full text-[10.5px] sm:text-[11px] font-bold transition-colors border whitespace-nowrap ${
                 active
                   ? "bg-[#0E3F82] border-[#0E3F82] text-white shadow-sm cursor-default"
                   : "bg-white border-slate-200 text-slate-600 hover:border-[#0E3F82] hover:text-[#0E3F82]"
@@ -41,7 +41,7 @@ export function CurriculumFlowStrip({
               <span className="sm:hidden">{step.shortLabel}</span>
             </button>
             {idx < FLOW_STEPS.length - 1 && (
-              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
             )}
           </div>
         );

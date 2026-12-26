@@ -303,7 +303,7 @@ export function StudentNotesPage({
         }
       />
 
-      {isLocked && <LockBanner />}
+      {isLocked && <LockBanner activeYear={activeYear} onNavigate={onNavigate} />}
       {!schemaStatus.ready && schemaStatus.warningMessage && (
         <EmptyStateBanner
           tone="info"
@@ -489,8 +489,24 @@ export function StudentNotesPage({
               Memuat catatan siswa...
             </div>
           ) : filtered.length === 0 ? (
-            <div className="bg-white rounded-lg border border-wan-line p-8 text-center text-xs text-slate-500">
-              Belum ada catatan yang cocok dengan filter.
+            <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500 space-y-2.5">
+              <div>
+                {filterStudent || filterCat
+                  ? "Belum ada catatan yang cocok dengan filter."
+                  : "Belum ada catatan siswa. Gunakan form di samping untuk menambahkan."}
+              </div>
+              {(filterStudent || filterCat) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterStudent("");
+                    setFilterCat("");
+                  }}
+                  className="h-8 px-3.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-[#0E3F82] text-[#0E3F82] hover:text-white text-xs font-bold transition-colors"
+                >
+                  Reset Filter
+                </button>
+              )}
             </div>
           ) : (
             filtered.map((n) => {

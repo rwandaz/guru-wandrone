@@ -221,10 +221,10 @@ export function PerangkatAjarPage({
     [classStudents]
   );
 
-  const tabs: { id: PerangkatAjarTab; label: string; icon: typeof ListChecks }[] = [
-    { id: "kktp", label: "KKTP (Kriteria TP)", icon: CheckSquare },
-    { id: "modul_ajar", label: "Modul Ajar / RPP", icon: FileText },
-    { id: "kisi_soal", label: "Kisi-kisi, Soal & Ujian", icon: Sparkles },
+  const tabs: { id: PerangkatAjarTab; label: string; shortLabel: string; icon: typeof ListChecks }[] = [
+    { id: "kktp", label: "KKTP (Kriteria TP)", shortLabel: "KKTP", icon: CheckSquare },
+    { id: "modul_ajar", label: "Modul Ajar / RPP", shortLabel: "Modul / RPP", icon: FileText },
+    { id: "kisi_soal", label: "Kisi-kisi, Soal & Ujian", shortLabel: "Kisi & Soal", icon: Sparkles },
   ];
 
   // Mode 1 Halaman Penuh Prompt AI (bukan pop-up modal)
@@ -260,6 +260,7 @@ export function PerangkatAjarPage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Perubahan rubrik KKTP"
+          onNavigate={onNavigate}
         />
       )}
       {!schemaStatus.ready && !schemaNoticeDismissed && (
@@ -295,35 +296,36 @@ export function PerangkatAjarPage({
               )}
             </select>
 
-            <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5 self-start sm:self-auto">
+            <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center rounded-xl border border-wan-line bg-slate-50 p-0.5">
               {(tab === "modul_ajar"
                 ? ([
-                    { val: 1 as const, label: "Smt 1" },
-                    { val: 2 as const, label: "Smt 2" },
+                    { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
+                    { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
                   ] as const)
                 : ([
-                    { val: "all" as const, label: "Semua (Smt 1 & 2)" },
-                    { val: 1 as const, label: "Smt 1" },
-                    { val: 2 as const, label: "Smt 2" },
+                    { val: "all" as const, label: "Semua (Smt 1 & 2)", shortLabel: "Semua" },
+                    { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
+                    { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
                   ] as const)
               ).map((opt) => (
                 <button
                   key={String(opt.val)}
                   type="button"
                   onClick={() => setSemesterFilter(opt.val)}
-                  className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                  className={`flex-1 sm:flex-none h-8 px-2.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap ${
                     semesterFilter === opt.val
                       ? "bg-[#0E3F82] text-white"
                       : "text-slate-600 hover:text-[#0F172A]"
                   }`}
                 >
-                  {opt.label}
+                  <span className="hidden sm:inline">{opt.label}</span>
+                  <span className="sm:hidden">{opt.shortLabel}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="min-h-9 sm:h-9 inline-flex items-center gap-0.5 rounded-lg bg-slate-100 border border-wan-line p-0.5 text-xs overflow-x-auto whitespace-nowrap self-start lg:self-auto shrink-0">
+          <div className="grid grid-cols-3 sm:inline-flex sm:h-9 w-full sm:w-auto max-w-full items-center gap-0.5 rounded-xl bg-slate-100 border border-wan-line p-0.5 text-[11px] sm:text-xs">
             {tabs.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -332,14 +334,15 @@ export function PerangkatAjarPage({
                   key={t.id}
                   type="button"
                   onClick={() => handleTabChange(t.id)}
-                  className={`h-8 sm:h-full inline-flex items-center gap-1.5 px-3 rounded-md font-bold transition-colors shrink-0 ${
+                  className={`h-9 sm:h-full inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-lg font-bold transition-colors min-w-0 ${
                     active
                       ? "bg-[#0E3F82] text-white shadow-sm"
                       : "text-wan-slate hover:text-wan-ink"
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{t.label}</span>
+                  <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:inline-block" />
+                  <span className="hidden sm:inline">{t.label}</span>
+                  <span className="sm:hidden truncate">{t.shortLabel}</span>
                 </button>
               );
             })}

@@ -302,7 +302,7 @@ export function ExtensionSetupModal({
             <span className="font-semibold text-wan-ink">
               Browser yang Anda pakai:
             </span>
-            <div className="h-9 inline-flex items-center gap-0.5 rounded-lg bg-white border border-slate-200 p-0.5">
+            <div className="h-9 flex max-w-full overflow-x-auto whitespace-nowrap items-center gap-0.5 rounded-xl bg-white border border-slate-200 p-0.5">
               <button
                 type="button"
                 onClick={() => setBrowserTab("chrome")}

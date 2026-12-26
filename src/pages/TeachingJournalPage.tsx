@@ -79,6 +79,7 @@ export function TeachingJournalPage({
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [errAction, setErrAction] = useState<{ label: string; page: PageId } | null>(null);
 
   // Form state
   const [journalDate, setJournalDate] = useState(getTodayIsoLocal());
@@ -177,8 +178,10 @@ export function TeachingJournalPage({
         .sort((a, b) => a.lesson_slot - b.lesson_slot);
       if (todaySessions.length === 0) {
         setErr("Belum ada jadwal pelajaran pada hari tanggal yang dipilih.");
+        setErrAction({ label: "Atur Jadwal", page: "schedule" });
         return;
       }
+      setErrAction(null);
       const first = todaySessions[0];
       const last = todaySessions[todaySessions.length - 1];
       setSubjectId(first.subject_id);
@@ -342,7 +345,7 @@ export function TeachingJournalPage({
         }
       />
 
-      {isLocked && <LockBanner />}
+      {isLocked && <LockBanner activeYear={activeYear} onNavigate={onNavigate} />}
       {!schemaStatus.ready && schemaStatus.warningMessage && (
         <EmptyStateBanner
           tone="info"
@@ -351,7 +354,18 @@ export function TeachingJournalPage({
         />
       )}
       {msg && <AlertBanner tone="success" message={msg} onClose={() => setMsg(null)} />}
-      {err && <AlertBanner tone="error" message={err} onClose={() => setErr(null)} />}
+      {err && (
+        <AlertBanner
+          tone="error"
+          message={err}
+          actionLabel={errAction?.label}
+          onAction={errAction ? () => onNavigate(errAction.page) : undefined}
+          onClose={() => {
+            setErr(null);
+            setErrAction(null);
+          }}
+        />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-3.5">
         <form

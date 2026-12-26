@@ -457,7 +457,13 @@ export function ProtaPromesPage({
     <div className="w-full space-y-3.5 pb-6">
       <CurriculumFlowStrip current="prota_promes" onNavigate={onNavigate} />
 
-      {isLocked && <LockBanner activeYear={activeYear} subjectLabel="Perubahan jadwal Prota & Promes" />}
+      {isLocked && (
+        <LockBanner
+          activeYear={activeYear}
+          subjectLabel="Perubahan jadwal Prota & Promes"
+          onNavigate={onNavigate}
+        />
+      )}
       {!schemaStatus.ready && schemaStatus.warningMessage && (
         <EmptyStateBanner
           tone="info"
@@ -493,13 +499,13 @@ export function ProtaPromesPage({
             </select>
 
             {tab === "promes" ? (
-              <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5 self-start sm:self-auto">
+              <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center rounded-xl border border-wan-line bg-slate-50 p-0.5">
                 {([1, 2] as const).map((sem) => (
                   <button
                     key={sem}
                     type="button"
                     onClick={() => setPromesSemester(sem)}
-                    className={`h-8 px-3 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                    className={`flex-1 sm:flex-none h-8 px-3 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap ${
                       promesSemester === sem
                         ? "bg-[#0E3F82] text-white"
                         : "text-slate-600 hover:text-[#0F172A]"
@@ -510,36 +516,37 @@ export function ProtaPromesPage({
                 ))}
               </div>
             ) : (
-              <div className="inline-flex items-center rounded-lg border border-wan-line bg-slate-50 p-0.5 self-start sm:self-auto">
+              <div className="flex w-full sm:w-auto max-w-full overflow-x-auto items-center rounded-xl border border-wan-line bg-slate-50 p-0.5">
                 {(
                   [
-                    { val: "all" as const, label: "Semua (Smt 1 & 2)" },
-                    { val: 1 as const, label: "Smt 1" },
-                    { val: 2 as const, label: "Smt 2" },
+                    { val: "all" as const, label: "Semua (Smt 1 & 2)", shortLabel: "Semua" },
+                    { val: 1 as const, label: "Smt 1", shortLabel: "Smt 1" },
+                    { val: 2 as const, label: "Smt 2", shortLabel: "Smt 2" },
                   ] as const
                 ).map((opt) => (
                   <button
                     key={String(opt.val)}
                     type="button"
                     onClick={() => setProtaSemFilter(opt.val)}
-                    className={`h-8 px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                    className={`flex-1 sm:flex-none h-8 px-2.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap ${
                       protaSemFilter === opt.val
                         ? "bg-[#0E3F82] text-white"
                         : "text-slate-600 hover:text-[#0F172A]"
                     }`}
                   >
-                    {opt.label}
+                    <span className="hidden sm:inline">{opt.label}</span>
+                    <span className="sm:hidden">{opt.shortLabel}</span>
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="min-h-9 sm:h-9 inline-flex items-center gap-0.5 rounded-lg bg-slate-100 border border-wan-line p-0.5 text-xs self-start lg:self-auto shrink-0">
+          <div className="grid grid-cols-2 sm:inline-flex sm:h-9 w-full sm:w-auto max-w-full items-center gap-0.5 rounded-xl bg-slate-100 border border-wan-line p-0.5 text-xs">
             <button
               type="button"
               onClick={() => setTab("promes")}
-              className={`h-8 sm:h-full inline-flex items-center px-3 rounded-md font-bold transition-colors whitespace-nowrap ${
+              className={`h-8 sm:h-full inline-flex items-center justify-center px-3 rounded-lg font-bold transition-colors whitespace-nowrap ${
                 tab === "promes"
                   ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"
@@ -551,7 +558,7 @@ export function ProtaPromesPage({
             <button
               type="button"
               onClick={() => setTab("prota")}
-              className={`h-8 sm:h-full inline-flex items-center px-3 rounded-md font-bold transition-colors whitespace-nowrap ${
+              className={`h-8 sm:h-full inline-flex items-center justify-center px-3 rounded-lg font-bold transition-colors whitespace-nowrap ${
                 tab === "prota"
                   ? "bg-[#0E3F82] text-white shadow-sm"
                   : "text-wan-slate hover:text-wan-ink"

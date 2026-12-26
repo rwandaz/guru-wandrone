@@ -43,6 +43,7 @@ import type {
   CalendarImportPreviewData,
   CalendarImportPreviewRow,
   ClassGroup,
+  PageId,
   PortalSchemaStatus,
   School,
   UserSession,
@@ -71,6 +72,7 @@ interface CalendarSettingsPageProps {
   school: School | null;
   activeYear: AcademicYear | null;
   activeClass: ClassGroup | null;
+  onNavigate?: (page: PageId) => void;
 }
 
 const EVENT_TYPE_OPTIONS: CalendarEventType[] = [
@@ -91,6 +93,7 @@ export function CalendarSettingsPage({
   school,
   activeYear,
   activeClass,
+  onNavigate,
 }: CalendarSettingsPageProps) {
   const isLocked = Boolean(activeYear?.is_final_locked);
   const yearId = activeYear?.id ?? "";
@@ -528,6 +531,7 @@ export function CalendarSettingsPage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Pengaturan Kalender Pendidikan dan hari efektif"
+          onNavigate={onNavigate}
         />
       )}
 

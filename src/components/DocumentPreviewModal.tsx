@@ -450,7 +450,7 @@ export function DocumentPreviewModal({
           {contextControl}
 
           {preview?.kind === "excel" && excelSheets.length > 1 && (
-            <div className="inline-flex items-center gap-0.5 rounded-lg bg-white/10 p-0.5 border border-white/15">
+            <div className="inline-flex max-w-full overflow-x-auto whitespace-nowrap items-center gap-0.5 rounded-lg bg-white/10 p-0.5 border border-white/15">
               {excelSheets.map((sh, idx) => (
                 <button
                   key={sh.name}
@@ -493,7 +493,7 @@ export function DocumentPreviewModal({
           )}
 
           {preview?.kind === "generated_pdf" && (
-            <div className="inline-flex items-center gap-0.5 rounded-lg bg-white/10 p-0.5 border border-white/15">
+            <div className="inline-flex max-w-full overflow-x-auto whitespace-nowrap items-center gap-0.5 rounded-lg bg-white/10 p-0.5 border border-white/15">
               <button
                 type="button"
                 onClick={() => setPdfTab("a4_layout")}

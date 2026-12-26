@@ -525,11 +525,11 @@ export function InputNilaiPage({
   const incompleteTrCount = rows.filter((r) => getRowTpFlags(r).isValidErapor === false).length;
 
   const tabSwitcher = (
-    <div className="no-print h-8 inline-flex items-center gap-0.5 rounded-lg bg-wan-mist border border-wan-line p-0.5 shrink-0">
+    <div className="no-print h-9 sm:h-8 flex w-full sm:w-auto max-w-full overflow-x-auto whitespace-nowrap items-center gap-0.5 rounded-xl bg-slate-100 border border-wan-line p-0.5">
       <button
         type="button"
         onClick={() => handleSelectTab("final")}
-        className={`h-full inline-flex items-center gap-1.5 rounded-md px-2.5 text-xs font-bold transition-colors ${
+        className={`flex-1 sm:flex-none h-full inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition-colors shrink-0 ${
           activeTab === "final"
             ? "bg-[#0E3F82] text-white shadow-sm"
             : "text-wan-slate hover:text-wan-ink"
@@ -541,7 +541,7 @@ export function InputNilaiPage({
       <button
         type="button"
         onClick={() => handleSelectTab("process")}
-        className={`h-full inline-flex items-center gap-1.5 rounded-md px-2.5 text-xs font-bold transition-colors ${
+        className={`flex-1 sm:flex-none h-full inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition-colors shrink-0 ${
           activeTab === "process"
             ? "bg-[#0E3F82] text-white shadow-sm"
             : "text-wan-slate hover:text-wan-ink"
@@ -697,6 +697,7 @@ export function InputNilaiPage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Penyimpanan nilai dan impor Excel"
+          onNavigate={onNavigate}
         />
       )}
 
@@ -1798,6 +1799,7 @@ export function KokurikulerPage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Pembuatan/penghapusan kegiatan dan asesmen kokurikuler"
+          onNavigate={onNavigate}
         />
       )}
 
@@ -1834,10 +1836,7 @@ export function KokurikulerPage({
           <EmptyStateBanner
             tone="info"
             title="Belum Ada Kegiatan Kokurikuler Terdaftar"
-            description="Klik Tambah Kegiatan untuk membuat minimal 1 kegiatan (misalnya Kebun Sekolah, Pemilahan Sampah, atau 7 Kebiasaan Anak Indonesia Hebat) dan menilai dimensi profil lulusan siswa."
-            actionLabel="+ Tambah Kegiatan"
-            onAction={openCreateModal}
-            actionDisabled={isLocked}
+            description="Gunakan tombol Tambah Kegiatan di kanan atas untuk membuat minimal 1 kegiatan (misalnya Kebun Sekolah, Pemilahan Sampah, atau 7 Kebiasaan Anak Indonesia Hebat) dan menilai dimensi profil lulusan siswa."
           />
         </>
       ) : (
@@ -2888,6 +2887,7 @@ export function EkstrakurikulerPage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Penambahan dan penghapusan jenis maupun nilai ekstrakurikuler"
+          onNavigate={onNavigate}
         />
       )}
       <ActionLoadingBar
@@ -2942,13 +2942,7 @@ export function EkstrakurikulerPage({
               <EmptyStateBanner
                 tone="info"
                 title="Belum Ada Jenis Ekstrakurikuler Terdaftar"
-                description="Klik Tambah Ekskul untuk menambahkan jenis kegiatan ekstrakurikuler sekolah (misalnya Pramuka, Drumband, atau Pencak Silat)."
-                actionLabel="+ Tambah Ekskul"
-                onAction={() => {
-                  setAddMasterModalErr(null);
-                  setAddMasterModalOpen(true);
-                }}
-                actionDisabled={isLocked || saving || deletingEkskul}
+                description="Gunakan tombol Tambah Ekskul di kanan atas untuk menambahkan jenis kegiatan ekstrakurikuler sekolah (misalnya Pramuka, Drumband, atau Pencak Silat)."
               />
             </>
           ) : (
@@ -3064,7 +3058,7 @@ export function EkstrakurikulerPage({
                   <span className="font-bold text-wan-ink">
                     Isi Cepat Massal ({activeEkskul?.name ?? "Ekstrakurikuler"})
                   </span>
-                  <div className="h-8 inline-flex items-center rounded-md border border-wan-line bg-white p-0.5 text-[11px]">
+                  <div className="h-8 flex max-w-full overflow-x-auto whitespace-nowrap items-center rounded-md border border-wan-line bg-white p-0.5 text-[11px]">
                     {(
                       [
                         { id: "all", label: `Semua (${draftRows.length})` },
@@ -4029,6 +4023,7 @@ export function KehadiranNotesPage({
         <LockBanner
           activeYear={activeYear}
           subjectLabel="Kehadiran, catatan wali kelas, dan status kenaikan kelas"
+          onNavigate={onNavigate}
         />
       )}
 
@@ -4372,7 +4367,12 @@ export function KehadiranNotesPage({
             <AlertBanner
               tone="error"
               message="Belum ada catatan Absensi Harian untuk kelas dan semester aktif. Isi Absensi Harian terlebih dahulu agar data manual tidak tertimpa angka nol."
-              onClose={() => {}}
+              actionLabel="Buka Absensi Harian"
+              onAction={() => {
+                setPullModalOpen(false);
+                onNavigate("daily_attendance");
+              }}
+              onClose={() => setPullModalOpen(false)}
             />
           ) : (
             <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 flex items-start gap-2 text-amber-950">
@@ -4587,7 +4587,12 @@ export function KehadiranNotesPage({
             <AlertBanner
               tone="error"
               message="Belum ada Catatan Siswa (Anekdot) untuk kelas dan semester aktif."
-              onClose={() => {}}
+              actionLabel="Buka Catatan Siswa"
+              onAction={() => {
+                setNotePullModalOpen(false);
+                onNavigate("student_notes");
+              }}
+              onClose={() => setNotePullModalOpen(false)}
             />
           ) : (
             <div className="space-y-2">
