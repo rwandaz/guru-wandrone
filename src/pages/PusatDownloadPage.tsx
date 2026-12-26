@@ -32,6 +32,7 @@ import {
   getDefaultMonthForAcademicYear,
 } from "../utils/academicCalendar";
 import {
+  buildAdministrasiKelasPdfFileName,
   buildAtpExcelFileName,
   buildAtpPdfFileName,
   buildBukuIndukPdfFileName,
@@ -371,6 +372,22 @@ export function PusatDownloadPage({
         }),
         disabled: !hasClass || students.length === 0,
         disabledHint: "Memerlukan kelas aktif dan minimal 1 peserta didik",
+        previewInNewTab: true,
+      },
+      {
+        id: "pdf_class_admin",
+        group: "kelas",
+        title: "Administrasi Perangkat Kelas (4 Lembar)",
+        description:
+          "Struktur Organisasi, Jadwal Piket, Denah Duduk, & Inventaris Kelas siap cetak A4/F4.",
+        format: "PDF",
+        fileName: buildAdministrasiKelasPdfFileName({
+          tab: "struktur",
+          className,
+          academicYear: activeYear,
+        }).replace("Struktur_Organisasi", "Perangkat_Kelas"),
+        disabled: !hasClass,
+        disabledHint: "Pilih kelas aktif terlebih dahulu",
         previewInNewTab: true,
       },
       {

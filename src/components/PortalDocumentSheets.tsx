@@ -31,6 +31,7 @@ export interface CalendarDocumentBodyProps {
   subjects?: Subject[];
   schoolDaysPerWeek?: 5 | 6;
   printDate?: string | Date | null;
+  splitRmeSheet?: boolean;
 }
 
 export interface MonthlyAttendanceDocumentBodyProps {
@@ -143,6 +144,7 @@ export function CalendarDocumentBody({
   subjects = [],
   schoolDaysPerWeek = 5,
   printDate,
+  splitRmeSheet = false,
 }: CalendarDocumentBodyProps) {
   const yearForRange: Pick<AcademicYear, "year_label" | "semester" | "start_date" | "end_date"> =
     activeYear ?? {
@@ -165,13 +167,14 @@ export function CalendarDocumentBody({
   );
 
   const subjectRme =
-    subjects.length > 0
+    !splitRmeSheet && subjects.length > 0
       ? buildSubjectRmeBreakdown({
           subjects,
           effectiveWeeks: summary.effectiveWeeks,
           activeYear,
           activeClass,
           calendarEvents: events,
+          schoolId: school?.id,
         })
       : null;
   const homeroom = resolveHomeroomTeacher(activeClass, session);
@@ -429,8 +432,141 @@ export function CalendarDocumentBody({
         </div>
       )}
 
-      {/* Legenda & Tanda Tangan Resmi */}
-      <div className="print-avoid-break grid grid-cols-12 gap-4 pt-1.5 items-start">
+      {/* Legenda & Tanda Tangan Resmi (jika tidak dipecah ke halaman 2) */}
+      {!splitRmeSheet ? (
+        <div className="print-avoid-break grid grid-cols-12 gap-4 pt-1.5 items-start">
+          <div className="col-span-6 border border-slate-400 rounded p-2 bg-slate-50 text-[8px] space-y-1 leading-snug">
+            <div className="font-bold text-slate-900">Keterangan Kode Jenis Kalender:</div>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+              {Object.entries(EVENT_TYPE_META).map(([code, info]) => (
+                <div key={code}>
+                  <strong>{info.shortCode}:</strong> {info.label}
+                </div>
+              ))}
+            </div>
+            <div className="border-t border-slate-300 pt-1 text-[7.5px] text-slate-700">
+              Catatan: Hari non-efektif (Libur Nasional/Semester/Cuti) mengesampingkan hari efektif
+              biasa. Akhir pekan tercatat {summary.weekendDays} hari di luar libur khusus.
+            </div>
+          </div>
+
+          <div className="col-span-6">
+            <OfficialSignatureBlock
+              school={school}
+              activeClass={activeClass}
+              session={session}
+              printDate={printDate}
+              activeYear={activeYear}
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="text-right text-[7.5px] italic text-slate-500 pt-1">
+          Bersambung ke halaman 2 (Rincian Minggu Efektif per Mapel, Kokurikuler &amp; Tanda Tangan)…
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Halaman 2 terpisah Kalender Pendidikan:
+ * Rincian Minggu Efektif & JP per Mata Pelajaran (SLS/UH, STS, SAS, TKA),
+ * Kokurikuler (Jam Khusus), Legenda, & Blok Tanda Tangan Resmi.
+ */
+export function CalendarRmeAppendixBody({
+  school,
+  activeYear,
+  activeClass,
+  session,
+  events,
+  subjects = [],
+  schoolDaysPerWeek = 5,
+  printDate,
+}: CalendarDocumentBodyProps) {
+  const yearForRange: Pick<AcademicYear, "year_label" | "semester" | "start_date" | "end_date"> =
+    activeYear ?? {
+      year_label: `${new Date().getFullYear()}/${new Date().getFullYear() + 1}`,
+      semester: new Date().getMonth() + 1 >= 7 ? 1 : 2,
+      start_date: null,
+      end_date: null,
+    };
+  const range = getDefaultSemesterDateRange(yearForRange);
+  const summary = computeCalendarDaySummary({
+    startDate: range.startDate,
+    endDate: range.endDate,
+    events,
+    schoolDaysPerWeek,
+  });
+  const subjectRme = buildSubjectRmeBreakdown({
+    subjects,
+    effectiveWeeks: summary.effectiveWeeks,
+    activeYear,
+    activeClass,
+    calendarEvents: events,
+    schoolId: school?.id,
+  });
+
+  return (
+    <div className="text-slate-900 font-sans space-y-3 text-[9px] leading-snug">
+      <div className="border-b-2 border-slate-800 pb-1.5 flex items-baseline justify-between gap-2">
+        <div>
+          <div className="font-bold text-[11px] uppercase tracking-wide text-slate-900">
+            Lampiran — Rincian Minggu Efektif (RME) per Mapel &amp; Kokurikuler
+          </div>
+          <div className="text-[8px] text-slate-600">
+            {school?.name || "-"} · {activeClass ? `Kelas ${activeClass.name}` : "-"} · TA{" "}
+            {yearForRange.year_label} Semester {yearForRange.semester} · {summary.effectiveWeeks} mgg efektif ({summary.effectiveDays} hari)
+          </div>
+        </div>
+        <span className="text-[7.5px] font-mono text-slate-500 shrink-0">Hal. 2/2</span>
+      </div>
+
+      <table className="w-full border-collapse border border-slate-800 text-[8px]">
+        <thead>
+          <tr className="bg-slate-200 text-slate-900">
+            <th className="border border-slate-800 px-1.5 py-1 text-left">Mata Pelajaran</th>
+            <th className="border border-slate-800 px-1 py-1 text-center w-14">JP/Mgg</th>
+            <th className="border border-slate-800 px-1 py-1 text-center w-14">JP Total</th>
+            <th className="border border-slate-800 px-1 py-1 text-center w-18">SLS/UH</th>
+            <th className="border border-slate-800 px-1 py-1 text-center w-12">STS</th>
+            <th className="border border-slate-800 px-1 py-1 text-center w-12">SAS</th>
+            {subjectRme.assessmentPlan.tkaMonth && (
+              <th className="border border-slate-800 px-1 py-1 text-center w-12">TKA</th>
+            )}
+            <th className="border border-slate-800 px-1 py-1 text-center w-16">JP Materi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {subjectRme.rows.map((r) => (
+            <tr key={`cal-p2-rme-${r.subjectId}`} className="even:bg-slate-50/70">
+              <td className="border border-slate-800 px-1.5 py-1 font-medium">{r.subjectName}</td>
+              <td className="border border-slate-800 px-1 py-1 text-center font-mono">{r.jpPerWeek}</td>
+              <td className="border border-slate-800 px-1 py-1 text-center font-mono font-semibold">{r.grossJp}</td>
+              <td className="border border-slate-800 px-1 py-1 text-center font-mono">
+                {r.slsJp} ({r.slsCount}×)
+              </td>
+              <td className="border border-slate-800 px-1 py-1 text-center font-mono">{r.stsJp}</td>
+              <td className="border border-slate-800 px-1 py-1 text-center font-mono">{r.sasJp}</td>
+              {subjectRme.assessmentPlan.tkaMonth && (
+                <td className="border border-slate-800 px-1 py-1 text-center font-mono">{r.tkaJp}</td>
+              )}
+              <td className="border border-slate-800 px-1 py-1 text-center font-mono font-bold">
+                {r.netMaterialJp}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div className="rounded border border-slate-400 bg-slate-50 px-2.5 py-1.5 text-[8px] text-slate-800">
+        <strong>Kokurikuler (Jam Khusus):</strong> {subjectRme.kokurikuler.jpPerWeek} JP/mgg ·{" "}
+        {subjectRme.kokurikuler.effectiveWeeks} mgg efektif ·{" "}
+        <strong>{subjectRme.kokurikuler.jpPerSemester} JP/smt</strong> ({subjectRme.kokurikuler.jpPerYear} JP/th).{" "}
+        {subjectRme.kokurikuler.note}
+      </div>
+
+      <div className="print-avoid-break grid grid-cols-12 gap-4 pt-2 items-start">
         <div className="col-span-6 border border-slate-400 rounded p-2 bg-slate-50 text-[8px] space-y-1 leading-snug">
           <div className="font-bold text-slate-900">Keterangan Kode Jenis Kalender:</div>
           <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
@@ -441,11 +577,9 @@ export function CalendarDocumentBody({
             ))}
           </div>
           <div className="border-t border-slate-300 pt-1 text-[7.5px] text-slate-700">
-            Catatan: Hari non-efektif (Libur Nasional/Semester/Cuti) mengesampingkan hari efektif
-            biasa. Akhir pekan tercatat {summary.weekendDays} hari di luar libur khusus.
+            Akhir pekan tercatat {summary.weekendDays} hari di luar libur khusus.
           </div>
         </div>
-
         <div className="col-span-6">
           <OfficialSignatureBlock
             school={school}

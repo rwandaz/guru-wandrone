@@ -130,8 +130,9 @@ export function ProtaPromesPage({
         calendarEvents,
         gradeLabel: activeClass?.grade_label,
         gradeLevelId: activeClass?.grade_level_id,
+        schoolId: school?.id,
       }),
-    [promesSemester, calendarEvents, activeClass?.grade_label, activeClass?.grade_level_id]
+    [promesSemester, calendarEvents, activeClass?.grade_label, activeClass?.grade_level_id, school?.id]
   );
   const promesTotalJpWithAssessments = summary.totalJp + assessmentPlan.counts.totalAssessmentJp;
   const hasRealCalendar = calendarEvents.length > 0;

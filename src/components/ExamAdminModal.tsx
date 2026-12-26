@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { FileSpreadsheet, Sparkles } from "lucide-react";
-import ExcelJS from "exceljs";
 import type { AcademicYear, AtpTpItem, ClassGroup, School, Student } from "../types";
+import { formatDateId } from "../utils/dateFormat";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
+import { resolveSchoolReportPlace } from "../utils/textFormat";
 import { AiPromptModal } from "./AiPromptModal";
 import { ModalDialog } from "./ModalDialog";
 
@@ -39,6 +40,7 @@ export function ExamAdminModal({
   async function handleDownloadExcel() {
     setBusy(true);
     try {
+      const ExcelJS = (await import("exceljs")).default;
       const wb = new ExcelJS.Workbook();
       wb.creator = "Manajemen Guru Kelas by WanDrone APP";
 
@@ -104,22 +106,45 @@ export function ExamAdminModal({
         wsHadir.getColumn(i + 1).width = w;
       });
 
-      // Sheet 3: Berita Acara
+      // Sheet 3: Berita Acara + Tanggal Cetak & Tanda Tangan Resmi 2 Pihak
+      const placeCity = resolveSchoolReportPlace(school, "Kota");
+      const dateLabel = formatDateId(new Date());
+      const principalName = school?.principal_name?.trim() || "............................";
+      const principalNip = school?.principal_nip?.trim() || "-";
+      const teacherName = activeClass?.homeroom_teacher_name?.trim() || "............................";
+      const teacherNip = activeClass?.homeroom_teacher_nip?.trim() || "-";
+
       const wsBa = wb.addWorksheet("Berita_Acara");
       wsBa.addRow([`BERITA ACARA PELAKSANAAN ${examTitle.toUpperCase()}`]);
+      wsBa.getCell("A1").font = { bold: true, size: 13 };
+      wsBa.addRow([]);
       wsBa.addRow([`Satuan Pendidikan: ${school?.name || "-"}`]);
+      wsBa.addRow([`Tahun Ajaran / Semester: ${activeYear?.year_label || "-"} / Semester ${activeYear?.semester || "-"}`]);
       wsBa.addRow([`Kelas / Fase: ${activeClass?.name || "-"} / ${activeClass?.phase_code || "-"}`]);
       wsBa.addRow([`Mata Pelajaran: ${subjectName}`]);
       wsBa.addRow([`Jumlah Soal: ${safePg} PG, ${safeEssay} Uraian`]);
       wsBa.addRow([`Jumlah Peserta Terdaftar: ${students.length} siswa`]);
       wsBa.addRow([`Jumlah Hadir: ...... siswa | Tidak Hadir: ...... siswa`]);
       wsBa.addRow([`Catatan Pelaksanaan: ................................................................`]);
-      wsBa.getColumn(1).width = 65;
+      wsBa.addRow([]);
+      wsBa.addRow([]);
+      wsBa.addRow(["Mengetahui,", "", `${placeCity}, ${dateLabel}`]);
+      wsBa.addRow(["Kepala Sekolah,", "", "Guru Kelas / Pengawas,"]);
+      wsBa.addRow([]);
+      wsBa.addRow([]);
+      wsBa.addRow([]);
+      wsBa.addRow([principalName, "", teacherName]);
+      wsBa.addRow([`NIP ${principalNip}`, "", `NIP ${teacherNip}`]);
+      wsBa.getColumn(1).width = 36;
+      wsBa.getColumn(2).width = 8;
+      wsBa.getColumn(3).width = 36;
 
       const buf = (await wb.xlsx.writeBuffer()) as ArrayBuffer;
+      const safeSubj = subjectName.replace(/[^a-zA-Z0-9]+/g, "_");
+      const safeCls = (activeClass?.name || "Kelas").replace(/[^a-zA-Z0-9]+/g, "_");
       triggerBlobDownload(
         new Blob([buf], { type: XLSX_MIME }),
-        `Administrasi_Ujian_${subjectName.replace(/\s+/g, "_")}_${activeClass?.name || "Kelas"}.xlsx`
+        `Administrasi_Ujian_${safeSubj}_${safeCls}.xlsx`
       );
     } finally {
       setBusy(false);

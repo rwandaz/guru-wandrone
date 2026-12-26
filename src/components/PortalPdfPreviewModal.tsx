@@ -48,6 +48,7 @@ import {
 } from "./KemendikdasmenDocSheets";
 import {
   CalendarDocumentBody,
+  CalendarRmeAppendixBody,
   MonthlyAttendanceDocumentBody,
 } from "./PortalDocumentSheets";
 
@@ -286,6 +287,71 @@ export function PortalPdfPreviewModal({
     currentPrintDate: string,
     forceScaleOne: boolean
   ) {
+    if (currentSpec.kind === "calendar" && currentSpec.subjects && currentSpec.subjects.length > 0) {
+      const { heightMm: paperMmH } = getPaperDimensionsMm(paperSize, orientation);
+      return (
+        <A4PreviewCanvas
+          orientation={orientation}
+          portraitMargin="1cm"
+          multiPage={true}
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={forceScaleOne ? undefined : setPaperSize}
+          label={`${currentSpec.title} · 2 Halaman`}
+        >
+          <div className="space-y-1.5 print:space-y-0">
+            <div className="no-print flex items-center justify-between px-1 text-[11px] font-bold text-slate-700">
+              <span>Halaman 1 dari 2 — Agenda &amp; Hari Libur</span>
+              <span className="text-[10px] font-medium text-slate-500">
+                {paperSize} Portrait · Margin 1 cm
+              </span>
+            </div>
+            <div
+              data-a4-sheet="true"
+              className="print-a4-paper a4-doc-font bg-white shadow-md ring-1 ring-slate-300"
+              style={{ minHeight: `${paperMmH}mm` }}
+            >
+              <CalendarDocumentBody
+                school={currentSpec.school}
+                activeYear={currentSpec.activeYear}
+                activeClass={currentSpec.activeClass}
+                session={currentSpec.session}
+                events={currentSpec.events}
+                subjects={currentSpec.subjects}
+                schoolDaysPerWeek={currentSpec.schoolDaysPerWeek}
+                printDate={currentPrintDate}
+                splitRmeSheet={true}
+              />
+            </div>
+          </div>
+          <div className="space-y-1.5 print:space-y-0">
+            <div className="no-print flex items-center justify-between px-1 text-[11px] font-bold text-slate-700">
+              <span>Halaman 2 dari 2 — RME Mapel &amp; Kokurikuler</span>
+              <span className="text-[10px] font-medium text-slate-500">
+                {paperSize} Portrait · Margin 1 cm
+              </span>
+            </div>
+            <div
+              data-a4-sheet="true"
+              className="print-a4-paper a4-doc-font bg-white shadow-md ring-1 ring-slate-300"
+              style={{ minHeight: `${paperMmH}mm` }}
+            >
+              <CalendarRmeAppendixBody
+                school={currentSpec.school}
+                activeYear={currentSpec.activeYear}
+                activeClass={currentSpec.activeClass}
+                session={currentSpec.session}
+                events={currentSpec.events}
+                subjects={currentSpec.subjects}
+                schoolDaysPerWeek={currentSpec.schoolDaysPerWeek}
+                printDate={currentPrintDate}
+              />
+            </div>
+          </div>
+        </A4PreviewCanvas>
+      );
+    }
+
     if (currentSpec.kind === "kktp") {
       const { rubricPages } = splitAtpItemsIntoPages(currentSpec.items, {
         firstRubricLimit: 5,

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DateInputId } from "../components/DateInputId";
+import { getSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
 import { listAtpItems } from "../api/atpApi";
+import { loadClassroomAdminRecord } from "../api/completeAdminApi";
 import {
   listLessonSchedules,
   listStudentAnecdotes,
@@ -34,6 +36,7 @@ import {
   MonthlyAttendanceDocumentBody,
 } from "../components/PortalDocumentSheets";
 import {
+  ClassAdminDocumentBody,
   CpTpDocumentBody,
   EkstrakurikulerDocumentBody,
   KehadiranNotesDocumentBody,
@@ -79,6 +82,7 @@ import {
   parseIsoDateParts,
 } from "../utils/academicCalendar";
 import {
+  buildAdministrasiKelasPdfFileName,
   buildAtpExcelFileName,
   buildAtpPdfFileName,
   buildBukuIndukPdfFileName,
@@ -241,6 +245,30 @@ export type PdfRenderJob =
       session: UserSession;
       subjectName: string;
       items: AtpTpItem[];
+      printDate: string;
+    }
+  | {
+      kind: "class_admin";
+      title: string;
+      fileName: string;
+      orientation: "landscape";
+      school: School | null;
+      activeYear?: AcademicYear | null;
+      activeClass?: ClassGroup | null;
+      session: UserSession;
+      activeDays: number[];
+      dayNames: Record<number, string>;
+      struktur: {
+        ketua: string;
+        wakil: string;
+        sekretaris: string;
+        bendahara: string;
+        seksiKebersihan: string;
+        seksiKeamanan: string;
+      };
+      piket: Record<number, string[]>;
+      denah: string[];
+      inventaris: Array<{ id: string; name: string; qty: string; condition: string }>;
       printDate: string;
     }
   | {
@@ -641,6 +669,36 @@ export function renderPdfJobCanvas(
         </A4PreviewCanvas>
       );
     }
+    case "class_admin":
+      return (
+        <A4PreviewCanvas
+          orientation="landscape"
+          multiPage
+          forceScaleOne={forceScaleOne}
+          paperSize={paperSize}
+          onPaperSizeChange={onPaperSizeChange}
+          label={`Perangkat Kelas · ${job.activeClass?.name ?? ""}`}
+        >
+          {(["struktur", "piket", "denah", "inventaris"] as const).map((t) => (
+            <ClassAdminDocumentBody
+              key={`sp-ca-${t}`}
+              school={job.school}
+              activeYear={job.activeYear}
+              activeClass={job.activeClass}
+              session={job.session}
+              tab={t}
+              activeDays={job.activeDays}
+              dayNames={job.dayNames}
+              struktur={job.struktur}
+              piket={job.piket}
+              denah={job.denah}
+              inventaris={job.inventaris}
+              paperSize={paperSize}
+              printDate={job.printDate}
+            />
+          ))}
+        </A4PreviewCanvas>
+      );
     case "student_list":
       return (
         <A4PreviewCanvas
@@ -867,6 +925,7 @@ const YEAR_SCOPED_DOCS = new Set([
   "pdf_cover_batch",
   "pdf_leger",
   "xlsx_leger",
+  "pdf_class_admin",
   "pdf_daftar_siswa",
   "xlsx_data_siswa",
   "pdf_kehadiran_notes",
@@ -924,6 +983,7 @@ const PORTAL_PRINT_DATE_DOCS = new Set([
   "pdf_kehadiran_notes",
   "pdf_atp",
   "pdf_kktp",
+  "pdf_class_admin",
   "pdf_daftar_siswa",
   "pdf_promes",
   "pdf_prota",
@@ -1486,6 +1546,80 @@ export function StandalonePreviewPage({
             dimensions,
             activeProject,
             studentRows,
+            printDate,
+          });
+          break;
+        }
+        case "pdf_class_admin": {
+          if (!activeClass || !yearId) throw new Error("Kelas aktif belum dipilih.");
+          const schoolIdForCa = schoolProfile?.id || activeClass.school_id;
+          const emptyStruktur = {
+            ketua: "",
+            wakil: "",
+            sekretaris: "",
+            bendahara: "",
+            seksiKebersihan: "",
+            seksiKeamanan: "",
+          };
+          const [stRes, pkRes, dnRes, ivRes] = await Promise.all([
+            loadClassroomAdminRecord({
+              schoolId: schoolIdForCa,
+              academicYearId: yearId,
+              classGroupId: activeClass.id,
+              recordType: "STRUKTUR",
+              fallback: emptyStruktur,
+            }),
+            loadClassroomAdminRecord({
+              schoolId: schoolIdForCa,
+              academicYearId: yearId,
+              classGroupId: activeClass.id,
+              recordType: "PIKET",
+              fallback: {} as Record<number, string[]>,
+            }),
+            loadClassroomAdminRecord({
+              schoolId: schoolIdForCa,
+              academicYearId: yearId,
+              classGroupId: activeClass.id,
+              recordType: "DENAH",
+              fallback: [] as string[],
+            }),
+            loadClassroomAdminRecord({
+              schoolId: schoolIdForCa,
+              academicYearId: yearId,
+              classGroupId: activeClass.id,
+              recordType: "INVENTARIS",
+              fallback: [] as Array<{ id: string; name: string; qty: string; condition: string }>,
+            }),
+          ]);
+          const dayNames: Record<number, string> = {
+            1: "Senin",
+            2: "Selasa",
+            3: "Rabu",
+            4: "Kamis",
+            5: "Jumat",
+            6: "Sabtu",
+          };
+          const daysPerWeek = getSchoolDaysPerWeek(schoolProfile?.id) === 6 ? 6 : 5;
+          const activeDays = Array.from({ length: daysPerWeek }, (_, i) => i + 1);
+          nextPreview = await makePdfPreview({
+            kind: "class_admin",
+            title: `Administrasi Perangkat Kelas — ${activeClass.name}`,
+            fileName: buildAdministrasiKelasPdfFileName({
+              tab: "struktur",
+              className: activeClass.name,
+              academicYear: activeYear,
+            }).replace("Struktur_Organisasi", "Perangkat_Kelas"),
+            orientation: "landscape",
+            school: schoolProfile,
+            activeYear,
+            activeClass,
+            session,
+            activeDays,
+            dayNames,
+            struktur: stRes.data ?? emptyStruktur,
+            piket: pkRes.data ?? {},
+            denah: dnRes.data ?? [],
+            inventaris: ivRes.data ?? [],
             printDate,
           });
           break;

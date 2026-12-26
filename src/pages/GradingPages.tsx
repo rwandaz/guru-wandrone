@@ -100,6 +100,8 @@ export function InputNilaiPage({
   academicYearId,
   activeClass,
   activeYear,
+  school,
+  session,
   onNavigate,
   onRefresh,
   onDirtyChange,
@@ -107,6 +109,8 @@ export function InputNilaiPage({
   academicYearId: string;
   activeClass: ClassGroup | null;
   activeYear?: AcademicYear | null;
+  school?: School | null;
+  session?: Pick<UserSession, "full_name" | "nip"> | null;
   onNavigate: (page: PageId) => void;
   onRefresh: () => void;
   onDirtyChange?: (dirty: boolean) => void;
@@ -1247,6 +1251,9 @@ export function InputNilaiPage({
         subjectId={subjectId}
         subjectName={subjects.find((s) => s.id === subjectId)?.name ?? "Mata Pelajaran"}
         className={activeClass?.name}
+        school={school}
+        activeClass={activeClass}
+        session={session}
         students={rows.map((r) => ({
           enrollmentId: r.student_enrollment_id,
           studentName: r.student_name,

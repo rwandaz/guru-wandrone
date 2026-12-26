@@ -466,6 +466,7 @@ export async function buildProtaPromesExcelBuffer(params: {
     calendarEvents,
     gradeLabel: activeClass?.grade_label,
     gradeLevelId: activeClass?.grade_level_id,
+    schoolId: school?.id,
   });
 
   const wb = new ExcelJS.Workbook();

@@ -361,6 +361,7 @@ export async function buildKalenderPendidikanExcelBuffer(params: {
       activeYear: params.activeYear,
       activeClass: params.activeClass,
       calendarEvents: params.events,
+      schoolId: params.school?.id,
     });
     const ws3 = wb.addWorksheet("RME_Mapel_Kokurikuler", {
       pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1 },

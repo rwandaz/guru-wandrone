@@ -145,6 +145,7 @@ export function buildSemesterAssessmentPlan(params: {
   gradeLevelId?: number | null;
   includeTkaOverride?: boolean;
   jpOverride?: Partial<AssessmentJpOverride>;
+  schoolId?: string | null;
 }): SemesterAssessmentPlan {
   const {
     semester,
@@ -153,12 +154,14 @@ export function buildSemesterAssessmentPlan(params: {
     gradeLevelId,
     includeTkaOverride,
     jpOverride,
+    schoolId,
   } = params;
+  const stored = jpOverride ? null : loadAssessmentJpOverride(schoolId);
   const jpCfg: AssessmentJpOverride = {
-    SLS: jpOverride?.SLS ?? DEFAULT_ASSESSMENT_JP.SLS,
-    STS: jpOverride?.STS ?? DEFAULT_ASSESSMENT_JP.STS,
-    SAS: jpOverride?.SAS ?? DEFAULT_ASSESSMENT_JP.SAS,
-    TKA: jpOverride?.TKA ?? DEFAULT_ASSESSMENT_JP.TKA,
+    SLS: jpOverride?.SLS ?? stored?.SLS ?? DEFAULT_ASSESSMENT_JP.SLS,
+    STS: jpOverride?.STS ?? stored?.STS ?? DEFAULT_ASSESSMENT_JP.STS,
+    SAS: jpOverride?.SAS ?? stored?.SAS ?? DEFAULT_ASSESSMENT_JP.SAS,
+    TKA: jpOverride?.TKA ?? stored?.TKA ?? DEFAULT_ASSESSMENT_JP.TKA,
   };
   const months = getSemesterMonthNumbers(semester);
   const grade = resolveSdGradeNumber(gradeLabel, gradeLevelId);
@@ -289,6 +292,7 @@ export function buildSubjectRmeBreakdown(params: {
   activeClass?: ClassGroup | null;
   calendarEvents?: AcademicCalendarEvent[];
   jpOverride?: Partial<AssessmentJpOverride>;
+  schoolId?: string | null;
 }): {
   assessmentPlan: SemesterAssessmentPlan;
   rows: SubjectRmeBreakdownRow[];
@@ -301,6 +305,7 @@ export function buildSubjectRmeBreakdown(params: {
     activeClass,
     calendarEvents = [],
     jpOverride,
+    schoolId,
   } = params;
   const semester: 1 | 2 = activeYear?.semester === 2 ? 2 : 1;
   const safeWeeks = Math.max(0, Math.round(effectiveWeeks));
@@ -312,6 +317,7 @@ export function buildSubjectRmeBreakdown(params: {
     gradeLabel: activeClass?.grade_label,
     gradeLevelId: activeClass?.grade_level_id,
     jpOverride,
+    schoolId,
   });
 
   const rows: SubjectRmeBreakdownRow[] = subjects

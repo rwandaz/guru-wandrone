@@ -4,7 +4,9 @@ import {
   Check,
   FileSpreadsheet,
   NotebookPen,
+  Pencil,
   Printer,
+  Search,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -24,6 +26,7 @@ import { formatDateShortId } from "../utils/dateFormat";
 import {
   getDayOfWeekLocal,
   getTodayIsoLocal,
+  MONTH_NAMES_ID,
   resolveCalendarDateStatus,
 } from "../utils/academicCalendar";
 import { useSchoolDaysPerWeek } from "../utils/schoolWeekPreference";
@@ -116,6 +119,10 @@ export function TeachingJournalPage({
   const [confirmDelete, setConfirmDelete] = useState<TeachingJournalItem | null>(null);
   const [pdfSpec, setPdfSpec] = useState<PortalPdfDocumentSpec | null>(null);
   const [autoOpen, setAutoOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterMonth, setFilterMonth] = useState<string>("ALL");
+  const [filterSubjectId, setFilterSubjectId] = useState<string>("ALL");
 
   const readOnly = isLocked || !schemaStatus.ready;
 
@@ -311,6 +318,48 @@ export function TeachingJournalPage({
     }
   }
 
+  const availableMonths = useMemo(() => {
+    const keys = new Set<string>();
+    items.forEach((j) => {
+      if (j.journal_date && j.journal_date.length >= 7) keys.add(j.journal_date.slice(0, 7));
+    });
+    return Array.from(keys).sort().reverse();
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((j) => {
+      if (filterMonth !== "ALL" && !j.journal_date.startsWith(filterMonth)) return false;
+      if (filterSubjectId !== "ALL" && j.subject_id !== filterSubjectId) return false;
+      if (!q) return true;
+      const hay = `${j.topic} ${j.activities_summary ?? ""} ${j.subject_name ?? ""} ${j.tp_code ?? ""} ${j.reflection ?? ""} ${j.follow_up ?? ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [items, searchQuery, filterMonth, filterSubjectId]);
+
+  function startEditJournal(j: TeachingJournalItem) {
+    setEditingId(j.id);
+    setJournalDate(j.journal_date);
+    setLessonHours(j.lesson_hours || "");
+    setSubjectId(j.subject_id);
+    setTpId(j.tp_id || "");
+    setTopic(j.topic);
+    setActivities(j.activities_summary || "");
+    setReflection(j.reflection || "");
+    setFollowUp(j.follow_up || "");
+    setErr(null);
+    setMsg(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelEditJournal() {
+    setEditingId(null);
+    setTopic("");
+    setActivities("");
+    setReflection("");
+    setFollowUp("");
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!academicYearId || !classGroupId || !subjectId || readOnly) return;
@@ -318,7 +367,9 @@ export function TeachingJournalPage({
     setErr(null);
     setMsg(null);
     try {
+      const wasEditing = Boolean(editingId);
       await saveTeachingJournal({
+        id: editingId ?? undefined,
         academic_year_id: academicYearId,
         class_group_id: classGroupId,
         subject_id: subjectId,
@@ -331,18 +382,25 @@ export function TeachingJournalPage({
         follow_up: followUp,
         attendance_snapshot: attSnap,
       });
+      setEditingId(null);
       setTopic("");
       setActivities("");
       setReflection("");
       setFollowUp("");
-      setMsg("Jurnal mengajar berhasil disimpan. Status TP terkait ikut diperbarui bila masih Terjadwal.");
-      await load();
-      // Otomatis siapkan mapel berikutnya hari ini yang belum dicatat (alur santai 1-klik simpan)
-      const nextUnlogged = todayBlocks.find(
-        (b) => b.subject_id !== subjectId && !loggedSubjectIdsOnDate.has(b.subject_id)
+      setMsg(
+        wasEditing
+          ? "Perubahan jurnal mengajar berhasil disimpan."
+          : "Jurnal mengajar berhasil disimpan. Status TP terkait ikut diperbarui bila masih Terjadwal."
       );
-      if (nextUnlogged) {
-        await applyScheduleBlock(nextUnlogged);
+      await load();
+      if (!wasEditing) {
+        // Otomatis siapkan mapel berikutnya hari ini yang belum dicatat (alur santai 1-klik simpan)
+        const nextUnlogged = todayBlocks.find(
+          (b) => b.subject_id !== subjectId && !loggedSubjectIdsOnDate.has(b.subject_id)
+        );
+        if (nextUnlogged) {
+          await applyScheduleBlock(nextUnlogged);
+        }
       }
     } catch (error) {
       setErr(error instanceof Error ? error.message : "Gagal menyimpan jurnal.");
@@ -476,7 +534,9 @@ export function TeachingJournalPage({
           className="lg:col-span-2 bg-white rounded-lg border border-wan-line p-4 space-y-3 h-fit"
         >
           <div className="flex items-center justify-between border-b border-wan-line pb-2">
-            <h4 className="font-display font-bold text-sm text-wan-ink">Form Jurnal Baru</h4>
+            <h4 className="font-display font-bold text-sm text-wan-ink">
+              {editingId ? "Edit Entri Jurnal" : "Form Jurnal Baru"}
+            </h4>
             {attSnap && (
               <span className="px-2 py-0.5 rounded bg-blue-50 text-[#0E3F82] text-[10px] font-mono font-bold">
                 H:{attSnap.H} S:{attSnap.S} I:{attSnap.I} A:{attSnap.A}
@@ -695,17 +755,73 @@ export function TeachingJournalPage({
               </div>
             </div>
           </div>
-          <LoadingButton
-            type="submit"
-            loading={saving}
-            disabled={readOnly}
-            className="w-full h-10 sm:h-9 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold disabled:opacity-40"
-          >
-            Simpan Jurnal Hari Ini
-          </LoadingButton>
+          <div className="flex items-center gap-2">
+            {editingId && (
+              <button
+                type="button"
+                onClick={cancelEditJournal}
+                className="h-10 sm:h-9 px-3 rounded-lg border border-wan-line bg-white hover:bg-wan-mist text-xs font-semibold text-wan-ink shrink-0"
+              >
+                Batal
+              </button>
+            )}
+            <LoadingButton
+              type="submit"
+              loading={saving}
+              disabled={readOnly}
+              className="w-full h-10 sm:h-9 rounded-lg bg-[#0E3F82] hover:bg-[#0A2F66] text-white text-xs font-bold disabled:opacity-40"
+            >
+              {editingId ? "Perbarui Jurnal" : "Simpan Jurnal Hari Ini"}
+            </LoadingButton>
+          </div>
         </form>
 
         <div className="lg:col-span-3 space-y-2.5">
+          {items.length > 0 && (
+            <div className="bg-white rounded-lg border border-wan-line p-2.5 flex flex-col sm:flex-row gap-2 text-xs">
+              <div className="relative flex-1 min-w-0">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari topik, TP, atau kegiatan..."
+                  className="w-full h-9 pl-8 pr-2.5 rounded-lg border border-wan-line bg-white focus:outline-none focus:border-[#0E3F82]"
+                />
+              </div>
+              <select
+                value={filterMonth}
+                onChange={(e) => setFilterMonth(e.target.value)}
+                aria-label="Filter bulan jurnal"
+                className="h-9 sm:w-36 rounded-lg border border-wan-line bg-white px-2 font-medium text-wan-ink"
+              >
+                <option value="ALL">Semua Bulan</option>
+                {availableMonths.map((ym) => {
+                  const [y, m] = ym.split("-");
+                  const label = `${MONTH_NAMES_ID[Number(m) - 1] ?? m} ${y}`;
+                  return (
+                    <option key={ym} value={ym}>
+                      {label}
+                    </option>
+                  );
+                })}
+              </select>
+              <select
+                value={filterSubjectId}
+                onChange={(e) => setFilterSubjectId(e.target.value)}
+                aria-label="Filter mapel jurnal"
+                className="h-9 sm:w-40 rounded-lg border border-wan-line bg-white px-2 font-medium text-wan-ink"
+              >
+                <option value="ALL">Semua Mapel</option>
+                {subjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {loading ? (
             <div className="bg-white rounded-lg border border-wan-line p-8 text-center text-xs text-wan-slate">
               Memuat jurnal...
@@ -714,11 +830,17 @@ export function TeachingJournalPage({
             <div className="bg-white rounded-lg border border-wan-line p-8 text-center text-xs text-slate-500">
               Belum ada catatan jurnal mengajar. Gunakan form di samping untuk menambahkan.
             </div>
+          ) : filteredItems.length === 0 ? (
+            <div className="bg-white rounded-lg border border-wan-line p-8 text-center text-xs text-slate-500">
+              Tidak ada entri jurnal yang cocok dengan filter pencarian.
+            </div>
           ) : (
-            items.map((j) => (
+            filteredItems.map((j) => (
               <article
                 key={j.id}
-                className="bg-white rounded-lg border border-wan-line p-3.5 space-y-2"
+                className={`bg-white rounded-lg border p-3.5 space-y-2 ${
+                  editingId === j.id ? "border-[#0E3F82] ring-1 ring-[#0E3F82]/30" : "border-wan-line"
+                }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -735,22 +857,32 @@ export function TeachingJournalPage({
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     {j.attendance_snapshot && (
-                      <span className="text-[11px] font-mono text-slate-500">
+                      <span className="text-[11px] font-mono text-slate-500 mr-1">
                         H:{j.attendance_snapshot.H} S:{j.attendance_snapshot.S} I:
                         {j.attendance_snapshot.I} A:{j.attendance_snapshot.A}
                       </span>
                     )}
                     {!readOnly && (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDelete(j)}
-                        className="p-1 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50"
-                        title="Hapus jurnal"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => startEditJournal(j)}
+                          className="p-1 rounded text-slate-400 hover:text-[#0E3F82] hover:bg-blue-50"
+                          title="Edit jurnal"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDelete(j)}
+                          className="p-1 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50"
+                          title="Hapus jurnal"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>

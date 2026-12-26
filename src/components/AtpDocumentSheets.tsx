@@ -667,6 +667,7 @@ export function ProtaPromesDocumentBody({
           calendarEvents,
           gradeLabel: activeClass?.grade_label,
           gradeLevelId: activeClass?.grade_level_id,
+          schoolId: school?.id,
         })
       : null;
   const promesTotalJp =

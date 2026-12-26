@@ -9,7 +9,10 @@ import {
   analyzeAssessmentScores,
   type StudentAssessmentRow,
 } from "../utils/assessmentAnalysis";
+import type { ClassGroup, School, UserSession } from "../types";
+import { formatDateId } from "../utils/dateFormat";
 import { triggerBlobDownload } from "../utils/eraporZipExport";
+import { resolveSchoolReportPlace } from "../utils/textFormat";
 import { AlertBanner } from "./AlertBanner";
 import { ModalDialog } from "./ModalDialog";
 
@@ -25,6 +28,9 @@ export function AssessmentAnalysisModal({
   subjectId = "",
   subjectName,
   className,
+  school,
+  activeClass,
+  session,
   students,
 }: {
   open: boolean;
@@ -35,6 +41,9 @@ export function AssessmentAnalysisModal({
   subjectId?: string;
   subjectName: string;
   className?: string;
+  school?: School | null;
+  activeClass?: ClassGroup | null;
+  session?: Pick<UserSession, "full_name" | "nip"> | null;
   students: StudentAssessmentRow[];
 }) {
   const [filter, setFilter] = useState<"ALL" | "REMEDIAL" | "TUNTAS" | "PENGAYAAN">("ALL");
@@ -217,12 +226,27 @@ export function AssessmentAnalysisModal({
                     </tr>`;
                   })
                   .join("");
+                const placeCity = resolveSchoolReportPlace(school, "Kota");
+                const dateLabel = formatDateId(new Date());
+                const principalName = school?.principal_name?.trim() || "............................";
+                const principalNip = school?.principal_nip?.trim() || "-";
+                const teacherName =
+                  activeClass?.homeroom_teacher_name?.trim() ||
+                  session?.full_name?.trim() ||
+                  "............................";
+                const teacherNip =
+                  activeClass?.homeroom_teacher_nip?.trim() ||
+                  session?.nip?.trim() ||
+                  "-";
+                const kopHtml = school?.name
+                  ? `<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px"><div style="font-size:15px;font-weight:700;text-transform:uppercase">${esc(school.name)}</div><div style="font-size:10px;color:#334155">${esc([school.npsn ? `NPSN: ${school.npsn}` : "", school.address || ""].filter(Boolean).join(" · "))}</div></div>`
+                  : "";
                 win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Berita Acara Remedial & Pengayaan</title>
-                  <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h2{margin:0;text-align:center;font-size:15px}p{text-align:center;font-size:11px;color:#475569;margin:4px 0 14px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #334155;padding:6px 8px}th{background:#e2e8f0}.sig{display:flex;justify-content:space-between;margin-top:36px;font-size:11px;text-align:center}.sp{height:48px}</style></head>
-                  <body><h2>BERITA ACARA PROGRAM REMEDIAL & PENGAYAAN</h2>
-                  <p>${esc(subjectName)} · Kelas ${esc(className || "-")} · Ketuntasan Klasikal: ${analysis.masteryPercent}%</p>
+                  <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h2{margin:0;text-align:center;font-size:14px}p{text-align:center;font-size:11px;color:#475569;margin:4px 0 14px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #334155;padding:6px 8px}th{background:#e2e8f0}.sig{display:flex;justify-content:space-between;margin-top:32px;font-size:11px;text-align:center;page-break-inside:avoid}.sp{height:50px}</style></head>
+                  <body>${kopHtml}<h2>BERITA ACARA PROGRAM REMEDIAL & PENGAYAAN</h2>
+                  <p>${esc(subjectName)} · Kelas ${esc(className || activeClass?.name || "-")} · Ketuntasan Klasikal: ${analysis.masteryPercent}%</p>
                   <table><thead><tr><th>No</th><th>Nama Peserta Didik</th><th>Nilai Awal</th><th>Kategori KKTP</th><th>Status</th><th>Nilai Perbaikan</th><th>Catatan Tindak Lanjut</th></tr></thead><tbody>${rowsHtml}</tbody></table>
-                  <div class="sig"><div>Mengetahui,<br>Kepala Sekolah<div class="sp"></div><strong>............................</strong><br>NIP -</div><div>Guru Kelas,<div class="sp"></div><strong>............................</strong><br>NIP -</div></div>
+                  <div class="sig"><div>Mengetahui,<br>Kepala Sekolah,<div class="sp"></div><strong style="text-decoration:underline">${esc(principalName)}</strong><br>NIP ${esc(principalNip)}</div><div>${esc(placeCity)}, ${esc(dateLabel)}<br>Guru Kelas,<div class="sp"></div><strong style="text-decoration:underline">${esc(teacherName)}</strong><br>NIP ${esc(teacherNip)}</div></div>
                   <script>window.onload=function(){window.print();}</script></body></html>`);
                 win.document.close();
               }}

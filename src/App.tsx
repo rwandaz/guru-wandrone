@@ -855,6 +855,8 @@ export function App() {
                 academicYearId={activeYearId}
                 activeClass={syncedActiveClass}
                 activeYear={activeAcademicYear}
+                school={school}
+                session={session}
                 onNavigate={requestNavigate}
                 onRefresh={refresh}
                 onDirtyChange={setHasUnsavedChanges}

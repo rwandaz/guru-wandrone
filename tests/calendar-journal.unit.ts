@@ -220,3 +220,32 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, PG+Isian, blank
   assert.ok(prompt.includes("MEDIA PEMBELAJARAN — RANGKAIAN LISTRIK"));
   assert.ok(prompt.includes("Cek Verifikasi Mandiri"));
 });
+
+test("effectiveWeeks: loads schoolId-scoped JP overrides from storage when omitted", () => {
+  const store = new Map<string, string>();
+  const prevWindow = (globalThis as { window?: unknown }).window;
+  (globalThis as { window?: unknown }).window = {
+    localStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+    },
+  };
+  try {
+    store.set(
+      "wandrone.assessment_jp.sch-test",
+      JSON.stringify({ SLS: 3, STS: 4, SAS: 4, TKA: 2 })
+    );
+    const plan = buildSemesterAssessmentPlan({
+      semester: 1,
+      schoolId: "sch-test",
+    });
+    assert.equal(plan.counts.stsJp, 4);
+    assert.equal(plan.counts.sasJp, 4);
+    assert.equal(plan.counts.slsJp, 12); // 4 bulan x 3 JP
+  } finally {
+    if (prevWindow === undefined) delete (globalThis as { window?: unknown }).window;
+    else (globalThis as { window?: unknown }).window = prevWindow;
+  }
+});
