@@ -359,14 +359,19 @@ function buildWordSpecSection(params: BuildAiPromptParams): string {
     params.kind === "modul_ajar" &&
     (params.modulConfig?.templateFormat ?? DEFAULT_MODUL_AJAR_CONFIG.templateFormat) ===
       "pembelajaran_mendalam_baku";
+  const isModulAjar = params.kind === "modul_ajar";
 
   const elements: string[] = [];
   if (!isDeepBaku && wc.includeKop) {
     elements.push(`Kop sekolah (${params.school?.name || "[Nama Sekolah]"})`);
   }
-  if (isDeepBaku) {
-    elements.push("TANPA kop sekolah di halaman 1 (langsung judul rata tengah: Perencanaan Pembelajaran)");
-    elements.push("Gaya polos hitam-putih bersih tanpa warna latar, tanpa emoji, border tipis 0.5 pt");
+  if (isModulAjar) {
+    elements.push(
+      isDeepBaku
+        ? "TANPA kop sekolah di halaman 1 (langsung judul rata tengah: Perencanaan Pembelajaran, 13 pt bold)"
+        : "TANPA kop sekolah di halaman 1 (langsung judul rata tengah: Modul Ajar, 13 pt bold)"
+    );
+    elements.push("Gaya polos hitam-putih bersih tanpa warna latar mencolok, tanpa emoji, border tipis 0.5 pt hitam (#000000), autofit=False");
     elements.push("Native Word numbering (1. 2. 3.) ber-indentasi rapi di dalam sel tabel (DILARANG memakai tag <br>)");
     elements.push("Tabel Identitas WAJIB 3 kolom lebar tetap (Label 28% | ':' 3% rata tengah | Nilai 69%) tanpa garis vertikal di sisi titik dua, cantSplit pada tiap baris, dan indentasi gantung (hanging indent) agar teks panjang yang turun baris atau berlanjut ke halaman berikutnya tetap lurus sejajar tepat setelah titik dua (:)");
     elements.push("Seluruh tanda titik dua (:) di bagian mana pun (Tabel Identitas, Kisi-Kisi, LKM, LKM Kelompok, Lembar Refleksi, Asesmen, Lampiran) WAJIB sejajar lurus vertikal dengan tabel 3 kolom lebar tetap atau tab stop — DILARANG memakai spasi biasa (spacebar)");
@@ -383,10 +388,10 @@ function buildWordSpecSection(params: BuildAiPromptParams): string {
   }
   if (wc.includeSignatures) {
     elements.push(
-      `Blok tanda tangan 2 kolom TANPA border tepat setelah Bagian D: Mengetahui Kepala Sekolah (${principal}, NIP. ${principalNip}) di kiri & Guru Kelas (${teacher}, NIP. ${teacherNip}) di kanan`
+      `Blok tanda tangan 4 kolom TANPA border (lebar tetap 10% kosong | 36% rata kiri | 18% kosong | 36% rata kiri, cantSplit, autofit=False): teks rata kiri namun tergeser ke kanan agar simetris kiri-kanan — Kepala Sekolah (${principal}, NIP. ${principalNip}) di kolom 2 & Guru Kelas (${teacher}, NIP. ${teacherNip}) di kolom 4`
     );
   }
-  if (isDeepBaku) {
+  if (isModulAjar) {
     elements.push("Page Break baru sebelum setiap lampiran besar");
   }
 
@@ -734,15 +739,75 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         ? `- Asesmen Sumatif (Akhir): penilaian melalui ${questionPurposeLabel} sebanyak ${qCount} soal (${questionTypeLabel}) (terhubung dengan Format Asesmen Sumatif di lampiran).`
         : "- Asesmen Sumatif (Akhir): penilaian akhir melalui tes tertulis / unjuk kerja sesuai TP.",
       "",
-      "Blok Tanda Tangan (2 kolom lebar tetap 50% | 50% TANPA border, tepat setelah Tabel D, `cantSplit`):",
-      `- Kiri: Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${principalName} (bold underline) / NIP ${principalNip}`,
-      `- Kanan: ${placeCity}, ${rppDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${teacherName} (bold underline) / NIP ${teacherNip}`,
+      "Blok Tanda Tangan (4 kolom lebar tetap TANPA border: `10%` spacer kosong | `36%` rata kiri | `18%` jarak tengah kosong | `36%` rata kiri; `cantSplit`, `autofit=False`, jarak atas 12 pt tepat setelah Tabel D — teks di dalam masing-masing blok tetap RATA KIRI (`LEFT`), namun digeser ke kanan lewat kolom spacer 10% agar simetris & seimbang kiri-kanan di halaman):",
+      `- Kolom 1 (10%): [kosong — menggeser blok kiri agar tidak menempel tepi margin]`,
+      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${principalName} (bold underline) / NIP ${principalNip}`,
+      `- Kolom 3 (18%): [kosong — jarak tengah]`,
+      `- Kolom 4 (36%, rata kiri): ${placeCity}, ${rppDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${teacherName} (bold underline) / NIP ${teacherNip}`,
+      ...buildBakuLampiranLines(opts.materi),
+    ];
+
+    const buildRingkasUnitSkeleton = (opts: {
+      unitTitlePrefix?: string;
+      materi: string;
+      durasiText: string;
+      meetingsRow: string;
+      tpText: string;
+      kktpText?: string;
+      meetingsLabel?: string;
+    }): string[] => [
+      opts.unitTitlePrefix ? opts.unitTitlePrefix : "Modul Ajar (bold, rata tengah, 13 pt, TANPA kop sekolah)",
+      "Tabel Identitas (tanpa baris header, 3 kolom lebar tetap: Label 28% | ':' 3% rata tengah | Nilai 69%, border luar & dalam tipis 0.5 pt hitam tanpa garis vertikal di sisi ':', cantSplit tiap baris, autofit=False):",
+      `- Nama Penyusun | : | ${teacherName}`,
+      `- Instansi | : | ${schoolName}`,
+      `- Jenjang | : | Sekolah Dasar`,
+      `- Kelas/Fase | : | ${gradePhase}`,
+      `- Mata Pelajaran | : | ${subjectName}`,
+      `- Materi | : | ${opts.materi}`,
+      `- Durasi / Alokasi | : | ${opts.durasiText}`,
+      `- Jumlah Pertemuan | : | ${opts.meetingsRow}`,
+      "  (Wrapping wajib: bila teks nilai panjang, baris lanjutan tetap lurus di kolom nilai tepat setelah titik dua — DILARANG melebar ke bawah label.)",
+      "",
+      "Tabel A. Identifikasi (2 kolom lebar tetap: 28% | 72%, baris judul `A. Identifikasi` di-merge 2 kolom bold, border 0.5 pt hitam, cantSplit):",
+      "- Kesiapan Murid: 3 butir bernomor singkat (1. Tingkat Awal, 2. Tingkat Menengah, 3. Tingkat Lanjut).",
+      "- Dimensi Profil Lulusan: 3–4 dimensi paling relevan dari 8 Dimensi Profil Lulusan beserta 1 kalimat penerapannya.",
+      "",
+      "Tabel B. Desain Pembelajaran (2 kolom lebar tetap: 28% | 72%, baris judul `B. Desain Pembelajaran` di-merge 2 kolom bold, border 0.5 pt hitam, cantSplit):",
+      `- Tujuan Pembelajaran: daftar bernomor indikator pencapaian dari TP: ${opts.tpText}${opts.kktpText ? ` (Acuan KKTP: ${opts.kktpText})` : ""}.`,
+      `- Praktik Pedagogik: penerapan ringkas namun operasional model ${mc.learningModel}.`,
+      "- Kemitraan Pembelajaran: peran singkat sekolah / orang tua / lingkungan sekitar.",
+      "- Lingkungan & Alat/Bahan: penataan kelas serta daftar alat/media yang SAMA PERSIS dengan Lampiran Media Pembelajaran.",
+      "- Pemanfaatan Digital: media digital/konkret sederhana yang benar-benar tersedia di SD.",
+      "",
+      "Tabel C. Pengalaman Belajar (3 kolom lebar tetap: `Tahap Pembelajaran` 20% | `Kegiatan` 68% | `Durasi` 12%, baris judul `C. Pengalaman Belajar` di-merge 3 kolom bold, header bold rata tengah `tblHeader`, border 0.5 pt hitam, sel Durasi rata tengah):",
+      ...(opts.meetingsLabel ? [`(${opts.meetingsLabel}. Bila >1 pertemuan, beri baris pemisah di-merge 3 kolom: "Pertemuan ke-N — [Subtopik] ([Z] Menit)".)`] : []),
+      "Wajib ringkas namun operasional (langkah bernomor native Word, siap langsung dipraktikkan di kelas):",
+      "- Baris 1 — `Memahami`: 4–5 langkah bernomor (salam/doa/cek hadir, pertanyaan pemantik konkret dalam tanda kutip, penyampaian tujuan belajar, pengamatan media/contoh awal, cek pemahaman awal) | ~15% total menit.",
+      "- Baris 2 — `Mengaplikasikan`: 6–8 langkah bernomor (pembagian kelompok/tugas, panduan kerja dengan contoh 1 pengerjaan, praktik/diskusi inti, pendampingan guru, presentasi singkat, penguatan konsep & pelurusan miskonsepsi, catatan observasi formatif) | ~70% total menit.",
+      "- Baris 3 — `Merefleksi`: 3–4 langkah bernomor (latihan/evaluasi individu, simpulan inti 2–3 poin bersama murid, refleksi singkat perasaan & kesulitan, tindak lanjut & doa penutup) | ~15% total menit.",
+      "",
+      "Tabel D. Asesmen & Rubrik KKTP (2 kolom lebar tetap: 28% | 72%, baris judul `D. Asesmen Pembelajaran` di-merge 2 kolom bold, border 0.5 pt hitam, cantSplit):",
+      "- Asesmen Diagnostik (Awal): pertanyaan lisan pembuka untuk memetakan pemahaman awal.",
+      "- Asesmen Formatif (Proses): lembar observasi partisipasi & kolaborasi kelompok.",
+      hasQuestionBank
+        ? `- Asesmen Sumatif (Akhir): ${questionPurposeLabel} sebanyak ${qCount} soal (${questionTypeLabel}).`
+        : "- Asesmen Sumatif (Akhir): tes tertulis / unjuk kerja sesuai TP.",
+      "- Tabel Interval KKTP (3 kolom lebar tetap: `22% | 18% | 60%`, border 0.5 pt, tblHeader): `Tingkat` | `Interval` | `Deskriptor Konkret pada Materi` — 4 baris persis: Baru Berkembang (`0 – 40%`), Layak (`41 – 65%`), Cakap (`66 – 85%`), Mahir (`86 – 100%`).",
+      "",
+      "Blok Tanda Tangan (4 kolom lebar tetap TANPA border: `10%` spacer kosong | `36%` rata kiri | `18%` jarak tengah kosong | `36%` rata kiri; `cantSplit`, `autofit=False`, jarak atas 12 pt tepat setelah Tabel D — teks RATA KIRI di dalam kolomnya namun tergeser ke kanan agar simetris kiri-kanan):",
+      `- Kolom 1 (10%): [kosong — menggeser blok kiri agar tidak menempel tepi margin]`,
+      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${principalName} (bold underline) / NIP ${principalNip}`,
+      `- Kolom 3 (18%): [kosong — jarak tengah]`,
+      `- Kolom 4 (36%, rata kiri): ${placeCity}, ${rppDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${teacherName} (bold underline) / NIP ${teacherNip}`,
       ...buildBakuLampiranLines(opts.materi),
     ];
 
     const crossAiStandardBlock = [
       "## 2. Standar Format Deterministik Lintas AI (WAJIB Identik di ChatGPT / Gemini / Claude / DeepSeek)",
+      `- **Format target aktif:** **${isBakuRpp ? "Pembelajaran Mendalam (Format Baku RPP Lengkap)" : "Modul Ajar Ringkas Standar (Operasional & Terstruktur)"}** — wajib patuhi struktur tiap tabel dan urutan bagian di Bagian 5 tanpa mencampur format lain.`,
       "- **Target keseragaman:** Hasil dokumen dari AI mana pun WAJIB memiliki struktur judul, jumlah & lebar kolom tabel, urutan halaman, dan gaya visual yang **identik & seragam** — **DILARANG** berimprovisasi mengubah struktur tabel, menambah warna latar mencolok, atau menyingkat langkah.",
+      "- **Tipografi & tata letak baku:** Judul dokumen `13 pt bold` rata tengah (tanpa kop sekolah), subjudul bagian `11 pt bold`, isi paragraf & sel tabel `10–11 pt`, `autofit=False` pada seluruh tabel agar lebar kolom persentase tidak berubah di Word, jarak atas sebelum blok tanda tangan `12 pt`.",
+      "- **Blok tanda tangan simetris kiri-kanan:** WAJIB memakai **tabel 4 kolom lebar tetap TANPA border (`10%` kosong | `36%` rata kiri | `18%` kosong | `36%` rata kiri)** agar teks tanda tangan tetap rata kiri rapi tetapi tergeser ke kanan secara simetris di halaman.",
       "- **Gaya visual tunggal:** Polos hitam-putih bersih, garis tabel solid tipis `0.5 pt` (`#000000`), cell padding rapi (`top/bottom 80 dxa`, `left/right 120 dxa`), spasi baris `1.15`, tanpa shading warna berlebihan, tanpa emoji, tanpa tag HTML (`<br>`).",
       "- **Penomoran & tanda baca:** Gunakan **penomoran asli Word (native numbering)** di dalam sel tabel. **Seluruh titik dua (`:`) WAJIB sejajar lurus vertikal** di seluruh dokumen (Tabel Identitas, Bahan Ajar, Kisi-Kisi, LKM, LKM Kelompok, Lembar Refleksi) menggunakan **tabel 3 kolom lebar tetap** (`Label | ':' | Nilai`, tanpa garis vertikal di sisi `:`) atau **tab stop / hanging indent** — **DILARANG** memakai spasi biasa (*spacebar*). Teks panjang yang turun baris maupun berpindah halaman WAJIB tetap lurus tepat di belakang titik dua (`:`).",
       "- **Kontrol pindah halaman:** Aktifkan `cantSplit` pada tiap baris pendek, `tblHeader` pada baris header tabel yang melintasi halaman, dan `Page Break` baru tepat di setiap penanda `[PAGE BREAK]`.",
@@ -753,7 +818,11 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
     const crossAiChecklistBlock = [
       "## 6. Cek Verifikasi Mandiri Sebelum Output Final (WAJIB Lolos Semua)",
       "1. Seluruh tabel mengikuti **jumlah kolom dan persentase lebar kolom persis** sesuai Bagian 5 (border `0.5 pt` hitam polos, `tblHeader` & `cantSplit` aktif).",
-      "2. **Tabel C. Pengalaman Belajar** memuat langkah bernomor step-by-step yang rinci & mudah dipraktikkan (`Memahami` 6–7 langkah, `Mengaplikasikan` 9–12 langkah, `Merefleksi` 4–5 langkah) dengan total menit **tepat sama** dengan durasi di Bagian 1.",
+      "2. **Tabel C. Pengalaman Belajar** memuat langkah bernomor step-by-step yang rinci & mudah dipraktikkan (" +
+        (isBakuRpp
+          ? "`Memahami` 6–7 langkah, `Mengaplikasikan` 9–12 langkah, `Merefleksi` 4–5 langkah"
+          : "`Memahami` 4–5 langkah, `Mengaplikasikan` 6–8 langkah, `Merefleksi` 3–4 langkah") +
+        ") dengan total menit **tepat sama** dengan durasi di Bagian 1.",
       "3. **Bahan Ajar** & **Media Pembelajaran** merinci penuh setiap konsep, contoh, miskonsepsi, alat peraga, dan slide yang muncul di Tabel C.",
       "4. Seluruh tanda titik dua (`:`) lurus vertikal tanpa spasi manual; nol `<br>`, nol emoji, nol singkatan *\"lanjutkan dengan pola yang sama\"*.",
       ...(hasQuestionBank
@@ -776,52 +845,6 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
           ]
         : []),
     ];
-
-    const lampiranItems: string[] = [];
-    if (mc.includeMaterial) {
-      lampiranItems.push(
-        `Bahan Ajar Detail (Peta Alur, Uraian Lengkap Siap Baca SD, Contoh Konkret Step-by-Step, Tabel Pelurusan Miskonsepsi, Rangkuman) & Media Pembelajaran (Tabel Daftar Media 5 Kolom, Rancangan Slide/Kartu${
-          mc.includeMaterialImages ? ", & Ilustrasi/Gambar Pembelajaran Resmi" : ""
-        }) — sinkron 100% dengan Pengalaman Belajar`
-      );
-    }
-    if (mc.includeKisiKisiSoal) {
-      lampiranItems.push(`Kisi-Kisi Soal (${qCount} soal — ${questionTypeLabel}, total skor 100)`);
-    }
-    if (mc.includeLkpd) {
-      lampiranItems.push(`LKPD / LKM Siap Cetak (${qCount} soal — ${questionTypeLabel}) beserta Kunci Jawaban & Skor`);
-    }
-    if (mc.includeDifferentiation) {
-      lampiranItems.push("Tabel Strategi Diferensiasi (Tingkat Awal, Menengah, Lanjut)");
-    }
-    if (mc.includeReflection) {
-      lampiranItems.push("Lembar Refleksi Murid & Rumus Penilaian Refleksi");
-    }
-    if (mc.includeGlossary) {
-      lampiranItems.push("Glosarium (Tabel 3 Kolom) & Daftar Pustaka per Lingkup Materi");
-    }
-    const lampiranBlock =
-      lampiranItems.length > 0
-        ? [
-            isFull ? "## E. Lampiran Lengkap" : "## E. Lampiran Ringkas",
-            ...lampiranItems.map((l, idx) => `### ${idx + 1}. ${l}`),
-          ].join("\n")
-        : "## E. Lampiran Ringkas\n### 1. Catatan Tindak Lanjut Guru";
-
-    const assessmentBlock = mc.includeAssessmentRubric
-      ? [
-          "## D. Asesmen & Rubrik KKTP",
-          "- Asesmen Awal: ...",
-          "- Asesmen Proses (Formatif): ...",
-          "- Asesmen Akhir (Sumatif + Kunci Jawaban Singkat): ...",
-          "| Tingkat | Interval | Deskriptor Konkret |",
-          "| :--- | :--- | :--- |",
-          "| Baru Berkembang | 0 – 40% | ... |",
-          "| Layak | 41 – 65% | ... |",
-          "| Cakap | 66 – 85% | ... |",
-          "| Mahir | 86 – 100% | ... |",
-        ].join("\n")
-      : "## D. Asesmen Pembelajaran\n- Asesmen Awal: ...\n- Asesmen Proses (Formatif): ...\n- Asesmen Akhir (Sumatif): ...";
 
     const contextLine = mc.classroomContext.trim()
       ? `- **Konteks & Sarana Kelas:** ${mc.classroomContext.trim()}`
@@ -890,14 +913,17 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
               tpText: "[Deskripsi TP Unit N]",
               meetingsLabel: "Wajib sebutkan pembagian Pertemuan 1..[M]; total menit seluruh tahap wajib tepat [Y] menit",
             })
-          : [
-              `# Modul Ajar Unit 1 — [Kode TP]`,
-              "## A. Identifikasi (Tabel 2 kolom 28% | 72%, border 0.5 pt: Kesiapan Murid & 8 Dimensi Profil Lulusan)",
-              "## B. Desain Pembelajaran (Tabel 2 kolom 28% | 72%, border 0.5 pt: TP, Praktik Pedagogik, Kemitraan, Lingkungan, Pemanfaatan Digital)",
-              "## C. Pengalaman Belajar (Tabel 3 kolom 20% | 68% | 12%, border 0.5 pt, tblHeader: `Tahap Pembelajaran | Kegiatan | Durasi` — wajib langkah bernomor step-by-step rinci untuk `Memahami` 6–7 langkah, `Mengaplikasikan` 9–12 langkah, `Merefleksi` 4–5 langkah, sinkron 100% dengan Bahan Ajar & Media Pembelajaran)",
-              assessmentBlock,
-              lampiranBlock,
-            ]),
+          : buildRingkasUnitSkeleton({
+              unitTitlePrefix: "Modul Ajar — Unit [N] ([Kode TP]) (bold, rata tengah, 13 pt, TANPA kop sekolah)",
+              materi: "[Lingkup Materi Unit N]",
+              durasiText: "[X] JP ([Y] menit)",
+              meetingsRow:
+                mc.meetings && mc.meetings > 0
+                  ? `${mc.meetings} kali pertemuan (@ ±[Z] menit/pertemuan)`
+                  : "[M] kali pertemuan (otomatis 1 pertemuan = ±2 JP / 70 menit)",
+              tpText: "[Deskripsi TP Unit N]",
+              meetingsLabel: "Wajib sebutkan pembagian Pertemuan 1..[M]; total menit seluruh tahap wajib tepat [Y] menit",
+            })),
         "",
         ...crossAiChecklistBlock,
       ].join("\n");
@@ -961,14 +987,17 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
                   ? `Jabarkan lengkap ${meetings} pertemuan (@ ±${minutesPerMeeting} menit); jumlah menit keseluruhan tepat ${totalMinutes} menit`
                   : `Jumlah menit Memahami + Mengaplikasikan + Merefleksi tepat ${totalMinutes} menit`,
             })
-          : [
-              `# Modul Ajar ${subjectName} — ${tpCode}`,
-              "## A. Identifikasi (Tabel 2 kolom 28% | 72%, border 0.5 pt: Kesiapan Murid & 8 Dimensi Profil Lulusan)",
-              "## B. Desain Pembelajaran (Tabel 2 kolom 28% | 72%, border 0.5 pt: TP, Praktik Pedagogik, Kemitraan, Lingkungan, Pemanfaatan Digital)",
-              `## C. Pengalaman Belajar (Tabel 3 kolom 20% | 68% | 12%, border 0.5 pt, tblHeader: \`Tahap Pembelajaran | Kegiatan | Durasi\` — wajib langkah bernomor step-by-step rinci untuk \`Memahami\` 6–7 langkah, \`Mengaplikasikan\` 9–12 langkah, \`Merefleksi\` 4–5 langkah; total tepat ${totalMinutes} menit dibagi ${meetings} pertemuan; sinkron 100% dengan Bahan Ajar & Media Pembelajaran)`,
-              assessmentBlock,
-              lampiranBlock,
-            ]),
+          : buildRingkasUnitSkeleton({
+              materi: scope,
+              durasiText: `${jpCount} JP (${totalMinutes} menit)`,
+              meetingsRow: `${meetings} kali pertemuan (±${minutesPerMeeting} menit/pertemuan)`,
+              tpText: tpDesc,
+              kktpText: kktpNote,
+              meetingsLabel:
+                meetings > 1
+                  ? `Jabarkan lengkap ${meetings} pertemuan (@ ±${minutesPerMeeting} menit); jumlah menit keseluruhan tepat ${totalMinutes} menit`
+                  : `Jumlah menit Memahami + Mengaplikasikan + Merefleksi tepat ${totalMinutes} menit`,
+            })),
         "",
         ...crossAiChecklistBlock,
       ].join("\n");
@@ -1042,9 +1071,11 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
       "| :--- | :--- | :--- | :--- | :--- |",
       "| 1 | ... | ... | C2 | Pilihan Ganda |",
       "",
-      `Blok Tanda Tangan (2 kolom TANPA border, tepat di bawah Tabel Kisi-Kisi):`,
-      `- Kiri: Mengetahui, / Kepala Sekolah, / [ruang tanda tangan] / ${kisiPrincipal} / NIP ${kisiPrincipalNip}`,
-      `- Kanan: ${kisiPlace}, ${kisiDateLabel} / Guru Kelas, / [ruang tanda tangan] / ${kisiTeacher} / NIP ${kisiTeacherNip}`,
+      `Blok Tanda Tangan (4 kolom lebar tetap TANPA border: \`10%\` spacer kosong | \`36%\` rata kiri | \`18%\` jarak tengah kosong | \`36%\` rata kiri; \`cantSplit\`, \`autofit=False\`, jarak atas 12 pt tepat di bawah Tabel Kisi-Kisi — teks RATA KIRI namun tergeser ke kanan agar simetris kiri-kanan):`,
+      `- Kolom 1 (10%): [kosong — spacer kiri]`,
+      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${kisiPrincipal} / NIP ${kisiPrincipalNip}`,
+      `- Kolom 3 (18%): [kosong — jarak tengah]`,
+      `- Kolom 4 (36%, rata kiri): ${kisiPlace}, ${kisiDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${kisiTeacher} / NIP ${kisiTeacherNip}`,
       "",
       "[PAGE BREAK]",
       `# NASKAH SOAL ${examTitle.toUpperCase()} — ${subjectName.toUpperCase()}`,
@@ -1080,9 +1111,11 @@ export function buildAiPromptText(params: BuildAiPromptParams): string {
         ? "### II. Kunci & Rubrik Penskoran Uraian\n| No | Kunci Jawaban | Skor Maks | Kriteria Penskoran (0–4) |\n| :--- | :--- | :--- | :--- |\n| 1 | ... | 4 | ... |\n### III. Rumus Nilai Akhir & Tindak Lanjut\n- Rumus skor 0–100 + ringkasan tindak lanjut (<66 Remedial, 66–85 Tuntas, 86–100 Pengayaan)."
         : "### II. Kunci Jawaban Singkat Uraian\n| No | Kunci Jawaban | Skor Maks |\n| :--- | :--- | :--- |\n| 1 | ... | 4 |",
       "",
-      `Blok Tanda Tangan (2 kolom TANPA border, tepat di bawah Kunci & Penskoran):`,
-      `- Kiri: Mengetahui, / Kepala Sekolah, / [ruang tanda tangan] / ${kisiPrincipal} / NIP ${kisiPrincipalNip}`,
-      `- Kanan: ${kisiPlace}, ${kisiDateLabel} / Guru Kelas, / [ruang tanda tangan] / ${kisiTeacher} / NIP ${kisiTeacherNip}`,
+      `Blok Tanda Tangan (4 kolom lebar tetap TANPA border: \`10%\` spacer kosong | \`36%\` rata kiri | \`18%\` jarak tengah kosong | \`36%\` rata kiri; \`cantSplit\`, \`autofit=False\`, jarak atas 12 pt tepat di bawah Kunci & Penskoran — teks RATA KIRI namun tergeser ke kanan agar simetris kiri-kanan):`,
+      `- Kolom 1 (10%): [kosong — spacer kiri]`,
+      `- Kolom 2 (36%, rata kiri): Mengetahui, / Kepala Sekolah, / [3 baris kosong tanda tangan] / ${kisiPrincipal} / NIP ${kisiPrincipalNip}`,
+      `- Kolom 3 (18%): [kosong — jarak tengah]`,
+      `- Kolom 4 (36%, rata kiri): ${kisiPlace}, ${kisiDateLabel} / Guru Kelas, / [3 baris kosong tanda tangan] / ${kisiTeacher} / NIP ${kisiTeacherNip}`,
       "```",
       "",
       "## 6. Daftar Cek Verifikasi Mandiri (Cek Sebelum Menjawab)",

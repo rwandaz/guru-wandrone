@@ -249,6 +249,40 @@ test("aiPromptBuilder: PRD-SD-2.0 enforces cross-AI table specs, balanced Piliha
   });
   assert.ok(customSplitPrompt.includes("10 soal Pilihan Ganda & 5 soal Isian Singkat"));
   assert.ok(customSplitPrompt.includes("No. 1–10 Pilihan Ganda, No. 11–15 Isian Singkat"));
+  assert.ok(prompt.includes("`10%` spacer kosong | `36%` rata kiri | `18%` jarak tengah kosong | `36%` rata kiri"));
+
+  const ringkasPrompt = buildAiPromptText({
+    kind: "modul_ajar",
+    style: "ringkas",
+    subjectName: "Bahasa Indonesia",
+    phase: "C",
+    options: DEFAULT_AI_PROMPT_OPTIONS,
+    modulConfig: {
+      templateFormat: "modul_ringkas",
+      lkmQuestionCount: 10,
+      pgQuestionCount: 5,
+      isianQuestionCount: 5,
+      questionType: "pg_dan_isian",
+      includeMaterial: true,
+      includeKisiKisiSoal: true,
+      includeLkpd: true,
+      includeAssessmentRubric: true,
+      includeGlossary: true,
+    },
+    tpItem: {
+      id: "tp3",
+      tp_code: "TP 5.3",
+      material_scope: "Teks Eksposisi",
+      description: "Menemukan gagasan pokok pada paragraf.",
+      jp_allocation: 2,
+      target_semester: 1,
+    } as AtpTpItem,
+  });
+  assert.ok(ringkasPrompt.includes("Modul Ajar Ringkas Standar"));
+  assert.ok(ringkasPrompt.includes("Tabel Identitas (tanpa baris header, 3 kolom lebar tetap"));
+  assert.ok(ringkasPrompt.includes("Tabel Interval KKTP"));
+  assert.ok(ringkasPrompt.includes("`Memahami`: 4–5 langkah bernomor"));
+  assert.ok(ringkasPrompt.includes("`10%` spacer kosong | `36%` rata kiri | `18%` jarak tengah kosong | `36%` rata kiri"));
 });
 
 test("effectiveWeeks: loads schoolId-scoped JP overrides from storage when omitted", () => {
